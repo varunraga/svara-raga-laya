@@ -5,8 +5,8 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-08j';
-const MEDIA_NAME = 'srl-media-v2';   // v2: icons now WebP, Svara banner re-cropped
+const SHELL_NAME = 'srl-shell-2026-12-08k';
+const MEDIA_NAME = 'srl-media-v3';   // v3: new crest icon and logo
 const SHELL = [
  "./",
  "index.html",
@@ -14,7 +14,7 @@ const SHELL = [
  "audio/manifest.json"
 ];
 const MEDIA = [
- "img/logo-128.png",
+ "img/crest-logo-128.png",
  "img/hand-back.webp",
  "img/hand-palm.webp",
  "audio/manjira-backhand.mp3",
@@ -25,12 +25,12 @@ const MEDIA = [
  "img/banner-raga-1280.webp",
  "img/banner-laya-720.webp",
  "img/banner-laya-1280.webp",
- "icons/icon-192.webp",
- "icons/icon-512.webp",
- "icons/icon-512-maskable.webp",
- "icons/apple-touch-icon.png",
- "icons/favicon-32.png",
- "icons/favicon-48.png",
+ "icons/crest-192.webp",
+ "icons/crest-512.webp",
+ "icons/crest-512-maskable.webp",
+ "icons/crest-apple-touch.png",
+ "icons/crest-favicon-32.png",
+ "icons/crest-favicon-48.png",
  "audio/Asharp_pa.m4a",
  "audio/Asharp_ma.m4a",
  "audio/B_pa.m4a",
