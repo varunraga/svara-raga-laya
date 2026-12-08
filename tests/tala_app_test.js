@@ -67,6 +67,10 @@ async function run(name, ctxOpts, full) {
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
   const dock = await page.evaluate(() => getComputedStyle($('#talaDock')).display);
   ok(dock === 'flex', name + ': small Play bar shows when Play is scrolled away (' + dock + ')');
+  // Tanpura bar and Tala Play bar must not overlap on the Laya tab
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+  const ov = await page.evaluate(() => { const a = $('#tpFloatBar').getBoundingClientRect(), d = $('#talaDock').getBoundingClientRect(); return {tp:[a.top,a.bottom], dock:[d.top,d.bottom]}; });
+  ok(ov.tp[1] <= ov.dock[0] + 1 || ov.dock[1] <= ov.tp[0] + 1, name + ': Tanpura bar and Play bar do not overlap', ov);
   // Floating bars on another tab
   await page.click('.tab[data-tab="svara"]'); await page.waitForTimeout(500);
   ok(await page.isVisible('#talaFloatBar') && !(await page.isVisible('#tpFloatBar')), name + ': on the Tanpura tab only the Tala bar shows');
