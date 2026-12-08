@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08l -->
+<!-- Build: 2026-12-08m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -23,9 +23,9 @@
 }
 /* Light: grey with green (theme 2) */
 :root[data-theme="light"]{
-  --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#F07F12;
-  --on:#0D3B2B; --onTx:#FF9A2E; --tx:#232426; --mut:#5F5C56; --bd:#B3AEA4; --trk:#CBC7BF;
-  --navOn:#FF9A2E; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
+  --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#FFB020;
+  --on:#0D3B2B; --onTx:#FFB020; --tx:#232426; --mut:#5F5C56; --bd:#B3AEA4; --trk:#CBC7BF;
+  --navOn:#FFB020; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
 }
 /* Dark: dark grey (theme 3) */
 :root[data-theme="dark"]{
@@ -154,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 /* ---------- Tala (Laya tab): RAGA's styles, mapped to this app's colours ---------- */
 #paneLaya,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport{
   --paper:var(--bg); --ink:var(--tx); --muted:var(--mut); --line:var(--bd); --line-soft:var(--trk);
-  --gold:#E8780E; --gold-ink:#6B3300; --gold-bg:#FAD9B5; --gold-bg-subtle:#FDEEDC;
+  --gold:#F0A010; --gold-ink:#5A3A00; --gold-bg:#FBE3A8; --gold-bg-subtle:#FDF2D6;
   --teal:#2F8A7E; --teal-bg:#CFE7E2; --teal-ink:#1C5A52;
   --purple:#7A5AA8; --purple-bg:#E3D9F0; --purple-ink:#4A3270; --red:#B3412F;
 }
@@ -824,7 +824,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-08l';
+const BUILD = '2026-12-08m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
