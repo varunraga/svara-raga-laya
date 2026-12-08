@@ -1,0 +1,198 @@
+{
+ "version": 1,
+ "note": "loop is filled in Phase 2 with precomputed loop points",
+ "loops": {
+  "A#_pa": {
+   "scale": "A#",
+   "tuning": "pa",
+   "file": "Asharp_pa.m4a",
+   "bytes": 283995,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "A#_ma": {
+   "scale": "A#",
+   "tuning": "ma",
+   "file": "Asharp_ma.m4a",
+   "bytes": 283914,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "B_pa": {
+   "scale": "B",
+   "tuning": "pa",
+   "file": "B_pa.m4a",
+   "bytes": 284004,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "B_ma": {
+   "scale": "B",
+   "tuning": "ma",
+   "file": "B_ma.m4a",
+   "bytes": 284157,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "C_pa": {
+   "scale": "C",
+   "tuning": "pa",
+   "file": "C_pa.mp3",
+   "bytes": 433049,
+   "seconds": 27.04,
+   "loop": null
+  },
+  "C_ma": {
+   "scale": "C",
+   "tuning": "ma",
+   "file": "C_ma.mp3",
+   "bytes": 433049,
+   "seconds": 27.04,
+   "loop": null
+  },
+  "C#_pa": {
+   "scale": "C#",
+   "tuning": "pa",
+   "file": "Csharp_pa.m4a",
+   "bytes": 283797,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "C#_ma": {
+   "scale": "C#",
+   "tuning": "ma",
+   "file": "Csharp_ma.m4a",
+   "bytes": 283859,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "D_pa": {
+   "scale": "D",
+   "tuning": "pa",
+   "file": "D_pa.m4a",
+   "bytes": 283860,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "D_ma": {
+   "scale": "D",
+   "tuning": "ma",
+   "file": "D_ma.m4a",
+   "bytes": 283867,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "D#_pa": {
+   "scale": "D#",
+   "tuning": "pa",
+   "file": "Dsharp_pa.m4a",
+   "bytes": 283976,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "D#_ma": {
+   "scale": "D#",
+   "tuning": "ma",
+   "file": "Dsharp_ma.m4a",
+   "bytes": 283941,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "E_pa": {
+   "scale": "E",
+   "tuning": "pa",
+   "file": "E_pa.m4a",
+   "bytes": 283817,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "E_ma": {
+   "scale": "E",
+   "tuning": "ma",
+   "file": "E_ma.m4a",
+   "bytes": 283958,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "F_pa": {
+   "scale": "F",
+   "tuning": "pa",
+   "file": "F_pa.m4a",
+   "bytes": 284220,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "F_ma": {
+   "scale": "F",
+   "tuning": "ma",
+   "file": "F_ma.m4a",
+   "bytes": 283880,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "F#_pa": {
+   "scale": "F#",
+   "tuning": "pa",
+   "file": "Fsharp_pa.m4a",
+   "bytes": 283904,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "F#_ma": {
+   "scale": "F#",
+   "tuning": "ma",
+   "file": "Fsharp_ma.m4a",
+   "bytes": 283853,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "G_pa": {
+   "scale": "G",
+   "tuning": "pa",
+   "file": "G_pa.m4a",
+   "bytes": 283983,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "G_ma": {
+   "scale": "G",
+   "tuning": "ma",
+   "file": "G_ma.m4a",
+   "bytes": 283861,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "G#_pa": {
+   "scale": "G#",
+   "tuning": "pa",
+   "file": "Gsharp_pa.m4a",
+   "bytes": 283932,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "G#_ma": {
+   "scale": "G#",
+   "tuning": "ma",
+   "file": "Gsharp_ma.m4a",
+   "bytes": 284046,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "A_pa": {
+   "scale": "A",
+   "tuning": "pa",
+   "file": "A_pa.m4a",
+   "bytes": 283937,
+   "seconds": 14.0,
+   "loop": null
+  },
+  "A_ma": {
+   "scale": "A",
+   "tuning": "ma",
+   "file": "A_ma.m4a",
+   "bytes": 283672,
+   "seconds": 14.0,
+   "loop": null
+  }
+ }
+}

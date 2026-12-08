@@ -1,0 +1,317 @@
+<!-- Build: 2026-12-08a -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Svara Raga Laya</title>
+<meta name="description" content="Tanpura, tuner and tala practice companion. Works offline.">
+<meta name="theme-color" content="#0D3B2B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1B1D" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Svara Raga Laya">
+<style>
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --navH:62px; --barH:52px; --maxW:640px;
+}
+/* Light: grey with green (theme 2) */
+:root[data-theme="light"]{
+  --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#C9A24A;
+  --on:#4A4D50; --onTx:#F2D98A; --tx:#232426; --mut:#6B6862; --bd:#B3AEA4; --trk:#CBC7BF;
+  --navOn:#F2D98A; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
+}
+/* Dark: dark grey (theme 3) */
+:root[data-theme="dark"]{
+  --bg:#25272A; --card:#33363A; --bar:#1A1B1D; --barTx:#C9C6BF; --acc:#D4AF5A;
+  --on:#D4AF5A; --onTx:#1A1B1D; --tx:#ECEAE5; --mut:#A29E96; --bd:#4C5055; --trk:#45484D;
+  --navOn:#D4AF5A; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:15px;line-height:1.5;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.appbar{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barTx);
+  padding-top:env(safe-area-inset-top)}
+.appbar-in{max-width:var(--maxW);margin:0 auto;height:var(--barH);display:flex;align-items:center;
+  justify-content:space-between;padding:0 8px 0 16px}
+.appbar h1{margin:0;font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:.2px}
+.icon-btn{background:none;border:0;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:inherit}
+.icon-btn:active{background:rgba(255,255,255,.1)}
+.icon-btn svg{width:22px;height:22px}
+main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe-area-inset-bottom) + 16px)}
+.pane{display:none}
+.pane.on{display:block}
+.banner{display:block;width:100%;height:auto;aspect-ratio:1672/941;background:#E3C78A;object-fit:cover}
+.pad{padding:14px 16px}
+.pane-title{font-size:18px;font-weight:600;margin:4px 0 2px}
+.pane-sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.soon{color:var(--mut);font-size:14px;margin:0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);
+  padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:var(--maxW);margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--navH)}
+.tab{background:none;border:0;border-top:2px solid transparent;color:var(--barTx);opacity:.72;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
+.tab svg{width:22px;height:22px}
+.tab .t1{font-size:13px;font-weight:600;line-height:1.1}
+.tab .t2{font-size:11px;line-height:1.1}
+.tab[aria-selected="true"]{opacity:1;color:var(--navOn);border-top-color:var(--navOn)}
+/* modal */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);color:var(--tx);width:100%;max-width:var(--maxW);border-radius:18px 18px 0 0;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:85vh;overflow:auto}
+@media (min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px;max-width:440px}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.modal-hd h2{margin:0;font-size:18px}
+.lbl{font-size:12px;color:var(--mut);margin:14px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:9px 4px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.ok{color:#3E8E4F}:root[data-theme="dark"] .ok{color:#6CC07F}
+.toast{position:fixed;left:50%;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);
+  background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:60;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="appbar-in">
+  <h1>Svara Raga Laya</h1>
+  <button class="icon-btn" id="btnSettings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</div></header>
+
+<main>
+  <section class="pane" id="paneSvara" data-pane="svara">
+    <img class="banner" src="img/banner-1280.webp" srcset="img/banner-720.webp 720w, img/banner-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Svara Raga Laya" width="1672" height="941">
+    <div class="pad">
+      <div class="pane-title">Tanpura</div>
+      <p class="pane-sub">Studio-recorded and synthesized tanpura in all 12 scales.</p>
+      <div class="card" id="tpHost"><p class="soon">Tanpura controls are being added.</p></div>
+    </div>
+  </section>
+  <section class="pane" id="paneRaga" data-pane="raga">
+    <div class="pad">
+      <div class="pane-title">Tuner and practice</div>
+      <p class="pane-sub">See which swara you are playing or singing, and practise swara positions.</p>
+      <div class="card" id="swHost"><p class="soon">The tuner is being added.</p></div>
+    </div>
+  </section>
+  <section class="pane" id="paneLaya" data-pane="laya">
+    <div class="pad">
+      <div class="pane-title">Tala</div>
+      <p class="pane-sub">Tala presets, tempo plans and saved patterns.</p>
+      <div class="card" id="talaHost"><p class="soon">Tala controls are being added.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav" aria-label="Sections"><div class="nav-in" role="tablist">
+  <button class="tab" role="tab" data-tab="svara" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg>
+    <span class="t1">Svara</span><span class="t2">Tanpura</span></button>
+  <button class="tab" role="tab" data-tab="raga" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+    <span class="t1">Raga</span><span class="t2">Tuner</span></button>
+  <button class="tab" role="tab" data-tab="laya" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l4 18H5z"/><path d="M12 17l4-10"/><path d="M8 17h8"/></svg>
+    <span class="t1">Laya</span><span class="t2">Tala</span></button>
+</div></nav>
+
+<div class="modal-bg" id="mdSettings" role="dialog" aria-modal="true" aria-labelledby="mdSettingsTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="mdSettingsTitle">Settings</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lbl">Appearance</div>
+    <div class="seg" id="themeSeg">
+      <button data-theme-pick="auto">Match phone</button>
+      <button data-theme-pick="light">Light</button>
+      <button data-theme-pick="dark">Dark</button>
+    </div>
+    <div class="lbl">Offline</div>
+    <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
+    <div class="lbl">Version</div>
+    <div class="row"><span>Build</span><span id="buildId"></span></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const BUILD = '2026-12-08a';
+
+/* ---------- selectors, logging ---------- */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+function debugLog(...a){ try{ if(localStorage.getItem('srl_debug')==='1') console.log('[SRL]', ...a); }catch(e){} }
+
+/* ---------- local store (replaces RAGA's S / persist; every key starts with srl_) ---------- */
+const STORE_KEY = 'srl_state';
+const S = (()=>{
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }catch(e){}
+  s = s && typeof s === 'object' ? s : {};
+  s.meta ||= {}; s.talaPatterns ||= []; s.seq ||= {}; s.seq.tala ||= 1;
+  return s;
+})();
+function persist(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+  catch(e){ toast('Could not save on this device'); debugLog('persist failed', e); }
+}
+let _persistT = 0;
+function persistLazy(){ clearTimeout(_persistT); _persistT = setTimeout(persist, 400); }
+function lsGet(k, d=null){ try{ const v = localStorage.getItem('srl_'+k); return v===null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem('srl_'+k, v); }catch(e){} }
+
+/* ---------- toast and modals ---------- */
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function openModal(id){ const m = $('#'+id); if(!m) return; m.classList.add('show'); m._prevFocus = document.activeElement; ($('[data-close]', m)||m).focus(); }
+function closeModal(id){ const m = $('#'+id); if(!m) return; m.classList.remove('show'); if(m._prevFocus) m._prevFocus.focus(); }
+document.addEventListener('click', e=>{
+  const bg = e.target.closest('.modal-bg');
+  if(!bg) return;
+  if(e.target === bg || e.target.closest('[data-close]')) closeModal(bg.id);
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ const m = $('.modal-bg.show'); if(m) closeModal(m.id); } });
+
+/* ---------- theme: light = grey with green, dark = dark grey ---------- */
+const mqDark = matchMedia('(prefers-color-scheme: dark)');
+function themePref(){ return lsGet('theme', 'auto'); }
+function applyTheme(){
+  const p = themePref();
+  const t = p==='auto' ? (mqDark.matches ? 'dark' : 'light') : p;
+  document.documentElement.dataset.theme = t;
+  const bar = t==='dark' ? '#1A1B1D' : '#0D3B2B';
+  $$('meta[name="theme-color"]').forEach(m=>{ m.removeAttribute('media'); m.content = bar; });
+  $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themePick===p)));
+}
+mqDark.addEventListener('change', applyTheme);
+$('#themeSeg').addEventListener('click', e=>{
+  const b = e.target.closest('[data-theme-pick]'); if(!b) return;
+  lsSet('theme', b.dataset.themePick); applyTheme();
+});
+applyTheme();
+
+/* ---------- tabs ---------- */
+const TABS = ['svara','raga','laya'];
+function go(tab){
+  if(!TABS.includes(tab)) tab = 'svara';
+  $$('.pane').forEach(p=>p.classList.toggle('on', p.dataset.pane===tab));
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===tab)));
+  lsSet('tab', tab);
+  window.scrollTo(0,0);
+  document.dispatchEvent(new CustomEvent('srl:tab', {detail:tab}));
+}
+$$('.tab').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.tab)));
+go(lsGet('tab','svara'));
+
+/* ---------- one shared AudioContext, unlocked on the first tap ---------- */
+let sharedAudioCtx = null;
+function getSharedAudioCtx(){
+  if(!sharedAudioCtx){
+    sharedAudioCtx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
+  }
+  return sharedAudioCtx;
+}
+function unlockAudioOnce(){
+  try{
+    const ctx = getSharedAudioCtx();
+    if(ctx.state !== 'running') ctx.resume().catch(()=>{});
+    const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
+    src.buffer = b; src.connect(ctx.destination); src.start(0);
+  }catch(e){ debugLog('audio unlock failed', e); }
+  ['pointerdown','keydown','touchend'].forEach(ev=>document.removeEventListener(ev, unlockAudioOnce, true));
+}
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev, unlockAudioOnce, {capture:true, passive:true}));
+/* Engines (tanpura, tala) register here; when the page comes back or is tapped, a playing engine's context is resumed. */
+const audioUsers = new Set();   // functions returning true while that engine is playing
+function audioNeeded(){ for(const f of audioUsers){ try{ if(f()) return true; }catch(e){} } return false; }
+function resumeAudioIfNeeded(){
+  if(sharedAudioCtx && sharedAudioCtx.state!=='running' && audioNeeded()) sharedAudioCtx.resume().catch(()=>{});
+}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, resumeAudioIfNeeded, {capture:true, passive:true}));
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) return;
+  resumeAudioIfNeeded();
+  if(appWakeLockCount>0 && !appWakeLock) requestWakeLock();
+});
+
+/* ---------- screen wake lock (keeps long practice alive) ---------- */
+let appWakeLock = null, appWakeLockCount = 0;
+async function requestWakeLock(){
+  if(appWakeLock || !('wakeLock' in navigator)) return;
+  try{
+    appWakeLock = await navigator.wakeLock.request('screen');
+    appWakeLock.addEventListener('release', ()=>{ appWakeLock = null; });
+  }catch(e){ /* not allowed right now (e.g. page hidden) */ }
+}
+async function acquireWakeLock(){ appWakeLockCount++; await requestWakeLock(); }
+function releaseWakeLock(){
+  appWakeLockCount = Math.max(0, appWakeLockCount-1);
+  if(appWakeLockCount===0 && appWakeLock){ appWakeLock.release().catch(()=>{}); appWakeLock = null; }
+}
+
+/* ---------- studio tanpura file list ---------- */
+let studioManifest = null;
+async function loadStudioManifest(){
+  if(studioManifest) return studioManifest;
+  try{ const r = await fetch('audio/manifest.json'); studioManifest = await r.json(); }
+  catch(e){ studioManifest = {loops:{}}; debugLog('manifest load failed', e); }
+  return studioManifest;
+}
+
+/* ---------- offline readiness ---------- */
+async function offlineStatus(){
+  const m = await loadStudioManifest();
+  const files = Object.values(m.loops||{}).map(l=>'audio/'+l.file);
+  if(!('caches' in window) || !files.length) return {ready:0,total:files.length};
+  let ready = 0;
+  for(const f of files){ if(await caches.match(new URL(f, location.href).href)) ready++; }
+  return {ready, total:files.length};
+}
+async function renderOfflineStatus(){
+  const el = $('#offlineStatus'); el.className = '';
+  const {ready,total} = await offlineStatus();
+  if(total && ready===total){ el.textContent = 'Ready offline ('+total+')'; el.className = 'ok'; }
+  else el.textContent = 'Saving for offline: '+ready+' of '+total;
+}
+
+/* ---------- settings ---------- */
+$('#buildId').textContent = BUILD;
+$('#btnSettings').addEventListener('click', ()=>{ openModal('mdSettings'); renderOfflineStatus(); });
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js', {scope:'./'}).then(reg=>{
+      debugLog('sw registered', reg.scope);
+      reg.addEventListener('updatefound', ()=>{
+        const w = reg.installing; if(!w) return;
+        w.addEventListener('statechange', ()=>{
+          if(w.state==='installed' && navigator.serviceWorker.controller) toast('Update ready. Close and reopen the app to use it.');
+        });
+      });
+    }).catch(e=>debugLog('sw failed', e));
+  });
+  navigator.serviceWorker.addEventListener('message', e=>{
+    if(e.data && e.data.type==='srl-cached' && $('#mdSettings').classList.contains('show')) renderOfflineStatus();
+  });
+}
+</script>
+</body>
+</html>
