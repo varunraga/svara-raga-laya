@@ -43,9 +43,9 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
   ok(await page.evaluate(() => { const i = document.querySelector('#paneSvara .banner'); return i.complete && i.naturalWidth > 0 && /banner-svara2-/.test(i.currentSrc); }), 'Svara banner is the new crop (option A)');
   await page.screenshot({ path: `${out}/svara_banner.png` });
   const man = await page.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).icons.map(i => i.src));
-  ok(man.every(s => s.endsWith('.webp') && s.includes('crest-')), 'app icons are the new crest, in WebP', man);
-  ok(await page.evaluate(() => { const l = document.querySelector('.logo'); return l.complete && l.naturalWidth > 0 && /crest-logo/.test(l.src) && /crest-apple-touch/.test(document.querySelector('link[rel=apple-touch-icon]').href) && /crest-favicon/.test(document.querySelector('link[rel=icon]').href); }), 'title-bar logo, iPhone icon and browser-tab icon are the crest');
-  const iconBytes = await page.evaluate(async (srcs) => { let t = 0; for (const s of srcs.concat(['icons/crest-apple-touch.png', 'icons/crest-favicon-32.png', 'icons/crest-favicon-48.png'])) { const r = await fetch(s); t += (await r.arrayBuffer()).byteLength; } return t; }, man);
+  ok(man.every(s => s.endsWith('.webp') && s.includes('medal-')), 'app icons are the new medallion, in WebP', man);
+  ok(await page.evaluate(() => { const l = document.querySelector('.logo'); return l.complete && l.naturalWidth > 0 && /medal-logo/.test(l.src) && /medal-apple-touch/.test(document.querySelector('link[rel=apple-touch-icon]').href) && /medal-favicon/.test(document.querySelector('link[rel=icon]').href); }), 'title-bar logo, iPhone icon and browser-tab icon are the crest');
+  const iconBytes = await page.evaluate(async (srcs) => { let t = 0; for (const s of srcs.concat(['icons/medal-apple-touch.png', 'icons/medal-favicon-32.png', 'icons/medal-favicon-48.png'])) { const r = await fetch(s); t += (await r.arrayBuffer()).byteLength; } return t; }, man);
   ok(iconBytes < 220 * 1024, 'all icons together ' + Math.round(iconBytes / 1024) + ' KB (was 1,075 KB before WebP)');
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mut').trim().toUpperCase() === '#5F5C56'), 'helper text is darker in light mode');
 

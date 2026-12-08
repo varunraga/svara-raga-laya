@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08n -->
+<!-- Build: 2026-12-08o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#0D3B2B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1B1D" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/crest-favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/crest-favicon-48.png">
-<link rel="apple-touch-icon" href="icons/crest-apple-touch.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/medal-favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/medal-favicon-48.png">
+<link rel="apple-touch-icon" href="icons/medal-apple-touch.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Svara Raga Laya">
@@ -458,7 +458,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
-  <h1><img class="logo" src="img/crest-logo-128.png" alt="" width="34" height="34">Svara Raga Laya</h1>
+  <h1><img class="logo" src="img/medal-logo-128.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <div style="display:flex;align-items:center">
   <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">
     <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -861,7 +861,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-08n';
+const BUILD = '2026-12-08o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1759,7 +1759,7 @@ function tpMediaSessionUpdate(){
   tpKeeperPlay();
   try{
     navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
-      artwork:[{src:'icons/crest-192.webp',sizes:'192x192',type:'image/webp'},{src:'icons/crest-512.webp',sizes:'512x512',type:'image/webp'}]});
+      artwork:[{src:'icons/medal-192.webp',sizes:'192x192',type:'image/webp'},{src:'icons/medal-512.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
     H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
