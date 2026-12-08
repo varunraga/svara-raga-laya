@@ -1,6 +1,7 @@
 // Tala checks for what is new in this app: saved patterns on the device, real Tanpura together,
 // Manjira sounds from files, Play bar / floating bar, keyboard, offline.
 // Run: python3 -m http.server 8765 &  then  node tests/tala_app_test.js [screenshotDir]
+const until = require('./until');
 const { chromium, devices } = require('playwright');
 const URL = 'http://localhost:8765/index.html';
 const out = process.argv[2] || '/tmp/srl_tala';
@@ -113,8 +114,7 @@ async function run(name, ctxOpts, full) {
   if (full) {
     // Offline: hand pictures and Manjira come from the app's saved copy
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForFunction(async () => { const k = (await caches.keys()).find(x => /^srl-\d/.test(x)); if (!k) return false;
-      const c = await caches.open(k); return !!(await c.match('img/hand-back.webp')) && !!(await c.match('audio/manjira-other.mp3')); }, null, { timeout: 60000 });
+    await until(page, async () => !!(await caches.match('img/hand-back.webp')) && !!(await caches.match('audio/manjira-other.mp3')), 60000);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');
     await page.click('.tab[data-tab="laya"]');

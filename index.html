@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08g -->
+<!-- Build: 2026-12-08h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -766,7 +766,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-08g';
+const BUILD = '2026-12-08h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2992,6 +2992,9 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
       document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && navigator.onLine) reg.update().catch(()=>{}); });
     }).catch(e=>debugLog('sw failed', e));
   });
+  // self-repair: once the app has opened online, ask the service worker to save again anything missing
+  window.addEventListener('load', ()=>{ setTimeout(()=>{ if(!navigator.onLine) return;
+    navigator.serviceWorker.ready.then(r=>{ if(r.active) r.active.postMessage({type:'srl-repair'}); }).catch(()=>{}); }, 4000); });
   navigator.serviceWorker.addEventListener('message', e=>{
     if(e.data && e.data.type==='srl-cached' && $('#mdSettings').classList.contains('show')) renderOfflineStatus();
   });

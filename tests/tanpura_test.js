@@ -1,6 +1,7 @@
 // Tanpura (Svara tab) checks: controls, studio and synth playback, seamless joins, switching,
 // fine tune, volume, floating bar, remembered settings, offline.
 // Run: python3 -m http.server 8765 &  then  node tests/tanpura_test.js [screenshotDir]
+const until = require('./until');
 const { chromium, devices } = require('playwright');
 const URL = 'http://localhost:8765/index.html';
 const out = process.argv[2] || '/tmp/srl_tp';
@@ -130,7 +131,7 @@ async function run(name, ctxOpts, full) {
     }
     // Offline
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForFunction(async () => (await offlineStatus()).ready === 24, null, { timeout: 60000 });
+    await until(page, async () => (await offlineStatus()).ready === 24, 60000);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');
     await page.click('[data-tpscale="G"]');

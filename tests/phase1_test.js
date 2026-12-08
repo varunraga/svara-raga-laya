@@ -1,5 +1,6 @@
 // Phase 1 checks: shell, tabs, themes, settings, service worker and offline reload.
 // Run: tests/srv.sh &  then  node tests/phase1_test.js [screenshotDir]
+const until = require('./until');
 const { chromium, devices } = require('playwright');
 const URL = 'http://localhost:8765/index.html';
 const out = process.argv[2] || '/tmp/srl_shots';
@@ -69,8 +70,8 @@ async function run(name, ctxOpts) {
 
   // Service worker + offline
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => { const k = await caches.keys(); if (!k.length) return false;
-    const c = await caches.open(k[0]); return (await c.keys()).length >= 42; }, null, { timeout: 60000 });
+  await until(page, async () => { const k = await caches.keys(); const m = k.find(x => x.startsWith('srl-media-'));
+    if (!m) return false; const c = await caches.open(m); return (await c.keys()).length >= 41; }, 60000);
   const st = await page.evaluate(() => offlineStatus());
   ok(st.ready === 24 && st.total === 24, `${name}: all studio loops cached (${st.ready}/${st.total})`);
   await page.click('#btnSettings');

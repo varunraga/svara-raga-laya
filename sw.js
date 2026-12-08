@@ -1,10 +1,19 @@
-// Svara Raga Laya service worker. Bump CACHE_NAME on every release.
-const CACHE_NAME = 'srl-2026-12-08g';
+// Svara Raga Laya service worker.
+// Two stores:
+//  - srl-shell-<build>: the app page and its small files. New name on every release (bump SHELL_NAME).
+//  - srl-media-v<n>: recordings, pictures, icons. They never change under the same file name, so this
+//    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
+//    is replaced under the same name.
+// Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
+const SHELL_NAME = 'srl-shell-2026-12-08h';
+const MEDIA_NAME = 'srl-media-v1';
 const SHELL = [
  "./",
  "index.html",
  "manifest.webmanifest",
- "audio/manifest.json",
+ "audio/manifest.json"
+];
+const MEDIA = [
  "img/logo-128.png",
  "img/hand-back.webp",
  "img/hand-palm.webp",
@@ -21,9 +30,7 @@ const SHELL = [
  "icons/icon-512-maskable.png",
  "icons/apple-touch-icon.png",
  "icons/favicon-32.png",
- "icons/favicon-48.png"
-];
-const AUDIO = [
+ "icons/favicon-48.png",
  "audio/Asharp_pa.m4a",
  "audio/Asharp_ma.m4a",
  "audio/B_pa.m4a",
@@ -50,22 +57,49 @@ const AUDIO = [
  "audio/A_ma.m4a"
 ];
 
+async function fillShell(){
+  const c = await caches.open(SHELL_NAME);
+  await Promise.allSettled(SHELL.map(async f=>{ if(!(await c.match(f))) await c.add(new Request(f, {cache:'no-cache'})); }));
+}
+// Missing media is copied from any older store on the phone first; only what is truly missing is downloaded.
+async function fillMedia(){
+  const c = await caches.open(MEDIA_NAME);
+  let added = 0;
+  for(const f of MEDIA){
+    if(await c.match(f)) continue;
+    try{
+      const old = await caches.match(f);
+      if(old) await c.put(f, old); else await c.add(f);
+      added++;
+    }catch(err){}
+  }
+  return added;
+}
+async function tellPages(){ for(const cl of await self.clients.matchAll()) cl.postMessage({type:'srl-cached'}); }
+
 self.addEventListener('install', e=>{
-  e.waitUntil((async()=>{
-    const c = await caches.open(CACHE_NAME);
-    await c.addAll(SHELL);
-    // Audio is big but immutable; fetch it one by one so one failure doesn't block install.
-    for(const f of AUDIO){ try{ await c.add(f); }catch(err){} }
-    self.skipWaiting();
-  })());
+  e.waitUntil((async()=>{ await fillShell(); await fillMedia(); self.skipWaiting(); })());
 });
 
+// Removes this app's older stores only. Runs on activate and again with the self-repair, because the
+// outgoing version can still save one last page into its old store while handing over.
+async function clearOld(){
+  for(const k of await caches.keys()){
+    const oldShell = k.startsWith('srl-shell-') && k!==SHELL_NAME;
+    const oldMedia = k.startsWith('srl-media-') && k!==MEDIA_NAME;
+    const legacy = /^srl-\d{4}-\d{2}-\d{2}[a-z]?$/.test(k);   // single store used up to build 2026-12-08g
+    if(oldShell || oldMedia || legacy) await caches.delete(k);
+  }
+}
 self.addEventListener('activate', e=>{
-  e.waitUntil((async()=>{
-    for(const k of await caches.keys()){ if(k.startsWith('srl-') && k!==CACHE_NAME) await caches.delete(k); }
-    await self.clients.claim();
-    for(const cl of await self.clients.matchAll()) cl.postMessage({type:'srl-cached'});
-  })());
+  e.waitUntil((async()=>{ await clearOld(); await self.clients.claim(); await tellPages(); })());
+});
+
+// Self-repair: each time the app opens online it asks for anything missing to be saved again
+// (for example if the phone or another app cleared storage).
+self.addEventListener('message', e=>{
+  if(!e.data || e.data.type!=='srl-repair') return;
+  e.waitUntil((async()=>{ await clearOld(); await fillShell(); const n = await fillMedia(); if(n) await tellPages(); })());
 });
 
 self.addEventListener('fetch', e=>{
@@ -74,24 +108,23 @@ self.addEventListener('fetch', e=>{
   const url = new URL(req.url);
   if(url.origin!==location.origin) return;
   const path = url.pathname;
-  // Audio, images, icons: cache first (they never change under the same name).
+  // Recordings, pictures, icons: from the phone first.
   if(/\/(audio|img|icons)\//.test(path) && !path.endsWith('manifest.json')){
     e.respondWith((async()=>{
       const hit = await caches.match(req, {ignoreSearch:true});
       if(hit) return hit;
       const res = await fetch(req);
-      if(res.ok && !req.headers.has('range')){ const c = await caches.open(CACHE_NAME); c.put(req, res.clone()); }
+      if(res.ok && res.status===200 && !req.headers.has('range')){ const c = await caches.open(MEDIA_NAME); c.put(req, res.clone()); }
       return res;
     })());
     return;
   }
-  // App shell and the audio list: network first, cache when offline.
-  // 'no-cache' makes the browser ask the server every time (cheap if unchanged),
-  // so a new release shows the next time the app is opened while online.
+  // App page and the audio list: ask the server each time (cheap if unchanged) so a new release
+  // shows the next time the app is opened online; use the saved copy when offline.
   e.respondWith((async()=>{
     try{
       const res = await fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'}));
-      if(res.ok){ const c = await caches.open(CACHE_NAME); c.put(req, res.clone()); }
+      if(res.ok){ const c = await caches.open(SHELL_NAME); c.put(req, res.clone()); }
       return res;
     }catch(err){
       const hit = await caches.match(req, {ignoreSearch:true}) || (req.mode==='navigate' && await caches.match('index.html'));
