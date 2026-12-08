@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09a -->
+<!-- Build: 2026-12-09b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -235,6 +235,27 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 #paneLaya .tala-train .tp-st input{height:40px}
 #paneLaya .tala-train .tp-seg button,#paneLaya .tala-train .tp-tile{min-height:44px}
 #talaDock .btn.tiny{width:40px;height:40px;border-radius:10px;font-size:1.1rem}
+
+/* ---------- Tala: slim Tanpura row, click volume beside the tempo, Practice tools fold ---------- */
+#paneLaya .tala-tpstrip{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;margin:12px 14px 0;padding:5px 10px 5px 6px;border-radius:14px;width:auto;max-width:none;box-sizing:border-box}
+#paneLaya .tala-tpstrip button{width:38px;height:38px;border-radius:10px;padding:0}
+#paneLaya .tala-tpstrip button.tp-go{width:40px;height:40px;border-radius:50%;background:var(--on);color:var(--onTx);border-color:var(--on);display:flex;align-items:center;justify-content:center}
+#paneLaya .tala-tpstrip button.tp-go .tala-ic{width:18px;height:18px}
+#paneLaya .tala-tpstrip .lab{font-size:12px;margin:0 2px 0 4px}
+#paneLaya .tala-tpstrip .vol{flex:1 1 90px;min-width:70px;display:flex;align-items:center;gap:0;min-height:0}
+#paneLaya .tala-tpstrip .vol input[type=range]{flex:1;width:100%;min-width:0}
+#paneLaya .tala-tpstrip .vol b{display:none}
+#paneLaya .tala-tpstrip .k{display:none}
+#paneLaya .tala-vol-row{display:flex;align-items:center;gap:10px}
+#paneLaya .tala-vol-row input[type=range]{flex:1;min-width:0;width:auto}
+#paneLaya .tala-vol-row .tala-chip{flex:none;min-width:112px}
+#paneLaya .tala-practice .tala-fold{margin-top:12px}
+#paneLaya .tp-controls.cols-3{grid-template-columns:1fr 1fr;gap:12px 20px}
+@media (max-width:640px){#paneLaya .tp-controls.cols-3{grid-template-columns:1fr}#paneLaya .tp-controls.cols-3>.field{grid-column:1/-1}}
+.tala-fold-body{padding:0 12px 12px}
+#paneLaya #talaHandPhoto,#paneLaya #talaCircleWrap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tpv-stage .tala-circle-wrap{display:block;width:min(340px,88vw,max(200px,calc(100dvh - 500px)));max-width:none;margin:0 auto;cursor:default}
+.tpv-stage #talaHandPhoto{cursor:default}
 #paneLaya .tsc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #paneLaya .tsc-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--on);color:var(--onTx)}
 #paneLaya #talaLoadedLine{flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
@@ -432,8 +453,6 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .hand-canvas .ov{height:auto;opacity:0;transition:opacity 60ms linear}
   .hand-canvas .ov.on{opacity:1}
   .hand-canvas .ov.tint{mix-blend-mode:multiply}
-  .hand-canvas .badge{position:absolute;width:7.8cqw;height:7.8cqw;margin:-3.9cqw 0 0 -3.9cqw;border-radius:50%;background:#A0522D;color:#fff;border:.4cqw solid #fff;box-sizing:border-box;font-weight:800;font-size:4.9cqw;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 .4cqw 1cqw rgba(40,20,5,.35);opacity:0;transform:scale(.6);transition:opacity 60ms,transform 120ms cubic-bezier(.3,1.6,.6,1);pointer-events:none}
-  .hand-canvas .badge.on{opacity:1;transform:scale(1)}
   @keyframes pvStrike{0%{transform:translateY(-2.5%) scale(1.015)}60%{transform:translateY(.6%) scale(.995)}100%{transform:none}}
   @keyframes pvClap{0%{transform:translateY(-5%) scale(1.03)}55%{transform:translateY(1.2%) scale(.99)}100%{transform:none}}
   .hand-canvas.strike{animation:pvStrike 180ms ease-out}
@@ -722,22 +741,23 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
             <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on">Hand</button><button type="button" data-v="circle">Circle</button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
             <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
-            <div class="tala-circle-wrap" id="talaCircleWrap"><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
-            <div id="talaHandPhoto" class="tala-hand-photo"><div class="hand-med" aria-hidden="true"><div class="hand-canvas" id="talaHandCanvas"></div></div></div>
+            <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
+            <div id="talaHandPhoto" class="tala-hand-photo" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="hand-med" aria-hidden="true"><div class="hand-canvas" id="talaHandCanvas"></div></div></div>
             <div class="tala-quick" id="talaQuick" style="display:none" role="group" aria-label="Quick start">
               <button type="button" data-q="adi1">Adi</button><button type="button" data-q="rupakam">Rupakam</button><button type="button" data-q="khandaChapu">Khanda Chapu</button><button type="button" data-q="mishraChapu">Mishra Chapu</button>
             </div>
             <div class="tala-beat-label" id="talaBeatLabel">Tap Play to begin</div>
             <div class="tala-planlive" id="talaPlanLive" style="display:none"></div>
-            <div class="tala-tpstrip" id="talaTpStrip" style="display:none" role="group" aria-label="Tanpura scale">
-              <span class="lab">Tanpura scale</span>
-              <button type="button" id="talaTpDown" aria-label="Lower the Tanpura scale">&#9660;</button>
-              <b id="talaTpScale">C</b><span class="k" id="talaTpKattai"></span>
-              <button type="button" id="talaTpUp" aria-label="Raise the Tanpura scale">&#9650;</button>
-              <label class="vol"><span class="lab">Volume</span><input type="range" id="talaTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"><b id="talaTpVolVal">70%</b></label>
-            </div>
           </div>
 
+          <div class="tala-tpstrip" id="talaTpStrip" role="group" aria-label="Tanpura">
+            <button type="button" class="tp-go" id="talaTpPlay" aria-label="Play the Tanpura"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg></button>
+            <span class="lab">Tanpura</span>
+            <button type="button" id="talaTpDown" aria-label="Lower the Tanpura scale">&#9660;</button>
+            <b id="talaTpScale">C</b><span class="k" id="talaTpKattai"></span>
+            <button type="button" id="talaTpUp" aria-label="Raise the Tanpura scale">&#9650;</button>
+            <label class="vol"><input type="range" id="talaTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"><b id="talaTpVolVal">70%</b></label>
+          </div>
           <div class="tp-controls cols-3">
             <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="20" max="250" value="80" aria-label="Tempo in BPM"> BPM</b></div>
               <div class="tala-tempo-row">
@@ -747,39 +767,44 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
             </div>
+            <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
+              <div class="tala-vol-row"><input type="range" id="talaVol" min="0" max="100" value="60" step="1">
+                <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Tick sound" aria-pressed="false">
+                  <svg id="talaTickIconClassic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 21 L8.5 4.5 L15.5 4.5 L18 21 Z"/>
+                    <line x1="5" y1="21" x2="19" y2="21"/>
+                    <path d="M9.5 3.6 L12 1.6 L14.5 3.6 Z"/>
+                    <rect x="10.7" y="6" width="2.6" height="12.5" rx="0.3"/>
+                    <line x1="11.3" y1="7.5" x2="12.7" y2="7.5" stroke-width="0.6"/>
+                    <line x1="11.3" y1="10" x2="12.7" y2="10" stroke-width="0.6"/>
+                    <line x1="11.3" y1="12.5" x2="12.7" y2="12.5" stroke-width="0.6"/>
+                    <line x1="11.3" y1="15" x2="12.7" y2="15" stroke-width="0.6"/>
+                    <line x1="12" y1="6.3" x2="16.4" y2="18.3"/>
+                    <circle cx="14.3" cy="12.2" r="1.2" fill="currentColor" stroke="none"/>
+                    <circle cx="12" cy="5.4" r="0.8" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <svg id="talaTickIconManjira" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <g transform="rotate(-10 7 15.5)"><ellipse cx="7" cy="15.5" rx="5.3" ry="2.5"/><ellipse cx="7" cy="15.5" rx="1.6" ry="0.8" fill="currentColor" stroke="none" opacity="0.85"/><path d="M1.7 15.5 A5.3 2.5 0 0 0 7 17.7" stroke-width="0.5" opacity="0.5"/></g>
+                    <g transform="rotate(8 17 8.2)"><ellipse cx="17" cy="8.2" rx="4.9" ry="2.3"/><ellipse cx="17" cy="8.2" rx="1.5" ry="0.7" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12.1 8.2 A4.9 2.3 0 0 0 17 10.3" stroke-width="0.5" opacity="0.5"/></g>
+                    <path d="M9 16.5 C 5.5 13 9 10.5 12 11.5 C 15 12.5 13.5 9 15.8 9.4" fill="none"/>
+                  </svg>
+                  <span id="talaTickLabel">Classic</span>
+                </button>
+              </div>
+            </div>
             </div>
           </div>
           <div class="tala-actions">
             <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
           </div>
           <div class="tala-practice" id="talaPractice">
+            <details class="tala-fold" id="talaPracticeFold">
+              <summary><span>Practice tools</span><span class="tala-fold-hint" id="talaPracticeHint">Count-in off &middot; Tempo plan off</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+              <div class="tala-fold-body">
             <div class="tala-chips" role="group" aria-label="Practice helpers">
-              <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Tick sound" aria-pressed="false">
-                <svg id="talaTickIconClassic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M6 21 L8.5 4.5 L15.5 4.5 L18 21 Z"/>
-                  <line x1="5" y1="21" x2="19" y2="21"/>
-                  <path d="M9.5 3.6 L12 1.6 L14.5 3.6 Z"/>
-                  <rect x="10.7" y="6" width="2.6" height="12.5" rx="0.3"/>
-                  <line x1="11.3" y1="7.5" x2="12.7" y2="7.5" stroke-width="0.6"/>
-                  <line x1="11.3" y1="10" x2="12.7" y2="10" stroke-width="0.6"/>
-                  <line x1="11.3" y1="12.5" x2="12.7" y2="12.5" stroke-width="0.6"/>
-                  <line x1="11.3" y1="15" x2="12.7" y2="15" stroke-width="0.6"/>
-                  <line x1="12" y1="6.3" x2="16.4" y2="18.3"/>
-                  <circle cx="14.3" cy="12.2" r="1.2" fill="currentColor" stroke="none"/>
-                  <circle cx="12" cy="5.4" r="0.8" fill="currentColor" stroke="none"/>
-                </svg>
-                <svg id="talaTickIconManjira" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <g transform="rotate(-10 7 15.5)"><ellipse cx="7" cy="15.5" rx="5.3" ry="2.5"/><ellipse cx="7" cy="15.5" rx="1.6" ry="0.8" fill="currentColor" stroke="none" opacity="0.85"/><path d="M1.7 15.5 A5.3 2.5 0 0 0 7 17.7" stroke-width="0.5" opacity="0.5"/></g>
-                  <g transform="rotate(8 17 8.2)"><ellipse cx="17" cy="8.2" rx="4.9" ry="2.3"/><ellipse cx="17" cy="8.2" rx="1.5" ry="0.7" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12.1 8.2 A4.9 2.3 0 0 0 17 10.3" stroke-width="0.5" opacity="0.5"/></g>
-                  <path d="M9 16.5 C 5.5 13 9 10.5 12 11.5 C 15 12.5 13.5 9 15.8 9.4" fill="none"/>
-                </svg>
-                <span id="talaTickLabel">Classic</span>
-              </button>
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
               <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
-              <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
             </div>
-            <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Tempo plan</b><span class="lab" id="talaPlanTot"></span></div>
               <div class="lab">One round is one full cycle of the tala. Pick a plan type, then set it up.</div>
@@ -811,6 +836,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
               <button type="button" class="btn" id="talaTrainResume" style="display:none;margin-top:10px;width:100%">Resume plan</button>
             </div>
             <div class="tala-train-status" id="talaTrainStatus"></div>
+              </div>
+            </details>
           </div>
           <div class="tala-save-row">
               <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
@@ -895,7 +922,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09a';
+const BUILD = '2026-12-09b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2510,15 +2537,15 @@ const TALA_IMG = {
   tint_thumb:'img/hand-tint-thumb.webp',
   mark_thumb:'img/hand-mark-thumb.webp',
 };
-/* ---- Tala hand: one 1024x1536 canvas, three poses, a henna tint + marking per finger, a Sienna count badge ----
+/* ---- Tala hand: one 1024x1536 canvas, three poses, a henna tint + marking per finger ----
    Poses: clap (back of the hand, closed), wave (palm, closed), open (back, open: the finger-count beats).
    Positions are percentages of the canvas (left/top/width), the same table the video export uses. */
 const TALA_LAYER = {
-  little:{t:[72.852,21.810,12.109], m:[71.973,20.898,14.453], b:[87.988,22.721]},
-  ring:  {t:[61.719,10.221,11.719], m:[60.645, 9.440,14.160], b:[74.902,12.630]},
-  middle:{t:[50.586, 8.464,13.770], m:[49.609, 7.552,15.820], b:[65.137, 9.375]},
-  index: {t:[40.332,11.849,12.891], m:[38.965,10.938,15.332], b:[53.711,12.826]},
-  thumb: {t:[15.039,37.305,23.145], m:[13.672,36.393,25.488], b:[26.562,38.216]}
+  little:{t:[72.852,21.810,12.109], m:[71.973,20.898,14.453]},
+  ring:  {t:[61.719,10.221,11.719], m:[60.645, 9.440,14.160]},
+  middle:{t:[50.586, 8.464,13.770], m:[49.609, 7.552,15.820]},
+  index: {t:[40.332,11.849,12.891], m:[38.965,10.938,15.332]},
+  thumb: {t:[15.039,37.305,23.145], m:[13.672,36.393,25.488]}
 };
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
 function talaHandBuild(){
@@ -2530,21 +2557,14 @@ function talaHandBuild(){
     h += '<img class="ov tint" data-f="'+f+'" src="'+TALA_IMG['tint_'+f]+'" alt="" draggable="false" style="left:'+L.t[0]+'%;top:'+L.t[1]+'%;width:'+L.t[2]+'%">';
     h += '<img class="ov mark" data-f="'+f+'" src="'+TALA_IMG['mark_'+f]+'" alt="" draggable="false" style="left:'+L.m[0]+'%;top:'+L.m[1]+'%;width:'+L.m[2]+'%">';
   });
-  h += '<div class="badge" id="talaBadge"></div>';
   c.innerHTML = h;
 }
-// show one beat on the hand: the pose, the finger's tint + marking, the count badge, and the quick press
+// show one beat on the hand: the pose, the finger's tint + marking, and the quick press
 function talaHandShow(gesture, count, strike){
   const c = $('#talaHandCanvas'); if(!c) return;
   const pose = gesture==='clap' ? 'clap' : (gesture==='wave' ? 'wave' : 'open');
   c.querySelectorAll('.pose').forEach(p=>p.classList.toggle('on', p.dataset.pose===pose));
   c.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on', pose==='open' && o.dataset.f===gesture));
-  const b = $('#talaBadge');
-  if(b){
-    b.classList.remove('on');
-    const L = TALA_LAYER[gesture];
-    if(pose==='open' && L && count!=null){ b.style.left = L.b[0]+'%'; b.style.top = L.b[1]+'%'; b.textContent = count; void b.offsetWidth; b.classList.add('on'); }
-  }
   if(strike){ c.classList.remove('strike','clap'); void c.offsetWidth; c.classList.add(gesture==='clap' ? 'clap' : 'strike'); }
 }
 function talaHandReset(){ talaHandShow('clap', null, false); const c = $('#talaHandCanvas'); if(c) c.classList.remove('strike','clap'); }
@@ -2598,7 +2618,8 @@ function talaPvStripActive(idx){
 function talaPvSyncTp(){
   const b = $('#pvTp'); if(!b) return;
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
-  b.textContent = '♪ Tanpura '+pitch; b.classList.toggle('on', !!talaWithTp); b.setAttribute('aria-pressed', talaWithTp ? 'true' : 'false');
+  const on = typeof tpPlaying!=='undefined' && tpPlaying;
+  b.textContent = '♪ Tanpura '+pitch; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 function talaPvSyncSliders(){
   const a = $('#pvClickVol'), s = $('#talaVol'); if(a && s) a.value = s.value;
@@ -2609,8 +2630,8 @@ function talaPvOpenView(){
   const pv = $('#talaPv'); if(!pv) return;
   talaPvIsOpen = true;
   $('#pvName').textContent = talaPatternName(); $('#pvSub').textContent = talaPvSub();
-  talaPvBuildStrip(); talaPvSyncTp(); talaPvSyncSliders(); talaUpdateBpmLabel();
-  talaPvMoved = [['#talaStatus','#pvStatusSlot'], ['#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
+  talaPvBuildStrip(); talaPvSyncTp(); talaPvSyncSliders(); talaPvSyncPlay(); talaUpdateBpmLabel();
+  talaPvMoved = [['#talaStatus','#pvStatusSlot'], [talaView==='circle' ? '#talaCircleWrap' : '#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false'); document.body.classList.add('tpv-lock');
   try{ history.pushState({t:'tpv'}, ''); }catch(e){}
   if(talaPlaying && talaBeatIdx>0) talaPvStripActive(talaBeatIdx-1);
@@ -2626,10 +2647,14 @@ function talaPvClose(fromPop){
 }
 window.addEventListener('popstate', e=>{ if(talaPvIsOpen && !(e.state && e.state.t==='tpv')) talaPvClose(true); });
 $('#pvClose').addEventListener('click', ()=>talaPvClose(false));
-$('#pvStop').addEventListener('click', ()=>{ talaStop(); talaPvClose(false); });
+function talaPvSyncPlay(){ const b = $('#pvStop'); if(!b) return; b.innerHTML = talaPlaying ? '&#9632; Stop' : '&#9654; Play'; }
+$('#pvStop').addEventListener('click', ()=>{ if(talaPlaying){ talaStop(); talaPvClose(false); } else { talaStart(); talaPvSyncPlay(); } });
+// tap (or click) the hand or the circle to open the full-screen view; the ✕ or Back returns here
+function talaPvTap(e){ if(talaPvIsOpen) return; if(e.type==='keydown' && e.key!=='Enter') return; talaPvOpenView(); }
+['#talaHandPhoto','#talaCircleWrap'].forEach(id=>{ const el = $(id); el.addEventListener('click', talaPvTap); el.addEventListener('keydown', talaPvTap); });
 $('#pvMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
 $('#pvPlus').addEventListener('click', ()=>talaNudgeBpm(1));
-$('#pvTp').addEventListener('click', ()=>{ $('#talaWithTpBtn').click(); talaPvSyncTp(); });
+$('#pvTp').addEventListener('click', ()=>{ $('#talaTpPlay').click(); talaPvSyncTp(); });
 $('#pvClickVol').addEventListener('input', ()=>{ const s = $('#talaVol'); s.value = $('#pvClickVol').value; s.dispatchEvent(new Event('input',{bubbles:true})); });
 $('#talaVol').addEventListener('input', ()=>{ $('#pvClickVol').value = $('#talaVol').value; });
 $('#pvTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#pvTpVol').value; t.dispatchEvent(new Event('input',{bubbles:true})); });
@@ -2762,6 +2787,7 @@ function talaEdit(){
 // The preset box only shows a tala's name while the pattern still IS that tala.
 function talaSyncPresetSelect(){
   const ps = $('#talaPresetSel'); if(ps) ps.value = talaPresetKey();
+  const sr = $('.tala-save-row'); if(sr) sr.style.display = (ps && ps.value) ? 'none' : '';   // a ready-made tala needs no saving; your own pattern can be saved
   const sel = $('#talaSuladiPreset'); if(!sel || !sel.value) return;
   const pr = SULADI_TALA_PRESETS[sel.value];
   const same = pr && talaType==='suladi' && talaAngas.length===pr.angas.length && talaAngas.every((a,i)=>a.type===pr.angas[i]);
@@ -2804,10 +2830,10 @@ function talaStart(){
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
   talaPlaying = true;
+  try{ talaPvSyncPlay(); }catch(e){}
   talaBeatIdx = 0;
   talaSchedCycle = 0; talaSchedCycleSeen = -1; talaTrainEnding = false; talaCountingNow = false;
   talaTrainBegin();
-  if(talaWithTp && typeof tpPlaying!=='undefined' && !tpPlaying){ try{ tpStart(); talaTpStarted = true; }catch(e){} }
   talaUpdateBeatAnimDuration();
   $('#talaPlay').innerHTML = talaPlayHTML(true);
   talaNextBeatTime = talaCtx.currentTime + 0.05;
@@ -2822,7 +2848,7 @@ function talaStop(){
   talaPlaying = false;
   if(wasPlaying) releaseWakeLock();
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
-  if(talaTpStarted){ talaTpStarted = false; try{ tpStop(); }catch(e){} }
+  if(wasPlaying && talaTpFromHere && typeof tpPlaying!=='undefined' && tpPlaying){ try{ tpStop(); }catch(e){} }
   talaCountingNow = false; talaTrainEnd();
   talaStopKeepalive();
   if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
@@ -2926,7 +2952,7 @@ function renderTalaSavedRow(){
   wrap.innerHTML = '';
   const all = (S.talaPatterns||[]).filter(p=>!p.deletedAt).slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   wrap.style.display = '';
-  if(!all.length){ wrap.innerHTML = '<div class="tala-saved-tip">Tip: use \u201cSave this pattern\u201d to keep a tala here for next time \u2014 its tempo and tick sound are saved with it.</div>'; talaRenderLoadedLine(); return; }
+  if(!all.length){ wrap.innerHTML = '<div class="tala-saved-tip">Tip: build your own tala, then use \u201cSave this pattern\u201d to keep it here for next time \u2014 its tempo and tick sound are saved with it.</div>'; talaRenderLoadedLine(); return; }
   const q = talaSavedFilter.trim().toLowerCase();
   const patterns = q ? all.filter(p=>(p.name||'').toLowerCase().includes(q)) : all;
   const head = document.createElement('div');
@@ -3115,15 +3141,20 @@ function talaCircleActive(idx){
 $('#talaTempo').addEventListener('input', ()=>{ if(!talaPlaying) talaCircleIdleText(); });
 
 /* ---------- Count-in, tempo trainer, Tanpura together ---------- */
-let talaCountIn = false, talaWithTp = false, talaTpStarted = false, talaSchedCycle = 0, talaSchedCycleSeen = -1, talaTrainEnding = false;
-try{ talaCountIn = localStorage.getItem('srl_tala_countin')==='1'; talaWithTp = localStorage.getItem('srl_tala_withtp')==='1'; }catch(e){}
+let talaCountIn = false, talaTpFromHere = false, talaSchedCycle = 0, talaSchedCycleSeen = -1, talaTrainEnding = false;
+try{ talaCountIn = localStorage.getItem('srl_tala_countin')==='1'; }catch(e){}
 const talaTrain = {on:false, running:false, paused:false, orig:0, idx:0, done:0, holding:false, setting:false, cue:0};
+const TALA_TP_PLAY_SVG = '<svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg>';
+const TALA_TP_STOP_SVG = '<svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+// a Tanpura started from this tab stops when the tala stops; one started from the Tanpura tab keeps playing
+{ const _tpStop = tpStop; tpStop = function(){ talaTpFromHere = false; return _tpStop.apply(this, arguments); }; }
 function talaTpStripSync(){
   const el = $('#talaTpStrip'); if(!el) return;
-  el.style.display = talaWithTp ? 'flex' : 'none';
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C', i = TP_SCALE_ORDER.indexOf(pitch);
   $('#talaTpScale').textContent = pitch; $('#talaTpKattai').textContent = TP_KATTAI[pitch] ? TP_KATTAI[pitch]+' kattai' : '';
   $('#talaTpDown').disabled = i<=0; $('#talaTpUp').disabled = i<0 || i>=TP_SCALE_ORDER.length-1;
+  const on = typeof tpPlaying!=='undefined' && tpPlaying, b = $('#talaTpPlay');
+  if(b){ b.innerHTML = on ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG; b.setAttribute('aria-label', on ? 'Stop the Tanpura' : 'Play the Tanpura'); b.classList.toggle('on', on); }
 }
 function talaTpStep(dir){
   const sel = $('#tpPitch'); if(!sel) return;
@@ -3133,23 +3164,20 @@ function talaTpStep(dir){
 }
 $('#talaTpDown').addEventListener('click', ()=>talaTpStep(-1));
 $('#talaTpUp').addEventListener('click', ()=>talaTpStep(1));
-{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ talaTpStripSync(); }catch(e){} return r; }; }   // stays in step when the scale is changed in the Tanpura tab
+$('#talaTpPlay').addEventListener('click', ()=>{
+  if(tpPlaying && tpHeld){ tpResumeNow(); return; }
+  if(tpPlaying){ tpStop(); return; }
+  tpStart(); talaTpFromHere = true; talaTpStripSync();
+});
+{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ talaTpStripSync(); }catch(e){} return r; }; }   // stays in step when the Tanpura starts, stops or changes scale anywhere
 function talaChipSync(){
   try{ talaTpStripSync(); }catch(e){}
   $('#talaCountInBtn').setAttribute('aria-pressed', talaCountIn?'true':'false');
-  $('#talaWithTpBtn').setAttribute('aria-pressed', talaWithTp?'true':'false');
   $('#talaTrainBtn').setAttribute('aria-pressed', talaTrain.on?'true':'false');
   $('#talaTrainBox').style.display = talaTrain.on ? '' : 'none';
+  const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Tempo plan '+(talaTrain.on?'on':'off');
 }
 $('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('srl_tala_countin', talaCountIn?'1':'0'); }catch(e){} talaChipSync(); });
-$('#talaWithTpBtn').addEventListener('click', ()=>{
-  talaWithTp = !talaWithTp; try{ localStorage.setItem('srl_tala_withtp', talaWithTp?'1':'0'); }catch(e){}
-  if(talaPlaying){   // switching it while the tala plays starts or stops the Tanpura at once
-    if(talaWithTp && typeof tpPlaying!=='undefined' && !tpPlaying){ try{ tpStart(); talaTpStarted = true; }catch(e){} }
-    else if(!talaWithTp && talaTpStarted){ talaTpStarted = false; try{ tpStop(); }catch(e){} }
-  }
-  talaChipSync();
-});
 /* ---------- Tempo plan: steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
 let talaPlan = {kind:'ramp', steps:[], custom:null, ramp:{from:60,to:100,rounds:2,by:10,start:'low'}, finish:'stop', saved:false};
 try{ const j = JSON.parse(localStorage.getItem('srl_tala_plan')||'null');

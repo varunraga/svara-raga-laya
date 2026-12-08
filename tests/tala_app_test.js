@@ -21,6 +21,9 @@ async function run(name, ctxOpts, full) {
   await page.screenshot({ path: `${out}/${name}_top.png` });
 
   // Save, then it survives reopening
+  ok(!(await page.isVisible('#talaSaveBtn')), name + ': Save this pattern is hidden for a ready-made tala');
+  await page.click('#talaBuildFold summary'); await page.click('#talaAddLaghu');
+  ok(await page.isVisible('#talaSaveBtn'), name + ': Save this pattern shows once the pattern is your own');
   await page.click('#talaSaveBtn');
   ok(await page.isVisible('#mdTalaSave .modal'), name + ': Save opens the name box');
   await page.click('#talaSaveConfirm');
@@ -37,7 +40,7 @@ async function run(name, ctxOpts, full) {
   await page.click('.tab[data-tab="laya"]');
   await page.evaluate(() => { const s = $('#talaPresetSel'); s.value = 'khandaChapu'; s.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.click('.tala-saved-chip [data-tsc="load"]');
-  ok(await page.evaluate(() => talaType === 'suladi' && talaAngas.length === 3 && $('#talaPresetSel').value === 'adi1'), name + ': Load brings the pattern back');
+  ok(await page.evaluate(() => talaType === 'suladi' && talaAngas.length === 4 && $('#talaPresetSel').value === ''), name + ': Load brings the pattern back');
   await page.click('.tala-saved-chip [data-tsc="ren"]');
   await page.fill('#talaSaveName', 'Adi slow');
   await page.click('#talaSaveConfirm');
@@ -53,8 +56,10 @@ async function run(name, ctxOpts, full) {
   ok(await page.evaluate(() => /Adi slow/.test($('#talaSavedRow').textContent)), name + ': Undo brings it back');
 
   // Play: real Tanpura together, on the one shared audio clock
-  await page.evaluate(() => { talaSetBpm(120); if (!talaWithTp) $('#talaWithTpBtn').click(); });
-  ok(await page.isVisible('#talaTpStrip'), name + ': Tanpura scale strip shows');
+  await page.evaluate(() => { talaSetBpm(120); });
+  ok(await page.isVisible('#talaTpStrip') && await page.isVisible('#talaTpPlay'), name + ': Tanpura row is always there with its own Play');
+  await page.click('#talaTpPlay');
+  ok(await page.evaluate(() => tpPlaying && talaTpFromHere && $('#talaTpPlay').classList.contains('on')), name + ': its Play button starts the Tanpura');
   await page.click('#talaPlay'); if (await page.isVisible('#pvClose')) await page.click('#pvClose');
   await page.waitForFunction(() => talaPlaying && tpPlaying && tpVoice, null, { timeout: 15000 });
   ok(await page.evaluate(() => talaCtx === tpCtx && talaCtx === sharedAudioCtx), name + ': tala and tanpura share one audio clock');
@@ -82,7 +87,6 @@ async function run(name, ctxOpts, full) {
   await page.click('#talaFloatStop');
   ok(await page.evaluate(() => !talaPlaying && !tpPlaying), name + ': Stop on the Tala bar stops the tala and the Tanpura it started');
   await page.click('.tab[data-tab="laya"]');
-  await page.evaluate(() => { if (talaWithTp) $('#talaWithTpBtn').click(); });
 
   // Manjira sounds load from files
   await page.click('#talaTickToggleBtn');

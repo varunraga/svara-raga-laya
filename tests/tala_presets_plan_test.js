@@ -122,17 +122,28 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  await p.evaluate(()=>document.querySelector('#talaViewSw [data-v="hand"]').click()); const emh=await p.evaluate(()=>({q:getComputedStyle($('#talaQuick')).display,hand:getComputedStyle($('#talaHandPhoto')).display})); ok(emh.q!=='none' && emh.hand!=='none','Hand view shows the same quick-start row under the hand',emh);
  await p.evaluate(()=>document.querySelector('#talaQuick [data-q="khandaChapu"]').click()); const qk=await p.evaluate(()=>({sel:$('#talaPresetSel').value,q:getComputedStyle($('#talaQuick')).display,beats:talaCurrentBeats().length})); ok(qk.sel==='khandaChapu' && qk.q==='none' && qk.beats>0,'tapping Khanda Chapu loads it and the row disappears',qk);
  await p.evaluate(()=>document.querySelector('#talaViewSw [data-v="hand"]').click());
- // ---- Tanpura together ----
- await p.evaluate(()=>{ window.__tp=[]; window.__s=tpStart; window.__e=tpStop; window.tpStart=function(){ window.__tp.push('start'); }; window.tpStop=function(){ window.__tp.push('stop'); }; $('#talaWithTpBtn').click(); $('#talaPlay').click(); });
- await p.waitForTimeout(400); await p.evaluate(()=>$('#talaPlay').click()); await p.waitForTimeout(200);
- const tp=await p.evaluate(()=>window.__tp.slice()); ok(tp.join()==='start,stop','With Tanpura: Play starts it, Stop stops it',tp);
- await p.evaluate(()=>{ window.__tp=[]; $('#talaWithTpBtn').click(); $('#talaPlay').click(); }); await p.waitForTimeout(300); await p.evaluate(()=>$('#talaPlay').click());
- const tp2=await p.evaluate(()=>window.__tp.slice()); ok(tp2.length===0,'switch off: Tanpura untouched',tp2);
- await p.evaluate(()=>{ window.tpStart=window.__s; window.tpStop=window.__e; });
+ // ---- Tanpura row: its own Play; a Tanpura started here stops with the tala ----
+ await p.evaluate(()=>{ if(tpPlaying) tpStop(true); if(talaPlaying) $('#talaPlay').click(); });
+ await p.evaluate(()=>{ $('#talaPlay').click(); }); await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>talaPlaying && !tpPlaying),'Tala Play alone does not start the Tanpura');
+ await p.evaluate(()=>$('#talaPlay').click()); await p.waitForTimeout(200);
+ await p.evaluate(()=>$('#talaTpPlay').click()); await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>tpPlaying && $('#talaTpPlay').classList.contains('on') && talaTpFromHere && !talaPlaying),'Tanpura row: its Play starts the Tanpura alone');
+ await p.evaluate(()=>$('#talaPlay').click()); await p.waitForTimeout(500);
+ ok(await p.evaluate(()=>tpPlaying && talaPlaying),'Tala joins the running Tanpura');
+ await p.evaluate(()=>{ if(talaPvIsOpen) $('#pvClose').click(); $('#talaPlay').click(); }); await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>!talaPlaying && !tpPlaying),'Tanpura started on the Tala tab stops when the Tala stops');
+ await p.evaluate(()=>$('#talaTpPlay').click()); await p.waitForTimeout(300); await p.evaluate(()=>$('#talaTpPlay').click()); await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>!tpPlaying && !talaTpFromHere),'Tanpura row: Play again stops it');
+ await p.evaluate(()=>{ tpStart(); }); await p.waitForTimeout(300);
+ await p.evaluate(()=>$('#talaPlay').click()); await p.waitForTimeout(400); await p.evaluate(()=>{ if(talaPvIsOpen) $('#pvClose').click(); $('#talaPlay').click(); }); await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>!talaPlaying && tpPlaying),'Tanpura started from the Tanpura tab keeps playing after the Tala stops');
+ await p.evaluate(()=>tpStop(true));
+ ok(await p.evaluate(()=>!document.querySelector('#talaWithTpBtn')),'the old With Tanpura chip is gone');
 
  ok(errs.length===0,'no page errors at the end',errs);
  await p.evaluate(()=>{ talaSetBpm(80); $('#talaTrainBtn').click(); $('#talaCountInBtn').click(); }); await pick('adi1');
- await p.evaluate(()=>{ $('#talaWithTpBtn').click(); $('#talaTrainBtn').click(); });
+ await p.evaluate(()=>{ $('#talaTrainBtn').click(); });
  await p.evaluate(()=>{ document.querySelector('#talaViewSw [data-v="circle"]').click(); document.querySelector('#talaPresetSel').scrollIntoView({block:'start'}); }); await p.waitForTimeout(300);
  await p.screenshot({path:'/tmp/s31_'+name+'.png'});
  await p.evaluate(()=>{ talaSetBpm(120); $('#talaPlay').click(); }); await p.waitForTimeout(1400); await p.screenshot({path:'/tmp/s31p_'+name+'.png'}); await p.evaluate(()=>$('#talaPlay').click());

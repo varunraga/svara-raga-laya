@@ -81,9 +81,7 @@ async function run(name, ctxOpts) {
   ok(await page.evaluate(() => !mtPlaying && mtVoices.length === 0 && getComputedStyle($('#mtFloatBar')).display === 'none'), name + ': Stop on the bar stops it and nothing stays queued');
 
   // Tanpura volume in the Tala tab's Tanpura strip
-  await page.evaluate(() => { if (!talaWithTp) $('#talaWithTp') ? $('#talaWithTp').click() : null; talaTpStripSync(); });
-  const stripShown = await page.evaluate(() => getComputedStyle($('#talaTpStrip')).display !== 'none');
-  if (!stripShown) await page.evaluate(() => { $('#talaTpStrip').style.display = 'flex'; });
+  await page.evaluate(() => { talaTpStripSync(); });
   await page.evaluate(() => { const v = $('#talaTpVol'); v.value = 35; v.dispatchEvent(new Event('input', { bubbles: true })); });
   ok(await page.evaluate(() => $('#tpVol').value === '35' && $('#tpVolVal').textContent === '35%' && $('#talaTpVolVal').textContent === '35%'), name + ': Tala tab volume moves the Tanpura volume');
   await page.evaluate(() => { const v = $('#tpVol'); v.value = 82; v.dispatchEvent(new Event('input', { bubbles: true })); });

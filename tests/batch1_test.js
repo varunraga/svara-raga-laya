@@ -66,7 +66,7 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
   // 5, 10, 14: Tala remembers, Enter saves, purge
   await page.evaluate(() => go('laya'));
   await page.evaluate(() => { const s = $('#talaPresetSel'); s.value = 'rupakam'; s.dispatchEvent(new Event('change', { bubbles: true })); talaSetBpm(95); $('#talaVol').value = 30; $('#talaVol').dispatchEvent(new Event('input')); talaSetTickSound('manjira'); });
-  await page.click('#talaSaveBtn'); await page.fill('#talaSaveName', 'Rupakam slow'); await page.press('#talaSaveName', 'Enter');
+  await page.evaluate(() => $('#talaSaveBtn').click()); await page.fill('#talaSaveName', 'Rupakam slow'); await page.press('#talaSaveName', 'Enter');
   ok(await page.evaluate(() => S.talaPatterns.length === 1 && S.talaPatterns[0].name === 'Rupakam slow' && !$('#mdTalaSave').classList.contains('show')), 'Enter in the name box saves');
   await page.evaluate(() => talaSetBpm(102));
   await page.waitForTimeout(900);
@@ -90,7 +90,7 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
 
   // Share link: make one, open it in a fresh browser (a student's phone)
   await page.evaluate(() => { const s = $('#talaPresetSel'); s.value = 'khandaChapu'; s.dispatchEvent(new Event('change', { bubbles: true })); talaSetBpm(70); });
-  await page.click('#talaSaveBtn'); await page.fill('#talaSaveName', 'Chapu <b>for</b> Ravi'); await page.press('#talaSaveName', 'Enter');
+  await page.evaluate(() => $('#talaSaveBtn').click()); await page.fill('#talaSaveName', 'Chapu <b>for</b> Ravi'); await page.press('#talaSaveName', 'Enter');
   await page.evaluate(() => go('laya'));
   ok(await page.isVisible('.tala-saved-chip [data-tsc="share"]'), 'each saved pattern has a Share button');
   const link = await page.evaluate(() => talaShareLink(S.talaPatterns.find(p => !p.deletedAt)));
