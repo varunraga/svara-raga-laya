@@ -39,10 +39,10 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   // 1+2: update to this build
   place(root + '/svara-raga-laya', null, repo);
   await page.goto('about:blank'); await page.goto(SRL);
-  await until(page, async () => { const k = await caches.keys(); return k.includes('srl-media-v4') && !k.includes('srl-2026-12-08g') && (await (await caches.open('srl-media-v4')).keys()).length >= 41; }, 60000);
+  await until(page, async () => { const k = await caches.keys(); return k.includes('srl-media-v5') && !k.includes('srl-2026-12-08g') && (await (await caches.open('srl-media-v5')).keys()).length >= 52; }, 60000);
   let m = await media();
   ok(audioHits() === before, 'update downloads no recordings again (' + (audioHits() - before) + ' new downloads)', m);
-  ok(m['srl-media-v4'] === 41 && Object.keys(m).some(k => k.startsWith('srl-shell-')) && !m['srl-2026-12-08g'], 'files moved to the long-lived media store; old single store removed', m);
+  ok(m['srl-media-v5'] === 52 && Object.keys(m).some(k => k.startsWith('srl-shell-')) && !m['srl-2026-12-08g'], 'files moved to the long-lived media store; old single store removed', m);
   ok(m['srl-tanpura-loops-v1'] === 1, 'prepared synth loops survive the update', m);
   // a second release later: shell renewed, media untouched, still no downloads
   const shellNow = Object.keys(m).find(k => k.startsWith('srl-shell-'));
@@ -50,7 +50,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await page.goto('about:blank'); await page.goto(SRL);
   await until(page, async (old) => { const k = await caches.keys(); return k.includes('srl-shell-test-next') && !k.includes(old); }, 30000, shellNow);  // old copy cleared on activate or by the repair a few seconds later
   await page.waitForTimeout(500); m = await media();
-  ok(!m[shellNow] && m['srl-shell-test-next'] >= 4 && m['srl-media-v4'] === 41 && audioHits() === before, 'next release: new app copy, recordings kept, nothing re-downloaded', m);
+  ok(!m[shellNow] && m['srl-shell-test-next'] >= 4 && m['srl-media-v5'] === 52 && audioHits() === before, 'next release: new app copy, recordings kept, nothing re-downloaded', m);
 
   // 3: RAGA's old clean-up (before its fix) wipes this app's files.
   //    First close this app and let its own self-repair (4 s after opening) finish, so it doesn't race the wipe.
@@ -59,13 +59,13 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   fs.writeFileSync(root + '/RAGA_Music_Classes/t.html', '<!DOCTYPE html><script>navigator.serviceWorker.register("sw.js")</script>');
   const raga = await ctx.newPage();
   await raga.goto('http://localhost:8790/RAGA_Music_Classes/t.html');
-  await until(raga, async () => (await caches.keys()).includes('raga-v20260730') && !(await caches.keys()).includes('srl-media-v4'), 30000);
+  await until(raga, async () => (await caches.keys()).includes('raga-v20260730') && !(await caches.keys()).includes('srl-media-v5'), 30000);
   m = await media();
-  ok(!m['srl-media-v4'] && !m['srl-tanpura-loops-v1'], "RAGA's current clean-up deletes this app's stores (the problem)", m);
+  ok(!m['srl-media-v5'] && !m['srl-tanpura-loops-v1'], "RAGA's current clean-up deletes this app's stores (the problem)", m);
   // self-repair on the next online open
   const b2 = audioHits();
   await page.goto('about:blank'); await page.goto(SRL);
-  await until(page, async () => { const c = await caches.open('srl-media-v4'); return (await c.keys()).length >= 41; }, 60000);
+  await until(page, async () => { const c = await caches.open('srl-media-v5'); return (await c.keys()).length >= 52; }, 60000);
   ok(true, 'self-repair saves all 41 media files again on the next online open (' + (audioHits() - b2) + ' recordings downloaded)');
   await ctx.setOffline(true); await page.goto('about:blank'); await page.goto(SRL).catch(() => {});
   ok(await page.evaluate(async () => { const r = await fetch('audio/E_ma.m4a'); return (await r.arrayBuffer()).byteLength > 100000; }), 'after repair the app and recordings work offline again');
@@ -79,7 +79,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await raga.waitForTimeout(1500);
   const swText = await raga.evaluate(async () => (await (await fetch('sw.js', { cache: 'no-store' })).text()).includes("k.startsWith('raga-')"));
   m = await media();
-  ok(swText && m['srl-media-v4'] === 41 && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v1'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
+  ok(swText && m['srl-media-v5'] === 52 && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v1'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
 
   await browser.close(); srv.kill();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

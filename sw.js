@@ -5,8 +5,8 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-08o';
-const MEDIA_NAME = 'srl-media-v4';   // v4: new medallion icon and logo
+const SHELL_NAME = 'srl-shell-2026-12-09a';
+const MEDIA_NAME = 'srl-media-v5';   // v5: new hand pictures (13 files) replace hand-back / hand-palm
 const SHELL = [
  "./",
  "index.html",
@@ -15,8 +15,19 @@ const SHELL = [
 ];
 const MEDIA = [
  "img/medal-logo-128.png",
- "img/hand-back.webp",
- "img/hand-palm.webp",
+ "img/hand-open.webp",
+ "img/hand-clap.webp",
+ "img/hand-wave.webp",
+ "img/hand-tint-little.webp",
+ "img/hand-mark-little.webp",
+ "img/hand-tint-ring.webp",
+ "img/hand-mark-ring.webp",
+ "img/hand-tint-middle.webp",
+ "img/hand-mark-middle.webp",
+ "img/hand-tint-index.webp",
+ "img/hand-mark-index.webp",
+ "img/hand-tint-thumb.webp",
+ "img/hand-mark-thumb.webp",
  "audio/manjira-backhand.mp3",
  "audio/manjira-other.mp3",
  "img/banner-svara2-720.webp",

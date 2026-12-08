@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08o -->
+<!-- Build: 2026-12-09a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -169,13 +169,13 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .float-bar button{border:0;border-radius:999px;background:var(--on);color:var(--onTx);padding:6px 14px;font-size:13px;font-weight:600}
 
 /* ---------- Tala (Laya tab): RAGA's styles, mapped to this app's colours ---------- */
-#paneLaya,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport{
+#paneLaya,#talaPv,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport{
   --paper:var(--bg); --ink:var(--tx); --muted:var(--mut); --line:var(--bd); --line-soft:var(--trk);
-  --gold:#F0A010; --gold-ink:#5A3A00; --gold-bg:#FBE3A8; --gold-bg-subtle:#FDF2D6;
+  --on-gold:#1F1300; --gold:#F0A010; --gold-ink:#5A3A00; --gold-bg:#FBE3A8; --gold-bg-subtle:#FDF2D6;
   --teal:#2F8A7E; --teal-bg:#CFE7E2; --teal-ink:#1C5A52;
   --purple:#7A5AA8; --purple-bg:#E3D9F0; --purple-ink:#4A3270; --red:#B3412F;
 }
-:root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave,:root[data-theme="dark"] #mdTalaImport{
+:root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaPv,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave,:root[data-theme="dark"] #mdTalaImport{
   --gold:#FFB020; --gold-ink:#FFD08A; --gold-bg:#4A3415; --gold-bg-subtle:#33291A;
   --teal:#5CC2B3; --teal-bg:#1F3B37; --teal-ink:#A8E4DA;
   --purple:#B39BDB; --purple-bg:#362B4A; --purple-ink:#DCCEF2; --red:#FF8A7A;
@@ -421,27 +421,33 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tsc-btns .tala-ic{width:.95em;height:.95em;margin-right:4px;vertical-align:-1px}
   .tala-timeline-empty{font-size:.78rem;color:var(--muted);text-align:center}
   .tala-stage{display:flex;flex-direction:column;align-items:center;padding:20px 10px 10px;gap:12px}
-  .tala-hand-photo{position:relative;width:210px;aspect-ratio:2/3;perspective:1200px;filter:drop-shadow(0 8px 14px rgba(40,20,5,.22));--tala-beat-dur:.3s}
-  .tala-hand-photo.clap{animation:talaClap var(--tala-beat-dur,.3s) ease-out}
-  @keyframes talaClap{0%{transform:translateY(0) scale(1)}35%{transform:translateY(9px) scale(1.03,.96)}100%{transform:translateY(0) scale(1)}}
-  .tala-flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform var(--tala-beat-dur,.3s) cubic-bezier(.4,0,.2,1)}
-  .tala-flip-inner.flipped{transform:rotateY(180deg)}
-  .tala-flip-face{position:absolute;inset:0;backface-visibility:hidden}
-  .tala-flip-face img{width:100%;height:100%;object-fit:contain}
-  .tala-flip-face.tala-back{transform:rotateY(180deg)}
-  .tala-highlight{position:absolute;width:16%;aspect-ratio:1/1;border-radius:50%;transform:translate(-50%,-50%) scale(1);background:radial-gradient(circle,#F5FF3D 0%,#E8FF3D 52%,rgba(232,255,61,.25) 72%,rgba(232,255,61,0) 88%);opacity:0;display:flex;align-items:center;justify-content:center;color:#26240a;font-weight:800;font-family:'Roboto Mono',monospace;font-size:.78rem;filter:drop-shadow(0 0 6px rgba(232,255,61,.95)) drop-shadow(0 0 14px rgba(232,255,61,.65));transition:opacity .08s;pointer-events:none;z-index:4}
-  .tala-highlight.active{opacity:.78;animation:talaHighlightPulse var(--tala-beat-dur,.3s) cubic-bezier(.25,.8,.4,1)}
-  @keyframes talaHighlightPulse{0%{transform:translate(-50%,-50%) scale(.5)}65%{transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-50%) scale(1)}}
-  .tala-particle{position:absolute;width:5px;height:5px;border-radius:50%;background:#F5FF3D;box-shadow:0 0 6px 2px rgba(245,255,61,.9);transform:translate(-50%,-50%);pointer-events:none;animation-name:talaParticleBurst;animation-timing-function:ease-out;animation-fill-mode:forwards;z-index:5}
-  @keyframes talaParticleBurst{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--pdx)), calc(-50% + var(--pdy))) scale(.2);opacity:0}}
-  .tala-highlight[data-finger="thumb"]{left:15.2%;top:37.4%}
-  .tala-highlight[data-finger="index"]{left:39.6%;top:12.0%}
-  .tala-highlight[data-finger="middle"]{left:51.1%;top:8.6%}
-  .tala-highlight[data-finger="ring"]{left:60.6%;top:11.8%}
-  .tala-highlight[data-finger="little"]{left:73.6%;top:21.9%}
-  .tala-highlight-center{width:24%;font-size:1rem}
-  .tala-highlight[data-finger="center-back"]{left:47.3%;top:55.2%}
-  .tala-highlight[data-finger="center-palm"]{left:50.7%;top:54.8%}
+  /* ===== Tala hand: the medallion (same picture stack in both apps) ===== */
+  .tala-hand-photo{width:100%;display:flex;flex-direction:column;align-items:center}
+  .hand-med{width:min(330px,88%);aspect-ratio:1;border-radius:50%;background:#fff;border:9px solid #3A2A1A;overflow:hidden;position:relative;box-shadow:0 10px 26px rgba(40,20,5,.18)}
+  :root[data-theme="dark"] .hand-med{border-color:#3A3026;box-shadow:0 0 0 6px rgba(255,177,0,.08),0 12px 30px rgba(0,0,0,.6)}
+  .hand-canvas{position:absolute;width:94.815%;left:2.593%;top:-5.556%;aspect-ratio:2/3;container-type:inline-size}
+  .hand-canvas img{position:absolute;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
+  .hand-canvas .pose{inset:0;width:100%;height:100%;opacity:0;transition:opacity 80ms linear}
+  .hand-canvas .pose.on{opacity:1}
+  .hand-canvas .ov{height:auto;opacity:0;transition:opacity 60ms linear}
+  .hand-canvas .ov.on{opacity:1}
+  .hand-canvas .ov.tint{mix-blend-mode:multiply}
+  .hand-canvas .badge{position:absolute;width:7.8cqw;height:7.8cqw;margin:-3.9cqw 0 0 -3.9cqw;border-radius:50%;background:#A0522D;color:#fff;border:.4cqw solid #fff;box-sizing:border-box;font-weight:800;font-size:4.9cqw;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 .4cqw 1cqw rgba(40,20,5,.35);opacity:0;transform:scale(.6);transition:opacity 60ms,transform 120ms cubic-bezier(.3,1.6,.6,1);pointer-events:none}
+  .hand-canvas .badge.on{opacity:1;transform:scale(1)}
+  @keyframes pvStrike{0%{transform:translateY(-2.5%) scale(1.015)}60%{transform:translateY(.6%) scale(.995)}100%{transform:none}}
+  @keyframes pvClap{0%{transform:translateY(-5%) scale(1.03)}55%{transform:translateY(1.2%) scale(.99)}100%{transform:none}}
+  .hand-canvas.strike{animation:pvStrike 180ms ease-out}
+  .hand-canvas.clap{animation:pvClap 220ms ease-out}
+  /* status card: beat number, anga, cycle, tempo */
+  .tala-status{width:min(100%,400px);box-sizing:border-box;background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:center;padding:10px 16px;gap:14px}
+  .tala-status .st-num{font-family:'Roboto Mono',ui-monospace,monospace;font-size:44px;font-weight:700;color:var(--gold-ink);line-height:1;white-space:nowrap}
+  .tala-status .st-num small{font-size:19px;color:var(--muted);font-weight:600}
+  .tala-status .st-mid{flex:1;min-width:0}
+  .tala-status .st-anga{display:inline-block;font-weight:800;font-size:17px;padding:3px 10px;border-radius:8px;transition:background .15s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tala-status .st-anga.hot{background:var(--gold);color:var(--on-gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 30%,transparent)}
+  .tala-status .st-cyc{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-top:5px;padding-left:10px}
+  .tala-status .st-bpm{text-align:right;font-size:12px;color:var(--muted);font-weight:700}
+  .tala-status .st-bpm b{display:block;font-size:20px;color:var(--ink)}
   .tala-beat-label{font-size:.88rem;font-weight:700;color:var(--gold-ink);min-height:1.3em}
   .tala-tempo-row{display:flex;align-items:center;gap:8px}
   .tala-tempo-row input[type=range]{flex:1}
@@ -454,6 +460,43 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tala-saved-chip:hover{border-color:var(--gold)}
   .tala-saved-chip.loaded{border-color:var(--gold);background:var(--gold-bg-subtle)}
 
+  /* ===== Tala full-screen Play view (phones) ===== */
+  body.tpv-lock{overflow:hidden}
+  body.tpv-lock .nav{display:none}
+  .tpv{position:fixed;inset:0;z-index:72;background:var(--bg);color:var(--ink);display:none;flex-direction:column;height:100dvh;overflow:hidden}
+  .tpv.open{display:flex}
+  .tpv-top{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;background:var(--bar);color:var(--barTx)}
+  .tpv-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--barTx) 40%,transparent);background:transparent;color:var(--barTx);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .tpv-ttl{flex:1;min-width:0}
+  .tpv-ttl h2{font-family:var(--serif);font-weight:400;font-size:22px;margin:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tpv-ttl div{font-size:12px;color:var(--barTx);opacity:.78;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tpv-tp{flex:none;height:36px;padding:0 12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--barTx) 40%,transparent);background:transparent;color:var(--barTx);font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;cursor:pointer}
+  .tpv-tp.on{border-color:var(--acc);background:var(--acc);color:#1A1B1D}
+  .tpv-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding-bottom:6px;overflow-y:auto}
+  .tpv-main>.tala-status{margin:0 14px;width:calc(100% - 28px);max-width:480px}
+  .tpv-stage{width:100%;display:flex;flex-direction:column;align-items:center}
+  .tpv-stage .tala-hand-photo{width:100%}
+  .tpv-stage .hand-med{width:min(368px,88vw,max(190px,calc(100dvh - 560px)))}
+  .tpv-stage .tala-beat-label{margin-top:10px;font-size:16px;text-align:center}
+  .tpv-strip{display:flex;gap:10px;margin:0 14px;justify-content:center;flex-wrap:wrap}
+  .tpv-grp{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tpv-tiles{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .tpv-t{width:36px;height:38px;border-radius:9px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;transition:transform .1s}
+  .tpv-strip.dense .tpv-t{width:28px;height:32px;font-size:12px;border-radius:7px}
+  .tpv-grp.l .tpv-t,.tpv-grp.c .tpv-t{background:var(--gold-bg-subtle);border-color:var(--gold-bg);color:var(--gold-ink)}
+  .tpv-grp.d .tpv-t{background:color-mix(in srgb,var(--teal-bg) 55%,var(--card));border-color:var(--teal-bg);color:var(--teal-ink)}
+  .tpv-grp.u .tpv-t{background:color-mix(in srgb,var(--purple-bg) 55%,var(--card));border-color:var(--purple-bg);color:var(--purple-ink)}
+  .tpv-grp.l .tpv-t.done,.tpv-grp.c .tpv-t.done{background:var(--gold-bg);border-color:var(--gold)}
+  .tpv-grp.d .tpv-t.done{background:var(--teal-bg);border-color:var(--teal)}
+  .tpv-grp.u .tpv-t.done{background:var(--purple-bg);border-color:var(--purple)}
+  .tpv-t.now{background:var(--gold)!important;border-color:var(--gold)!important;color:var(--on-gold)!important;transform:scale(1.12);box-shadow:0 2px 8px rgba(255,149,0,.45)}
+  .tpv-gl{font-size:11px;font-weight:700;color:var(--muted)}
+  .tpv-mix{margin:0 14px;width:calc(100% - 28px);max-width:480px;box-sizing:border-box;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:8px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+  .tpv-bar{flex:none;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bar);color:var(--barTx);display:flex;gap:10px;align-items:center}
+  .tpv-step{display:flex;align-items:center;border:1px solid color-mix(in srgb,var(--barTx) 40%,transparent);border-radius:14px;height:52px;background:transparent}
+  .tpv-step button{width:46px;height:50px;border:0;background:none;font:inherit;font-size:24px;color:var(--barTx);cursor:pointer;padding:0}
+  .tpv-step b{font-family:'Roboto Mono',ui-monospace,monospace;font-size:16px;min-width:74px;text-align:center}
+  .tpv-stop{flex:1;height:52px;border:0;border-radius:14px;background:var(--acc);color:#1A1B1D;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -678,24 +721,9 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <div class="tala-stage">
             <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on">Hand</button><button type="button" data-v="circle">Circle</button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
+            <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
             <div class="tala-circle-wrap" id="talaCircleWrap"><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
-            <div id="talaHandPhoto" class="tala-hand-photo">
-              <div class="tala-flip-inner" id="talaFlipInner">
-                <div class="tala-flip-face tala-front">
-                  <img id="talaHandImgBack" src="img/hand-back.webp" alt="Hand, back facing">
-                  <div class="tala-highlight tala-highlight-center" data-finger="center-back"></div>
-                  <div class="tala-highlight" data-finger="little"></div>
-                  <div class="tala-highlight" data-finger="ring"></div>
-                  <div class="tala-highlight" data-finger="middle"></div>
-                  <div class="tala-highlight" data-finger="index"></div>
-                  <div class="tala-highlight" data-finger="thumb"></div>
-                </div>
-                <div class="tala-flip-face tala-back">
-                  <img id="talaHandImgPalm" src="img/hand-palm.webp" alt="Hand, palm facing">
-                  <div class="tala-highlight tala-highlight-center" data-finger="center-palm"></div>
-                </div>
-              </div>
-            </div>
+            <div id="talaHandPhoto" class="tala-hand-photo"><div class="hand-med" aria-hidden="true"><div class="hand-canvas" id="talaHandCanvas"></div></div></div>
             <div class="tala-quick" id="talaQuick" style="display:none" role="group" aria-label="Quick start">
               <button type="button" data-q="adi1">Adi</button><button type="button" data-q="rupakam">Rupakam</button><button type="button" data-q="khandaChapu">Khanda Chapu</button><button type="button" data-q="mishraChapu">Mishra Chapu</button>
             </div>
@@ -826,6 +854,12 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   <span class="lab" id="tpFloatLabel">Tanpura playing</span>
   <button type="button" id="tpFloatStop">Stop</button>
 </div>
+<div class="tpv" id="talaPv" role="dialog" aria-label="Tala play view" aria-hidden="true">
+  <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura C</button></div>
+  <div class="tpv-main"><div id="pvStatusSlot" style="width:100%;display:flex;justify-content:center"></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
+    <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span>Tanpura</span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
+  <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm">80 BPM</b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvStop">&#9632; Stop</button></div>
+</div>
 <div id="talaDock" style="display:none">
   <button type="button" class="btn gold" id="talaDockPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
   <button type="button" class="btn tiny" id="talaDockMinus" aria-label="Slower">&minus;</button>
@@ -861,7 +895,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-08o';
+const BUILD = '2026-12-09a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2138,6 +2172,7 @@ function talaBeatText(beat, count, total){
   return 'Beat '+count+' of '+total+' \u00b7 '+name+' \u00b7 '+what;
 }
 function renderTalaTimeline(){
+  try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen) talaPvBuildStrip(); }catch(e){}
   try{ renderTalaCircle(); }catch(e){}   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const beats = talaCurrentBeats();
@@ -2175,6 +2210,7 @@ function talaSetTimelineActive(idx){
     el.classList.toggle('active', parseInt(el.dataset.index,10)===idx);
   });
   try{ talaCircleActive(idx); }catch(e){}
+  try{ talaPvStripActive(idx); }catch(e){}
 }
 let talaMoreOpen = false;   // closed on every visit; only a tap opens it (the button's summary line still shows what is set)
 function talaMoreIsDefault(){ return talaKalai===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off' && talaAngas.every(a=>(a.kalai||1)===1 && (a.nadai||'normal')==='normal'); }
@@ -2346,6 +2382,8 @@ function talaUpdateBpmLabel(){
   const v = $('#talaTempo').value, inp = $('#talaBpmInput');
   if(inp && document.activeElement!==inp) inp.value = v;
   if($('#talaDockBpm')) $('#talaDockBpm').textContent = v+' BPM';
+  if($('#stBpm')) $('#stBpm').textContent = v;
+  if($('#pvBpm')) $('#pvBpm').textContent = v+' BPM';
 }
 function talaSetBpm(v){
   v = Math.round(+v); const s = $('#talaTempo'); if(!isFinite(v)) return;
@@ -2381,26 +2419,6 @@ function talaUpdateBeatAnimDuration(durationFrac){
   const durMs = Math.max(90, Math.min(560, beatMs*0.55));
   const photo = $('#talaHandPhoto');
   if(photo) photo.style.setProperty('--tala-beat-dur', durMs+'ms');
-}
-function talaSpawnParticles(el, durationFrac){
-  const parent = el.parentElement;
-  if(!parent) return;
-  const cs = getComputedStyle(el);
-  const left = cs.left, top = cs.top;
-  const durMs = Math.max(90, Math.min(560, talaTempoMs()*(durationFrac||1)*0.55));
-  const n = 7;
-  for(let i=0;i<n;i++){
-    const p = document.createElement('div');
-    p.className = 'tala-particle';
-    p.style.left = left; p.style.top = top;
-    const angle = (i/n)*2*Math.PI + Math.random()*0.5;
-    const dist = 14 + Math.random()*12;
-    p.style.setProperty('--pdx', (Math.cos(angle)*dist).toFixed(1)+'px');
-    p.style.setProperty('--pdy', (Math.sin(angle)*dist).toFixed(1)+'px');
-    p.style.animationDuration = durMs+'ms';
-    parent.appendChild(p);
-    setTimeout(()=>p.remove(), durMs+80);
-  }
 }
 function talaNudgeBpm(delta){
   const slider = $('#talaTempo');
@@ -2477,39 +2495,147 @@ function talaClickSound(gesture, soft){
   if(talaExportDest) g.connect(talaExportDest);
   osc.start(now); osc.stop(now+0.06);
 }
-let talaShowingPalm = false;
-function talaSetShowPalm(showPalm){
-  const inner = $('#talaFlipInner');
-  if(!inner || showPalm === talaShowingPalm) return; // already correct, no-op — avoids re-triggering mid-transition
-  inner.classList.toggle('flipped', showPalm);
-  talaShowingPalm = showPalm;
+const TALA_IMG = {
+  open:'img/hand-open.webp',
+  clap:'img/hand-clap.webp',
+  wave:'img/hand-wave.webp',
+  tint_little:'img/hand-tint-little.webp',
+  mark_little:'img/hand-mark-little.webp',
+  tint_ring:'img/hand-tint-ring.webp',
+  mark_ring:'img/hand-mark-ring.webp',
+  tint_middle:'img/hand-tint-middle.webp',
+  mark_middle:'img/hand-mark-middle.webp',
+  tint_index:'img/hand-tint-index.webp',
+  mark_index:'img/hand-mark-index.webp',
+  tint_thumb:'img/hand-tint-thumb.webp',
+  mark_thumb:'img/hand-mark-thumb.webp',
+};
+/* ---- Tala hand: one 1024x1536 canvas, three poses, a henna tint + marking per finger, a Sienna count badge ----
+   Poses: clap (back of the hand, closed), wave (palm, closed), open (back, open: the finger-count beats).
+   Positions are percentages of the canvas (left/top/width), the same table the video export uses. */
+const TALA_LAYER = {
+  little:{t:[72.852,21.810,12.109], m:[71.973,20.898,14.453], b:[87.988,22.721]},
+  ring:  {t:[61.719,10.221,11.719], m:[60.645, 9.440,14.160], b:[74.902,12.630]},
+  middle:{t:[50.586, 8.464,13.770], m:[49.609, 7.552,15.820], b:[65.137, 9.375]},
+  index: {t:[40.332,11.849,12.891], m:[38.965,10.938,15.332], b:[53.711,12.826]},
+  thumb: {t:[15.039,37.305,23.145], m:[13.672,36.393,25.488], b:[26.562,38.216]}
+};
+const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
+function talaHandBuild(){
+  const c = $('#talaHandCanvas'); if(!c || c.dataset.built) return; c.dataset.built = '1';
+  let h = '';
+  ['open','clap','wave'].forEach(k=>{ h += '<img class="pose'+(k==='clap'?' on':'')+'" data-pose="'+k+'" src="'+TALA_IMG[k]+'" alt="" draggable="false">'; });
+  TALA_FINGER_CYCLE.forEach(f=>{
+    const L = TALA_LAYER[f];
+    h += '<img class="ov tint" data-f="'+f+'" src="'+TALA_IMG['tint_'+f]+'" alt="" draggable="false" style="left:'+L.t[0]+'%;top:'+L.t[1]+'%;width:'+L.t[2]+'%">';
+    h += '<img class="ov mark" data-f="'+f+'" src="'+TALA_IMG['mark_'+f]+'" alt="" draggable="false" style="left:'+L.m[0]+'%;top:'+L.m[1]+'%;width:'+L.m[2]+'%">';
+  });
+  h += '<div class="badge" id="talaBadge"></div>';
+  c.innerHTML = h;
 }
-function talaApplyGesture(beat, count){
-  talaUpdateBeatAnimDuration(beat.durationFrac);
-  const photo = $('#talaHandPhoto');
-  photo.classList.remove('clap'); void photo.offsetWidth;
-  photo.classList.add('clap'); // every beat gets the physical strike motion now, no exceptions
-  $$('.tala-highlight').forEach(f=>f.classList.remove('active'));
-  const showHighlight = (selector)=>{
-    const f = document.querySelector(selector);
-    if(f){
-      f.textContent = count;
-      f.classList.add('active');
-      talaSpawnParticles(f, beat.durationFrac);
-    }
-  };
-  if(beat.gesture==='wave'){
-    talaSetShowPalm(true); // turn over to show the palm for Dhruta's second beat — beats right through the flip
-    showHighlight('.tala-highlight[data-finger="center-palm"]'); // same treatment, on the palm face
-  } else {
-    talaSetShowPalm(false); // back of the hand stays the default for clap and finger-count beats
-    if(beat.gesture==='clap'){
-      showHighlight('.tala-highlight[data-finger="center-back"]'); // the downbeat gets the same highlight too, not just the strike
-    } else if(TALA_FINGER_CYCLE.includes(beat.gesture)){
-      showHighlight('.tala-highlight[data-finger="'+beat.gesture+'"]');
-    }
+// show one beat on the hand: the pose, the finger's tint + marking, the count badge, and the quick press
+function talaHandShow(gesture, count, strike){
+  const c = $('#talaHandCanvas'); if(!c) return;
+  const pose = gesture==='clap' ? 'clap' : (gesture==='wave' ? 'wave' : 'open');
+  c.querySelectorAll('.pose').forEach(p=>p.classList.toggle('on', p.dataset.pose===pose));
+  c.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on', pose==='open' && o.dataset.f===gesture));
+  const b = $('#talaBadge');
+  if(b){
+    b.classList.remove('on');
+    const L = TALA_LAYER[gesture];
+    if(pose==='open' && L && count!=null){ b.style.left = L.b[0]+'%'; b.style.top = L.b[1]+'%'; b.textContent = count; void b.offsetWidth; b.classList.add('on'); }
   }
+  if(strike){ c.classList.remove('strike','clap'); void c.offsetWidth; c.classList.add(gesture==='clap' ? 'clap' : 'strike'); }
 }
+function talaHandReset(){ talaHandShow('clap', null, false); const c = $('#talaHandCanvas'); if(c) c.classList.remove('strike','clap'); }
+function talaAngaWord(beat){
+  if(!beat) return '';
+  if(beat.anga==='laghu') return 'Laghu';
+  if(beat.anga==='dhruta') return 'Dhrutam';
+  if(beat.anga==='anudhruta') return 'Anudhrutam';
+  return ({khanda:'Khanda Chapu', mishra:'Mishra Chapu', viloma:'Viloma Chapu'})[talaChapuPreset] || 'Chapu';
+}
+function talaBeatShort(beat, count){ return 'Beat '+count+' · '+(TALA_GESTURE_WORD[beat.gesture]||beat.gesture); }
+function talaStatusSet(num, total, angaText, hot, cycleText){
+  const set = (id,v)=>{ const e = $(id); if(e) e.textContent = v; };
+  set('#stNum', num); set('#stTot', total); set('#stAnga', angaText); set('#stCyc', cycleText);
+  const a = $('#stAnga'); if(a) a.classList.toggle('hot', !!hot);
+}
+// before play / after stop: the card shows the first anga and the cycle length, the hand rests closed
+function talaStatusIdle(){
+  let beats = []; try{ beats = talaCurrentBeats(); }catch(e){}
+  talaStatusSet('–', beats.length, beats.length ? talaAngaWord(beats[0]) : '–', false, 'CYCLE –');
+  talaUpdateBpmLabel();
+}
+function talaApplyGesture(beat, count, info){
+  info = info || {};
+  talaHandShow(beat.gesture, count, true);
+  talaStatusSet(count, info.total!=null ? info.total : talaCurrentBeats().length, talaAngaWord(beat), !!info.first, info.cycle || '');
+}
+/* ---- Full-screen Play view (phones): the status card, the hand and its label move in here while it is open ---- */
+const talaPvMQ = window.matchMedia('(max-width:700px)');
+let talaPvIsOpen = false, talaPvMoved = [];
+function talaPvSub(){
+  if(talaType==='chapu') return 'Chapu tala';
+  const nn = {normal:'Chatushra', tishra:'Tishra', khanda:'Khanda', mishra:'Mishra'};
+  if(talaMukhi!=='off') return 'Kalai '+talaKalai+' · Nadai by Mukhi';
+  if(talaDwiNadai) return 'Kalai per anga · Nadai per anga';
+  return 'Kalai '+talaKalai+' · '+(nn[talaNadai]||'Chatushra')+' nadai';
+}
+function talaPvBuildStrip(){
+  const wrap = $('#pvStrip'); if(!wrap) return;
+  const beats = talaCurrentBeats();
+  wrap.classList.toggle('dense', beats.length>24);
+  const groups = []; let key = null;
+  beats.forEach((b,i)=>{ const k = (b.angaIdx!==undefined) ? b.angaIdx : 'chapu'; if(k!==key){ groups.push({b, tiles:[]}); key = k; } groups[groups.length-1].tiles.push(i); });
+  const cls = {laghu:'l', dhruta:'d', anudhruta:'u'};
+  wrap.innerHTML = groups.map(g=>'<div class="tpv-grp '+(cls[g.b.anga]||'c')+'"><div class="tpv-tiles">'+g.tiles.map(i=>'<div class="tpv-t" data-i="'+i+'">'+(i+1)+'</div>').join('')+'</div><div class="tpv-gl">'+esc(talaAngaWord(g.b))+'</div></div>').join('');
+}
+function talaPvStripActive(idx){
+  if(!talaPvIsOpen) return;
+  $$('#pvStrip .tpv-t').forEach(t=>{ const k = +t.dataset.i; t.classList.toggle('now', k===idx); t.classList.toggle('done', idx>=0 && k<idx); });
+}
+function talaPvSyncTp(){
+  const b = $('#pvTp'); if(!b) return;
+  const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
+  b.textContent = '♪ Tanpura '+pitch; b.classList.toggle('on', !!talaWithTp); b.setAttribute('aria-pressed', talaWithTp ? 'true' : 'false');
+}
+function talaPvSyncSliders(){
+  const a = $('#pvClickVol'), s = $('#talaVol'); if(a && s) a.value = s.value;
+  const b = $('#pvTpVol'), t = $('#tpVol'); if(b && t) b.value = t.value;
+}
+function talaPvOpenView(){
+  if(talaPvIsOpen) return;
+  const pv = $('#talaPv'); if(!pv) return;
+  talaPvIsOpen = true;
+  $('#pvName').textContent = talaPatternName(); $('#pvSub').textContent = talaPvSub();
+  talaPvBuildStrip(); talaPvSyncTp(); talaPvSyncSliders(); talaUpdateBpmLabel();
+  talaPvMoved = [['#talaStatus','#pvStatusSlot'], ['#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
+  pv.classList.add('open'); pv.setAttribute('aria-hidden','false'); document.body.classList.add('tpv-lock');
+  try{ history.pushState({t:'tpv'}, ''); }catch(e){}
+  if(talaPlaying && talaBeatIdx>0) talaPvStripActive(talaBeatIdx-1);
+}
+function talaPvClose(fromPop){
+  if(!talaPvIsOpen) return;
+  talaPvIsOpen = false;
+  talaPvMoved.slice().reverse().forEach(r=>{ r.parent.insertBefore(r.el, r.next && r.next.parentNode===r.parent ? r.next : null); });
+  talaPvMoved = [];
+  const pv = $('#talaPv'); pv.classList.remove('open'); pv.setAttribute('aria-hidden','true'); document.body.classList.remove('tpv-lock');
+  if(!fromPop){ try{ if(history.state && history.state.t==='tpv') history.back(); }catch(e){} }
+  try{ updateTalaFloatBar(); }catch(e){}
+}
+window.addEventListener('popstate', e=>{ if(talaPvIsOpen && !(e.state && e.state.t==='tpv')) talaPvClose(true); });
+$('#pvClose').addEventListener('click', ()=>talaPvClose(false));
+$('#pvStop').addEventListener('click', ()=>{ talaStop(); talaPvClose(false); });
+$('#pvMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
+$('#pvPlus').addEventListener('click', ()=>talaNudgeBpm(1));
+$('#pvTp').addEventListener('click', ()=>{ $('#talaWithTpBtn').click(); talaPvSyncTp(); });
+$('#pvClickVol').addEventListener('input', ()=>{ const s = $('#talaVol'); s.value = $('#pvClickVol').value; s.dispatchEvent(new Event('input',{bubbles:true})); });
+$('#talaVol').addEventListener('input', ()=>{ $('#pvClickVol').value = $('#talaVol').value; });
+$('#pvTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#pvTpVol').value; t.dispatchEvent(new Event('input',{bubbles:true})); });
+$('#tpVol').addEventListener('input', ()=>{ $('#pvTpVol').value = $('#tpVol').value; });
+{ const _s = talaTpStripSync; talaTpStripSync = function(){ const r = _s.apply(this, arguments); try{ talaPvSyncTp(); }catch(e){} return r; }; }
+{ const _c = talaChipSync; talaChipSync = function(){ const r = _c.apply(this, arguments); try{ talaPvSyncTp(); }catch(e){} return r; }; }
 // Manual single-step (used for the shared 'talaTick' name elsewhere and for testing) —
 // real playback below uses precise audio-clock scheduling instead of this directly.
 // a short two-note chime and a flash of the new tempo, so a student hears the speed change without looking at the screen
@@ -2538,7 +2664,7 @@ function talaTick(){
   const count = talaBeatIdx + 1;
   talaClickSound(beat.gesture);
   talaApplyGesture(beat, count);
-  $('#talaBeatLabel').textContent = talaBeatText(beat, count, beats.length);
+  $('#talaBeatLabel').textContent = talaBeatShort(beat, count);
   talaSetTimelineActive(talaBeatIdx);
   talaBeatIdx = (talaBeatIdx+1)%beats.length;
 }
@@ -2572,14 +2698,15 @@ function talaScheduler(){
     const delayMs = Math.max(0, (when - talaCtx.currentTime)*1000);
     const beatIdxForTimeline = talaBeatIdx;
     const countIn = talaCountIn && talaSchedCycle===0;
+    const stInfo = { total, first: (talaBeatIdx===0 || beats[talaBeatIdx-1].angaIdx!==beat.angaIdx), cycle: countIn ? 'COUNT-IN' : 'CYCLE '+(talaCountIn ? talaSchedCycle : talaSchedCycle+1) };
     setTimeout(()=>{
       if(!talaPlaying) return; // guard: playback may have stopped while this was pending
       if(stopHere){ talaStop(); return; }
       talaCountingNow = countIn;
       talaClickSound(beat.gesture, countIn);
       if(cueBpm) talaTempoCue(cueBpm);
-      talaApplyGesture(beat, count);
-      $('#talaBeatLabel').textContent = (countIn ? 'Count-in \u00b7 ' : '')+talaBeatText(beat, count, total);
+      talaApplyGesture(beat, count, stInfo);
+      $('#talaBeatLabel').textContent = (countIn ? 'Count-in \u00b7 ' : '')+talaBeatShort(beat, count);
       talaSetTimelineActive(beatIdxForTimeline);
     }, delayMs);
     if(stopHere){ talaTrainEnding = true; return; }
@@ -2688,6 +2815,7 @@ function talaStart(){
   talaSchedTimer = setInterval(talaScheduler, TALA_SCHED_CHECK_MS);
   talaStartKeepalive();
   updateTalaFloatBar();
+  if(talaPvMQ.matches && talaPaneVisible()){ try{ talaPvOpenView(); }catch(e){} }
 }
 function talaStop(){
   const wasPlaying = talaPlaying;
@@ -2699,9 +2827,9 @@ function talaStop(){
   talaStopKeepalive();
   if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
   if($('#talaBeatLabel')) $('#talaBeatLabel').textContent = 'Tap Play to begin';
-  $$('.tala-highlight').forEach(f=>f.classList.remove('active'));
   talaSetTimelineActive(-1);
-  talaSetShowPalm(false);
+  try{ talaHandReset(); talaStatusIdle(); }catch(e){}
+  if(talaPvIsOpen) talaPvClose(false);
   updateTalaFloatBar();
 }
 const talaDockMQ = window.matchMedia('(max-width:760px)');
@@ -2744,6 +2872,7 @@ $('#talaPlay').addEventListener('click',()=>{ talaPlaying ? talaStop() : talaSta
 if($('#talaFloatStop')) $('#talaFloatStop').addEventListener('click', talaStop);
 $('#talaTempo').addEventListener('input',()=>{ talaUpdateBpmLabel(); talaUpdateBeatAnimDuration(); });
 talaUpdateBpmLabel();
+talaHandBuild(); try{ talaStatusIdle(); }catch(e){}
 
 let talaRenameId = null, talaLoadedId = null;
 $('#talaSaveBtn').addEventListener('click',()=>{

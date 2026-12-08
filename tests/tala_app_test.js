@@ -55,14 +55,14 @@ async function run(name, ctxOpts, full) {
   // Play: real Tanpura together, on the one shared audio clock
   await page.evaluate(() => { talaSetBpm(120); if (!talaWithTp) $('#talaWithTpBtn').click(); });
   ok(await page.isVisible('#talaTpStrip'), name + ': Tanpura scale strip shows');
-  await page.click('#talaPlay');
+  await page.click('#talaPlay'); if (await page.isVisible('#pvClose')) await page.click('#pvClose');
   await page.waitForFunction(() => talaPlaying && tpPlaying && tpVoice, null, { timeout: 15000 });
   ok(await page.evaluate(() => talaCtx === tpCtx && talaCtx === sharedAudioCtx), name + ': tala and tanpura share one audio clock');
   const before = await page.evaluate(() => $('#tpPitch').value);
   await page.click('#talaTpUp');
   ok(await page.evaluate(b => $('#tpPitch').value !== b && $('#talaTpScale').textContent === $('#tpPitch').value, before), name + ': ▲ raises the Tanpura scale');
   await page.waitForTimeout(1200);
-  ok(await page.evaluate(() => /^Beat \d+ of 8/.test($('#talaBeatLabel').textContent)), name + ': beats are counted');
+  ok(await page.evaluate(() => /^Beat \d+ \u00b7 /.test($('#talaBeatLabel').textContent)), name + ': beats are counted');
   await page.screenshot({ path: `${out}/${name}_playing_hand.png` });
   // Play bar while the Play button is scrolled away
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
@@ -104,7 +104,7 @@ async function run(name, ctxOpts, full) {
   // Circle view, dark
   await page.click('#btnTheme');
   await page.click('#talaViewSw [data-v="circle"]');
-  await page.click('#talaPlay'); await page.waitForTimeout(1000);
+  await page.click('#talaPlay'); if (await page.isVisible('#pvClose')) await page.click('#pvClose'); await page.waitForTimeout(1000);
   await page.evaluate(() => $('.tala-stage').scrollIntoView({ block: 'start' })); await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${name}_circle_dark.png` });
   await page.click('#talaPlay');
@@ -114,16 +114,17 @@ async function run(name, ctxOpts, full) {
   if (full) {
     // Offline: hand pictures and Manjira come from the app's saved copy
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await until(page, async () => !!(await caches.match('img/hand-back.webp')) && !!(await caches.match('audio/manjira-other.mp3')), 60000);
+    const HAND = ['open','clap','wave'].concat(['little','ring','middle','index','thumb'].flatMap(f => ['tint-' + f, 'mark-' + f])).map(k => 'img/hand-' + k + '.webp');
+    await until(page, async (files) => { for (const f of files) if (!(await caches.match(f))) return false; return !!(await caches.match('audio/manjira-other.mp3')); }, 60000, HAND);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');
     await page.click('.tab[data-tab="laya"]');
-    const img = await page.evaluate(async () => { const i = $('#talaHandImgBack'); if (!i.complete) await new Promise(r => i.onload = r); return i.naturalWidth; });
-    ok(img > 0, name + ': hand picture shows offline');
+    const img = await page.evaluate(async () => { const all = [...document.querySelectorAll('#talaHandCanvas img')]; for (const i of all) if (!i.complete) await new Promise(r => { i.onload = r; i.onerror = r; }); return { n: all.length, ok: all.every(i => i.naturalWidth > 0) }; });
+    ok(img.n === 13 && img.ok, name + ': all 13 hand pictures show offline', img);
     await page.click('#talaTickToggleBtn');
     await page.waitForFunction(() => talaManjiraBackhandBuf && talaManjiraOtherBuf, null, { timeout: 10000 });
     ok(true, name + ': Manjira loads offline');
-    await page.click('#talaPlay'); await page.waitForTimeout(800);
+    await page.click('#talaPlay'); if (await page.isVisible('#pvClose')) await page.click('#pvClose'); await page.waitForTimeout(800);
     ok(await page.evaluate(() => talaPlaying), name + ': tala plays offline');
     await page.click('#talaPlay');
     await ctx.setOffline(false);
