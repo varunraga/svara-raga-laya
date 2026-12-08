@@ -12,10 +12,10 @@ Open it at **https://varunraga.github.io/svara-raga-laya/** and use "Add to Home
 | `index.html` | The whole app: one file, no outside libraries. The first line holds the build marker. |
 | `sw.js` | Service worker. It saves the app, images and all studio tanpura loops for offline use. Bump `CACHE_NAME` on every release. |
 | `manifest.webmanifest` | Install details: name, icons and colours. |
-| `audio/` | Studio tanpura loops, named `<Scale>_<pa or ma>.<ext>` with `#` written as `sharp` (for example `Csharp_pa.m4a`). `audio/manifest.json` lists them. |
-| `img/` | Banner. |
+| `audio/` | Studio tanpura loops, named `<Scale>_<pa or ma>.<ext>` with `#` written as `sharp` (for example `Csharp_pa.m4a`). `audio/manifest.json` lists them. Also the two Manjira tick sounds for the Tala. |
+| `img/` | Tab banners, round logo, and the hand pictures for the Tala hand view. |
 | `icons/` | App icon in the sizes needed. |
 | `tools/precompute_loops.js` | Works out each studio loop's seamless join once and saves it in `audio/manifest.json`. Run it after adding or replacing a recording. |
-| `tests/` | Playwright checks. Start `tests/srv.sh`, then run `node tests/phase1_test.js` and `node tests/tanpura_test.js`. |
+| `tests/` | Playwright checks. Start `tests/srv.sh`, then run `node tests/phase1_test.js`, `tanpura_test.js`, `tala_app_test.js`, `tala_presets_plan_test.js` and `tala_builder_test.js` (the last two are adapted from RAGA Music Classes). |
 
 Storage keys all start with `srl_` so they never clash with other apps served from `varunraga.github.io`.

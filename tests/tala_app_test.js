@@ -1,0 +1,135 @@
+// Tala checks for what is new in this app: saved patterns on the device, real Tanpura together,
+// Manjira sounds from files, Play bar / floating bar, keyboard, offline.
+// Run: python3 -m http.server 8765 &  then  node tests/tala_app_test.js [screenshotDir]
+const { chromium, devices } = require('playwright');
+const URL = 'http://localhost:8765/index.html';
+const out = process.argv[2] || '/tmp/srl_tala';
+require('fs').mkdirSync(out, { recursive: true });
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) fails++; };
+
+async function run(name, ctxOpts, full) {
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const ctx = await browser.newContext(ctxOpts);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL); await page.waitForLoadState('networkidle');
+  await page.click('.tab[data-tab="laya"]');
+  await page.screenshot({ path: `${out}/${name}_top.png` });
+
+  // Save, then it survives reopening
+  await page.click('#talaSaveBtn');
+  ok(await page.isVisible('#mdTalaSave .modal'), name + ': Save opens the name box');
+  await page.click('#talaSaveConfirm');
+  ok(await page.evaluate(() => $('#mdTalaSave').classList.contains('show') && /required/.test($('#toast').textContent)), name + ': an empty name is refused');
+  await page.fill('#talaSaveName', 'Adi practice');
+  await page.click('#talaSaveConfirm');
+  ok(await page.evaluate(() => S.talaPatterns.length === 1 && S.talaPatterns[0].name === 'Adi practice' && S.talaPatterns[0].bpm === 80), name + ': pattern saved with its tempo');
+  ok(await page.evaluate(() => /Adi practice/.test($('#talaSavedRow').textContent) && /Loaded/.test($('#talaSavedRow').textContent)), name + ': shows in Saved patterns as Loaded');
+  await page.reload(); await page.waitForLoadState('networkidle');
+  ok(await page.evaluate(() => S.talaPatterns.length === 1 && /Adi practice/.test($('#talaSavedRow').textContent)), name + ': still there after reopening the app');
+  ok(await page.evaluate(() => Object.keys(localStorage).every(k => k.startsWith('srl_'))), name + ': every storage key starts with srl_');
+
+  // Load, rename, update (with Undo), delete (with Undo)
+  await page.click('.tab[data-tab="laya"]');
+  await page.evaluate(() => { const s = $('#talaPresetSel'); s.value = 'khandaChapu'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.click('.tala-saved-chip [data-tsc="load"]');
+  ok(await page.evaluate(() => talaType === 'suladi' && talaAngas.length === 3 && $('#talaPresetSel').value === 'adi1'), name + ': Load brings the pattern back');
+  await page.click('.tala-saved-chip [data-tsc="ren"]');
+  await page.fill('#talaSaveName', 'Adi slow');
+  await page.click('#talaSaveConfirm');
+  ok(await page.evaluate(() => S.talaPatterns[0].name === 'Adi slow' && /Adi slow/.test($('#talaSavedRow').textContent)), name + ': Rename');
+  await page.evaluate(() => talaSetBpm(66));
+  await page.click('#talaLoadedLine [data-tupd]');
+  ok(await page.evaluate(() => S.talaPatterns[0].bpm === 66 && /Undo/.test($('#toast').textContent)), name + ': Update this pattern saves the new tempo, with Undo');
+  await page.click('#toast .toast-undo');
+  ok(await page.evaluate(() => S.talaPatterns[0].bpm === 80), name + ': Undo restores the old tempo');
+  await page.click('.tala-saved-chip [data-tsc="del"]');
+  ok(await page.evaluate(() => !/Adi slow/.test($('#talaSavedRow').textContent)), name + ': Delete hides it');
+  await page.click('#toast .toast-undo');
+  ok(await page.evaluate(() => /Adi slow/.test($('#talaSavedRow').textContent)), name + ': Undo brings it back');
+
+  // Play: real Tanpura together, on the one shared audio clock
+  await page.evaluate(() => { talaSetBpm(120); if (!talaWithTp) $('#talaWithTpBtn').click(); });
+  ok(await page.isVisible('#talaTpStrip'), name + ': Tanpura scale strip shows');
+  await page.click('#talaPlay');
+  await page.waitForFunction(() => talaPlaying && tpPlaying && tpVoice, null, { timeout: 15000 });
+  ok(await page.evaluate(() => talaCtx === tpCtx && talaCtx === sharedAudioCtx), name + ': tala and tanpura share one audio clock');
+  const before = await page.evaluate(() => $('#tpPitch').value);
+  await page.click('#talaTpUp');
+  ok(await page.evaluate(b => $('#tpPitch').value !== b && $('#talaTpScale').textContent === $('#tpPitch').value, before), name + ': ▲ raises the Tanpura scale');
+  await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => /^Beat \d+ of 8/.test($('#talaBeatLabel').textContent)), name + ': beats are counted');
+  await page.screenshot({ path: `${out}/${name}_playing_hand.png` });
+  // Play bar while the Play button is scrolled away
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+  const dock = await page.evaluate(() => getComputedStyle($('#talaDock')).display);
+  ok(dock === 'flex', name + ': small Play bar shows when Play is scrolled away (' + dock + ')');
+  // Floating bars on another tab
+  await page.click('.tab[data-tab="svara"]'); await page.waitForTimeout(500);
+  ok(await page.isVisible('#talaFloatBar') && !(await page.isVisible('#tpFloatBar')), name + ': on the Tanpura tab only the Tala bar shows');
+  await page.click('.tab[data-tab="raga"]'); await page.waitForTimeout(500);
+  const bars = await page.evaluate(() => [$('#tpFloatBar').getBoundingClientRect(), $('#talaFloatBar').getBoundingClientRect()].map(r => ({ top: r.top, bottom: r.bottom })));
+  ok(bars[0].bottom <= bars[1].top + 1 || bars[1].bottom <= bars[0].top + 1, name + ': on the Raga tab both bars show without overlapping', bars);
+  await page.screenshot({ path: `${out}/${name}_floatbars.png` });
+  await page.click('#talaFloatStop');
+  ok(await page.evaluate(() => !talaPlaying && !tpPlaying), name + ': Stop on the Tala bar stops the tala and the Tanpura it started');
+  await page.click('.tab[data-tab="laya"]');
+  await page.evaluate(() => { if (talaWithTp) $('#talaWithTpBtn').click(); });
+
+  // Manjira sounds load from files
+  await page.click('#talaTickToggleBtn');
+  await page.waitForFunction(() => talaManjiraBackhandBuf && talaManjiraOtherBuf, null, { timeout: 10000 });
+  ok(await page.evaluate(() => talaTickSound === 'manjira' && talaManjiraBackhandBuf.duration > 0.1), name + ': Manjira sounds load');
+  await page.click('#talaTickToggleBtn');
+
+  // Keyboard: Space plays and stops, arrows change tempo (laptop)
+  if (!full) {
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    await page.keyboard.press('ArrowUp');
+    ok(await page.evaluate(() => +$('#talaTempo').value === 121), name + ': Arrow Up adds 1 BPM');
+    await page.keyboard.press('Space'); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => talaPlaying), name + ': Space plays');
+    await page.keyboard.press('Space');
+    ok(await page.evaluate(() => !talaPlaying), name + ': Space stops');
+  }
+
+  // Circle view, dark
+  await page.click('#btnTheme');
+  await page.click('#talaViewSw [data-v="circle"]');
+  await page.click('#talaPlay'); await page.waitForTimeout(1000);
+  await page.evaluate(() => $('.tala-stage').scrollIntoView({ block: 'start' })); await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/${name}_circle_dark.png` });
+  await page.click('#talaPlay');
+  await page.click('#talaViewSw [data-v="hand"]');
+  await page.click('#btnTheme');
+
+  if (full) {
+    // Offline: hand pictures and Manjira come from the app's saved copy
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(async () => { const k = (await caches.keys()).find(x => /^srl-\d/.test(x)); if (!k) return false;
+      const c = await caches.open(k); return !!(await c.match('img/hand-back.webp')) && !!(await c.match('audio/manjira-other.mp3')); }, null, { timeout: 60000 });
+    await ctx.setOffline(true);
+    await page.reload(); await page.waitForLoadState('domcontentloaded');
+    await page.click('.tab[data-tab="laya"]');
+    const img = await page.evaluate(async () => { const i = $('#talaHandImgBack'); if (!i.complete) await new Promise(r => i.onload = r); return i.naturalWidth; });
+    ok(img > 0, name + ': hand picture shows offline');
+    await page.click('#talaTickToggleBtn');
+    await page.waitForFunction(() => talaManjiraBackhandBuf && talaManjiraOtherBuf, null, { timeout: 10000 });
+    ok(true, name + ': Manjira loads offline');
+    await page.click('#talaPlay'); await page.waitForTimeout(800);
+    ok(await page.evaluate(() => talaPlaying), name + ': tala plays offline');
+    await page.click('#talaPlay');
+    await ctx.setOffline(false);
+  }
+  ok(errors.length === 0, name + ': no page errors ' + (errors.length ? JSON.stringify(errors.slice(0, 5)) : ''));
+  await browser.close();
+}
+(async () => {
+  await run('phone', { ...devices['Pixel 7'] }, true);
+  await run('laptop', { viewport: { width: 1366, height: 900 } }, false);
+  console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');
+  process.exit(fails ? 1 : 0);
+})();

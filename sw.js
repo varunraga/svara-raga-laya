@@ -1,11 +1,15 @@
 // Svara Raga Laya service worker. Bump CACHE_NAME on every release.
-const CACHE_NAME = 'srl-2026-12-08e';
+const CACHE_NAME = 'srl-2026-12-08f';
 const SHELL = [
  "./",
  "index.html",
  "manifest.webmanifest",
  "audio/manifest.json",
  "img/logo-128.png",
+ "img/hand-back.webp",
+ "img/hand-palm.webp",
+ "audio/manjira-backhand.mp3",
+ "audio/manjira-other.mp3",
  "img/banner-svara-720.webp",
  "img/banner-svara-1280.webp",
  "img/banner-raga-720.webp",
