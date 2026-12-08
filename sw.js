@@ -5,8 +5,8 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-08h';
-const MEDIA_NAME = 'srl-media-v1';
+const SHELL_NAME = 'srl-shell-2026-12-08i';
+const MEDIA_NAME = 'srl-media-v2';   // v2: icons now WebP, Svara banner re-cropped
 const SHELL = [
  "./",
  "index.html",
@@ -19,15 +19,15 @@ const MEDIA = [
  "img/hand-palm.webp",
  "audio/manjira-backhand.mp3",
  "audio/manjira-other.mp3",
- "img/banner-svara-720.webp",
- "img/banner-svara-1280.webp",
+ "img/banner-svara2-720.webp",
+ "img/banner-svara2-1280.webp",
  "img/banner-raga-720.webp",
  "img/banner-raga-1280.webp",
  "img/banner-laya-720.webp",
  "img/banner-laya-1280.webp",
- "icons/icon-192.png",
- "icons/icon-512.png",
- "icons/icon-512-maskable.png",
+ "icons/icon-192.webp",
+ "icons/icon-512.webp",
+ "icons/icon-512-maskable.webp",
  "icons/apple-touch-icon.png",
  "icons/favicon-32.png",
  "icons/favicon-48.png",

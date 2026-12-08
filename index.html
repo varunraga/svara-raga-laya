@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08h -->
+<!-- Build: 2026-12-08i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -24,7 +24,7 @@
 /* Light: grey with green (theme 2) */
 :root[data-theme="light"]{
   --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#C9A24A;
-  --on:#4A4D50; --onTx:#F2D98A; --tx:#232426; --mut:#6B6862; --bd:#B3AEA4; --trk:#CBC7BF;
+  --on:#4A4D50; --onTx:#F2D98A; --tx:#232426; --mut:#5F5C56; --bd:#B3AEA4; --trk:#CBC7BF;
   --navOn:#F2D98A; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
 }
 /* Dark: dark grey (theme 3) */
@@ -67,7 +67,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .tab .t2{font-size:11px;line-height:1.1}
 .tab[aria-selected="true"]{opacity:1;color:var(--navOn);border-top-color:var(--navOn)}
 /* modal */
-.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.modal-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 .modal-bg.show{display:flex}
 .modal{background:var(--card);color:var(--tx);width:100%;max-width:var(--maxW);border-radius:18px 18px 0 0;
   padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:85vh;overflow:auto}
@@ -82,7 +82,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .ok{color:#3E8E4F}:root[data-theme="dark"] .ok{color:#6CC07F}
 .toast{position:fixed;left:50%;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);
   background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
-  transition:opacity .2s,transform .2s;z-index:60;max-width:90vw}
+  transition:opacity .2s,transform .2s;z-index:95;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
 .toast-undo{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:2px 4px}
@@ -152,20 +152,20 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .float-bar button{border:0;border-radius:999px;background:var(--on);color:var(--onTx);padding:6px 14px;font-size:13px;font-weight:600}
 
 /* ---------- Tala (Laya tab): RAGA's styles, mapped to this app's colours ---------- */
-#paneLaya,#talaDock,#talaFloatBar,#mdTalaSave{
+#paneLaya,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport{
   --paper:var(--bg); --ink:var(--tx); --muted:var(--mut); --line:var(--bd); --line-soft:var(--trk);
   --gold:#A9802F; --gold-ink:#5E4510; --gold-bg:#EADBB4; --gold-bg-subtle:#F4EEDD;
   --teal:#2F8A7E; --teal-bg:#CFE7E2; --teal-ink:#1C5A52;
   --purple:#7A5AA8; --purple-bg:#E3D9F0; --purple-ink:#4A3270; --red:#B3412F;
 }
-:root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave{
+:root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave,:root[data-theme="dark"] #mdTalaImport{
   --gold:#D4AF5A; --gold-ink:#F2D98A; --gold-bg:#4A3E22; --gold-bg-subtle:#2F2B23;
   --teal:#5CC2B3; --teal-bg:#1F3B37; --teal-ink:#A8E4DA;
   --purple:#B39BDB; --purple-bg:#362B4A; --purple-ink:#DCCEF2; --red:#FF8A7A;
 }
 .tala-card{padding:0 0 6px;overflow:hidden}
-#paneLaya .btn,#talaDock .btn,#mdTalaSave .btn{font:inherit;font-weight:600;font-size:.86rem;padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#paneLaya .btn.gold,#talaDock .btn.gold,#mdTalaSave .btn.gold{background:var(--on);border-color:var(--on);color:var(--onTx)}
+#paneLaya .btn,#talaDock .btn,#mdTalaSave .btn,#mdTalaImport .btn{font:inherit;font-weight:600;font-size:.86rem;padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#paneLaya .btn.gold,#talaDock .btn.gold,#mdTalaSave .btn.gold,#mdTalaImport .btn.gold{background:var(--on);border-color:var(--on);color:var(--onTx)}
 #paneLaya .btn.tiny,#talaDock .btn.tiny{padding:3px 9px;font-size:.72rem;border-radius:6px}
 #paneLaya .field label,#mdTalaSave .field label{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
 #paneLaya .field input,#paneLaya .field select,#mdTalaSave .field input{width:100%;min-width:0;max-width:100%;font:inherit;font-size:.9rem;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
@@ -405,7 +405,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <main>
   <section class="pane" id="paneSvara" data-pane="svara">
-    <img class="banner" src="img/banner-svara-1280.webp" srcset="img/banner-svara-720.webp 720w, img/banner-svara-1280.webp 1280w"
+    <img class="banner" src="img/banner-svara2-1280.webp" srcset="img/banner-svara2-720.webp 720w, img/banner-svara2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="400">
     <div class="pad">
       <div class="pane-title">Tanpura</div>
@@ -762,11 +762,20 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Cancel</button><button class="btn gold" id="talaSaveConfirm">Save</button></div>
   </div>
 </div>
+<div class="modal-bg" id="mdTalaImport" role="dialog" aria-modal="true" aria-labelledby="talaImportTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="talaImportTitle">Shared tala</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p style="margin:0 0 4px;font-weight:600" id="talaImportName"></p>
+    <p style="margin:0;color:var(--mut);font-size:14px" id="talaImportInfo"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px"><button class="btn" data-close>Not now</button><button class="btn gold" id="talaImportAdd">Add to my patterns</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
-const BUILD = '2026-12-08h';
+const BUILD = '2026-12-08i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -775,17 +784,49 @@ function debugLog(...a){ try{ if(localStorage.getItem('srl_debug')==='1') consol
 
 /* ---------- local store (replaces RAGA's S / persist; every key starts with srl_) ---------- */
 const STORE_KEY = 'srl_state';
+let S_FOUND = false;      // was a saved state found in localStorage at start?
 const S = (()=>{
   let s = null;
-  try{ s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }catch(e){}
+  try{ s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); S_FOUND = !!s; }catch(e){}
   s = s && typeof s === 'object' ? s : {};
   s.meta ||= {}; s.talaPatterns ||= []; s.seq ||= {}; s.seq.tala ||= 1;
   return s;
 })();
 function persist(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+  let json = '';
+  try{ json = JSON.stringify(S); localStorage.setItem(STORE_KEY, json); }
   catch(e){ toast('Could not save on this device'); debugLog('persist failed', e); }
+  if(json) mirrorSave(json);
 }
+/* Second copy of the saved settings and patterns, kept in a separate part of the app's storage.
+   If the main copy is ever lost (storage cleared), it is put back automatically on the next open. */
+const MIRROR_STORE = 'srl-data-v1', MIRROR_KEY = 'https://srl-data.invalid/state';   // a key only, never fetched
+let _mirrorT = 0, _mirrorJson = '';
+function mirrorSave(json){
+  _mirrorJson = json; clearTimeout(_mirrorT);
+  _mirrorT = setTimeout(async()=>{
+    try{ if(!window.caches) return; const c = await caches.open(MIRROR_STORE);
+      await c.put(MIRROR_KEY, new Response(_mirrorJson, {headers:{'content-type':'application/json','x-saved':String(Date.now())}})); }catch(e){}
+  }, 800);
+}
+async function mirrorRestoreIfNeeded(){
+  try{
+    if(!window.caches) return;
+    const r = await (await caches.open(MIRROR_STORE)).match(MIRROR_KEY); if(!r) return;
+    const m = JSON.parse(await r.text()); if(!m || typeof m!=='object') return;
+    const live = arr=>(arr||[]).filter(p=>p && !p.deletedAt).length;
+    const lost = !S_FOUND || (!live(S.talaPatterns) && live(m.talaPatterns) > 0);
+    if(!lost) return;
+    let again = ''; try{ again = sessionStorage.getItem('srl_restored'); }catch(e){}
+    if(again) return;                                   // only once per session, never a loop
+    localStorage.setItem(STORE_KEY, JSON.stringify(m));
+    try{ sessionStorage.setItem('srl_restored', '1'); }catch(e){}
+    location.reload();
+  }catch(e){ debugLog('mirror restore failed', e); }
+}
+// Ask the browser to keep this app's storage even when the phone runs low on space.
+// Installed apps usually get this automatically; nothing is shown to the user.
+function keepStorage(){ try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist().catch(()=>{}); }).catch(()=>{}); }catch(e){} }
 let _persistT = 0;
 function persistLazy(){ clearTimeout(_persistT); _persistT = setTimeout(()=>{ _persistT = 0; persist(); }, 400); }
 // save anything still waiting when the app is closed or sent to the background
@@ -853,6 +894,70 @@ function go(tab){
 }
 $$('.tab').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.tab)));
 go(lsGet('tab','svara'));
+
+/* Swipe left / right on the page to move between tabs (phones). Only a clearly sideways swipe counts;
+   never while dragging a slider, typing, scrolling a row sideways, or starting at the screen edge
+   (Android's own back gesture). */
+(function(){
+  const EDGE = 24;   // listens on the whole screen, so short tabs can be swiped anywhere
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let sx = 0, sy = 0, t0 = 0, track = false, decided = false, pane = null, dx = 0;
+  const scrollsSideways = el=>{
+    for(let n = el; n && n!==document.body && n.nodeType===1; n = n.parentElement){
+      const ox = getComputedStyle(n).overflowX;
+      if((ox==='auto' || ox==='scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+    }
+    return false;
+  };
+  const blocked = el=> !el.closest || !!el.closest('input, select, textarea, [contenteditable], .no-swipe, .modal-bg, .float-bar, #talaDock, .toast') || scrollsSideways(el) || !!$('.modal-bg.show');
+  const reset = (anim)=>{
+    if(!pane) return;
+    const p = pane; pane = null;
+    p.style.transition = anim && !reduce.matches ? 'transform .2s ease' : '';
+    p.style.transform = '';
+    setTimeout(()=>{ p.style.transition = ''; }, 220);
+  };
+  document.addEventListener('touchstart', e=>{
+    track = false;
+    if(e.touches.length!==1) return;
+    const t = e.touches[0];
+    if(t.clientX < EDGE || t.clientX > innerWidth-EDGE || blocked(e.target)) return;
+    sx = t.clientX; sy = t.clientY; t0 = performance.now(); dx = 0;
+    track = true; decided = false;
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!track) return;
+    const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if(!decided){
+      if(Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      decided = true;
+      if(Math.abs(dx) < Math.abs(dy)*1.6){ track = false; return; }   // mostly vertical: normal scrolling
+      pane = $('.pane.on');
+    }
+    if(pane && !reduce.matches){
+      const i = TABS.indexOf(pane.dataset.pane), edge = (dx>0 && i===0) || (dx<0 && i===TABS.length-1);
+      pane.style.transform = 'translateX('+(edge ? dx*0.25 : dx*0.9)+'px)';
+    }
+  }, {passive:true});
+  const end = ()=>{
+    if(!track || !decided || !pane){ track = false; reset(false); return; }
+    track = false;
+    const fast = performance.now()-t0 < 260 && Math.abs(dx) > 35;
+    const i = TABS.indexOf(pane.dataset.pane), j = i + (dx<0 ? 1 : -1);
+    if((Math.abs(dx) > 60 || fast) && j>=0 && j<TABS.length){
+      const out = pane; pane = null; out.style.transition = ''; out.style.transform = '';
+      go(TABS[j]);
+      const inc = $('.pane.on');
+      if(inc && !reduce.matches){
+        inc.style.transition = 'none'; inc.style.transform = 'translateX('+(dx<0 ? 40 : -40)+'%)';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{ inc.style.transition = 'transform .22s ease-out'; inc.style.transform = ''; }));
+        setTimeout(()=>{ inc.style.transition = ''; }, 260);
+      }
+    } else reset(true);
+  };
+  document.addEventListener('touchend', end, {passive:true});
+  document.addEventListener('touchcancel', ()=>{ track = false; reset(true); }, {passive:true});
+})();
 
 /* ---------- one shared AudioContext, unlocked on the first tap ---------- */
 let sharedAudioCtx = null;
@@ -1567,7 +1672,7 @@ function tpMediaSessionUpdate(){
   tpKeeperPlay();
   try{
     navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
-      artwork:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
+      artwork:[{src:'icons/icon-192.webp',sizes:'192x192',type:'image/webp'},{src:'icons/icon-512.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
     H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
@@ -2102,13 +2207,13 @@ $('#talaMukhi').addEventListener('change',()=>{
   talaUpdateTypeVisibility();
   talaEdit(); renderTalaSequence();
 });
-function talaSetTickSound(sound){
+function talaSetTickSound(sound, quiet){
   talaTickSound = sound;
   $('#talaTickIconClassic').style.display = sound==='classic' ? '' : 'none';
   $('#talaTickIconManjira').style.display = sound==='manjira' ? '' : 'none';
   $('#talaTickLabel').textContent = sound==='classic' ? 'Classic' : 'Manjira';
   $('#talaTickToggleBtn').setAttribute('aria-pressed', sound==='manjira');
-  if(sound==='manjira') talaEnsureManjiraLoaded();
+  if(sound==='manjira') talaEnsureManjiraLoaded(quiet);
 }
 $('#talaTickToggleBtn').addEventListener('click',()=>talaSetTickSound(talaTickSound==='classic' ? 'manjira' : 'classic'));
 function talaUpdateTypeVisibility(){
@@ -2240,18 +2345,18 @@ function talaDataURItoArrayBuffer(dataURI){
   for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
   return bytes.buffer;
 }
-async function talaEnsureManjiraLoaded(){
+async function talaEnsureManjiraLoaded(quiet){
   if(talaManjiraBackhandBuf && talaManjiraOtherBuf) return;
   if(talaManjiraLoading) return;
   talaManjiraLoading = true;
-  toast('Loading Manjira sounds…');
+  if(!quiet) toast('Loading Manjira sounds…');
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   try{
     const a1 = await (await fetch(TALA_MANJIRA_BACKHAND)).arrayBuffer();
     const a2 = await (await fetch(TALA_MANJIRA_OTHER)).arrayBuffer();
     const [b1, b2] = await Promise.all([talaDecodeAudioDataCompat(talaCtx, a1), talaDecodeAudioDataCompat(talaCtx, a2)]);
     talaManjiraBackhandBuf = b1; talaManjiraOtherBuf = b2;
-    toast('Manjira sounds ready');
+    if(!quiet) toast('Manjira sounds ready');
   }catch(e){
     toast('Could not load Manjira sounds: '+(e && e.message ? e.message : e));
   }
@@ -2623,7 +2728,7 @@ function renderTalaSavedRow(){
     chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
       + '<div class="tsc-sym">'+esc(sym||'')+'</div>'
       + '<div class="tsc-meta">'+esc(meta.join(' \u00b7 '))+'</div>'
-      + '<div class="tsc-btns"><button type="button" class="btn tiny" data-tsc="play">'+TALA_IC_PLAY+'Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button><button type="button" class="btn tiny" data-tsc="ren">Rename</button><button type="button" class="btn tiny tsc-del" data-tsc="del">Delete</button></div>';
+      + '<div class="tsc-btns"><button type="button" class="btn tiny" data-tsc="play">'+TALA_IC_PLAY+'Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button><button type="button" class="btn tiny" data-tsc="ren">Rename</button><button type="button" class="btn tiny" data-tsc="share">Share</button><button type="button" class="btn tiny tsc-del" data-tsc="del">Delete</button></div>';
     chip.addEventListener('click',(e)=>{
       const btn = e.target.closest('button[data-tsc]');
       const act = btn ? btn.dataset.tsc : 'load';
@@ -2631,6 +2736,7 @@ function renderTalaSavedRow(){
       if(act==='load'){ talaLoadPattern(p); return; }
       if(act==='play'){ talaLoadPattern(p); if(!talaPlaying) talaStart(); return; }
       if(act==='ren'){ talaOpenRename(p); return; }
+      if(act==='share'){ talaSharePattern(p); return; }
       // soft delete, so Undo can bring it back
       p.deletedAt = Date.now();
       p.updatedAt = Date.now();
@@ -2976,8 +3082,115 @@ talaChipSync();
 { talaAngas = SULADI_TALA_PRESETS.triputa.angas.map(t=>({type:t, kalai:1, nadai:'normal'})); const sel = $('#talaSuladiPreset'); if(sel) sel.value = 'triputa'; }
 renderTalaSequence();
 audioUsers.add(()=>talaPlaying);
+
+/* Enter in the name box saves */
+$('#talaSaveName').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#talaSaveConfirm').click(); } });
+
+/* Deleted patterns are removed for good when the app next opens (the Undo chance has passed by then) */
+if((S.talaPatterns||[]).some(p=>p.deletedAt)){ S.talaPatterns = S.talaPatterns.filter(p=>!p.deletedAt); persistLazy(); }
+
+/* Remember the Tala setup between visits: pattern, tempo, click volume, tick sound */
+let talaRestoring = false, talaRememberT = 0;
+function talaSnapshot(){
+  return {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai,
+    mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, vol:+$('#talaVol').value, tick:talaTickSound,
+    loadedId:talaLoadedId, picked: talaPicked ? talaPicked.key : null};
+}
+function talaRemember(){
+  if(talaRestoring) return;
+  clearTimeout(talaRememberT);
+  talaRememberT = setTimeout(()=>{ S.meta.talaLast = talaSnapshot(); persistLazy(); }, 300);
+}
+{ const rts = renderTalaSequence; renderTalaSequence = function(){ const r = rts.apply(this, arguments); talaRemember(); return r; }; }
+{ const sts = talaSetTickSound; talaSetTickSound = function(){ const r = sts.apply(this, arguments); talaRemember(); return r; }; }
+$('#talaTempo').addEventListener('input', talaRemember);
+$('#talaVol').addEventListener('input', talaRemember);
+(function talaRestoreSetup(){
+  const L = S.meta.talaLast; if(!L || !L.type) return;
+  talaRestoring = true;
+  try{
+    talaApplyPresetState(L);
+    if(L.bpm) talaSetBpm(L.bpm);
+    if(L.vol>=0 && L.vol<=100) $('#talaVol').value = L.vol;
+    if(L.tick && L.tick!==talaTickSound) talaSetTickSound(L.tick, true);
+    if(L.loadedId && (S.talaPatterns||[]).some(p=>p.id===L.loadedId && !p.deletedAt)) talaLoadedId = L.loadedId;
+    if(L.picked) talaPicked = {key:L.picked, fp:talaPickedFp()};
+    talaSyncPresetSelect(); talaRenderLoadedLine(); talaCircleIdleText();
+  }catch(e){ debugLog('tala restore failed', e); }
+  talaRestoring = false;
+})();
+
+/* Share a saved pattern as a link (WhatsApp, messages…). Opening the link adds it in the app. */
+const TALA_SHARE_KEY = 'tala';
+function b64urlEncode(str){ const b = new TextEncoder().encode(str); let bin = ''; b.forEach(x=>bin += String.fromCharCode(x)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64urlDecode(str){ str = str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length % 4) str += '='; const bin = atob(str); return new TextDecoder().decode(Uint8Array.from(bin, c=>c.charCodeAt(0))); }
+function talaShareLink(p){
+  const d = {v:1, n:p.name, t:p.type, c:p.chapuPreset||'', j:p.jaati, k:p.kalai, d:p.nadai, w:p.dwiNadai?1:0, m:p.mukhi,
+    a:(p.angas||[]).map(a=>typeof a==='string' ? [a] : [a.type, a.kalai, a.nadai]), b:p.bpm, s:p.tick};
+  return location.origin + location.pathname.replace(/index\.html$/,'') + '#' + TALA_SHARE_KEY + '=' + b64urlEncode(JSON.stringify(d));
+}
+async function talaSharePattern(p){
+  const url = talaShareLink(p), text = 'Tala for practice: ' + p.name;
+  try{
+    if(navigator.share){ await navigator.share({title:'Svara Raga Laya: '+p.name, text, url}); return; }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(text + '\n' + url); toast('Link copied. Paste it in WhatsApp or a message'); }
+  catch(e){ window.prompt('Copy this link', url); }
+}
+const TALA_OK = {type:['suladi','chapu'], chapu:['khanda','mishra','viloma'], jaati:['tishra','chatushra','khanda','mishra','sankeerna'],
+  nadai:['normal','tishra','khanda','mishra','sankeerna'], mukhi:['off','trimukhi','panchamukhi','saptamukhi'], anga:['laghu','dhruta','anudhruta']};
+function talaParseShared(code){
+  const d = JSON.parse(b64urlDecode(code));
+  if(!d || d.v!==1) throw new Error('version');
+  const pick = (v, list, def)=> list.includes(v) ? v : def;
+  const kal = v=> v===2 ? 2 : 1;
+  const name = String(d.n||'Shared tala').replace(/\s+/g,' ').trim().slice(0,60) || 'Shared tala';
+  const type = pick(d.t, TALA_OK.type, 'suladi'), nadai = pick(d.d, TALA_OK.nadai, 'normal'), kalai = kal(d.k);
+  const angas = (Array.isArray(d.a) ? d.a : []).slice(0, 40).filter(a=>Array.isArray(a) && TALA_OK.anga.includes(a[0]))
+    .map(a=>({type:a[0], kalai: a[1]==null ? kalai : kal(a[1]), nadai: a[2]==null ? nadai : pick(a[2], TALA_OK.nadai, nadai)}));
+  if(type==='suladi' && !angas.length) throw new Error('empty');
+  const bpm = Math.round(+d.b);
+  return {name, type, chapuPreset: pick(d.c, TALA_OK.chapu, 'khanda'), jaati: pick(d.j, TALA_OK.jaati, 'chatushra'), kalai, nadai,
+    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=20 && bpm<=400 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : 'classic'};
+}
+let talaIncoming = null;
+function talaCheckSharedLink(){
+  const h = location.hash || '', pre = '#' + TALA_SHARE_KEY + '=';
+  if(!h.startsWith(pre)) return;
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  try{ talaIncoming = talaParseShared(h.slice(pre.length)); }
+  catch(e){ toast('This tala link could not be read'); return; }
+  go('laya');
+  const p = talaIncoming;
+  $('#talaImportName').textContent = p.name;
+  $('#talaImportInfo').textContent = talaNameForState(p) + (p.type==='chapu' ? '' : ' · ' + talaAngaSymbolString(p.angas.map(a=>a.type))) + ' · ' + p.bpm + ' BPM · ' + (p.tick==='manjira' ? 'Manjira' : 'Classic');
+  openModal('mdTalaImport');
+}
+$('#talaImportAdd').addEventListener('click', ()=>{
+  const p = talaIncoming; if(!p) return; talaIncoming = null;
+  closeModal('mdTalaImport');
+  const fp = talaPatternFp(p);
+  let rec = (S.talaPatterns||[]).find(x=>!x.deletedAt && x.name===p.name && talaPatternFp(x)===fp);
+  if(!rec){
+    const id = 'TAL'+pad(S.seq.tala).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.tala++;
+    rec = Object.assign({id, createdAt:Date.now(), updatedAt:Date.now()}, p);
+    S.talaPatterns.push(rec);
+  }
+  persist();
+  talaLoadPattern(rec);
+  toast('Added to your patterns: ' + rec.name);
+});
+window.addEventListener('hashchange', talaCheckSharedLink);
+setTimeout(talaCheckSharedLink, 0);
 document.addEventListener('srl:tab', ()=>{ try{ updateTalaFloatBar(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 380); });
 renderTalaSavedRow();
+
+/* ---------- keep saved data safe ---------- */
+keepStorage();
+(async()=>{
+  if(!S_FOUND || !(S.talaPatterns||[]).some(p=>!p.deletedAt)) await mirrorRestoreIfNeeded();   // reloads if it restored
+  if(S_FOUND) mirrorSave(JSON.stringify(S));
+})();
 
 /* ---------- settings ---------- */
 $('#buildId').textContent = BUILD;
