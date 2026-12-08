@@ -1,5 +1,5 @@
 // Svara Raga Laya service worker. Bump CACHE_NAME on every release.
-const CACHE_NAME = 'srl-2026-12-08b';
+const CACHE_NAME = 'srl-2026-12-08c';
 const SHELL = [
  "./",
  "index.html",

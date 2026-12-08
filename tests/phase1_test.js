@@ -39,6 +39,13 @@ async function run(name, ctxOpts) {
   ok(await page.evaluate(() => document.querySelector('.pane.on').dataset.pane) === 'laya', name + ': remembers last tab');
   await page.click('.tab[data-tab="svara"]');
 
+  // Theme button in the title bar
+  const before = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.click('#btnTheme');
+  const after = await page.evaluate(() => document.documentElement.dataset.theme);
+  ok(before !== after, name + ': theme button switches ' + before + ' -> ' + after);
+  await page.screenshot({ path: `${out}/${name}_themebtn_${after}.png` });
+  await page.click('#btnTheme');
   // Theme
   await page.click('#btnSettings');
   ok(await page.isVisible('#mdSettings .modal'), name + ': settings opens');
