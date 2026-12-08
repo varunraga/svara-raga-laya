@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08c -->
+<!-- Build: 2026-12-08d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -162,7 +162,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 
 <script>
 'use strict';
-const BUILD = '2026-12-08c';
+const BUILD = '2026-12-08d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -314,14 +314,10 @@ $('#btnSettings').addEventListener('click', ()=>{ openModal('mdSettings'); rende
 /* ---------- service worker ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js', {scope:'./'}).then(reg=>{
+    navigator.serviceWorker.register('sw.js', {scope:'./', updateViaCache:'none'}).then(reg=>{
       debugLog('sw registered', reg.scope);
-      reg.addEventListener('updatefound', ()=>{
-        const w = reg.installing; if(!w) return;
-        w.addEventListener('statechange', ()=>{
-          if(w.state==='installed' && navigator.serviceWorker.controller) toast('Update ready. Close and reopen the app to use it.');
-        });
-      });
+      // Look for a newer release whenever the app comes back to the front.
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && navigator.onLine) reg.update().catch(()=>{}); });
     }).catch(e=>debugLog('sw failed', e));
   });
   navigator.serviceWorker.addEventListener('message', e=>{

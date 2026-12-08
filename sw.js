@@ -1,5 +1,5 @@
 // Svara Raga Laya service worker. Bump CACHE_NAME on every release.
-const CACHE_NAME = 'srl-2026-12-08c';
+const CACHE_NAME = 'srl-2026-12-08d';
 const SHELL = [
  "./",
  "index.html",
@@ -82,9 +82,11 @@ self.addEventListener('fetch', e=>{
     return;
   }
   // App shell and the audio list: network first, cache when offline.
+  // 'no-cache' makes the browser ask the server every time (cheap if unchanged),
+  // so a new release shows the next time the app is opened while online.
   e.respondWith((async()=>{
     try{
-      const res = await fetch(req);
+      const res = await fetch(new Request(req.url, {cache:'no-cache', credentials:'same-origin'}));
       if(res.ok){ const c = await caches.open(CACHE_NAME); c.put(req, res.clone()); }
       return res;
     }catch(err){
