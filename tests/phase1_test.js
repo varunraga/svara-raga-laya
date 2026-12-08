@@ -20,6 +20,9 @@ async function run(name, ctxOpts) {
   await page.waitForLoadState('networkidle');
   ok(await page.evaluate(() => document.compatMode) === 'CSS1Compat', name + ': standards mode');
   ok(await page.isVisible('#paneSvara .banner'), name + ': banner on Svara tab');
+  ok(await page.evaluate(() => { const l = document.querySelector('.logo'); return l.complete && l.naturalWidth > 0; }), name + ': logo shows in title bar');
+  const bh = await page.evaluate(() => document.querySelector('#paneSvara .banner').getBoundingClientRect().height);
+  ok(bh > 90 && bh <= 200, name + ': banner height ' + Math.round(bh) + ' px');
   const bannerOk = await page.evaluate(() => { const i = document.querySelector('.banner'); return i.complete && i.naturalWidth > 0; });
   ok(bannerOk, name + ': banner image loaded');
   await page.screenshot({ path: `${out}/${name}_svara_light.png` });
@@ -28,6 +31,7 @@ async function run(name, ctxOpts) {
     await page.click(`.tab[data-tab="${t}"]`);
     const vis = await page.evaluate(t => document.querySelector(`.pane[data-pane="${t}"]`).classList.contains('on'), t);
     ok(vis, `${name}: ${t} tab shows its pane`);
+    ok(await page.evaluate(t => { const i = document.querySelector(`.pane[data-pane="${t}"] .banner`); return !!i && i.complete && i.naturalWidth > 0 && i.src.includes('banner-' + t); }, t), `${name}: ${t} tab has its own banner`);
     if (t !== 'svara') await page.screenshot({ path: `${out}/${name}_${t}_light.png` });
   }
   await page.click('.tab[data-tab="laya"]');
@@ -59,7 +63,7 @@ async function run(name, ctxOpts) {
   // Service worker + offline
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(async () => { const k = await caches.keys(); if (!k.length) return false;
-    const c = await caches.open(k[0]); return (await c.keys()).length >= 36; }, null, { timeout: 60000 });
+    const c = await caches.open(k[0]); return (await c.keys()).length >= 42; }, null, { timeout: 60000 });
   const st = await page.evaluate(() => offlineStatus());
   ok(st.ready === 24 && st.total === 24, `${name}: all studio loops cached (${st.ready}/${st.total})`);
   await page.click('#btnSettings');

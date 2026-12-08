@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08a -->
+<!-- Build: 2026-12-08b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -42,14 +42,15 @@ button{font:inherit;color:inherit;cursor:pointer}
   padding-top:env(safe-area-inset-top)}
 .appbar-in{max-width:var(--maxW);margin:0 auto;height:var(--barH);display:flex;align-items:center;
   justify-content:space-between;padding:0 8px 0 16px}
-.appbar h1{margin:0;font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:.2px}
+.appbar h1{margin:0;font-family:var(--serif);font-weight:400;font-size:20px;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:50%;flex:none;display:block}
 .icon-btn{background:none;border:0;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:inherit}
 .icon-btn:active{background:rgba(255,255,255,.1)}
 .icon-btn svg{width:22px;height:22px}
 main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe-area-inset-bottom) + 16px)}
 .pane{display:none}
 .pane.on{display:block}
-.banner{display:block;width:100%;height:auto;aspect-ratio:1672/941;background:#E3C78A;object-fit:cover}
+.banner{display:block;width:100%;height:auto;aspect-ratio:3.2/1;max-height:200px;background:#E3C78A;object-fit:cover}
 .pad{padding:14px 16px}
 .pane-title{font-size:18px;font-weight:600;margin:4px 0 2px}
 .pane-sub{color:var(--mut);margin:0 0 12px;font-size:14px}
@@ -86,7 +87,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
-  <h1>Svara Raga Laya</h1>
+  <h1><img class="logo" src="img/logo-128.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <button class="icon-btn" id="btnSettings" aria-label="Settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -94,8 +95,8 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 
 <main>
   <section class="pane" id="paneSvara" data-pane="svara">
-    <img class="banner" src="img/banner-1280.webp" srcset="img/banner-720.webp 720w, img/banner-1280.webp 1280w"
-         sizes="(min-width:640px) 640px, 100vw" alt="Svara Raga Laya" width="1672" height="941">
+    <img class="banner" src="img/banner-svara-1280.webp" srcset="img/banner-svara-720.webp 720w, img/banner-svara-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="400">
     <div class="pad">
       <div class="pane-title">Tanpura</div>
       <p class="pane-sub">Studio-recorded and synthesized tanpura in all 12 scales.</p>
@@ -103,6 +104,8 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
     </div>
   </section>
   <section class="pane" id="paneRaga" data-pane="raga">
+    <img class="banner" src="img/banner-raga-1280.webp" srcset="img/banner-raga-720.webp 720w, img/banner-raga-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Tanpura and violin" width="1280" height="400">
     <div class="pad">
       <div class="pane-title">Tuner and practice</div>
       <p class="pane-sub">See which swara you are playing or singing, and practise swara positions.</p>
@@ -110,6 +113,8 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
     </div>
   </section>
   <section class="pane" id="paneLaya" data-pane="laya">
+    <img class="banner" src="img/banner-laya-1280.webp" srcset="img/banner-laya-720.webp 720w, img/banner-laya-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="400">
     <div class="pad">
       <div class="pane-title">Tala</div>
       <p class="pane-sub">Tala presets, tempo plans and saved patterns.</p>
@@ -150,7 +155,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 
 <script>
 'use strict';
-const BUILD = '2026-12-08a';
+const BUILD = '2026-12-08b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
