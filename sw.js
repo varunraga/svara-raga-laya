@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-08i';
+const SHELL_NAME = 'srl-shell-2026-12-08j';
 const MEDIA_NAME = 'srl-media-v2';   // v2: icons now WebP, Svara banner re-cropped
 const SHELL = [
  "./",

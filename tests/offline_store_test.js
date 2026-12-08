@@ -52,7 +52,9 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await page.waitForTimeout(500); m = await media();
   ok(!m[shellNow] && m['srl-shell-test-next'] >= 4 && m['srl-media-v2'] === 41 && audioHits() === before, 'next release: new app copy, recordings kept, nothing re-downloaded', m);
 
-  // 3: RAGA's old clean-up (live today) wipes this app's files
+  // 3: RAGA's old clean-up (before its fix) wipes this app's files.
+  //    First close this app and let its own self-repair (4 s after opening) finish, so it doesn't race the wipe.
+  await page.goto('http://localhost:8790/svara-raga-laya/manifest.webmanifest'); await new Promise(r => setTimeout(r, 7000));   // same address, app not running
   fs.writeFileSync(root + '/RAGA_Music_Classes/sw.js', sh(`git -C ${ragaRepo} show f2a0b72:sw.js`)   /* RAGA before its clean-up fix */);
   fs.writeFileSync(root + '/RAGA_Music_Classes/t.html', '<!DOCTYPE html><script>navigator.serviceWorker.register("sw.js")</script>');
   const raga = await ctx.newPage();

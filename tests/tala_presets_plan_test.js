@@ -8,7 +8,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  console.log('==',name);
  const ctx=await b.newContext(o); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
- await p.evaluate(()=>{ document.querySelector('.tab[data-tab="laya"]').click(); });
+ await p.evaluate(()=>{ document.querySelector('.tab[data-tab="laya"]').click(); document.querySelector('#talaBuildFold').open = true; });
  await p.waitForTimeout(500);
  ok(errs.length===0,'no page errors on load',errs);
  const st=()=>p.evaluate(()=>({type:talaType,cp:talaChapuPreset,jaati:talaJaati,kalai:talaKalai,nadai:talaNadai,n:talaAngas.map(a=>a.type[0]).join(''),beats:talaCurrentBeats().length,sel:$('#talaPresetSel').value,name:talaPatternName()}));

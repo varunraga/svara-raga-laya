@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08i -->
+<!-- Build: 2026-12-08j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -173,6 +173,52 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 #paneLaya .tiny{font-size:.8rem}
 #paneLaya #talaBpmInput{width:64px;padding:2px 4px;font-weight:800;text-align:center;font-size:.95rem}
 .tala-train .tp-seg{border:0;background:none;overflow:visible}
+/* ---------- Tala layout B: same look as the Tanpura, 44 px controls ---------- */
+#paneLaya .field label,#mdTalaSave .field label,#mdTalaImport .field label{font-size:12px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--mut);margin-bottom:6px}
+#paneLaya .tala-add-head,#paneLaya .tala-saved-head,#paneLaya .tala-seqlab,#paneLaya .tala-tpstrip .lab,#paneLaya .tp-controls .field label{font-size:12px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--mut)}
+#paneLaya .field select,#paneLaya .tala-more-btn{min-height:44px;border-radius:10px}
+#paneLaya .tala-total{margin:6px 0 0;font-size:12.5px;font-weight:400}
+.tala-fold{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.tala-fold>summary{list-style:none;cursor:pointer;min-height:44px;padding:0 14px;display:flex;align-items:center;gap:8px}
+.tala-fold>summary::-webkit-details-marker{display:none}
+.tala-fold>summary>span:first-child{font-weight:600;font-size:14px}
+.tala-fold-hint{font-size:12px;color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tala-fold>summary .c{transition:transform .15s}
+.tala-fold[open]>summary .c{transform:rotate(180deg)}
+.tala-fold>.tala-fields-grid,.tala-fold>.tala-more-body,.tala-fold>#talaSuladiExtras{padding-left:12px;padding-right:12px}
+.tala-fold>#talaSuladiExtras{padding-bottom:12px}
+#paneLaya .tala-viewsw{display:flex;margin:0 0 8px}
+#paneLaya .tala-viewsw button{flex:1;min-height:44px;font-size:14px;font-weight:400;padding:0 10px;background:var(--paper);color:var(--ink);border-color:var(--line)}
+#paneLaya .tala-viewsw button.on{background:var(--on);border-color:var(--on);color:var(--onTx)}
+#paneLaya .tala-tempo-row{gap:6px}
+#paneLaya .tala-tempo-row .btn.tiny{width:44px;height:44px;border-radius:10px;font-size:1.15rem}
+#paneLaya .tala-tempo-row #talaTap{width:auto;min-width:56px;padding:0 12px;font-size:14px}
+#paneLaya #talaBpmInput{height:44px;width:72px;border-radius:10px;font-size:1rem}
+#paneLaya .tala-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#paneLaya .tala-chip{min-height:44px;border-radius:10px;font-size:14px;font-weight:400;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+#paneLaya .tala-chip[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onTx)}
+#paneLaya .tala-chip.tala-tick,#paneLaya .tala-chip.tala-tick[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--line)}
+#paneLaya .tala-actions{padding:12px 14px 4px}
+#paneLaya .tala-actions #talaPlay{height:52px;font-size:17px;border-radius:14px}
+#paneLaya .tala-practice{padding:8px 14px 0}
+#paneLaya .tala-practice>.field{margin-top:10px}
+.tala-save-row{padding:14px 14px 0}
+.tala-save-row #talaSaveBtn{width:100%;min-height:44px;border-radius:12px}
+#paneLaya .tala-saved-row{padding:12px 14px 16px;border-top:0}
+#paneLaya .tsc-btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#paneLaya .tsc-btns .btn.tiny{min-height:40px;padding:0 2px;font-size:12px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+#paneLaya #talaLoadedLine .btn.tiny{min-height:40px;padding:0 12px;font-size:12.5px;border-radius:8px}
+#paneLaya .tala-clear{min-height:40px;padding:0 6px}
+#paneLaya .tala-tpstrip button{width:44px;height:44px}
+#paneLaya .tala-train .tp-st button{width:36px;height:40px}
+#paneLaya .tala-train .tp-st input{height:40px}
+#paneLaya .tala-train .tp-seg button,#paneLaya .tala-train .tp-tile{min-height:44px}
+#talaDock .btn.tiny{width:40px;height:40px;border-radius:10px;font-size:1.1rem}
+#paneLaya .tsc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#paneLaya .tsc-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--on);color:var(--onTx)}
+#paneLaya #talaLoadedLine{flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+#paneLaya #talaLoadedLine>span{flex:1 1 100%}
+
 .tala-train .tp-seg button+button{border-left:1px solid var(--line)}
 .tala-train .tp-note:empty{display:none}
 .tala-actions #talaPlay{flex:1 1 100%;max-width:none;height:50px;font-size:1.05rem;border-radius:14px}
@@ -476,9 +522,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
       <div class="card tala-card" id="talaHost">
           <div class="tala-layout">
           <div class="tala-builder">
-            <div class="tala-fields-grid">
               <div class="field tala-preset-field">
-                <label for="talaPresetSel">Preset</label>
+                <label for="talaPresetSel">Tala</label>
                 <select id="talaPresetSel">
                   <option value="">Custom &mdash; your own pattern</option>
                   <optgroup label="Your Talas">
@@ -503,6 +548,10 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
                   </optgroup>
                 </select>
               </div>
+            <div class="tala-total" id="talaTotal"></div>
+            <details class="tala-fold" id="talaBuildFold">
+              <summary><span>Build your own tala</span><span class="tala-fold-hint">Angas, jaati, kalai, nadai, Mukhi</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+            <div class="tala-fields-grid">
               <div class="field tala-legacy">
                 <label for="talaType">Tala type</label>
                 <select id="talaType">
@@ -591,7 +640,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
               </div>
               <div class="tala-sequence" id="talaSequence"></div>
             </div>
-            <div class="tala-total" id="talaTotal"></div>
+            </details>
           </div>
 
           <div class="tala-stage">
@@ -637,10 +686,14 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
             </div>
-            <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
-            <div class="field">
-              <label for="talaTickToggleBtn">Tick sound</label>
-              <button type="button" class="btn" id="talaTickToggleBtn" style="width:auto;max-width:100%;height:38px;box-sizing:border-box;padding:0 14px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;gap:8px" aria-pressed="false">
+            </div>
+          </div>
+          <div class="tala-actions">
+            <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
+          </div>
+          <div class="tala-practice" id="talaPractice">
+            <div class="tala-chips" role="group" aria-label="Practice helpers">
+              <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Tick sound" aria-pressed="false">
                 <svg id="talaTickIconClassic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M6 21 L8.5 4.5 L15.5 4.5 L18 21 Z"/>
                   <line x1="5" y1="21" x2="19" y2="21"/>
@@ -661,14 +714,11 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
                 </svg>
                 <span id="talaTickLabel">Classic</span>
               </button>
-            </div>
-          </div>
-          <div class="tala-practice" id="talaPractice">
-            <div class="tala-chips" role="group" aria-label="Practice helpers">
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
               <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
               <button type="button" class="tala-chip" id="talaWithTpBtn" aria-pressed="false" title="Start the Tanpura together with the tala">With Tanpura</button>
             </div>
+            <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div><input type="range" id="talaVol" min="0" max="100" value="60" step="1"></div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Tempo plan</b><span class="lab" id="talaPlanTot"></span></div>
               <div class="lab">One round is one full cycle of the tala. Pick a plan type, then set it up.</div>
@@ -701,9 +751,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
             </div>
             <div class="tala-train-status" id="talaTrainStatus"></div>
           </div>
-          <div class="tala-actions">
-            <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
-            <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
+          <div class="tala-save-row">
+              <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
           </div>
           <div class="tala-saved-row" id="talaSavedRow"></div>
           <div id="talaLoadedLine"></div>
@@ -775,7 +824,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-08i';
+const BUILD = '2026-12-08j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2814,7 +2863,7 @@ function talaApplyPresetState(p){
 }
 $('#talaPresetSel').addEventListener('change', ()=>{
   const v = $('#talaPresetSel').value;
-  if(!v){ talaPicked = null; return; }
+  if(!v){ talaPicked = null; $('#talaBuildFold').open = true; return; }
   if(v.indexOf('o:')===0){
     const pr = SULADI_TALA_PRESETS[v.slice(2)]; if(!pr) return;
     talaApplyPresetState({type:'suladi', chapuPreset:'', jaati:'chatushra', kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:pr.angas.map(t=>({type:t, kalai:1, nadai:'normal'}))});
@@ -3117,6 +3166,7 @@ $('#talaVol').addEventListener('input', talaRemember);
     if(L.picked) talaPicked = {key:L.picked, fp:talaPickedFp()};
     talaSyncPresetSelect(); talaRenderLoadedLine(); talaCircleIdleText();
   }catch(e){ debugLog('tala restore failed', e); }
+  if(!$('#talaPresetSel').value) $('#talaBuildFold').open = true;   // your own pattern: show how it is built
   talaRestoring = false;
 })();
 

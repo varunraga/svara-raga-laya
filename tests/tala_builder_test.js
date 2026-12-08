@@ -6,7 +6,7 @@ let bad=0; const ok=(c,m,x)=>{ console.log((c?'ok   ':'FAIL ')+m+(c?'':' '+JSON.
 for(const [name,o] of [['laptop',{viewport:{width:1280,height:900}}],['phone',devices['Pixel 7']]]){
  console.log('==',name); const ctx=await b.newContext(o); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1800);
- await p.evaluate(()=>{ document.querySelector('.tab[data-tab="laya"]').click(); });
+ await p.evaluate(()=>{ document.querySelector('.tab[data-tab="laya"]').click(); document.querySelector('#talaBuildFold').open = true; });
  await p.waitForTimeout(400);
  const st=()=>p.evaluate(()=>({types:talaAngas.map(a=>a.type[0]).join(''),blocks:[...document.querySelectorAll('#talaSequence .tala-anga-block')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),sel:document.querySelectorAll('.tala-anga-block.sel').length,bar:!!document.getElementById('talaAngaBar'),lab:(document.querySelector('.tala-seqlab')||{}).textContent,total:$('#talaTotal').textContent}));
  await p.evaluate(()=>{ const s=$('#talaPresetSel'); s.value='adi1'; s.dispatchEvent(new Event('change',{bubbles:true})); });
