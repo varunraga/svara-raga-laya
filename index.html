@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08k -->
+<!-- Build: 2026-12-08l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -23,15 +23,15 @@
 }
 /* Light: grey with green (theme 2) */
 :root[data-theme="light"]{
-  --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#C9A24A;
-  --on:#4A4D50; --onTx:#F2D98A; --tx:#232426; --mut:#5F5C56; --bd:#B3AEA4; --trk:#CBC7BF;
-  --navOn:#F2D98A; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
+  --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#F07F12;
+  --on:#0D3B2B; --onTx:#FF9A2E; --tx:#232426; --mut:#5F5C56; --bd:#B3AEA4; --trk:#CBC7BF;
+  --navOn:#FF9A2E; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
 }
 /* Dark: dark grey (theme 3) */
 :root[data-theme="dark"]{
-  --bg:#25272A; --card:#33363A; --bar:#1A1B1D; --barTx:#C9C6BF; --acc:#D4AF5A;
-  --on:#D4AF5A; --onTx:#1A1B1D; --tx:#ECEAE5; --mut:#A29E96; --bd:#4C5055; --trk:#45484D;
-  --navOn:#D4AF5A; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;
+  --bg:#25272A; --card:#33363A; --bar:#1A1B1D; --barTx:#C9C6BF; --acc:#FFB020;
+  --on:#FFB020; --onTx:#1A1B1D; --tx:#ECEAE5; --mut:#A29E96; --bd:#4C5055; --trk:#45484D;
+  --navOn:#FFB020; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -154,12 +154,12 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 /* ---------- Tala (Laya tab): RAGA's styles, mapped to this app's colours ---------- */
 #paneLaya,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport{
   --paper:var(--bg); --ink:var(--tx); --muted:var(--mut); --line:var(--bd); --line-soft:var(--trk);
-  --gold:#A9802F; --gold-ink:#5E4510; --gold-bg:#EADBB4; --gold-bg-subtle:#F4EEDD;
+  --gold:#E8780E; --gold-ink:#6B3300; --gold-bg:#FAD9B5; --gold-bg-subtle:#FDEEDC;
   --teal:#2F8A7E; --teal-bg:#CFE7E2; --teal-ink:#1C5A52;
   --purple:#7A5AA8; --purple-bg:#E3D9F0; --purple-ink:#4A3270; --red:#B3412F;
 }
 :root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave,:root[data-theme="dark"] #mdTalaImport{
-  --gold:#D4AF5A; --gold-ink:#F2D98A; --gold-bg:#4A3E22; --gold-bg-subtle:#2F2B23;
+  --gold:#FFB020; --gold-ink:#FFD08A; --gold-bg:#4A3415; --gold-bg-subtle:#33291A;
   --teal:#5CC2B3; --teal-bg:#1F3B37; --teal-ink:#A8E4DA;
   --purple:#B39BDB; --purple-bg:#362B4A; --purple-ink:#DCCEF2; --red:#FF8A7A;
 }
@@ -824,7 +824,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-08k';
+const BUILD = '2026-12-08l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
