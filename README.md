@@ -15,6 +15,7 @@ Open it at **https://varunraga.github.io/svara-raga-laya/** and use "Add to Home
 | `audio/` | Studio tanpura loops, named `<Scale>_<pa or ma>.<ext>` with `#` written as `sharp` (for example `Csharp_pa.m4a`). `audio/manifest.json` lists them. |
 | `img/` | Banner. |
 | `icons/` | App icon in the sizes needed. |
-| `tests/` | Playwright checks. Start `tests/srv.sh`, then run `node tests/phase1_test.js`. |
+| `tools/precompute_loops.js` | Works out each studio loop's seamless join once and saves it in `audio/manifest.json`. Run it after adding or replacing a recording. |
+| `tests/` | Playwright checks. Start `tests/srv.sh`, then run `node tests/phase1_test.js` and `node tests/tanpura_test.js`. |
 
 Storage keys all start with `srl_` so they never clash with other apps served from `varunraga.github.io`.

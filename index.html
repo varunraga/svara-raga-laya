@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-08d -->
+<!-- Build: 2026-12-08e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -84,6 +84,70 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
   background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:60;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- Tanpura ---------- */
+.tp-card{padding:14px 14px 16px}
+.tp-sl{font-size:12px;color:var(--mut);margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tp-card>.tp-sl:first-child{margin-top:0}
+.tp-sl b{color:var(--tx);font-weight:600;font-size:13px}
+.tp-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tp-chip{border:1px solid var(--bd);border-radius:10px;padding:6px 0 5px;background:var(--bg);color:var(--tx);line-height:1.15;min-width:0;text-align:center}
+.tp-chip .n{display:block;font-weight:700;font-size:15px}
+.tp-chip .k{display:block;font-size:11px;color:var(--mut)}
+.tp-chip.on{background:var(--on);border-color:var(--on);color:var(--onTx)}
+.tp-chip.on .k{color:var(--onTx);opacity:.85}
+.tp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tp-seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+.tp-seg button{flex:1;font-size:14px;padding:8px 0;border:0;background:transparent;min-width:0}
+.tp-seg button+button{border-left:1px solid var(--bd)}
+.tp-seg button.on{background:var(--on);color:var(--onTx)}
+.tp-seg button:disabled{opacity:.4;cursor:not-allowed}
+.tp-note{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.4}
+.tp-note:empty{display:none}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
+.tp-now{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
+.tp-now-txt{font-size:13px;color:var(--mut)}
+.tp-now.held .tp-now-txt{color:var(--tx);font-weight:600}
+.tp-bars{display:none;gap:3px;align-items:flex-end;height:16px}
+.tp-now.on .tp-bars{display:inline-flex}
+.tp-bars i{width:3px;height:16px;background:var(--acc);border-radius:2px;display:block;transform-origin:bottom;animation:tpBar 1.1s ease-in-out infinite}
+.tp-bars i:nth-child(2){animation-delay:.18s}.tp-bars i:nth-child(3){animation-delay:.36s}.tp-bars i:nth-child(4){animation-delay:.12s}.tp-bars i:nth-child(5){animation-delay:.27s}
+@keyframes tpBar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.tp-prep{font-size:12.5px;color:var(--tx);display:flex;align-items:center;gap:6px;margin-top:4px}
+.tp-spin{width:12px;height:12px;border:2px solid var(--trk);border-top-color:var(--acc);border-radius:50%;animation:tpSpin .8s linear infinite;flex:none}
+@keyframes tpSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tp-bars i,.tp-spin{animation:none}}
+.tp-play{margin-top:8px;width:100%;border:0;border-radius:14px;background:var(--on);color:var(--onTx);font-size:17px;font-weight:600;
+  padding:14px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+.tp-play:active{transform:scale(.98)}
+.tp-play svg{width:22px;height:22px;fill:currentColor}
+.tp-mic{margin-top:10px;width:100%;border:1px solid var(--acc);border-radius:12px;background:var(--card);padding:11px;font-size:15px;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.tp-mic svg{width:18px;height:18px}
+.tp-mic:disabled{opacity:.75}
+.tp-more{margin-top:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.tp-more>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px}
+.tp-more>summary::-webkit-details-marker{display:none}
+.tp-more>summary .t{font-weight:600;font-size:14px}
+.tp-more>summary .h{font-size:12px;color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-more>summary .c{transition:transform .15s}
+.tp-more[open]>summary .c{transform:rotate(180deg)}
+.tp-set-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px;border-top:1px solid var(--bd)}
+.tp-set-text{flex:1 1 180px;min-width:0}
+.tp-set-title{font-weight:600;font-size:14px}
+.tp-set-sub{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
+.tp-set-ctl{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+.tp-set-row.tp-seg-row .tp-set-ctl{flex:1 1 100%}
+.tp-set-row.tp-seg-row .tp-seg{flex:1}
+.tp-set-row.tp-dim .tp-set-ctl{opacity:.45;pointer-events:none}
+.tp-stepper{display:inline-flex;align-items:center;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
+.tp-stepper button{font-size:18px;width:42px;height:36px;border:0;background:transparent}
+.tp-stepper span{min-width:46px;text-align:center;font-weight:600;border-left:1px solid var(--bd);border-right:1px solid var(--bd);line-height:36px}
+.tp-linkbtn{font-size:12.5px;font-weight:600;color:var(--tx);background:none;border:0;text-decoration:underline;padding:2px 4px}
+.float-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:30;
+  display:none;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--shadow);border-radius:999px;
+  padding:7px 8px 7px 16px;max-width:calc(100vw - 24px)}
+.float-bar .lab{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.float-bar button{border:0;border-radius:999px;background:var(--on);color:var(--onTx);padding:6px 14px;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -107,7 +171,52 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
     <div class="pad">
       <div class="pane-title">Tanpura</div>
       <p class="pane-sub">Studio-recorded and synthesized tanpura in all 12 scales.</p>
-      <div class="card" id="tpHost"><p class="soon">Tanpura controls are being added.</p></div>
+      <div class="card tp-card" id="tpHost">
+        <div class="tp-sl">Scale (kattai)</div>
+        <div class="tp-chips" id="tpScaleChips" role="group" aria-label="Scale"></div>
+        <div class="tp-two">
+          <div><div class="tp-sl">Tuning</div><div class="tp-seg" id="tpStringSeg" role="group" aria-label="Tuning"><button type="button" data-v="pa">Pa</button><button type="button" data-v="ma">Ma</button><button type="button" data-v="sa">Sa</button></div></div>
+          <div><div class="tp-sl">Sound</div><div class="tp-seg" id="tpSourceSeg" role="group" aria-label="Sound"><button type="button" data-v="studio">Studio</button><button type="button" data-v="synth">Synth</button></div></div>
+        </div>
+        <div class="tp-note" id="tpSrcNote"></div>
+        <div id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
+        <div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div>
+        <input type="range" id="tpVol" min="0" max="100" value="70" step="1">
+        <div class="tp-now" id="tpNow">
+          <div><div class="tp-now-txt" id="tpNowTxt"></div>
+            <div class="tp-prep" id="tpPrep" style="display:none"><span class="tp-spin"></span><span id="tpPrepTxt">Preparing…</span></div></div>
+          <span class="tp-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <button type="button" class="tp-play" id="tpPlay" aria-label="Play tanpura"></button>
+        <button type="button" class="tp-mic" id="tpMicMatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Match scale from mic</span></button>
+        <details class="tp-more" id="tpMore">
+          <summary><span class="t">More settings</span><span class="h">Fine tune · Tone · Pause</span><span class="c" aria-hidden="true">▾</span></summary>
+          <div class="tp-set-row">
+            <div class="tp-set-text"><div class="tp-set-title">Fine tune</div><div class="tp-set-sub"><span id="tpFineVal">Sa 261.6 Hz</span> · remembered for each scale <button type="button" class="tp-linkbtn" id="tpFineReset">Reset</button></div></div>
+            <div class="tp-set-ctl"><div class="tp-stepper"><button type="button" id="tpFineDown" aria-label="Lower the pitch by 5 cents">−</button><span id="tpFineNum">0</span><button type="button" id="tpFineUp" aria-label="Raise the pitch by 5 cents">+</button></div></div>
+          </div>
+          <div class="tp-set-row tp-seg-row" id="tpToneField">
+            <div class="tp-set-text"><div class="tp-set-title">Tone</div><div class="tp-set-sub" data-synthnote>Character of the synthesized sound</div></div>
+            <div class="tp-set-ctl"><div class="tp-seg" id="tpToneSeg" role="group" aria-label="Tone"><button type="button" data-v="classic">Classic</button><button type="button" data-v="bright">Bright</button><button type="button" data-v="mellow">Mellow</button></div></div>
+          </div>
+          <div class="tp-set-row tp-seg-row" id="tpPauseField">
+            <div class="tp-set-text"><div class="tp-set-title">Pause placement</div><div class="tp-set-sub" data-synthnote>Where the synthesized tanpura takes its breath</div></div>
+            <div class="tp-set-ctl"><div class="tp-seg" id="tpPauseSeg" role="group" aria-label="Pause placement"><button type="button" data-v="last">After last</button><button type="button" data-v="first">After first</button><button type="button" data-v="both">Both</button></div></div>
+          </div>
+        </details>
+        <div hidden>
+          <select id="tpPitch" aria-hidden="true" tabindex="-1">
+            <option value="A#">A#</option><option value="B">B</option><option value="C" selected>C</option>
+            <option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option>
+            <option value="E">E</option><option value="F">F</option><option value="F#">F#</option>
+            <option value="G">G</option><option value="G#">G#</option><option value="A">A</option>
+          </select>
+          <select id="tpTuning" aria-hidden="true" tabindex="-1"><option value="pa">Pa</option><option value="ma">Ma</option><option value="sa">Sa</option></select>
+          <select id="tpSource" aria-hidden="true" tabindex="-1"><option value="studio" selected>Studio recording</option><option value="synth">Synthesized</option></select>
+          <select id="tpCharacterSel" aria-hidden="true" tabindex="-1"><option value="classic" selected>Classic</option><option value="bright">Bright</option><option value="mellow">Mellow</option></select>
+          <select id="tpPause" aria-hidden="true" tabindex="-1"><option value="last">After last string</option><option value="first">After first string</option><option value="both">After first and last</option></select>
+        </div>
+      </div>
     </div>
   </section>
   <section class="pane" id="paneRaga" data-pane="raga">
@@ -158,11 +267,15 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
     <div class="row"><span>Build</span><span id="buildId"></span></div>
   </div>
 </div>
+<div class="float-bar" id="tpFloatBar" role="status">
+  <span class="lab" id="tpFloatLabel">Tanpura playing</span>
+  <button type="button" id="tpFloatStop">Stop</button>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
-const BUILD = '2026-12-08d';
+const BUILD = '2026-12-08e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -183,7 +296,11 @@ function persist(){
   catch(e){ toast('Could not save on this device'); debugLog('persist failed', e); }
 }
 let _persistT = 0;
-function persistLazy(){ clearTimeout(_persistT); _persistT = setTimeout(persist, 400); }
+function persistLazy(){ clearTimeout(_persistT); _persistT = setTimeout(()=>{ _persistT = 0; persist(); }, 400); }
+// save anything still waiting when the app is closed or sent to the background
+function persistNow(){ if(_persistT){ clearTimeout(_persistT); _persistT = 0; persist(); } }
+window.addEventListener('pagehide', persistNow);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persistNow(); });
 function lsGet(k, d=null){ try{ const v = localStorage.getItem('srl_'+k); return v===null ? d : v; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem('srl_'+k, v); }catch(e){} }
 
@@ -306,6 +423,884 @@ async function renderOfflineStatus(){
   if(total && ready===total){ el.textContent = 'Ready offline ('+total+')'; el.className = 'ok'; }
   else el.textContent = 'Saving for offline: '+ready+' of '+total;
 }
+
+/* Watchdog: if anything is playing but the phone suspended the audio (audio focus, background),
+   quietly resume it within a couple of seconds, with no tap needed. */
+setInterval(()=>{ if(sharedAudioCtx && sharedAudioCtx.state==='suspended' && audioNeeded()) sharedAudioCtx.resume().catch(()=>{}); }, 2000);
+function decodeAudioCompat(ctx, arrayBuffer){
+  // older Safari only has the callback form of decodeAudioData
+  return new Promise((resolve, reject)=>{
+    const p = ctx.decodeAudioData(arrayBuffer, resolve, reject);
+    if(p && typeof p.then==='function') p.then(resolve, reject);
+  });
+}
+
+/* =====================================================
+   TANPURA (Svara tab)
+   Carried over from RAGA Music Classes. Studio loops are bundled in audio/ (no Drive).
+   ===================================================== */
+const TP_PITCH_SEMITONE = {'A#':1,'B':2,'C':3,'C#':4,'D':5,'D#':6,'E':7,'F':8,'F#':9,'G':10,'G#':11,'A':12};
+const TP_SCALE_ORDER = ['A#','B','C','C#','D','D#','E','F','F#','G','G#','A'];
+const TP_ALL_SCALES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];   // fixed order: seeds the synth's variation
+const TP_KATTAI = {'C':'1','C#':'1½','D':'2','D#':'2½','E':'3','F':'4','F#':'4½','G':'5','G#':'5½','A':'6','A#':'6½','B':'7'};
+const TP_STR_LABEL = {pa:'Pa', ma:'Ma', sa:'Sa'};
+
+function tpBaseSaFreq(pitchOverride){
+  const pitch = pitchOverride || $('#tpPitch').value;
+  const semi = TP_PITCH_SEMITONE[pitch] ?? 3;
+  return 220 * Math.pow(2, semi/12);    // 220 Hz (A) anchor
+}
+let tpCtx = null;
+let tpPlaying = false;
+let tpNoiseBuffer = null;               // short noise reused for every pluck's attack scrape
+audioUsers.add(()=>tpPlaying);
+function ensureTpNoiseBuffer(){
+  if(tpNoiseBuffer) return tpNoiseBuffer;
+  const len = Math.floor(tpCtx.sampleRate*0.3);
+  tpNoiseBuffer = tpCtx.createBuffer(1, len, tpCtx.sampleRate);
+  const data = tpNoiseBuffer.getChannelData(0);
+  for(let i=0;i<len;i++) data[i] = Math.random()*2-1;
+  return tpNoiseBuffer;
+}
+// Scheduling ahead: once a note is scheduled on the audio clock it plays exactly on time whatever
+// the JS timer does, so a generous lookahead only adds resilience (screen lock, busy phone).
+const TP_LOOKAHEAD = 3;
+const TP_SCHED_INTERVAL = 40;
+
+function tpTuningFreqs(tuning, pitchOverride){
+  const saMid = tpBaseSaFreq(pitchOverride), saLow = saMid/2;
+  const paLow = saLow*3/2, maLow = saLow*4/3;     // just intonation fifth / fourth
+  if(tuning==='pa') return [paLow, saMid, saMid, saLow];
+  if(tuning==='ma') return [maLow, saMid, saMid, saLow];
+  return [saLow, saMid, saMid, saLow];
+}
+function tpGapSeconds(tempo){
+  const t = tempo!=null ? +tempo : +$('#tpTempo').value;  // 1 slow .. 10 fast
+  return 2.6 - (t-1)*(2.0/9);                              // ~2.6 s down to ~0.6 s between strings
+}
+// One plucked string. Harmonic profile and the slow ~0.6 Hz "breathing" come from analysis of real
+// tanpura recordings; every pluck varies slightly (timing, detune, level, decay), has a short bridge
+// scrape at the attack, a two-stage decay, and the other strings hum faintly in sympathy.
+function tpPluck(freq, when, vol, opts, ctxArg, gainArg){
+  const ctx = ctxArg || tpCtx, destGain = gainArg;
+  opts = opts || {};
+  const sympathetic = !!opts.sympathetic;
+  const actualWhen = when + (sympathetic ? 0 : (Math.random()-0.5)*0.012);
+  const DECAY = 6.5 * (0.94 + Math.random()*0.12);
+  const levelJitter = 0.93 + Math.random()*0.14;
+  const PROFILES = {
+    classic: [1, 1.3, .9, 1.1, .25, .55],
+    bright:  [1, 1.3, .85, 1.55, .42, .85],
+    mellow:  [1.15, 1.25, .8, .5, .09, .25],
+  };
+  const ampProfile = PROFILES[opts.character || $('#tpCharacterSel').value] || PROFILES.classic;
+  const fullPartials = [[1,ampProfile[0],true],[2,ampProfile[1],true],[3,ampProfile[2],true],[4,ampProfile[3],false],[5,ampProfile[4],false],[6,ampProfile[5],false]];
+  const partials = sympathetic ? [[1,1,false],[2,.5,false]] : fullPartials;
+  let shimmerDone = false;
+  partials.forEach(([mult,amp,detuneFlag])=>{
+    const baseDetunes = detuneFlag ? [-4,4] : [0];
+    baseDetunes.forEach(baseCents=>{
+      const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      osc.frequency.value = freq*mult;
+      osc.detune.value = baseCents + (sympathetic ? 0 : (Math.random()-0.5)*3);
+      filt.type = 'lowpass'; filt.frequency.value = freq*mult*2.4; filt.Q.value = 0.8;
+      osc.connect(filt); filt.connect(g); g.connect(destGain);
+      const peak = vol*amp*0.17*levelJitter/baseDetunes.length;
+      const fastDropTime = Math.min(DECAY*0.3, Math.max(0.25, 0.55/mult));
+      g.gain.setValueAtTime(0.0001, actualWhen);
+      g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0001), actualWhen+0.006);
+      g.gain.exponentialRampToValueAtTime(Math.max(peak*0.4,0.0001), actualWhen+fastDropTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actualWhen+DECAY);
+      if(mult===1 && !sympathetic && !shimmerDone){
+        shimmerDone = true;
+        const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.55 + Math.random()*0.25;
+        lfoGain.gain.value = peak*0.4;
+        lfo.connect(lfoGain); lfoGain.connect(g.gain);
+        lfo.start(actualWhen); lfo.stop(actualWhen+DECAY+0.1);
+      }
+      osc.start(actualWhen); osc.stop(actualWhen+DECAY+0.1);
+    });
+  });
+  if(sympathetic) return;
+  const noiseSrc = ctx.createBufferSource(), noiseFilt = ctx.createBiquadFilter(), noiseGain = ctx.createGain();
+  noiseSrc.buffer = ensureTpNoiseBuffer();
+  noiseFilt.type = 'bandpass'; noiseFilt.frequency.value = freq*3.2; noiseFilt.Q.value = 0.6;
+  const noisePeak = vol*0.05*levelJitter;
+  noiseGain.gain.setValueAtTime(0.0001, actualWhen);
+  noiseGain.gain.exponentialRampToValueAtTime(Math.max(noisePeak,0.0001), actualWhen+0.004);
+  noiseGain.gain.exponentialRampToValueAtTime(0.0001, actualWhen+0.09);
+  noiseSrc.connect(noiseFilt); noiseFilt.connect(noiseGain); noiseGain.connect(destGain);
+  noiseSrc.start(actualWhen); noiseSrc.stop(actualWhen+0.15);
+  if(opts.allFreqs){
+    opts.allFreqs.forEach(other=>{
+      if(Math.abs(other-freq) < 0.5) return;
+      tpPluck(other, actualWhen+0.01+Math.random()*0.015, vol*0.03, {sympathetic:true, character:opts.character}, ctx, destGain);
+    });
+  }
+}
+// Plays one string and moves on; shared by the live engine and the loop renderer so both keep the same rhythm.
+function tpScheduleOne(state, ctx, destGain, p){
+  const idx = state.nextStringIdx, when = state.nextTime;
+  tpPluck(p.freqs[idx], when, p.vol, {allFreqs:p.freqs, character:p.character}, ctx, destGain);
+  let advance = p.gap;
+  if((p.pause==='first' || p.pause==='both') && idx===0) advance += p.gap;   // the "breath"
+  if((p.pause==='last' || p.pause==='both') && idx===3) advance += p.gap;
+  state.nextTime += advance;
+  state.nextStringIdx = (idx+1)%4;
+}
+function tpSchedParams(cfg){
+  const fineMul = cfg.cents ? Math.pow(2, cfg.cents/1200) : 1;
+  return {freqs: tpTuningFreqs(cfg.tuning, cfg.pitch).map(f=>f*fineMul), pause:cfg.pause, character:cfg.character,
+    gap: tpGapSeconds(cfg.tempo), vol: TP_SYNTH_LEVEL};
+}
+
+/* ---- studio recordings: bundled files, seamless loops ---- */
+function tpStudioLoopKey(scale, tuning){ return scale+'_'+tuning; }
+function tpStudioEntry(scale, tuning){ return studioManifest && studioManifest.loops ? studioManifest.loops[tpStudioLoopKey(scale,tuning)] : null; }
+function tpStudioAvailableFor(scale, tuning){ return (tuning==='pa' || tuning==='ma') && !!tpStudioEntry(scale, tuning); }
+let tpStudioBufCache = {};   // key -> finished seamless loop (AudioBuffer)
+let tpStudioLoading = {};    // key -> promise while loading
+const TP_LOOP_VER = 1;
+function tpYield(){ return new Promise(r=>setTimeout(r, 0)); }
+function tpLoopInfoValid(info, raw){
+  return !!(info && info.v===TP_LOOP_VER && info.l>1 && info.x>0 && (info.s+info.l+info.x) <= raw.duration+0.02);
+}
+// Equal-power blend of the stretch right after the loop's end into its start, so the end flows into the
+// start exactly as the recording itself carried on.
+function tpBuildStudioLoop(ctx, raw, info){
+  const sr = raw.sampleRate;
+  let S0 = Math.round(info.s*sr), L = Math.round(info.l*sr), X = Math.round(info.x*sr);
+  if(S0+L+X > raw.length){ S0 = Math.max(0, raw.length-L-X); }
+  if(S0+L+X > raw.length){ X = Math.max(1, raw.length-S0-L); }
+  const out = ctx.createBuffer(raw.numberOfChannels, L, sr);
+  for(let ch=0; ch<raw.numberOfChannels; ch++){
+    const src = raw.getChannelData(ch), dst = out.getChannelData(ch);
+    for(let i=0;i<L;i++){
+      if(i < X){ const t = i/X; dst[i] = src[S0+i]*Math.sin(t*Math.PI/2) + src[S0+L+i]*Math.cos(t*Math.PI/2); }
+      else dst[i] = src[S0+i];
+    }
+  }
+  return out;
+}
+function tpFFT(re, im){
+  const n = re.length;
+  for(let i=1, j=0; i<n; i++){ let bit = n>>1; for(; j & bit; bit >>= 1) j ^= bit; j ^= bit; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+  for(let len=2; len<=n; len<<=1){
+    const ang = -2*Math.PI/len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for(let i=0; i<n; i+=len){
+      let cr = 1, ci = 0;
+      for(let k=0; k<len/2; k++){
+        const a = i+k, b = a+len/2, xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
+        re[b] = re[a]-xr; im[b] = im[a]-xi; re[a] += xr; im[a] += xi;
+        const ncr = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = ncr;
+      }
+    }
+  }
+}
+// Finds where to loop a tanpura recording so the repeat keeps the rhythm (Pa-Sa-Sa-Sa) and the sound:
+// 1. describe every 20 ms by its sound (energy in 24 pitch bands, changes emphasised);
+// 2. find loop lengths at which the recording most resembles itself (whole rounds of plucks);
+// 3. for the best few, find the place where the start and the end match best, preferring longer loops;
+// 4. put the half-second blend in the quiet between plucks, and line it up to the millisecond.
+// The bundled files have this worked out in advance (audio/manifest.json); this runs only as a fallback.
+async function tpFindStudioLoop(raw){
+  const sr = raw.sampleRate, len = Math.min(raw.length, Math.floor(sr*150)), dur = len/sr;
+  const XF = 0.5;
+  const simple = ()=>{ const x = Math.min(XF, Math.max(0.05, dur/6)); return {v:TP_LOOP_VER, s:0, l:+(dur-x).toFixed(5), x, q:0}; };
+  if(dur < 12) return simple();
+  const mono = new Float32Array(len), nCh = raw.numberOfChannels;
+  for(let ch=0; ch<nCh; ch++){ const d = raw.getChannelData(ch); for(let i=0;i<len;i++) mono[i] += d[i]/nCh; }
+  const N = 2048, hop = Math.round(sr*0.02), F = Math.floor((len-N)/hop)+1, B = 24;
+  const win = new Float32Array(N); for(let i=0;i<N;i++) win[i] = 0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+  const fLo = 70, fHi = Math.min(8000, sr*0.45), edges = [];
+  for(let b=0;b<=B;b++) edges.push(Math.max(1, Math.round(fLo*Math.pow(fHi/fLo, b/B)*N/sr)));
+  const raw20 = new Float32Array(F*B), re = new Float64Array(N), im = new Float64Array(N);
+  for(let f=0; f<F; f++){
+    const o = f*hop;
+    for(let i=0;i<N;i++){ re[i] = mono[o+i]*win[i]; im[i] = 0; }
+    tpFFT(re, im);
+    for(let b=0;b<B;b++){ let e = 1e-10; for(let k=edges[b]; k<Math.max(edges[b+1], edges[b]+1); k++) e += re[k]*re[k]+im[k]*im[k]; raw20[f*B+b] = 10*Math.log10(e); }
+    if(f % 300 === 299) await tpYield();
+  }
+  const onset = new Float32Array(F);
+  for(let f=1; f<F; f++){ let s = 0; for(let b=0;b<B;b++){ const d = raw20[f*B+b]-raw20[(f-1)*B+b]; if(d>0) s += d; } onset[f] = s; }
+  const mean = new Float32Array(B); for(let f=0;f<F;f++) for(let b=0;b<B;b++) mean[b] += raw20[f*B+b]/F;
+  const fn = new Float32Array(F*B);
+  for(let f=0; f<F; f++){
+    let nrm = 0; for(let b=0;b<B;b++){ const v = raw20[f*B+b]-mean[b]; fn[f*B+b] = v; nrm += v*v; }
+    nrm = Math.sqrt(nrm) || 1; for(let b=0;b<B;b++) fn[f*B+b] /= nrm;
+  }
+  const dot = (a, c)=>{ let s = 0; a *= B; c *= B; for(let b=0;b<B;b++) s += fn[a+b]*fn[c+b]; return s; };
+  const Xf = Math.round(XF/0.02), lagMin = Math.round(5/0.02);
+  const W = Math.max(150, Math.min(500, Math.floor((F - lagMin - Xf - 2)*0.6)));
+  const lagMax = Math.min(Math.round(60/0.02), F - W - Xf - 2);
+  if(lagMax <= lagMin+10) return simple();
+  const score = new Float32Array(lagMax+1);
+  for(let L=lagMin; L<=lagMax; L+=2){
+    let s = 0, c = 0;
+    for(let k=0; k+L<F; k+=4){ s += dot(k, k+L); c++; }
+    score[L] = c ? s/c : -1;
+    if(L % 200 === 0) await tpYield();
+  }
+  let smax = -1; for(let L=lagMin; L<=lagMax; L+=2) if(score[L] > smax) smax = score[L];
+  const peaks = [];
+  for(let L=lagMin+4; L<=lagMax-4; L+=2){
+    if(score[L] >= score[L-2] && score[L] >= score[L+2] && score[L] >= score[L-4] && score[L] >= score[L+4] && score[L] >= smax-0.12) peaks.push(L);
+  }
+  if(!peaks.length) return simple();
+  peaks.sort((a,b)=>score[b]-score[a]);
+  const cands = [];
+  for(const L of peaks){ if(cands.every(c=>Math.abs(c-L) > 60)) cands.push(L); if(cands.length>=6) break; }
+  const d = new Float32Array(F);
+  let best = null;
+  const tryLag = L=>{
+    if(L < lagMin || L > lagMax) return;
+    const n = F-L; for(let k=0;k<n;k++) d[k] = dot(k, k+L);
+    let run = 0; for(let k=0;k<W;k++) run += d[k];
+    for(let a=0; a+W<n-Xf; a++){
+      const j = run/W, val = j + 0.08*(L/lagMax);
+      if(!best || val > best.val) best = {val, j, L, a: a + (W>>1)};
+      run += d[a+W] - d[a];
+    }
+  };
+  for(const Lc of cands){ for(let L=Lc-60; L<=Lc+60; L+=2) tryLag(L); await tpYield(); }
+  if(best){ const L0 = best.L; tryLag(L0-1); tryLag(L0+1); }
+  if(!best || best.j < 0.2) return simple();
+  const ms = Math.max(1, Math.round(sr/1000)), envN = Math.floor(len/ms), env = new Float32Array(envN);
+  let acc = 0; for(let i=0;i<envN;i++){ let m = 0; for(let k=0;k<ms;k++){ const v = Math.abs(mono[i*ms+k]); if(v>m) m = v; } acc = acc*0.6 + m*0.4; env[i] = acc; }
+  const o20 = new Float32Array(envN);
+  { const dEnv = new Float32Array(envN); for(let i=1;i<envN;i++) dEnv[i] = Math.max(0, env[i]-env[i-1]);
+    let run = 0; for(let i=0;i<envN;i++){ run += dEnv[i]; if(i>=20) run -= dEnv[i-20]; o20[i] = run; } }
+  const wmax = []; for(let w=0; w+2000<=envN; w+=2000){ let m = 0; for(let i=w;i<w+2000;i++) if(o20[i]>m) m = o20[i]; wmax.push(m); }
+  wmax.sort((a,b)=>a-b);
+  const pluckLvl = 0.35*(wmax.length ? wmax[wmax.length>>1] : 0);
+  const peakFrom = i=>{ let pk = i; for(let k=i; k<Math.min(i+40, envN); k++) if(o20[k]>o20[pk]) pk = k; return pk; };
+  const firstPluck = (from, to)=>{ for(let i=Math.max(0,from); i<Math.min(to,envN); i++) if(o20[i]>=pluckLvl) return peakFrom(i); return -1; };
+  const strongestNear = (c, r)=>{ let pk = -1, m = -1; for(let i=Math.max(0,c-r); i<=Math.min(envN-1,c+r); i++) if(o20[i]>m){ m = o20[i]; pk = i; } return pk; };
+  const quiet = (a, b)=>{ for(let i=Math.max(0,a); i<Math.min(b,envN); i++) if(o20[i]>=pluckLvl) return false; return true; };
+  const base = Math.round(best.L*hop/ms), xMs = Math.round(XF*1000);
+  const places = [];
+  for(let b = Math.max(2, best.a-75); b <= Math.min(F-best.L-Xf-3, best.a+75); b++){
+    let mx = 0;
+    for(let i=b-3; i<=b+Xf+3; i++){ const v = Math.max(onset[i]||0, onset[i+best.L]||0); if(v > mx) mx = v; }
+    places.push({b, val: mx + Math.abs(b-best.a)*0.02});
+  }
+  places.sort((p,q)=>p.val-q.val);
+  let pick = null, fallback = null;
+  for(const p of places.slice(0, 40)){
+    const sMs = Math.round(p.b*hop/ms);
+    const t1 = firstPluck(sMs + xMs + 20, sMs + xMs + 6500);
+    if(t1 < 0) continue;
+    const t2 = strongestNear(t1 + base, 250);
+    if(t2 < 0 || o20[t2] < pluckLvl) continue;
+    const cand = {b:p.b, sMs, Lms: t2 - t1};
+    if(!fallback) fallback = cand;
+    if(quiet(sMs - 40, sMs + xMs + 20) && quiet(sMs + cand.Lms - 40, sMs + cand.Lms + xMs + 20)){ pick = cand; break; }
+  }
+  pick = pick || fallback;
+  if(!pick) return simple();
+  const S0 = pick.b*hop, Lsamp = pick.Lms*ms, X = Xf*hop;
+  if(S0 + Lsamp + X > len || Lsamp < sr*3) return simple();
+  return {v:TP_LOOP_VER, s:+(S0/sr).toFixed(5), l:+(Lsamp/sr).toFixed(5), x:+(X/sr).toFixed(5), q:+Math.max(0, Math.min(1, best.j)).toFixed(3)};
+}
+async function tpFetchStudioRaw(entry){
+  const r = await fetch('audio/'+entry.file);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return decodeAudioCompat(tpCtx, await r.arrayBuffer());
+}
+function tpEnsureStudioLoaded(scale, tuning){
+  const key = tpStudioLoopKey(scale, tuning);
+  if(tpStudioBufCache[key]) return Promise.resolve(true);
+  if(tpStudioLoading[key]) return tpStudioLoading[key];
+  tpCtx = tpCtx || getSharedAudioCtx();
+  const p = (async()=>{
+    try{
+      await loadStudioManifest();
+      const entry = tpStudioEntry(scale, tuning);
+      if(!entry) return false;
+      const raw = await tpFetchStudioRaw(entry);
+      const saved = (S.meta.tpLoopInfo||{})[key];
+      let info = tpLoopInfoValid(entry.loop, raw) ? entry.loop
+               : (saved && saved.bytes===entry.bytes && tpLoopInfoValid(saved.loop, raw)) ? saved.loop : null;
+      if(!info){
+        info = await tpFindStudioLoop(raw);
+        S.meta.tpLoopInfo = S.meta.tpLoopInfo || {}; S.meta.tpLoopInfo[key] = {bytes:entry.bytes, loop:info}; persistLazy();
+      }
+      tpStudioBufCache[key] = tpBuildStudioLoop(tpCtx, raw, info);
+      return true;
+    }catch(e){ debugLog('Studio tanpura load failed: '+(e&&e.message||e)); return false; }
+    finally{ delete tpStudioLoading[key]; }
+  })();
+  tpStudioLoading[key] = p;
+  return p;
+}
+function tpStudioBufferFor(scale, tuning){ return tpStudioBufCache[tpStudioLoopKey(scale,tuning)] || null; }
+function tpShouldUseStudio(){
+  const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value;
+  if(!tpStudioAvailableFor(pitch, tuning) || tpStudioFailed[tpStudioLoopKey(pitch,tuning)]) return false;
+  return $('#tpSource').value==='studio';
+}
+
+/* ---------- playback engine ----------
+   Everything plays as a ready-made loop that the audio hardware repeats on its own (AudioBufferSourceNode
+   with loop on): sample-accurate, so a join can never gap or click, and once running no JavaScript has to
+   feed it, so a locked screen or a busy phone cannot starve it.
+   - Synthesized: a few rounds are rendered into a loop in the background. Until it is ready the live
+     note-by-note engine plays and hands over exactly on the next first string, so the switch can't be heard.
+   - Studio: cut at a smart join point and repeated the same way.
+   Each sound (a "voice") has its own gain, so stopping or switching fades just that voice. */
+const TP_SYNTH_LEVEL = 0.35;
+const TP_STUDIO_LEVEL = 1.26;   // 70% on the slider matches the synth's loudness
+const TP_TAIL_SEC = 7.3;        // longest a pluck keeps ringing
+let tpSynthBus = null, tpStudioBus = null, tpGraphReady = false;
+let tpVoice = null, tpGen = 0, tpHeld = false, tpHeldTimer = null;
+let tpPreparing = false, tpStudioFailed = {};
+function tpEnsureGraph(){
+  tpCtx = tpCtx || getSharedAudioCtx();
+  if(tpGraphReady) return;
+  const ctx = tpCtx;
+  // gentle limiter for the synth, then a never-clip ceiling (transparent below ~0.92) shared by both sources
+  const lim = ctx.createDynamicsCompressor();
+  lim.threshold.value = -3; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = 0.003; lim.release.value = 0.25;
+  const safety = ctx.createWaveShaper();
+  const n = 4096, curve = new Float32Array(n), ceiling = 0.92;
+  for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, ax=Math.abs(x); curve[i] = ax<=ceiling ? x : Math.sign(x)*(ceiling+(1-ceiling)*Math.tanh((ax-ceiling)/(1-ceiling))); }
+  safety.curve = curve; safety.oversample = '2x';
+  tpSynthBus = ctx.createGain(); tpStudioBus = ctx.createGain();
+  tpSynthBus.connect(lim); lim.connect(safety); tpStudioBus.connect(safety); safety.connect(ctx.destination);
+  ctx.addEventListener('statechange', tpCtxStateChanged);
+  tpGraphReady = true;
+  tpApplyVolume(true);
+}
+function tpApplyVolume(instant){
+  if(!tpGraphReady) return;
+  const v = (+$('#tpVol').value)/100, g = v*v, now = tpCtx.currentTime;     // squared: even to the ear
+  [[tpSynthBus, g], [tpStudioBus, g*TP_STUDIO_LEVEL]].forEach(([node,val])=>{
+    const p = node.gain;
+    p.cancelScheduledValues(now);
+    if(instant) p.setValueAtTime(val, now);
+    else { p.setValueAtTime(p.value, now); p.setTargetAtTime(val, now, 0.04); }
+  });
+}
+function tpEqCurve(from, to){
+  const c = new Float32Array(48);
+  for(let i=0;i<c.length;i++){ const x=i/(c.length-1); c[i] = to>=from ? from+(to-from)*Math.sin(x*Math.PI/2) : to+(from-to)*Math.cos(x*Math.PI/2); }
+  return c;
+}
+function tpFadeParam(p, to, dur){        // equal-power: no loudness dip mid-crossfade
+  const now = tpCtx.currentTime, d = Math.max(0.02, dur);
+  try{
+    if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(now); else p.cancelScheduledValues(now);
+    p.setValueCurveAtTime(tpEqCurve(p.value, to), now+0.005, d);
+  }catch(e){
+    try{ p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.setTargetAtTime(to, now, d/4); }catch(e2){ p.value = to; }
+  }
+}
+function tpVoiceGain(bus, startVal){ const g = tpCtx.createGain(); g.gain.value = startVal==null ? 1 : startVal; g.connect(bus); return g; }
+function tpFadeOutGain(g, fade, keepSec){
+  if(!g) return;
+  tpFadeParam(g.gain, 0, fade);
+  setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, (fade + 0.3 + (keepSec||0))*1000);
+}
+function tpRetireVoice(v, fade){
+  if(!v || v.dead) return;
+  v.dead = true;
+  if(v.timer){ clearInterval(v.timer); v.timer = null; }
+  const f = Math.max(0.03, fade||0.3);
+  tpFadeOutGain(v.gain, f, v.kind==='live' ? TP_LOOKAHEAD+TP_TAIL_SEC : 0);
+  if(v.src){ try{ v.src.stop(tpCtx.currentTime + f + 0.1); }catch(e){} }
+  if(v.prev){ tpFadeOutGain(v.prev.gain, f, TP_LOOKAHEAD+TP_TAIL_SEC+14); v.prev = null; }
+}
+function tpSynthCfg(pitch, tuning){
+  const character = $('#tpCharacterSel').value, pause = $('#tpPause').value, tempo = +$('#tpTempo').value;
+  return {kind:'synth', pitch, tuning, character, pause, tempo, cents: tpFineCents(pitch), key:['synth',pitch,tuning,character,pause,tempo].join('|')};
+}
+function tpCurrentCfg(){
+  const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value;
+  if(tpShouldUseStudio()) return {kind:'studio', pitch, tuning, key:'studio|'+tpStudioLoopKey(pitch,tuning)};
+  return tpSynthCfg(pitch, tuning);
+}
+function tpStartLiveVoice(cfg){
+  const v = {kind:'live', key:cfg.key, cfg, gain:tpVoiceGain(tpSynthBus),
+    state:{nextTime: tpCtx.currentTime+0.05, nextStringIdx:0}, params: tpSchedParams(cfg)};
+  const tick = ()=>{
+    if(v.dead) return;
+    const now = tpCtx.currentTime;
+    if(v.state.nextTime < now-0.05) v.state.nextTime = now+0.05;   // the page was frozen: carry on, don't burst
+    while(v.state.nextTime < now + TP_LOOKAHEAD) tpScheduleOne(v.state, tpCtx, v.gain, v.params);
+  };
+  tick(); v.timer = setInterval(tick, TP_SCHED_INTERVAL);
+  return v;
+}
+function tpStartLoopVoice(entry, cfg, bus, at, fadeIn){
+  const src = tpCtx.createBufferSource();
+  src.buffer = entry.buffer; src.loop = true;
+  if(entry.loopEnd){ src.loopStart = entry.loopStart; src.loopEnd = entry.loopEnd; }
+  const fine = tpFineCents(cfg.pitch);           // fine tune re-pitches the loop itself, seamlessly
+  if(fine){ if(src.detune) src.detune.value = fine; else src.playbackRate.value = Math.pow(2, fine/1200); }
+  const g = tpVoiceGain(bus, fadeIn ? 0 : 1);
+  src.connect(g);
+  const t = Math.max(at||0, tpCtx.currentTime+0.03);
+  src.start(t);
+  if(fadeIn) g.gain.setValueCurveAtTime(tpEqCurve(0,1), t, fadeIn);
+  return {kind:'loop', key:cfg.key, cfg, src, gain:g};
+}
+// Live engine -> loop with no audible join: finish the round, start the loop where its first string is due.
+function tpHandover(v, entry){
+  clearInterval(v.timer); v.timer = null;
+  let guard = 0;
+  while(v.state.nextStringIdx!==0 && guard++<4) tpScheduleOne(v.state, tpCtx, v.gain, v.params);
+  const nv = tpStartLoopVoice(entry, v.cfg, tpSynthBus, v.state.nextTime - entry.firstPluck, 0);
+  v.dead = true;
+  tpPreparing = false; setTimeout(tpSyncUI, 0);
+  nv.prev = v;
+  const ringFor = Math.max(0, v.state.nextTime - tpCtx.currentTime) + TP_TAIL_SEC + 1;
+  setTimeout(()=>{ if(nv.prev===v){ nv.prev = null; try{ v.gain.disconnect(); }catch(e){} } }, ringFor*1000);
+  return nv;
+}
+/* ---- rendering the synthesized drone into a seamless loop ---- */
+const tpSynthCache = new Map(), tpSynthPending = new Map();
+const TP_SYNTH_VER = 1, TP_LOOP_STORE = 'srl-tanpura-loops-v1';   // kept separate from the app cache (srl-<build>)
+let tpRenderChain = Promise.resolve();
+// Finished loops are kept in the browser's cache storage so the scales you use are instant next time. Last 8 kept.
+function tpStoreKeyUrl(key){ return 'https://srl-tanpura-loops.invalid/v'+TP_SYNTH_VER+'/'+encodeURIComponent(key); }  // a key only, never fetched
+async function tpLoadStoredLoop(key){
+  try{
+    if(!window.caches) return null;
+    const c = await caches.open(TP_LOOP_STORE), r = await c.match(tpStoreKeyUrl(key));
+    if(!r) return null;
+    const meta = JSON.parse(r.headers.get('x-tp-meta')||'null');
+    tpCtx = tpCtx || getSharedAudioCtx();
+    if(!meta || meta.sr !== tpCtx.sampleRate) return null;
+    const pcm = new Int16Array(await r.arrayBuffer());
+    if(pcm.length !== meta.n) return null;
+    const buffer = tpCtx.createBuffer(1, meta.n, meta.sr), d = buffer.getChannelData(0);
+    for(let i=0;i<pcm.length;i++) d[i] = pcm[i]/32767;
+    return {buffer, loopStart:meta.ls, loopEnd:meta.le, firstPluck:meta.fp, period:meta.le-meta.ls};
+  }catch(e){ return null; }
+}
+async function tpSaveStoredLoop(key, e){
+  try{
+    if(!window.caches) return;
+    const d = e.buffer.getChannelData(0), pcm = new Int16Array(d.length);
+    for(let i=0;i<d.length;i++){ const v = Math.max(-1, Math.min(1, d[i])); pcm[i] = Math.round(v*32767); }
+    const meta = {sr:e.buffer.sampleRate, n:d.length, ls:e.loopStart, le:e.loopEnd, fp:e.firstPluck};
+    const c = await caches.open(TP_LOOP_STORE);
+    await c.put(tpStoreKeyUrl(key), new Response(pcm.buffer, {headers:{'content-type':'application/octet-stream','x-tp-meta':JSON.stringify(meta)}}));
+    let list = []; try{ list = JSON.parse(lsGet('tpLoops','[]')); }catch(x){}
+    list = list.filter(k=>k!==key); list.push(key);
+    while(list.length > 8){ const old = list.shift(); try{ await c.delete(tpStoreKeyUrl(old)); }catch(x){} }
+    lsSet('tpLoops', JSON.stringify(list));
+  }catch(x){}
+}
+// Only prepare what is still wanted, one at a time, so quickly changing settings never piles up work.
+function tpLoopWanted(key){ return tpSynthCfg($('#tpPitch').value, $('#tpTuning').value).key === key; }
+function tpCacheLoop(key, e){
+  tpSynthCache.delete(key); tpSynthCache.set(key, e);
+  while(tpSynthCache.size > 4) tpSynthCache.delete(tpSynthCache.keys().next().value);
+  return e;
+}
+function tpPrng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1 | seed); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }; }
+function tpRenderSynthLoop(cfg, force){
+  if(tpSynthCache.has(cfg.key)) return Promise.resolve(tpCacheLoop(cfg.key, tpSynthCache.get(cfg.key)));
+  if(tpSynthPending.has(cfg.key)) return tpSynthPending.get(cfg.key);
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if(!OAC) return Promise.resolve(null);
+  const p = (async()=>{
+    const stored = await tpLoadStoredLoop(cfg.key);
+    if(stored) return tpCacheLoop(cfg.key, stored);
+    const job = tpRenderChain.then(()=>(force || tpLoopWanted(cfg.key)) ? tpRenderSynthNow(cfg, OAC) : null);
+    tpRenderChain = job.catch(()=>null);
+    const e = await job;
+    if(e){ tpCacheLoop(cfg.key, e); tpSaveStoredLoop(cfg.key, e); }
+    return e;
+  })();
+  tpSynthPending.set(cfg.key, p);
+  const clear = ()=>tpSynthPending.delete(cfg.key);
+  p.then(clear, clear);
+  return p.catch(e=>{ debugLog('Tanpura loop render failed: '+(e&&e.message||e)); return null; });
+}
+async function tpRenderSynthNow(cfg, OAC){
+  tpCtx = tpCtx || getSharedAudioCtx();
+  const sr = tpCtx.sampleRate, gap = tpGapSeconds(cfg.tempo);
+  const pFirst = cfg.pause==='first' || cfg.pause==='both', pLast = cfg.pause==='last' || cfg.pause==='both';
+  const offs = [0]; offs[1] = gap + (pFirst ? gap : 0); offs[2] = offs[1]+gap; offs[3] = offs[2]+gap;
+  const cycle = offs[3] + gap + (pLast ? gap : 0);
+  const cycles = Math.max(2, Math.ceil(15/cycle));            // about 15-20 s before anything repeats
+  const periodS = Math.round(cycles*cycle*sr), period = periodS/sr, k = period/(cycles*cycle);
+  const tailS = Math.ceil(TP_TAIL_SEC*sr), totalS = tailS + periodS, total = totalS/sr, lead = 0.03;
+  // Buffer = [natural start ... tail | one full period]; playback repeats [tail, tail+period) for ever.
+  // Plucks at the same place in each period are identical (seeded variation), so the repeat is seamless.
+  const off = new OAC(1, totalS, sr);
+  const dest = off.createGain(); dest.connect(off.destination);
+  const freqs = tpTuningFreqs(cfg.tuning, cfg.pitch), N = 4*cycles;
+  ensureTpNoiseBuffer();
+  const seedBase = 1000 + TP_ALL_SCALES.indexOf(cfg.pitch)*97 + (cfg.tuning==='ma'?13:cfg.tuning==='sa'?29:0);
+  const orig = Math.random;
+  try{
+    for(let j=0; ; j++){
+      const m = j % N, t = lead + Math.floor(j/N)*period + (Math.floor(m/4)*cycle + offs[m%4])*k;
+      if(t >= total) break;
+      Math.random = tpPrng(seedBase + m*7919);
+      tpPluck(freqs[m%4], t, TP_SYNTH_LEVEL, {allFreqs:freqs, character:cfg.character}, off, dest);
+    }
+  } finally { Math.random = orig; }
+  const buffer = await new Promise((res, rej)=>{
+    off.oncomplete = e=>res(e.renderedBuffer);
+    const r = off.startRendering(); if(r && r.then) r.then(res, rej);
+  });
+  return {buffer, loopStart: tailS/sr, loopEnd: totalS/sr, firstPluck: lead, period};
+}
+/* ---- choosing / switching what plays ---- */
+function tpStartSynthVoice(cfg, isStart, gen){
+  const entry = tpSynthCache.get(cfg.key);
+  if(entry){ tpVoice = tpStartLoopVoice(entry, cfg, tpSynthBus, 0, isStart ? 0 : 0.04); return; }
+  tpVoice = tpStartLiveVoice(cfg);
+  if(gen===tpGen && tpCurrentCfg().kind==='synth') tpSetPreparing(true);
+  tpRenderSynthLoop(cfg).then(e=>{
+    if(gen!==tpGen) return;
+    if(e && tpPlaying && tpVoice && tpVoice.kind==='live' && tpVoice.key===cfg.key && !tpVoice.dead) tpVoice = tpHandover(tpVoice, e);
+    if(tpCurrentCfg().kind==='synth') tpSetPreparing(false);
+  });
+}
+function tpPlayCurrent(isStart){
+  if(!tpPlaying) return;
+  const cfg = tpCurrentCfg(), old = tpVoice;
+  if(old && !old.dead && old.key===cfg.key) return;
+  const gen = ++tpGen;
+  tpSetPreparing(false);
+  if(cfg.kind==='synth'){
+    tpRetireVoice(old, isStart ? 0.05 : 0.35);
+    tpStartSynthVoice(cfg, isStart, gen);
+    return;
+  }
+  const buf = tpStudioBufferFor(cfg.pitch, cfg.tuning);
+  if(buf){
+    tpRetireVoice(old, isStart ? 0.05 : 0.8);
+    tpVoice = tpStartLoopVoice({buffer:buf}, cfg, tpStudioBus, 0, isStart ? 0.3 : 0.8);
+    return;
+  }
+  // Studio loop not ready yet: keep the drone going (synthesized, same scale), then blend across.
+  const bridge = tpSynthCfg(cfg.pitch, cfg.tuning);
+  if(!(old && !old.dead && old.key===bridge.key)){ tpRetireVoice(old, isStart ? 0.05 : 0.35); tpStartSynthVoice(bridge, isStart, gen); }
+  tpSetPreparing(true);
+  tpEnsureStudioLoaded(cfg.pitch, cfg.tuning).then(ok=>{
+    if(gen!==tpGen || !tpPlaying) return;
+    tpSetPreparing(false);
+    const b = ok && tpStudioBufferFor(cfg.pitch, cfg.tuning);
+    if(!b){
+      toast('The studio tanpura could not be loaded, so the synthesized one is playing');
+      tpStudioFailed[tpStudioLoopKey(cfg.pitch, cfg.tuning)] = true;   // this session only
+      tpRenderControls();
+      return;
+    }
+    ++tpGen;
+    tpRetireVoice(tpVoice, 0.8);
+    tpVoice = tpStartLoopVoice({buffer:b}, cfg, tpStudioBus, 0, 0.8);
+  });
+}
+/* ---- coming back after the phone or another app paused the sound ---- */
+function tpCtxStateChanged(){
+  if(!tpPlaying || !tpCtx) return;
+  if(tpCtx.state==='running'){ clearTimeout(tpHeldTimer); if(tpHeld){ tpHeld = false; tpSyncUI(); } return; }
+  tpCtx.resume().catch(()=>{});
+  clearTimeout(tpHeldTimer);
+  tpHeldTimer = setTimeout(()=>{ if(tpPlaying && tpCtx.state!=='running' && !tpHeld){ tpHeld = true; tpSyncUI(); } }, 2500);
+}
+function tpResumeNow(){
+  if(!tpCtx) return;
+  tpKeeperPlay();
+  tpCtx.resume().then(()=>{ if(tpCtx.state==='running'){ tpHeld = false; tpSyncUI(); } }).catch(()=>{});
+}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{
+  if(tpPlaying && tpCtx && tpCtx.state!=='running') tpResumeNow();
+}, {capture:true, passive:true}));
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden || !tpPlaying || !tpCtx) return;
+  if(tpCtx.state!=='running') tpResumeNow();
+  else if(tpKeeper && tpKeeper.paused && !tpMsPauseFromNotif) tpKeeperPlay();
+  tpCtxStateChanged();
+});
+/* ---- getting the current choice ready before Play is tapped ---- */
+let tpPrewarmTimer = null;
+function tpOnTanpuraPage(){ return $('#paneSvara').classList.contains('on'); }
+function tpPrewarmSoon(delay){ clearTimeout(tpPrewarmTimer); tpPrewarmTimer = setTimeout(tpPrewarm, delay==null ? 500 : delay); }
+function tpPrewarm(){
+  if(!tpOnTanpuraPage()) return;
+  try{ tpCtx = tpCtx || getSharedAudioCtx(); }catch(e){ return; }
+  const cfg = tpCurrentCfg();
+  if(cfg.kind==='studio') tpEnsureStudioLoaded(cfg.pitch, cfg.tuning);
+  else tpRenderSynthLoop(cfg);
+}
+
+/* ---------- lock screen / notification controls ----------
+   Phones only show media controls for a playing <audio> element, so a silent looping <audio> keeps them
+   alive. Play / Pause, and Next / Previous = scale up / down one step. */
+let tpKeeper = null, tpMsPauseFromNotif = false;
+function tpSilentWavUrl(){
+  // 30 s of silence: Android ignores media shorter than 5 s for its notification controls
+  const sr=8000, n=sr*30, buf=new ArrayBuffer(44+n), v=new DataView(buf);
+  const w=(o,str)=>{ for(let i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4,36+n,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
+  new Uint8Array(buf,44).fill(128);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function tpKeeperPlay(){
+  try{
+    if(!tpKeeper){ tpKeeper = new Audio(tpSilentWavUrl()); tpKeeper.loop = true; tpKeeper.setAttribute('playsinline',''); }
+    const pr = tpKeeper.play(); if(pr && pr.catch) pr.catch(()=>{});
+  }catch(e){}
+}
+function tpMediaTitle(){ return 'Tanpura · '+$('#tpPitch').value+' · '+TP_STR_LABEL[$('#tpTuning').value]; }
+function tpPitchStep(dir){
+  const sel = $('#tpPitch'), i = sel.selectedIndex, n = sel.options.length;
+  sel.selectedIndex = (i+dir+n)%n;
+  sel.dispatchEvent(new Event('change'));
+  toast('Tanpura scale: '+sel.value);
+}
+function tpMediaSessionUpdate(){
+  if(!('mediaSession' in navigator) || !tpPlaying) return;
+  tpKeeperPlay();
+  try{
+    navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
+      artwork:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.playbackState = 'playing';
+    const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
+    H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
+    H('pause', ()=>{ if(tpPlaying){ tpMsPauseFromNotif = true; tpStop(); } });
+    H('stop', ()=>{ tpMsPauseFromNotif = false; tpStop(); });
+    H('nexttrack', ()=>tpPitchStep(1));
+    H('previoustrack', ()=>tpPitchStep(-1));
+  }catch(e){}
+}
+function tpMediaSessionAfterStop(){
+  if(!('mediaSession' in navigator)) return;
+  if(tpMsPauseFromNotif){        // paused from the notification: keep the controls there, ready to resume
+    tpMsPauseFromNotif = false;
+    try{ if(tpKeeper) tpKeeper.pause(); navigator.mediaSession.playbackState = 'paused'; }catch(e){}
+    return;
+  }
+  try{ if(tpKeeper){ tpKeeper.pause(); tpKeeper.currentTime = 0; } navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){}
+}
+
+/* ---------- controls, remembered settings, fine tune, mic match ---------- */
+function tpPrefs(){ S.meta.tpPrefs = S.meta.tpPrefs || {}; return S.meta.tpPrefs; }
+function tpFineCents(pitch){ const f = (S.meta.tpPrefs && S.meta.tpPrefs.fine) || {}; const v = +f[pitch || $('#tpPitch').value]; return isFinite(v) ? Math.max(-50, Math.min(50, v)) : 0; }
+function tpSavePrefs(){
+  const p = tpPrefs();
+  p.pitch = $('#tpPitch').value; p.tuning = $('#tpTuning').value; p.source = $('#tpSource').value;
+  p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; p.vol = +$('#tpVol').value;
+  persistLazy();
+}
+function tpLoadPrefs(){
+  const p = S.meta.tpPrefs || {};
+  const setSel = (id, v)=>{ const el = $(id); if(el && v!=null && [...el.options].some(o=>o.value===String(v))) el.value = String(v); };
+  setSel('#tpPitch', p.pitch || 'C'); setSel('#tpTuning', p.tuning || 'pa'); setSel('#tpSource', p.source || 'studio');
+  setSel('#tpCharacterSel', p.character); setSel('#tpPause', p.pause);
+  if(p.tempo>=1 && p.tempo<=10) $('#tpTempo').value = p.tempo;
+  if(p.vol>=0 && p.vol<=100) $('#tpVol').value = p.vol;
+}
+function tpTempoWord(t){ t = +t; return t<=2 ? 'Very slow' : t<=4 ? 'Slow' : t<=6 ? 'Medium' : t<=8 ? 'Fast' : 'Very fast'; }
+const TP_IC_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const TP_IC_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6"/></svg>';
+// Everything shown reflects the hidden selects (the source of truth the engine reads).
+function tpRenderControls(){
+  const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value, pref = $('#tpSource').value;
+  const chips = $('#tpScaleChips');
+  if(!chips.children.length){
+    chips.innerHTML = TP_SCALE_ORDER.map(p=>'<button type="button" class="tp-chip" data-tpscale="'+p+'" aria-pressed="false"><span class="n">'+p+'</span><span class="k">'+TP_KATTAI[p]+'</span></button>').join('');
+  }
+  $$('#tpScaleChips .tp-chip').forEach(b=>{ const on = b.dataset.tpscale===pitch; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('#tpStringSeg button').forEach(b=>{ const on = b.dataset.v===tuning; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const avail = tpStudioAvailableFor(pitch, tuning) && !tpStudioFailed[tpStudioLoopKey(pitch,tuning)];
+  const studio = tpShouldUseStudio();
+  $$('#tpSourceSeg button').forEach(b=>{
+    const on = b.dataset.v===(studio ? 'studio' : 'synth');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    if(b.dataset.v==='studio') b.disabled = !avail;
+  });
+  let note = '';
+  if(!avail && pref==='studio' && studioManifest){
+    note = tuning==='sa' ? 'Studio recordings are for Pa and Ma, so the synthesized tanpura plays for Sa.'
+      : tpStudioFailed[tpStudioLoopKey(pitch,tuning)] ? 'The studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' could not be loaded, so the synthesized tanpura plays.'
+      : 'There is no studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+', so the synthesized tanpura plays.';
+  }
+  $('#tpSrcNote').textContent = note;
+  $('#tpTempoField').style.display = studio ? 'none' : '';
+  [['#tpToneSeg','#tpCharacterSel'],['#tpPauseSeg','#tpPause']].forEach(([seg,sel])=>{ const v = $(sel).value; $$(seg+' button').forEach(b=>{ const on = b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); });
+  [['#tpToneField','Character of the synthesized sound'],['#tpPauseField','Where the synthesized tanpura takes its breath']].forEach(([id,txt])=>{
+    const el = $(id); el.classList.toggle('tp-dim', studio);
+    el.querySelector('[data-synthnote]').textContent = studio ? 'Used only with Synth (Studio is selected)' : txt;
+  });
+  $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value);
+  $('#tpVolVal').textContent = $('#tpVol').value+'%';
+  const c = tpFineCents(pitch), hz = tpBaseSaFreq(pitch)*Math.pow(2, c/1200);
+  $('#tpFineNum').textContent = (c>0?'+':'')+c;
+  $('#tpFineVal').textContent = (c ? (c>0?'+':'')+c+' cents · ' : '')+'Sa '+hz.toFixed(1)+' Hz';
+  $('#tpFineReset').style.display = c ? '' : 'none';
+  tpSyncUI();
+}
+// Play button, "now playing" line and the floating bar on other tabs.
+function tpSyncUI(){
+  const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value;
+  const studio = tpShouldUseStudio(), fine = tpFineCents(pitch);
+  const b = $('#tpPlay'), showStop = tpPlaying && !tpHeld;
+  const lbl = !tpPlaying ? 'Play tanpura' : (tpHeld ? 'Resume tanpura' : 'Stop tanpura');
+  const html = (showStop ? TP_IC_STOP : TP_IC_PLAY)+'<span>'+lbl+'</span>';
+  if(b.innerHTML!==html) b.innerHTML = html;
+  b.setAttribute('aria-label', lbl);
+  const now = $('#tpNow');
+  now.classList.toggle('on', tpPlaying && !tpHeld); now.classList.toggle('held', tpPlaying && tpHeld);
+  const ft = fine ? ' · fine tune '+(fine>0?'+':'')+fine : '';
+  $('#tpNowTxt').textContent = tpPlaying && tpHeld ? 'Paused by the phone. Tap to resume.'
+    : (tpPlaying ? 'Playing · ' : '')+pitch+' · '+TP_KATTAI[pitch]+' kattai · '+TP_STR_LABEL[tuning]+' · '+(studio ? 'Studio recording' : 'Synthesized')+ft;
+  const prep = $('#tpPrep');
+  prep.style.display = tpPlaying && tpPreparing ? '' : 'none';
+  $('#tpPrepTxt').textContent = studio ? 'Loading the studio recording…' : 'Preparing the loop (first time only)…';
+  const bar = $('#tpFloatBar');
+  bar.style.display = tpPlaying && !tpOnTanpuraPage() ? 'flex' : 'none';
+  $('#tpFloatLabel').textContent = tpHeld ? 'Tanpura paused by the phone · tap to resume' : 'Tanpura · '+pitch+' · '+TP_STR_LABEL[tuning];
+  if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){} }
+}
+function tpSetPreparing(v){ if(tpPreparing!==v){ tpPreparing = v; tpSyncUI(); } }
+function tpApplyFine(){
+  const c = tpFineCents();
+  if(tpVoice && !tpVoice.dead){
+    if(tpVoice.src && tpVoice.src.detune){ const now = tpCtx.currentTime; tpVoice.src.detune.cancelScheduledValues(now); tpVoice.src.detune.setTargetAtTime(c, now, 0.04); }
+    else if(tpVoice.src){ tpVoice.src.playbackRate.value = Math.pow(2, c/1200); }
+    if(tpVoice.kind==='live'){ tpVoice.cfg.cents = c; tpVoice.params.freqs = tpTuningFreqs(tpVoice.cfg.tuning, tpVoice.cfg.pitch).map(f=>f*Math.pow(2, c/1200)); }
+  }
+}
+function tpSetFine(c, pitch){
+  const p = tpPrefs(); p.fine = p.fine || {};
+  pitch = pitch || $('#tpPitch').value;
+  c = Math.max(-50, Math.min(50, Math.round(c)));
+  if(c) p.fine[pitch] = c; else delete p.fine[pitch];
+  persistLazy();
+  if(pitch===$('#tpPitch').value) tpApplyFine();
+  tpRenderControls();
+}
+/* match from mic: listen 3 s, find the steady pitch, choose the nearest scale and the fine tune */
+function tpYin(b, sr){
+  let rms = 0; for(let i=0;i<b.length;i++) rms += b[i]*b[i];
+  if(Math.sqrt(rms/b.length) < 0.008) return 0;
+  const W = b.length>>1, minLag = Math.floor(sr/1000), maxLag = Math.min(Math.floor(sr/65), W-2), d = new Float32Array(maxLag+2);
+  for(let tau=1; tau<=maxLag+1; tau++){ let s = 0; for(let i=0;i<W;i++){ const x = b[i]-b[i+tau]; s += x*x; } d[tau] = s; }
+  let run = 0; d[0] = 1; for(let tau=1; tau<=maxLag+1; tau++){ run += d[tau]; d[tau] = run ? d[tau]*tau/run : 1; }
+  let tau = -1;
+  for(let t=minLag; t<=maxLag; t++){ if(d[t] < 0.12){ while(t+1<=maxLag && d[t+1] < d[t]) t++; tau = t; break; } }
+  if(tau < 2) return 0;
+  const a = d[tau-1], m = d[tau], c = d[tau+1], den = a + c - 2*m, sh = den ? (a - c)/(2*den) : 0;
+  return sr/(tau + Math.max(-1, Math.min(1, sh)));
+}
+let tpMicBusy = false;
+function tpMicLabel(t){ $('#tpMicMatch span').textContent = t; }
+async function tpMicMatch(){
+  if(tpMicBusy) return;
+  const btn = $('#tpMicMatch');
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
+  tpMicBusy = true; btn.disabled = true; tpMicLabel('Allow the microphone…');
+  let stream = null;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ toast('Microphone permission is needed to match your Sa'); tpMicBusy = false; btn.disabled = false; tpMicLabel('Match scale from mic'); return; }
+  tpEnsureGraph(); try{ await tpCtx.resume(); }catch(e){}
+  const muted = tpPlaying;                    // the mic would hear the tanpura: quieten it while listening
+  if(muted){ tpFadeParam(tpSynthBus.gain, 0, 0.2); tpFadeParam(tpStudioBus.gain, 0, 0.2); }
+  const src = tpCtx.createMediaStreamSource(stream), an = tpCtx.createAnalyser();
+  an.fftSize = 2048; src.connect(an);
+  const buf = new Float32Array(an.fftSize), found = [], t0 = performance.now();
+  await new Promise(res=>{
+    const iv = setInterval(()=>{
+      an.getFloatTimeDomainData(buf);
+      const f = tpYin(buf, tpCtx.sampleRate); if(f) found.push(f);
+      const left = 3.3 - (performance.now()-t0)/1000;
+      tpMicLabel('Listening… sing or play your Sa ('+Math.max(1, Math.ceil(left))+')');
+      if(left <= 0){ clearInterval(iv); res(); }
+    }, 70);
+  });
+  try{ src.disconnect(); }catch(e){}
+  stream.getTracks().forEach(t=>t.stop());
+  if(muted) tpApplyVolume(false);
+  tpMicBusy = false; btn.disabled = false; tpMicLabel('Match scale from mic');
+  if(found.length < 8){ toast('Could not hear a steady note. Hold your Sa a little louder and steadier, then try again'); return; }
+  // steadiest part: everything within 35 cents of the median, averaged on the cents scale
+  const cents = found.map(f=>1200*Math.log2(f/220)).sort((a,b)=>a-b);
+  const med = cents[cents.length>>1], keep = cents.filter(c=>Math.abs(c-med) <= 35);
+  if(keep.length < 6){ toast('The note was not steady enough. Try again, holding one Sa'); return; }
+  const avg = keep.reduce((s,c)=>s+c, 0)/keep.length, inOct = ((avg % 1200) + 1200) % 1200;
+  let semi = Math.round(inOct/100); const resid = Math.round(inOct - semi*100);
+  semi = semi % 12;
+  const pitch = semi===0 ? 'A' : Object.keys(TP_PITCH_SEMITONE).find(k=>TP_PITCH_SEMITONE[k]===semi);
+  if(!pitch){ toast('Could not match that note'); return; }
+  tpSetFine(resid, pitch);
+  if($('#tpPitch').value!==pitch){ $('#tpPitch').value = pitch; $('#tpPitch').dispatchEvent(new Event('change')); }
+  else tpRenderControls();
+  toast('Your Sa: '+pitch+' ('+TP_KATTAI[pitch]+' kattai)'+(resid ? ', fine tune '+(resid>0?'+':'')+resid+' cents' : ', exactly in tune'));
+}
+
+let tpFading = null;   // the voice still ringing down after a gentle Stop
+function tpStart(){
+  if(tpPlaying) return;
+  acquireWakeLock();
+  tpEnsureGraph();
+  if(tpFading){ const f = tpFading; tpFading = null; tpFadeOutGain(f.gain, 0.12); if(f.src){ try{ f.src.stop(tpCtx.currentTime+0.2); }catch(e){} } if(f.prev) tpFadeOutGain(f.prev.gain, 0.12); }
+  if(tpCtx.state!=='running') tpCtx.resume().catch(()=>{});
+  tpApplyVolume(true);
+  tpPlaying = true; tpHeld = false;
+  tpPlayCurrent(true);
+  tpRenderControls();
+  tpMediaSessionUpdate();
+}
+// quick=true stops at once; otherwise the strings ring down over about a second and a half.
+function tpStop(quick){
+  const wasPlaying = tpPlaying;
+  tpPlaying = false; tpHeld = false; clearTimeout(tpHeldTimer);
+  if(wasPlaying) releaseWakeLock();
+  ++tpGen; tpPreparing = false;
+  if(tpVoice && tpCtx){
+    const v = tpVoice, prev = v.prev;
+    tpRetireVoice(v, quick===true ? 0.08 : 1.5);
+    if(quick!==true){ tpFading = {gain:v.gain, src:v.src, prev}; setTimeout(()=>{ if(tpFading && tpFading.gain===v.gain) tpFading = null; }, 1700); }
+  }
+  tpVoice = null;
+  tpRenderControls();
+  tpMediaSessionAfterStop();
+}
+/* wiring */
+tpLoadPrefs();
+$('#tpPlay').addEventListener('click', ()=>{ if(tpPlaying && tpHeld) tpResumeNow(); else if(tpPlaying) tpStop(); else tpStart(); });
+$('#tpNow').addEventListener('click', ()=>{ if(tpPlaying && tpHeld) tpResumeNow(); });
+$('#tpFloatStop').addEventListener('click', e=>{ e.stopPropagation(); tpStop(); });
+$('#tpFloatBar').addEventListener('click', e=>{ if(e.target.closest('#tpFloatStop')) return; if(tpPlaying && tpHeld) tpResumeNow(); else go('svara'); });
+{
+  const onChange = ()=>{ tpRenderControls(); tpSavePrefs(); if(tpPlaying) tpPlayCurrent(false); else tpPrewarmSoon(250); };
+  $('#tpPitch').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
+  $('#tpTuning').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
+  $('#tpSource').addEventListener('change', onChange);
+  $('#tpCharacterSel').addEventListener('change', onChange);
+  $('#tpPause').addEventListener('change', onChange);
+  let tempoT = null;
+  $('#tpTempo').addEventListener('input', ()=>{ $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value); clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
+  $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
+  let volT = null;
+  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
+  const segPick = (segId, selId)=>$(segId).addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled || b.dataset.v===$(selId).value) return; $(selId).value = b.dataset.v; $(selId).dispatchEvent(new Event('change')); });
+  $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
+  segPick('#tpStringSeg', '#tpTuning');
+  $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
+  segPick('#tpToneSeg', '#tpCharacterSel');
+  segPick('#tpPauseSeg', '#tpPause');
+  $('#tpFineDown').addEventListener('click', ()=>tpSetFine(tpFineCents()-5));
+  $('#tpFineUp').addEventListener('click', ()=>tpSetFine(tpFineCents()+5));
+  $('#tpFineReset').addEventListener('click', ()=>tpSetFine(0));
+  $('#tpMicMatch').addEventListener('click', tpMicMatch);
+}
+document.addEventListener('srl:tab', e=>{ tpSyncUI(); if(e.detail==='svara') tpPrewarmSoon(400); });
+tpRenderControls();
+loadStudioManifest().then(()=>{ tpRenderControls(); tpPrewarmSoon(800); });
 
 /* ---------- settings ---------- */
 $('#buildId').textContent = BUILD;

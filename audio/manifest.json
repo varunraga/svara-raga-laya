@@ -1,38 +1,62 @@
 {
  "version": 1,
- "note": "loop is filled in Phase 2 with precomputed loop points",
+ "note": "loop = seamless loop point (start s, length l, blend x, quality q), worked out by tools/precompute_loops.js",
  "loops": {
   "A#_pa": {
    "scale": "A#",
    "tuning": "pa",
    "file": "Asharp_pa.m4a",
    "bytes": 283995,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.4,
+    "l": 6.60299,
+    "x": 0.5,
+    "q": 0.765
+   }
   },
   "A#_ma": {
    "scale": "A#",
    "tuning": "ma",
    "file": "Asharp_ma.m4a",
    "bytes": 283914,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 3.38,
+    "l": 6.69578,
+    "x": 0.5,
+    "q": 0.808
+   }
   },
   "B_pa": {
    "scale": "B",
    "tuning": "pa",
    "file": "B_pa.m4a",
    "bytes": 284004,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 2.56,
+    "l": 6.73868,
+    "x": 0.5,
+    "q": 0.8
+   }
   },
   "B_ma": {
    "scale": "B",
    "tuning": "ma",
    "file": "B_ma.m4a",
    "bytes": 284157,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 2.56,
+    "l": 7.10186,
+    "x": 0.5,
+    "q": 0.87
+   }
   },
   "C_pa": {
    "scale": "C",
@@ -40,7 +64,13 @@
    "file": "C_pa.mp3",
    "bytes": 433049,
    "seconds": 27.04,
-   "loop": null
+   "loop": {
+    "v": 1,
+    "s": 7.8,
+    "l": 13.91438,
+    "x": 0.5,
+    "q": 0.851
+   }
   },
   "C_ma": {
    "scale": "C",
@@ -48,151 +78,265 @@
    "file": "C_ma.mp3",
    "bytes": 433049,
    "seconds": 27.04,
-   "loop": null
+   "loop": {
+    "v": 1,
+    "s": 8.42,
+    "l": 13.85052,
+    "x": 0.5,
+    "q": 0.903
+   }
   },
   "C#_pa": {
    "scale": "C#",
    "tuning": "pa",
    "file": "Csharp_pa.m4a",
    "bytes": 283797,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 3.72,
+    "l": 6.69379,
+    "x": 0.5,
+    "q": 0.809
+   }
   },
   "C#_ma": {
    "scale": "C#",
    "tuning": "ma",
    "file": "Csharp_ma.m4a",
    "bytes": 283859,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.08,
+    "l": 6.65488,
+    "x": 0.5,
+    "q": 0.837
+   }
   },
   "D_pa": {
    "scale": "D",
    "tuning": "pa",
    "file": "D_pa.m4a",
    "bytes": 283860,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 2.8,
+    "l": 6.63392,
+    "x": 0.5,
+    "q": 0.847
+   }
   },
   "D_ma": {
    "scale": "D",
    "tuning": "ma",
    "file": "D_ma.m4a",
    "bytes": 283867,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 2.18,
+    "l": 7.06095,
+    "x": 0.5,
+    "q": 0.824
+   }
   },
   "D#_pa": {
    "scale": "D#",
    "tuning": "pa",
    "file": "Dsharp_pa.m4a",
    "bytes": 283976,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 1.56,
+    "l": 6.91129,
+    "x": 0.5,
+    "q": 0.88
+   }
   },
   "D#_ma": {
    "scale": "D#",
    "tuning": "ma",
    "file": "Dsharp_ma.m4a",
    "bytes": 283941,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 1.12,
+    "l": 6.69179,
+    "x": 0.5,
+    "q": 0.891
+   }
   },
   "E_pa": {
    "scale": "E",
    "tuning": "pa",
    "file": "E_pa.m4a",
    "bytes": 283817,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.62,
+    "l": 6.7327,
+    "x": 0.5,
+    "q": 0.849
+   }
   },
   "E_ma": {
    "scale": "E",
    "tuning": "ma",
    "file": "E_ma.m4a",
    "bytes": 283958,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.44,
+    "l": 6.76163,
+    "x": 0.5,
+    "q": 0.883
+   }
   },
   "F_pa": {
    "scale": "F",
    "tuning": "pa",
    "file": "F_pa.m4a",
    "bytes": 284220,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 1.04,
+    "l": 7.03202,
+    "x": 0.5,
+    "q": 0.852
+   }
   },
   "F_ma": {
    "scale": "F",
    "tuning": "ma",
    "file": "F_ma.m4a",
    "bytes": 283880,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.06,
+    "l": 6.61098,
+    "x": 0.5,
+    "q": 0.922
+   }
   },
   "F#_pa": {
    "scale": "F#",
    "tuning": "pa",
    "file": "Fsharp_pa.m4a",
    "bytes": 283904,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 1.14,
+    "l": 7.0819,
+    "x": 0.5,
+    "q": 0.858
+   }
   },
   "F#_ma": {
    "scale": "F#",
    "tuning": "ma",
    "file": "Fsharp_ma.m4a",
    "bytes": 283853,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.38,
+    "l": 7.07791,
+    "x": 0.5,
+    "q": 0.929
+   }
   },
   "G_pa": {
    "scale": "G",
    "tuning": "pa",
    "file": "G_pa.m4a",
    "bytes": 283983,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 3.54,
+    "l": 7.07891,
+    "x": 0.5,
+    "q": 0.846
+   }
   },
   "G_ma": {
    "scale": "G",
    "tuning": "ma",
    "file": "G_ma.m4a",
    "bytes": 283861,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.48,
+    "l": 7.06694,
+    "x": 0.5,
+    "q": 0.835
+   }
   },
   "G#_pa": {
    "scale": "G#",
    "tuning": "pa",
    "file": "Gsharp_pa.m4a",
    "bytes": 283932,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 1.06,
+    "l": 6.97615,
+    "x": 0.5,
+    "q": 0.867
+   }
   },
   "G#_ma": {
    "scale": "G#",
    "tuning": "ma",
    "file": "Gsharp_ma.m4a",
    "bytes": 284046,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 2.24,
+    "l": 6.59102,
+    "x": 0.5,
+    "q": 0.853
+   }
   },
   "A_pa": {
    "scale": "A",
    "tuning": "pa",
    "file": "A_pa.m4a",
    "bytes": 283937,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 1.72,
+    "l": 6.64091,
+    "x": 0.5,
+    "q": 0.707
+   }
   },
   "A_ma": {
    "scale": "A",
    "tuning": "ma",
    "file": "A_ma.m4a",
    "bytes": 283672,
-   "seconds": 14.0,
-   "loop": null
+   "seconds": 14,
+   "loop": {
+    "v": 1,
+    "s": 4.28,
+    "l": 6.63293,
+    "x": 0.5,
+    "q": 0.783
+   }
   }
  }
 }
