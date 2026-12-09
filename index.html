@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09g -->
+<!-- Build: 2026-12-09h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -145,15 +145,20 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-full{font-size:15px;font-weight:600;margin-top:2px;min-height:20px}
 .tu-oct{font-size:12px;color:var(--mut);min-height:16px}
 .tu-gauge{display:block;width:100%;max-width:340px;margin:2px auto 0}
-.tu-gauge .trk{stroke:var(--trk)}
-.tu-gauge .tu-arc-near{stroke:var(--tuNear)}
-.tu-gauge .tu-arc-ok{stroke:var(--tuOk)}
+.tu-gauge .zbase{stroke:var(--trk)}
+.tu-gauge .znear{stroke:var(--tuNear)}
+.tu-gauge .zok{stroke:var(--tuOk)}
+.tu-gauge .tk{stroke:var(--bd);stroke-width:1.2;stroke-linecap:round}
+.tu-gauge .tk.maj{stroke:var(--mut);stroke-width:2.2}
 .tu-gauge text{fill:var(--mut);font-size:11px}
-.tu-needle line{stroke:var(--tuNeedle);stroke-width:3.5;stroke-linecap:round}
-.tu-needle circle{fill:var(--tuNeedle)}
-.tu-needle{transition:transform .09s linear}
-.tu-needle.idle line,.tu-needle.idle circle{opacity:.35}
-@media (prefers-reduced-motion:reduce){ .tu-needle{transition:none} }
+.tu-gauge text.nb{font-size:13px;font-weight:600}
+.tu-ndl{stroke:var(--tuNeedle);stroke-width:3.5;stroke-linecap:round;transform-origin:150px 148px;transition:transform .08s linear}
+.tu-ndl.idle{opacity:.3}
+.tu-ndl.tu-ok{stroke:var(--tuOk)} .tu-ndl.tu-near{stroke:var(--tuNear)} .tu-ndl.tu-off{stroke:var(--tuOff)}
+.tu-ghost{stroke-width:2;stroke-linecap:round;transform-origin:150px 148px}
+.tu-ghost.tu-ok{stroke:var(--tuOk)} .tu-ghost.tu-near{stroke:var(--tuNear)} .tu-ghost.tu-off{stroke:var(--tuOff)}
+.tu-hub{fill:var(--tuNeedle)} .tu-hubin{fill:var(--card)}
+@media (prefers-reduced-motion:reduce){ .tu-ndl{transition:none} #tuGhosts{display:none} }
 .tu-pillrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:28px;margin-top:-4px}
 .tu-pill{display:inline-block;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
 .tu-pill.tu-ok{background:var(--tuOk);color:var(--tuOkTx)}
@@ -161,6 +166,10 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-pill.tu-off{background:var(--tuOff);color:var(--tuOffTx)}
 .tu-pill.tu-slide{border:1px solid var(--bd);color:var(--mut)}
 .tu-notin{display:inline-block;border:1.5px solid var(--tuOff);color:var(--tuOff);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600}
+.tu-level{display:flex;align-items:center;gap:8px;margin:6px auto 0;max-width:300px;font-size:11px;color:var(--mut)}
+.tu-level .bar{position:relative;flex:1;height:6px;border-radius:3px;background:var(--trk);overflow:hidden}
+.tu-level .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--tuOk);transition:width .06s linear}
+.tu-level .bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tx);opacity:.7}
 .tu-ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:12px}
 .tu-chip{border:1px solid var(--bd);background:var(--bg);border-radius:9px;text-align:center;padding:8px 0;font-size:13px;font-weight:600}
 .tu-chip.dim{opacity:.33;font-weight:400}
@@ -728,15 +737,14 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <div class="tu-full" id="tuFull"></div>
           <div class="tu-oct" id="tuOct"></div>
         </div>
-        <svg class="tu-gauge" viewBox="0 0 300 150" role="img" aria-label="Tuning needle, flat on the left and sharp on the right">
-          <path d="M51 87.4 A112 112 0 0 1 249 87.4" fill="none" class="trk" stroke-width="14"/>
-          <path id="tuArcNear" d="" fill="none" class="tu-arc-near" stroke-width="14"/>
-          <path id="tuArcOk" d="" fill="none" class="tu-arc-ok" stroke-width="14"/>
-          <text x="40" y="108" text-anchor="middle">&minus;50</text><text x="150" y="20" text-anchor="middle">0</text><text x="260" y="108" text-anchor="middle">+50</text>
-          <text x="40" y="124" text-anchor="middle">flat</text><text x="260" y="124" text-anchor="middle">sharp</text>
-          <g id="tuNeedle" class="tu-needle idle" transform="rotate(0 150 140)"><line x1="150" y1="140" x2="150" y2="36"/><circle cx="150" cy="140" r="7"/></g>
+        <svg class="tu-gauge" viewBox="0 0 300 170" role="img" aria-label="Tuning meter: flat on the left, sharp on the right; faint needles show the last half second">
+          <g id="tuGStatic"></g>
+          <g id="tuGhosts"></g>
+          <line id="tuNeedleLine" class="tu-ndl idle" x1="150" y1="148" x2="150" y2="31"/>
+          <circle cx="150" cy="148" r="7" class="tu-hub"/><circle cx="150" cy="148" r="2.8" class="tu-hubin"/>
         </svg>
         <div class="tu-pillrow"><span class="tu-pill" id="tuPill" style="visibility:hidden"></span><span class="tu-notin" id="tuNotInRaga" style="display:none"></span></div>
+        <div class="tu-level" id="tuLevel" style="visibility:hidden" title="How loud the microphone hears you. The line marks the Tanpura level while it plays."><span>Mic</span><div class="bar"><i id="tuLevelFill"></i><b id="tuLevelGate"></b></div></div>
         <div class="tu-ladder" id="tuLadder" aria-label="Svaras"></div>
         <button type="button" class="tu-start" id="tuStart" aria-pressed="false">Start listening</button>
         <div class="tu-strings" id="tuStrings">
@@ -1114,7 +1122,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09g';
+const BUILD = '2026-12-09h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3854,6 +3862,18 @@ function tuLetter(semisAboveSa){ const p = $('#tpPitch').value; return TU_NOTE_L
 
 /* ---------- pitch detection ---------- */
 function tuDiff(b, tau, W){ let s = 0; for(let i=0;i<W;i++){ const x = b[i]-b[i+tau]; s += x*x; } return s; }
+const TU_HANN = (()=>{ const w = new Float32Array(TU_N); for(let i=0;i<TU_N;i++) w[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(TU_N-1)); return w; })();
+function tuPow(b, sr, f){   // spectral power at one frequency (Goertzel on the Hann-windowed frame)
+  const k = 2*Math.cos(2*Math.PI*f/sr); let s1 = 0, s2 = 0;
+  for(let i=0;i<b.length;i++){ const s0 = b[i]*TU_HANN[i] + k*s1 - s2; s2 = s1; s1 = s0; }
+  return s1*s1 + s2*s2 - k*s1*s2;
+}
+function tuBetween(b, sr, f, m){   // share of energy between the overtones of f, where the overtones of f/m would be
+  const top = Math.min(5000, sr/2 - 200);
+  let H = 0; for(let h=1; h*f<=top && h<=16; h++) H += tuPow(b, sr, h*f);
+  let S = 0; for(let k=1; k*f/m<=top && k<=16*m; k++) if(k % m) S += tuPow(b, sr, k*f/m);
+  return H > 0 ? S/H : 0;
+}
 function tuDetect(b, sr, minHz, maxHz){
   // YIN: cumulative mean normalised difference, first dip under the threshold, parabolic refinement
   const W = TU_W, minLag = Math.max(2, Math.floor(sr/maxHz)), maxLag = Math.min(Math.ceil(sr/minHz), b.length - W - 2);
@@ -3863,9 +3883,19 @@ function tuDetect(b, sr, minHz, maxHz){
   let tau = -1, best = 1;
   for(let t=minLag; t<=maxLag; t++){ if(d[t] < 0.15){ while(t+1<=maxLag && d[t+1] < d[t]) t++; tau = t; best = d[t]; break; } }
   if(tau < 2) return null;
-  // an octave check: if half the period dips nearly as deep, the true pitch is the higher one
-  const h = Math.round(tau/2);
-  if(h >= minLag && d[h] < best + 0.03 && d[h] < 0.15){ tau = h; while(tau+1<=maxLag && d[tau+1] < d[tau]) tau++; while(tau-1>=minLag && d[tau-1] < d[tau]) tau--; best = d[tau]; }
+  // Octave check (voices on phone mics): the mic cuts a low voice's fundamental, so the wave can look one or two
+  // octaves too high. A lower octave is taken only when two independent checks agree: the wave repeats clearly better
+  // (by 40%) at 2 or 3 times the period, compared at the best point between samples, AND there is some energy between
+  // the higher note's overtones. A clean violin or test tone fails both, so it is never moved.
+  { const vtx = t=>{ const p = tuDiff(b, t-1, W), q = tuDiff(b, t, W), r = tuDiff(b, t+1, W), den = p + r - 2*q; return den > 0 ? Math.max(0, q - (p - r)*(p - r)/(8*den)) : q; };
+    const v1 = vtx(tau);
+    const pa = d[tau-1], pm = d[tau], pc = d[tau+1], pden = pa + pc - 2*pm;
+    const fEst = sr / (tau + (pden ? Math.max(-1, Math.min(1, (pa - pc)/(2*pden))) : 0));   // between-sample pitch
+    if(fEst < 700) for(const m of [2,3]){   // only low notes lose their fundamental on a phone mic
+      let t = Math.round(tau*m); if(t+2 > maxLag) break;
+      while(t+1<=maxLag && d[t+1] < d[t]) t++; while(t-1>tau && d[t-1] < d[t]) t--;
+      if(Math.abs(t/m - tau) < tau*0.04 && d[t] < 0.15 && vtx(t) < 0.6*v1 && tuBetween(b, sr, fEst, m) > 0.0015){ tau = t; best = d[t]; break; }
+    } }
   const a = d[tau-1], m = d[tau], c = d[tau+1], den = a + c - 2*m;
   let P = tau + (den ? Math.max(-1, Math.min(1, (a - c)/(2*den))) : 0);
   // long-lag refinement: the dip near k periods away, divided by k, cuts the rounding error k times
@@ -3888,10 +3918,18 @@ function tuDetect(b, sr, minHz, maxHz){
 /* ---------- listening ---------- */
 let tuOn = false, tuStream = null, tuSrc = null, tuAn = null, tuTimer = null, tuBuf = null, tuOwnStream = false;
 let tuHist = [], tuCur = null, tuCand = null, tuCandN = 0, tuLastHeard = 0, tuQuietSince = 0;
-let tuSlideUntil = 0, tuGate = 0.004, tuCal = null, tuToneUntil = 0, tuLockString = -1;
-const tuState = {listening:false, state:'off', f:0, cents:0, note:null, octave:0, dev:0, inRaga:true, string:-1, stringDev:0, gate:0.004};
+const TU_BASE_GATE = 0.002;
+let tuMaskedSince = 0, tuLevels = [], tuTpWas = false, tuTpOffAt = 0, tuZeroSince = 0, tuLastRestart = 0;
+let tuVotes = [], tuSlideUntil = 0, tuGate = TU_BASE_GATE, tuCal = null, tuToneUntil = 0, tuLockString = -1;
+const tuState = {listening:false, state:'off', f:0, cents:0, note:null, octave:0, dev:0, inRaga:true, string:-1, stringDev:0, gate:TU_BASE_GATE, level:0};
 window.tuState = tuState;
 
+function tuIdx(c){   // cents above middle Sa -> nearest svara as octave*12 + position
+  const o = Math.floor(c/1200), r = c - o*1200;
+  let bi = 0, bd = Infinity;
+  for(let i=0;i<=12;i++){ const tc = i<12 ? TU_POS_CENTS[i] : 1200, dd = Math.abs(r - tc); if(dd < bd){ bd = dd; bi = i; } }
+  return (o + (bi===12 ? 1 : 0))*12 + (bi===12 ? 0 : bi);
+}
 async function tuStart(streamOverride){
   if(tuOn) return;
   const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}
@@ -3907,13 +3945,20 @@ async function tuStart(streamOverride){
   tuStream = stream; tuSrc = ctx.createMediaStreamSource(stream);
   tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
   tuBuf = new Float32Array(TU_N);
-  tuOn = true; tuHist = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
+  tuOn = true; tuHist = []; tuVotes = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
   tuState.listening = true;
   acquireWakeLock();
-  tuGate = 0.004; if(tpPlaying) tuCalibrate();
+  tuGate = TU_BASE_GATE; tuLevels = []; tuZeroSince = 0; tuTpWas = tpPlaying; tuTpOffAt = 0; if(tpPlaying) tuCalibrate();
+  stream.getAudioTracks().forEach(tr=>{ tr.addEventListener('ended', ()=>{ if(tuOn && tuStream===stream && tuOwnStream) tuRestartMic('ended'); }); });
   tuTimer = setInterval(tuFrame, TU_FRAME_MS);
   tuRender();
 }
+async function tuRestartMic(why){   // the phone took the microphone away: get it back without the player doing anything
+  tuLastRestart = performance.now(); tuState.state = 'reconnecting'; tuPaint();
+  const own = tuOwnStream; tuStop(); if(own && tuOnRagaTab()) await tuStart();
+  debugLog('tuner: microphone reconnected ('+why+')');
+}
+audioUsers.add(()=>tuOn);   // the app's audio guard wakes the sound engine for the tuner too
 function tuStop(){
   if(!tuOn) return;
   clearInterval(tuTimer); tuTimer = null;
@@ -3928,42 +3973,79 @@ function tuOnRagaTab(){ const p = $('#paneRaga'); return !!(p && p.classList.con
 
 /* With the Tanpura playing through the speaker, the mic hears it too. For a moment the tuner measures how loud
    the Tanpura alone is, and from then on only reacts to sound clearly louder than that. */
-function tuCalibrate(){ if(!tuOn) return; tuCal = {until: performance.now()+1400, levels:[]}; tuRender(); }
+function tuCalibrate(delay){ if(!tuOn) return; const t = performance.now() + (delay||0); tuCal = {start: t, until: t+1400, levels:[]}; tuTpWas = tpPlaying; tuRender(); }
 
 function tuFrame(){
   if(!tuOn || !tuAn) return;
-  const now = performance.now();
+  const now = performance.now(), actx = tuAn.context;
+  // 1. The phone can pause the sound engine (calls, other apps, screen off). Wake it, and say so meanwhile.
+  if(actx.state !== 'running'){ actx.resume().catch(()=>{}); tuState.state = 'paused'; tuState.level = 0; tuPaint(); return; }
   tuAn.getFloatTimeDomainData(tuBuf);
-  let rms = 0; for(let i=TU_N-TU_W;i<TU_N;i++) rms += tuBuf[i]*tuBuf[i]; rms = Math.sqrt(rms/TU_W);
+  let rms = 0, peak = 0; for(let i=TU_N-TU_W;i<TU_N;i++){ const v = tuBuf[i]; rms += v*v; if(v > peak) peak = v; else if(-v > peak) peak = -v; } rms = Math.sqrt(rms/TU_W);
+  tuState.level = rms;
+  // 2. A microphone that has been taken away delivers exact zeros: reconnect it (at most every 8 s).
+  if(peak === 0){ if(!tuZeroSince) tuZeroSince = now; if(now - tuZeroSince > 1500 && tuOwnStream && now - tuLastRestart > 8000){ tuRestartMic('silent'); return; } }
+  else tuZeroSince = 0;
+  // 3. The Tanpura level. It is only ever used while the Tanpura is actually playing: when it stops (from any tab, the
+  //    floating bar or the lock screen) the level returns to normal 1.5 s later, after its last sound has faded.
+  //    While it plays, the level can only fall back towards what the mic really hears (never stays stuck high).
+  if(tuTpWas && !tpPlaying) tuTpOffAt = now;
+  if(!tuTpWas && tpPlaying) tuCalibrate(700);   // started from anywhere: let it fade in, then measure it
+  tuTpWas = tpPlaying;
+  tuLevels.push(rms); if(tuLevels.length > 120) tuLevels.shift();
+  if(!tpPlaying){ if(now - tuTpOffAt > 1500){ tuGate = TU_BASE_GATE; tuCal = null; } }
+  else if(!tuCal && tuGate > TU_BASE_GATE && tuLevels.length >= 40){
+    const srt = tuLevels.slice().sort((a,b)=>a-b), p10 = srt[Math.floor(srt.length*0.1)];
+    tuGate = Math.min(tuGate, Math.max(TU_BASE_GATE, p10*2));
+  }
+  tuState.gate = tuGate;
   if(tuCal){
+    if(now < tuCal.start){ tuState.state = 'calibrating'; tuPaint(); return; }
     tuCal.levels.push(rms);
     if(now >= tuCal.until){
-      const l = tuCal.levels.sort((a,b)=>a-b), p90 = l[Math.floor(l.length*0.9)] || 0;
-      tuGate = Math.max(0.004, p90*2.0); tuCal = null; tuState.gate = tuGate;
+      const l = tuCal.levels.sort((a,b)=>a-b), p50 = l[Math.floor(l.length*0.5)] || 0;
+      tuGate = Math.max(TU_BASE_GATE, p50*2.0); tuCal = null; tuState.gate = tuGate; tuLevels = [];
     }
     tuState.state = 'calibrating'; tuPaint(); return;
   }
   if(now < tuToneUntil){ tuState.state = 'tone'; tuPaint(); return; }
   const M = TU_MODES[tuMode];
-  let det = null;
-  if(rms >= tuGate) det = tuDetect(tuBuf, tuAn.context.sampleRate, M.minHz, M.maxHz);
+  let det = null, heardTp = false;
+  if(rms >= TU_BASE_GATE) det = tuDetect(tuBuf, actx.sampleRate, M.minHz, M.maxHz);
+  // 4. Below the Tanpura level, a reading of the Tanpura's own notes (Sa, Ma, Pa in any octave) is the Tanpura, not you.
+  //    Any other svara is you, however softly you play or sing it.
+  if(det && rms < tuGate){ const pos = ((tuIdx(1200*Math.log2(det.f/tuSaHz())) % 12) + 12) % 12; if(pos===0 || pos===5 || pos===7){ det = null; heardTp = true; } }
   if(!det){
-    const quietMin = tuGate > 0.0045 ? tuGate*0.6 : 0.0015;   // with the Tanpura measured, its own sound is not a quiet note
-    if(rms >= quietMin && rms < tuGate){ if(!tuQuietSince) tuQuietSince = now; } else tuQuietSince = 0;
-    if(now - tuLastHeard > 250){ tuHist = []; tuCand = null; tuCandN = 0; }
+    if(rms >= 0.0008 && rms < TU_BASE_GATE){ if(!tuQuietSince) tuQuietSince = now; } else tuQuietSince = 0;
+    if(now - tuLastHeard > 250){ tuHist = []; tuVotes = []; tuCand = null; tuCandN = 0; }
     if(now - tuLastHeard > 1200) tuCur = null;
-    tuState.state = (tuQuietSince && now - tuQuietSince > 1000) ? 'quiet' : (tuCur ? 'fading' : 'listening');
+    // 5. Never silent without a reason: with the Tanpura playing, if the mic hears clearly more than the Tanpura alone
+    //    but no note can be read, the Tanpura is drowning the player out, so say so.
+    const recentAvg = tuLevels.slice(-16).reduce((x,y)=>x+y, 0) / Math.max(1, Math.min(16, tuLevels.length));   // last 0.4 s
+    if(tpPlaying && tuGate > TU_BASE_GATE && recentAvg > tuGate*0.5*1.2){ if(!tuMaskedSince) tuMaskedSince = now; } else tuMaskedSince = 0;
+    tuState.state = (tuMaskedSince && now - tuMaskedSince > 800) ? 'masked'
+      : (tuQuietSince && now - tuQuietSince > 1000) ? 'quiet' : (tuCur ? 'fading' : (heardTp || tpPlaying ? 'listening-tp' : 'listening'));
     tuState.f = 0; tuPaint(); return;
   }
-  tuQuietSince = 0; tuLastHeard = now;
-  const saHz = tuSaHz(), abs = 1200*Math.log2(det.f/saHz);
-  tuHist.push({t:now, c:abs}); while(tuHist.length && now - tuHist[0].t > 400) tuHist.shift();
+  tuQuietSince = 0; tuMaskedSince = 0; tuLastHeard = now;
+  const saHz = tuSaHz();
+  let raw = 1200*Math.log2(det.f/saHz);
+  // Octave vote: a voice on a phone mic can read an octave (or an octave and a fifth) too high now and then.
+  // Over the last 0.3 s, readings of the same svara in different octaves vote; this reading is moved to the octave most
+  // readings agree on (the one on screen wins a tie), so stray readings neither flip the screen nor lock in a wrong start.
+  // A real octave jump wins the vote within a few readings.
+  { const rIdx = tuIdx(raw);
+    tuVotes.push({t:now, idx:rIdx}); while(tuVotes.length && now - tuVotes[0].t > 300) tuVotes.shift();
+    const rel = x=> (x - rIdx) % 12 === 0 || Math.abs(x - rIdx) === 19;
+    const counts = new Map(); for(const v of tuVotes) if(rel(v.idx)) counts.set(v.idx, (counts.get(v.idx)||0) + 1);
+    let bestIdx = rIdx, bestN = counts.get(rIdx) || 0;
+    for(const [k, n] of counts){ if(n > bestN || (n === bestN && k === tuCur)){ bestN = n; bestIdx = k; } }
+    const diff = bestIdx - rIdx;
+    if(diff) raw += diff % 12 === 0 ? diff/12*1200 : Math.sign(diff)*1901.955;   // 3:1 is an octave and a natural fifth
+  }
+  tuHist.push({t:now, c:raw}); while(tuHist.length && now - tuHist[0].t > 400) tuHist.shift();
   const recent = tuHist.slice(-M.med).map(h=>h.c).sort((a,b)=>a-b), c = recent[recent.length>>1];
-  // nearest position, as an absolute index (octave*12 + position)
-  const o = Math.floor(c/1200), r = c - o*1200;
-  let bi = 0, bd = Infinity;
-  for(let i=0;i<=12;i++){ const tc = i<12 ? TU_POS_CENTS[i] : 1200, dd = Math.abs(r - tc); if(dd < bd){ bd = dd; bi = i; } }
-  const absIdx = (o + (bi===12 ? 1 : 0))*12 + (bi===12 ? 0 : bi);
+  const absIdx = tuIdx(c);   // nearest position, as an absolute index (octave*12 + position)
   if(tuCur===null){ tuCur = absIdx; tuCand = null; tuCandN = 0; }
   else if(absIdx !== tuCur){ if(tuCand===absIdx) tuCandN++; else { tuCand = absIdx; tuCandN = 1; } if(tuCandN >= M.hold){ tuCur = absIdx; tuCand = null; tuCandN = 0; } }
   else { tuCand = null; tuCandN = 0; }
@@ -4008,17 +4090,41 @@ function tuPlayString(i){
 }
 
 /* ---------- drawing ---------- */
-const TU_CX = 150, TU_CY = 140, TU_R = 112, TU_DEG = 62;   // ±50 cents = ±62°
-function tuArc(c0, c1){
-  const a0 = (c0/50)*TU_DEG*Math.PI/180, a1 = (c1/50)*TU_DEG*Math.PI/180;
-  const p = a=>[TU_CX + TU_R*Math.sin(a), TU_CY - TU_R*Math.cos(a)];
-  const [x0,y0] = p(a0), [x1,y1] = p(a1);
-  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${TU_R} ${TU_R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+const TU_CX = 150, TU_CY = 148, TU_R = 114, TU_DEG = 62;   // ±50 cents = ±62°
+function tuPt(c, r){ const a = (Math.max(-55, Math.min(55, c))/50)*TU_DEG*Math.PI/180; return [TU_CX + r*Math.sin(a), TU_CY - r*Math.cos(a)]; }
+function tuArc(c0, c1, r){
+  const R = r || TU_R, [x0,y0] = tuPt(c0, R), [x1,y1] = tuPt(c1, R);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
-function tuDrawBands(){
-  const M = TU_MODES[tuMode];
-  $('#tuArcNear').setAttribute('d', tuArc(-M.bandNear, M.bandNear));
-  $('#tuArcOk').setAttribute('d', tuArc(-M.bandOk, M.bandOk));
+function tuDrawBands(){   // the meter's still parts: thin zones (in tune, close), fine ticks every 5 cents, -50 / 0 / +50
+  const M = TU_MODES[tuMode]; let g = '';
+  g += `<path d="${tuArc(-50,50)}" fill="none" class="zbase" stroke-width="5" stroke-linecap="round"/>`;
+  g += `<path d="${tuArc(-M.bandNear,M.bandNear)}" fill="none" class="znear" stroke-width="5"/>`;
+  g += `<path d="${tuArc(-M.bandOk,M.bandOk)}" fill="none" class="zok" stroke-width="5"/>`;
+  for(let c=-50;c<=50;c+=5){ const maj = c%25===0, [x0,y0] = tuPt(c, TU_R-(maj?21:14)), [x1,y1] = tuPt(c, TU_R-7);
+    g += `<line class="tk${maj?' maj':''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }
+  [[-50,'\u221250'],[0,'0'],[50,'+50']].forEach(([c,l])=>{ const [x,y] = tuPt(c, TU_R-33); g += `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${l}</text>`; });
+  g += `<text id="tuNbL" class="nb" x="18" y="164" text-anchor="start"></text><text id="tuNbR" class="nb" x="282" y="164" text-anchor="end"></text>`;
+  $('#tuGStatic').innerHTML = g;
+  const gh = $('#tuGhosts'); if(!gh.children.length){ let h = ''; for(let i=0;i<14;i++) h += `<line class="tu-ghost" x1="150" y1="148" x2="150" y2="31" style="opacity:0"/>`; gh.innerHTML = h; }
+}
+let tuTrail = [];
+function tuGaugePaint(deg, cls, showing){   // needle plus faint needles for the last half second (every frame)
+  const now = performance.now();
+  if(showing){ tuTrail.push({t:now, deg, cls}); } else tuTrail = [];
+  tuTrail = tuTrail.filter(g=>now - g.t <= 500);
+  const nd = $('#tuNeedleLine'); nd.style.transform = `rotate(${deg.toFixed(2)}deg)`; nd.setAttribute('class', 'tu-ndl '+cls);
+  const lines = $('#tuGhosts').children, older = tuTrail.slice(0, -1);
+  for(let i=0;i<lines.length;i++){
+    const g = older[older.length - 1 - i];
+    if(!g){ lines[i].style.opacity = '0'; continue; }
+    lines[i].style.transform = `rotate(${g.deg.toFixed(2)}deg)`; lines[i].setAttribute('class', 'tu-ghost '+g.cls);
+    lines[i].style.opacity = (0.45*(1 - (now - g.t)/500)).toFixed(2);
+  }
+}
+function tuNeighbour(pos, dir){   // the svara either side: within the raga when one is chosen
+  for(let k=1;k<=11;k++){ const p = (pos + dir*k + 120) % 12, t = tuRagaTokenAt(p); if(t) return TU_SHORT[t]; }
+  return '';
 }
 function tuSetStatus(t){ const el = $('#tuStatusMsg'); if(el) el.textContent = t; }
 let tuLastPaint = '';
@@ -4030,6 +4136,10 @@ function tuPaint(){
   else if(s.state==='tone') full = 'Playing the reference note…';
   else if(s.state==='quiet') full = 'Too quiet. Bring the phone closer.';
   else if(s.state==='listening') full = tuMode==='violin' ? 'Listening… play a note' : 'Listening… sing a note';
+  else if(s.state==='listening-tp') full = (tuMode==='violin' ? 'Listening… play a note' : 'Listening… sing a note') + ' (the Tanpura is left out)';
+  else if(s.state==='masked') full = 'The Tanpura is drowning out your '+(tuMode==='violin'?'violin':'voice')+'. Use earphones, lower the Tanpura, or come closer to the phone.';
+  else if(s.state==='paused') full = 'The phone paused the sound. Tap anywhere to wake it.';
+  else if(s.state==='reconnecting') full = 'Reconnecting the microphone…';
   if(tuCur!==null && s.listening && s.state!=='calibrating' && s.state!=='tone'){
     const pos = ((tuCur%12)+12)%12, oct = Math.floor(tuCur/12), tok = tuRagaTokenAt(pos) || TU_DEFAULT_TOKEN[pos];
     big = TU_SHORT[tok]; hit = pos; outRaga = !tuRagaTokenAt(pos);
@@ -4045,12 +4155,14 @@ function tuPaint(){
     else { needleCls = 'idle'; }
   }
   const key = [big, full, octTxt, dotsUp, dotsDown, pill, pillCls, Math.round(needleDeg*4), needleCls, hit, outRaga, s.listening, s.state, s.string, Math.round(s.stringDev)].join('|');
+  tuLevelPaint();
+  tuGaugePaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null);
   if(key === tuLastPaint) return; tuLastPaint = key;
   $('#tuBig').textContent = big; $('#tuBig').classList.toggle('dim', s.state==='fading' || s.state==='sliding');
   $('#tuFull').textContent = full; $('#tuOct').textContent = octTxt;
   $('#tuDotsUp').textContent = '•'.repeat(dotsUp); $('#tuDotsDown').textContent = '•'.repeat(dotsDown);
-  $('#tuNeedle').setAttribute('transform', `rotate(${needleDeg.toFixed(1)} ${TU_CX} ${TU_CY})`);
-  $('#tuNeedle').setAttribute('class', 'tu-needle '+needleCls);
+  const nbL = $('#tuNbL'), nbR = $('#tuNbR');
+  if(nbL){ const show = hit>=0 && s.state==='note'; nbL.textContent = show ? '\u2190 '+tuNeighbour(hit, -1) : ''; nbR.textContent = show ? tuNeighbour(hit, 1)+' \u2192' : ''; }
   const pl = $('#tuPill'); pl.textContent = pill; pl.className = 'tu-pill '+pillCls; pl.style.visibility = pill ? '' : 'hidden';
   const nr = $('#tuNotInRaga'); nr.style.display = (hit>=0 && outRaga && tuRaga) ? '' : 'none'; if(tuRaga) nr.textContent = 'Not in '+tuRaga.name.replace(/ \(.*\)$/,'');
   $$('#tuLadder .tu-chip').forEach((el,i)=>{ el.classList.toggle('hit', i===hit); el.classList.toggle('out', i===hit && outRaga); });
@@ -4068,6 +4180,13 @@ function tuPaint(){
     }
     if(!s.listening || s.string<0 || s.state!=='note') adv.className = 'tu-adv';
   }
+}
+function tuDb(v){ return Math.max(0, Math.min(1, (20*Math.log10(Math.max(v, 1e-6)) + 66) / 56)); }   // -66..-10 dBFS
+function tuLevelPaint(){
+  const wrap = $('#tuLevel'); if(!wrap) return;
+  wrap.style.visibility = tuState.listening ? '' : 'hidden';
+  $('#tuLevelFill').style.width = (tuDb(tuState.level)*100).toFixed(1)+'%';
+  const g = $('#tuLevelGate'); g.style.left = (tuDb(tuState.gate)*100).toFixed(1)+'%'; g.style.display = tuState.gate > TU_BASE_GATE ? '' : 'none';
 }
 function tuRenderLadder(){
   const host = $('#tuLadder'); host.innerHTML = '';
@@ -4113,19 +4232,19 @@ function tuTpSync(){
 function tuTpStep(dir){
   const sel = $('#tpPitch'), i = TP_SCALE_ORDER.indexOf(sel.value), j = i + dir; if(i<0 || j<0 || j>=TP_SCALE_ORDER.length) return;
   sel.value = TP_SCALE_ORDER[j]; sel.dispatchEvent(new Event('change'));
-  tuRender(); if(tuOn && tpPlaying) setTimeout(tuCalibrate, 300);
+  tuRender(); if(tuOn && tpPlaying) tuCalibrate(300);
 }
 $('#tuTpDown').addEventListener('click', ()=>tuTpStep(-1));
 $('#tuTpUp').addEventListener('click', ()=>tuTpStep(1));
 $('#tuTpPlay').addEventListener('click', ()=>{
   if(tpPlaying && tpHeld){ tpResumeNow(); return; }
-  if(tpPlaying){ tpStop(); tuGate = 0.004; tuTpSync(); return; }
-  tpStart(); tuTpSync(); if(tuOn) setTimeout(tuCalibrate, 700);   // let the Tanpura fade in, then measure it
+  if(tpPlaying){ tpStop(); tuTpSync(); return; }
+  tpStart(); tuTpSync();   // the tuner notices the Tanpura starting or stopping by itself
 });
-{ let vt = 0; $('#tuTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#tuTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); clearTimeout(vt); if(tuOn && tpPlaying) vt = setTimeout(tuCalibrate, 500); }); }
-$('#tpVol').addEventListener('input', ()=>{ const v = $('#tuTpVol'); if(v) v.value = $('#tpVol').value; });
+{ let vt = 0; $('#tuTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#tuTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); clearTimeout(vt); if(tuOn && tpPlaying) vt = setTimeout(()=>tuCalibrate(0), 500); }); }
+{ let vt2 = 0; $('#tpVol').addEventListener('input', ()=>{ const v = $('#tuTpVol'); if(v) v.value = $('#tpVol').value; clearTimeout(vt2); if(tuOn && tpPlaying) vt2 = setTimeout(()=>tuCalibrate(0), 500); }); }
 { const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ tuRender(); }catch(e){} return r; }; }
-$('#tuRecal').addEventListener('click', ()=>{ if(tuOn && tpPlaying) tuCalibrate(); });
+$('#tuRecal').addEventListener('click', ()=>{ if(tuOn && tpPlaying) tuCalibrate(0); });
 
 /* ---------- controls ---------- */
 $('#tuStart').addEventListener('click', ()=>{

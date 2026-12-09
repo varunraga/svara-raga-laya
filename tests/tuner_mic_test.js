@@ -28,6 +28,14 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   const wrong = seen.filter(x => x.s === 'note' && !((x.n === 7 && x.o === 0) || (x.n === 4 && x.o === 1)));
   ok(wrong.length <= 3, 'no wrong notes in between (at most a frame or two while a note starts)', wrong.slice(0, 5));
   ok(seen.some(x => x.s === 'listening'), 'room noise alone shows Listening');
+  // the phone takes the microphone away (it goes silent): the tuner reconnects it by itself and reads again
+  const oldStream = await page.evaluate(() => { window.__old = tuStream; tuStream.getAudioTracks().forEach(t => t.stop()); return true; });
+  await page.waitForTimeout(1000);
+  const during = await page.evaluate(() => tuState.state);
+  await page.waitForFunction(() => tuOn && tuStream && tuStream !== window.__old, null, { timeout: 12000 });
+  ok(true, 'when the microphone goes silent, the tuner reconnects it by itself (' + during + ')');
+  await page.waitForFunction(() => tuState.state === 'note', null, { timeout: 12000 });
+  ok(await page.evaluate(() => tuState.state === 'note' && tuOn), 'and it reads notes again after reconnecting');
   await page.click('#tuStart');
   ok(await page.evaluate(() => !tuOn && $('#tuStart').textContent === 'Start listening'), 'Stop listening closes the microphone');
   ok(errors.length === 0, 'no page errors', errors);

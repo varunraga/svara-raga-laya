@@ -104,7 +104,7 @@ async function run(name, ctxOpts) {
   ok(slid <= 2 && notes >= 36, name + ': vibrato of ±10 cents stays on Pa and is not called sliding', { slid, notes });
   await page.evaluate(() => { T.lfoG.gain.value = 0; });
   // quiet and silence
-  await page.evaluate(() => T.tone(T.at(0), 0.004)); await wait(1600); s = await st(page);
+  await page.evaluate(() => T.tone(T.at(0), 0.0025)); await wait(1600); s = await st(page);
   ok(s.state === 'quiet' && /Too quiet/.test(await page.evaluate(() => $('#tuFull').textContent)), name + ': a very soft note asks to come closer', s.state);
   await page.evaluate(() => T.off()); await wait(1600); s = await st(page);
   ok(s.state === 'listening' && await page.evaluate(() => $('#tuBig').textContent === '–'), name + ': silence goes back to Listening', s.state);
@@ -281,16 +281,38 @@ async function run(name, ctxOpts) {
   await wait(900); s = await st(page);
   ok(s.state === 'calibrating', name + ': the tuner measures the Tanpura first', s.state);
   await wait(1700); s = await st(page);
-  ok(s.state === 'listening' && s.gate > 0.004, name + ': Tanpura alone is not read as a note', [s.state, s.gate]);
+  ok(s.state === 'listening-tp' && s.gate > 0.002, name + ': Tanpura alone is not read as a note', [s.state, s.gate]);
   await wait(1500); s = await st(page);
-  ok(s.state === 'listening', name + ': still Listening with only the Tanpura', s.state);
+  ok(s.state === 'listening-tp' && /Tanpura is left out/.test(await page.evaluate(() => $('#tuFull').textContent)), name + ': still Listening with only the Tanpura, and it says the Tanpura is left out', s.state);
   const lvl = await page.evaluate(() => tuState.gate);
   await page.evaluate(([g]) => T.tone(T.at(386), g * 4), [lvl]); s = await settle(page, 700);
   ok(s.state === 'note' && s.note === 4 && Math.abs(s.dev) < 3, name + ': a violin note over the Tanpura reads right', [s.state, s.note, +s.dev.toFixed(2)]);
   await page.evaluate(() => T.tone(T.at(702 + 6), tuState.gate * 4)); s = await settle(page, 700);
   ok(s.state === 'note' && s.note === 7 && Math.abs(s.dev - 6) < 3, name + ': Pa 6 cents sharp over the Tanpura reads about +6', [s.note, +s.dev.toFixed(2)]);
-  await page.evaluate(() => T.off());
-  await page.click('#tuTpPlay'); await wait(300);
+  // a soft voice singing a svara the Tanpura does not play still shows, below the Tanpura level
+  const tpRms = await page.evaluate(() => tuState.gate / 2);
+  await page.evaluate(([r]) => T.tone(T.at(386), r * 2.2), [tpRms]); await wait(1300); s = await st(page);   // a voice about as loud as the Tanpura
+  const msg = await page.evaluate(() => $('#tuFull').textContent);
+  ok((s.state === 'note' && s.note === 4) || (s.state === 'masked' && /drowning out/.test(msg)), name + ': a voice as loud as the Tanpura either reads right or the app says the Tanpura is drowning it out (never silent)', [s.state, msg]);
+  await page.evaluate(([r]) => T.tone(T.at(386), r * 7), [tpRms]); await wait(900);   // clearly louder than the Tanpura
+  { let good = 0, shown = 0; for (let k = 0; k < 10; k++) { const x = await st(page); if (x.state === 'note' && x.note === 4) good++; if (await page.evaluate(() => $('#tuBig').textContent === 'Ga3')) shown++; await wait(50); }
+    ok(good >= 8 && shown === 10, name + ': a voice clearly louder than the Tanpura reads Ga3 (and Ga3 stays on screen throughout)', { good, shown }); }
+  ok(await page.evaluate(() => $('#tuLevel').style.visibility !== 'hidden' && parseFloat($('#tuLevelFill').style.width) > 0 && $('#tuLevelGate').style.display !== 'none'), name + ': the mic level bar moves and marks the Tanpura level');
+  // THE BUG HE HIT: stop the Tanpura from somewhere else (Tanpura tab / floating bar / lock screen) -> the tuner must hear normally again
+  await page.evaluate(() => { T.off(); tpStop(); });
+  await wait(2000);
+  ok(await page.evaluate(() => tuState.gate === TU_BASE_GATE), name + ': after the Tanpura stops from another tab, the Tanpura level goes back to normal', await page.evaluate(() => tuState.gate));
+  await page.evaluate(() => T.tone(T.at(0), 0.008)); s = await settle(page, 600);
+  ok(s.state === 'note' && s.note === 0, name + ': and a soft Sa is heard again right away', [s.state, s.note]);
+  await page.evaluate(() => T.off()); await wait(300);
+  // the phone pauses the sound engine -> the tuner wakes it and hears again
+  await page.evaluate(() => getSharedAudioCtx().suspend()); await wait(150);
+  const paused = await page.evaluate(() => $('#tuFull').textContent);
+  await wait(400);
+  await page.evaluate(() => T.tone(T.at(702))); s = await settle(page, 900);
+  ok(s.state === 'note' && s.note === 7 && await page.evaluate(() => getSharedAudioCtx().state === 'running'), name + ': when the phone pauses the sound, the tuner wakes it and reads again', [s.state, paused]);
+  await page.evaluate(() => T.off()); await wait(300);
+  await page.evaluate(() => { if (tpPlaying) tpStop(); }); await wait(300);
 
   // ----- leaving the tab stops the microphone -----
   await page.click('.tab[data-tab="laya"]'); await wait(200);
