@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09e -->
+<!-- Build: 2026-12-09f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -127,6 +127,94 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
   display:flex;align-items:center;justify-content:center;gap:8px}
 .tp-mic svg{width:18px;height:18px}
 .tp-mic:disabled{opacity:.75}
+/* ---------- Tuner (Raga tab) ---------- */
+:root[data-theme="light"]{ --tuOk:#2E7D4F; --tuOkTx:#fff; --tuNear:#E3A400; --tuNearTx:#3A2A00; --tuOff:#B3261E; --tuOffTx:#fff; --tuNeedle:#0D3B2B; }
+:root[data-theme="dark"]{ --tuOk:#4CAF7A; --tuOkTx:#0E2016; --tuNear:#F2C14E; --tuNearTx:#2A1E00; --tuOff:#F2766B; --tuOffTx:#2A0B08; --tuNeedle:#ECEAE5; }
+.tu .tu-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.tu .tu-seg button{border:0;background:var(--bg);color:var(--tx);min-height:44px;font:inherit;font-weight:600;font-size:15px}
+.tu .tu-seg button[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
+.tu-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 2px 0;flex-wrap:wrap}
+.tu-meta .sa{font-size:13px;color:var(--mut)}
+.tu-raga{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;min-height:40px;padding:0 10px;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px;max-width:62%}
+.tu-raga span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tu-raga small{color:var(--mut);font-size:12px}
+.tu-note{text-align:center;margin-top:10px;min-height:118px}
+.tu-dots{font-size:20px;line-height:12px;height:12px;letter-spacing:2px;color:var(--tx)}
+.tu-big{font-size:52px;font-weight:700;line-height:1.05;letter-spacing:.5px}
+.tu-big.dim{opacity:.45}
+.tu-full{font-size:15px;font-weight:600;margin-top:2px;min-height:20px}
+.tu-oct{font-size:12px;color:var(--mut);min-height:16px}
+.tu-gauge{display:block;width:100%;max-width:340px;margin:2px auto 0}
+.tu-gauge .trk{stroke:var(--trk)}
+.tu-gauge .tu-arc-near{stroke:var(--tuNear)}
+.tu-gauge .tu-arc-ok{stroke:var(--tuOk)}
+.tu-gauge text{fill:var(--mut);font-size:11px}
+.tu-needle line{stroke:var(--tuNeedle);stroke-width:3.5;stroke-linecap:round}
+.tu-needle circle{fill:var(--tuNeedle)}
+.tu-needle{transition:transform .09s linear}
+.tu-needle.idle line,.tu-needle.idle circle{opacity:.35}
+@media (prefers-reduced-motion:reduce){ .tu-needle{transition:none} }
+.tu-pillrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:28px;margin-top:-4px}
+.tu-pill{display:inline-block;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.tu-pill.tu-ok{background:var(--tuOk);color:var(--tuOkTx)}
+.tu-pill.tu-near{background:var(--tuNear);color:var(--tuNearTx)}
+.tu-pill.tu-off{background:var(--tuOff);color:var(--tuOffTx)}
+.tu-pill.tu-slide{border:1px solid var(--bd);color:var(--mut)}
+.tu-notin{display:inline-block;border:1.5px solid var(--tuOff);color:var(--tuOff);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600}
+.tu-ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:12px}
+.tu-chip{border:1px solid var(--bd);background:var(--bg);border-radius:9px;text-align:center;padding:8px 0;font-size:13px;font-weight:600}
+.tu-chip.dim{opacity:.33;font-weight:400}
+.tu-chip.hit{background:var(--on);color:var(--onTx);border-color:var(--on);opacity:1}
+.tu-chip.hit.out{background:var(--card);color:var(--tuOff);border:2px solid var(--tuOff)}
+.tu-start{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:inherit;font-weight:700;font-size:16px}
+.tu-start.on{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.tu-strings{margin-top:12px}
+.tu-strings .hd{display:flex;justify-content:space-between;align-items:baseline}
+.tu-strings .hd b{font-size:15px}
+.tu-strrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.tu-str{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;min-height:52px;padding:4px 2px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tu-str b{font-size:16px}
+.tu-str span{font-size:11px;color:var(--mut)}
+.tu-str.on{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.tu-str.on span{color:var(--onTx);opacity:.85}
+.tu-str[aria-pressed="true"]{outline:2px solid var(--acc);outline-offset:1px}
+.tu-adv{margin-top:10px;font-size:14px;min-height:20px;padding-left:2px}
+.tu-adv.tu-ok b{color:var(--tuOk)} .tu-adv.tu-near b{color:var(--tuNear)} .tu-adv.tu-off b{color:var(--tuOff)}
+:root[data-theme="light"] .tu-adv.tu-near b{color:#8A6200}
+.tu-strhelp{font-size:12px;color:var(--mut);margin:6px 0 0}
+.tu-tp{display:flex;align-items:center;gap:6px;margin-top:12px;padding:5px 10px 5px 6px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.tu-tp button{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0;font-size:14px;flex:none}
+.tu-tp button.tp-go{border-radius:50%;background:var(--on);color:var(--onTx);border-color:var(--on);display:flex;align-items:center;justify-content:center}
+.tu-tp button.tp-go .tala-ic{width:18px;height:18px}
+.tu-tp .lab{font-size:12px;color:var(--mut);margin:0 2px 0 4px}
+.tu-tp b{min-width:2.2ch;text-align:center}
+.tu-tp .k{display:none}
+.tu-tp input[type=range]{flex:1 1 80px;min-width:60px;width:auto}
+.tu-hint{font-size:12px;color:var(--mut);margin:8px 2px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tu-hint button{border:0;background:none;color:var(--tx);text-decoration:underline;font:inherit;font-size:12px;padding:6px 0;min-height:32px}
+/* raga picker and editor */
+#mdRaga .modal,#mdRagaEdit .modal{max-height:88vh}
+.tu-search{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.tu-search input{flex:1;min-height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;padding:0 12px}
+.tu-btn{min-height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:14px;padding:0 14px}
+.tu-btn.gold{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.tu-btn.danger{color:var(--tuOff);border-color:var(--tuOff)}
+.tu-rrow{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--trk);cursor:pointer;min-height:52px}
+.tu-rrow:first-child{border-top:0}
+.tu-rtxt{flex:1;min-width:0}
+.tu-rname{font-weight:600;font-size:15px}
+.tu-rsub{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.tu-rdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--on);flex:none}
+.tu-rrow[aria-checked="true"] .tu-rdot{background:var(--on);box-shadow:inset 0 0 0 4px var(--card)}
+.tu-redit{width:44px;height:44px;border:0;background:none;color:var(--mut);flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.tu-redit svg{width:20px;height:20px}
+.tu-empty{color:var(--mut);font-size:14px}
+.tu-egrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tu-echip{min-height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:14px}
+.tu-echip[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.tu-echip:disabled{opacity:.75}
+.tu-edprev{font-size:13px;color:var(--mut);margin-top:10px;overflow-wrap:anywhere}
+.tu-ederr{color:var(--tuOff);font-size:13px;min-height:18px;margin-top:6px}
 .mt-box{margin-top:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:12px 12px 14px}
 .mt-row{display:flex;align-items:center;gap:8px}
 .mt-play{width:44px;height:44px;border-radius:50%;border:0;background:var(--on);color:var(--onTx);display:grid;place-items:center;flex:none;position:relative;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -604,8 +692,50 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
       <div class="pane-title">Tuner and practice</div>
-      <p class="pane-sub">See which swara you are playing or singing, and practise swara positions.</p>
-      <div class="card" id="swHost"><p class="soon">The tuner is being added.</p></div>
+      <p class="pane-sub">See which svara you are playing or singing, and how close it is.</p>
+      <div class="card tu" id="tuHost">
+        <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
+          <button type="button" data-mode="violin" aria-pressed="true">Violin</button>
+          <button type="button" data-mode="voice" aria-pressed="false">Voice</button>
+        </div>
+        <div class="tu-meta">
+          <span class="sa" id="tuSaLine">Sa = C</span>
+          <button type="button" class="tu-raga" id="tuRagaBtn" aria-haspopup="dialog"><small>Raga:</small><span id="tuRagaName">All 12 notes</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="tu-note" aria-live="polite">
+          <div class="tu-dots" id="tuDotsUp" aria-hidden="true"></div>
+          <div class="tu-big" id="tuBig">&ndash;</div>
+          <div class="tu-dots" id="tuDotsDown" aria-hidden="true"></div>
+          <div class="tu-full" id="tuFull"></div>
+          <div class="tu-oct" id="tuOct"></div>
+        </div>
+        <svg class="tu-gauge" viewBox="0 0 300 150" role="img" aria-label="Tuning needle, flat on the left and sharp on the right">
+          <path d="M51 87.4 A112 112 0 0 1 249 87.4" fill="none" class="trk" stroke-width="14"/>
+          <path id="tuArcNear" d="" fill="none" class="tu-arc-near" stroke-width="14"/>
+          <path id="tuArcOk" d="" fill="none" class="tu-arc-ok" stroke-width="14"/>
+          <text x="40" y="108" text-anchor="middle">&minus;50</text><text x="150" y="20" text-anchor="middle">0</text><text x="260" y="108" text-anchor="middle">+50</text>
+          <text x="40" y="124" text-anchor="middle">flat</text><text x="260" y="124" text-anchor="middle">sharp</text>
+          <g id="tuNeedle" class="tu-needle idle" transform="rotate(0 150 140)"><line x1="150" y1="140" x2="150" y2="36"/><circle cx="150" cy="140" r="7"/></g>
+        </svg>
+        <div class="tu-pillrow"><span class="tu-pill" id="tuPill" style="visibility:hidden"></span><span class="tu-notin" id="tuNotInRaga" style="display:none"></span></div>
+        <div class="tu-ladder" id="tuLadder" aria-label="Svaras"></div>
+        <button type="button" class="tu-start" id="tuStart" aria-pressed="false">Start listening</button>
+        <div class="tu-strings" id="tuStrings">
+          <div class="hd"><b>Tune your strings</b><span class="tu-oct">Sa Pa Sa Pa tuning</span></div>
+          <div class="tu-strrow" id="tuStrRow"></div>
+          <div class="tu-adv" id="tuStrAdvice"></div>
+          <p class="tu-strhelp">The helper picks the nearest string by itself. Tap a string to hear its note and tune only that string; tap it again to let go.</p>
+        </div>
+      </div>
+      <div class="tu-tp" id="tuTp" role="group" aria-label="Tanpura">
+        <button type="button" class="tp-go" id="tuTpPlay" aria-label="Play the Tanpura"></button>
+        <span class="lab">Tanpura</span>
+        <button type="button" id="tuTpDown" aria-label="Lower Sa (the Tanpura scale)">&#9660;</button>
+        <b id="tuTpScale">C</b><span class="k" id="tuTpKattai"></span>
+        <button type="button" id="tuTpUp" aria-label="Raise Sa (the Tanpura scale)">&#9650;</button>
+        <input type="range" id="tuTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume">
+      </div>
+      <p class="tu-hint" id="tuEarHint" style="display:none">With the Tanpura playing aloud, earphones give the clearest reading. <button type="button" id="tuRecal">Measure the Tanpura again</button></p>
     </div>
   </section>
   <section class="pane" id="paneLaya" data-pane="laya">
@@ -902,6 +1032,34 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   <span class="lab">Tala playing</span>
   <button type="button" id="talaFloatStop">Stop</button>
 </div>
+<div class="modal-bg" id="mdRaga" role="dialog" aria-modal="true" aria-labelledby="tuRagaTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="tuRagaTitle">Choose a raga</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="tu-search"><input type="search" id="tuRagaSearch" placeholder="Search ragas" aria-label="Search ragas" autocomplete="off"><button type="button" class="tu-btn" id="tuRagaAdd">Add a raga</button></div>
+    <div id="tuRagaList" role="radiogroup" aria-label="Ragas"></div>
+  </div>
+</div>
+<div class="modal-bg" id="mdRagaEdit" role="dialog" aria-modal="true" aria-labelledby="tuEdTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="tuEdTitle">Add a raga</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="field" id="tuEdNameField"><label for="tuEdName">Name</label><input id="tuEdName" autocomplete="off"></div>
+    <div class="lbl">Going up (arohanam)</div>
+    <div class="tu-egrid" id="tuEdAro"></div>
+    <div class="lbl">Coming down (avarohanam)</div>
+    <div class="tu-egrid" id="tuEdAvaro"></div>
+    <div class="tu-edprev" id="tuEdPreview"></div>
+    <p class="tu-strhelp">Notes are kept in order of pitch. A raga with a zig-zag (vakra) order shows straight once you edit it; the tuner only needs to know which notes it uses.</p>
+    <div class="tu-ederr" id="tuEdErr" role="alert"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="tu-btn danger" id="tuEdDelete">Delete</button>
+      <button type="button" class="tu-btn" id="tuEdReset">Restore original</button>
+      <button type="button" class="tu-btn" data-close>Cancel</button>
+      <button type="button" class="tu-btn gold" id="tuEdSave">Save</button>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="mdTalaSave" role="dialog" aria-modal="true" aria-labelledby="talaSaveTitle">
   <div class="modal">
     <div class="modal-hd"><h2 id="talaSaveTitle">Save this tala</h2>
@@ -923,7 +1081,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09e';
+const BUILD = '2026-12-09f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3547,6 +3705,489 @@ document.addEventListener('keydown', e=>{
   e.preventDefault(); mtSetBpm(mtBpmVal + (e.key==='ArrowUp'?1:-1)*(e.shiftKey?5:1));
 });
 mtSync();
+
+/* ---------- Ragas: the 72 melakartas (worked out from their number) and common janya ragas ---------- */
+const TU_MELA_NAMES = ['Kanakangi','Ratnangi','Ganamurti','Vanaspati','Manavati','Tanarupi','Senavati','Hanumatodi','Dhenuka','Natakapriya','Kokilapriya','Rupavati','Gayakapriya','Vakulabharanam','Mayamalavagowla','Chakravakam','Suryakantam','Hatakambari','Jhankaradhwani','Natabhairavi','Keeravani','Kharaharapriya','Gourimanohari','Varunapriya','Mararanjani','Charukesi','Sarasangi','Harikambhoji','Dheerasankarabharanam','Naganandini','Yagapriya','Ragavardhini','Gangeyabhushani','Vagadheeswari','Shulini','Chalanata','Salagam','Jalarnavam','Jhalavarali','Navaneetam','Pavani','Raghupriya','Gavambodhi','Bhavapriya','Shubhapantuvarali','Shadvidamargini','Suvarnangi','Divyamani','Dhavalambari','Namanarayani','Kamavardhini','Ramapriya','Gamanashrama','Vishwambari','Shamalangi','Shanmukhapriya','Simhendramadhyamam','Hemavati','Dharmavati','Neetimati','Kantamani','Rishabhapriya','Latangi','Vachaspati','Mechakalyani','Chitrambari','Sucharitra','Jyotiswarupini','Dhatuvardhini','Nasikabhushani','Kosalam','Rasikapriya'];
+const TU_MELA_ALIAS = {8:'Todi', 29:'Shankarabharanam', 39:'Varali', 51:'Pantuvarali', 65:'Kalyani'};
+function tuMelaScale(n){
+  const i = n-1, half = i>=36 ? 1 : 0, j = i % 36, c = Math.floor(j/6), p = j % 6;
+  const RG = [['R1','G1'],['R1','G2'],['R1','G3'],['R2','G2'],['R2','G3'],['R3','G3']][c];
+  const DN = [['D1','N1'],['D1','N2'],['D1','N3'],['D2','N2'],['D2','N3'],['D3','N3']][p];
+  const up = ['S', RG[0], RG[1], half ? 'M2' : 'M1', 'P', DN[0], DN[1], 'S'];
+  return {aro: up, avaro: up.slice().reverse()};
+}
+/* janya ragas: [name, parent melakarta, arohanam, avarohanam] */
+const TU_JANYA = [
+  ['Abhogi',22,'S R2 G2 M1 D2 S','S D2 M1 G2 R2 S'],
+  ['Amritavarshini',66,'S G3 M2 P N3 S','S N3 P M2 G3 S'],
+  ['Anandabhairavi',20,'S G2 R2 G2 M1 P D2 P S','S N2 D2 P M1 G2 R2 S'],
+  ['Arabhi',29,'S R2 M1 P D2 S','S N3 D2 P M1 G3 R2 S'],
+  ['Atana',29,'S R2 M1 P N3 S','S N3 D2 P M1 P G3 R2 S'],
+  ['Begada',29,'S G3 R2 G3 M1 P D2 P S','S N3 D2 P M1 G3 R2 S'],
+  ['Behag',29,'S G3 M1 P N3 D2 N3 S','S N3 D2 P M2 G3 M1 G3 R2 S'],
+  ['Bhairavi',20,'S R2 G2 M1 P D2 N2 S','S N2 D1 P M1 G2 R2 S'],
+  ['Bilahari',29,'S R2 G3 P D2 S','S N3 D2 P M1 G3 R2 S'],
+  ['Bowli',15,'S R1 G3 P D1 S','S N3 D1 P G3 R1 S'],
+  ['Darbar',22,'S R2 M1 P D2 N2 S','S N2 D2 P M1 R2 G2 G2 R2 S'],
+  ['Gowla',15,'S R1 M1 P N3 S','S N3 P M1 R1 G3 M1 R1 S'],
+  ['Hamsadhwani',29,'S R2 G3 P N3 S','S N3 P G3 R2 S'],
+  ['Hamsanandi',53,'S R1 G3 M2 D2 N3 S','S N3 D2 M2 G3 R1 S'],
+  ['Hindolam',20,'S G2 M1 D1 N2 S','S N2 D1 M1 G2 S'],
+  ['Kambhoji',28,'S R2 G3 M1 P D2 S','S N2 D2 P M1 G3 R2 S'],
+  ['Kanada',22,'S R2 G2 M1 D2 N2 S','S N2 P M1 G2 M1 R2 S'],
+  ['Kapi',22,'S R2 M1 P N3 S','S N2 D2 N2 P M1 G2 R2 S'],
+  ['Kedaragowla',28,'S R2 M1 P N2 S','S N2 D2 P M1 G3 R2 S'],
+  ['Madhyamavati',22,'S R2 M1 P N2 S','S N2 P M1 R2 S'],
+  ['Malahari',15,'S R1 M1 P D1 S','S D1 P M1 G3 R1 S'],
+  ['Mohanam',28,'S R2 G3 P D2 S','S D2 P G3 R2 S'],
+  ['Natai',36,'S R3 G3 M1 P D3 N3 S','S N3 P M1 R3 S'],
+  ['Nilambari',29,'S R2 G3 M1 P D2 P S','S N3 D2 P M1 G3 R2 G3 S'],
+  ['Purvikalyani',53,'S R1 G3 M2 P D2 P S','S N3 D2 P M2 G3 R1 S'],
+  ['Revati',2,'S R1 M1 P N2 S','S N2 P M1 R1 S'],
+  ['Sahana',28,'S R2 G3 M1 P M1 D2 N2 S','S N2 D2 P M1 G3 M1 R2 G3 R2 S'],
+  ['Saveri',15,'S R1 M1 P D1 S','S N3 D1 P M1 G3 R1 S'],
+  ['Shuddha Dhanyasi',22,'S G2 M1 P N2 S','S N2 P M1 G2 S'],
+  ['Shuddha Saveri',29,'S R2 M1 P D2 S','S D2 P M1 R2 S'],
+  ['Sriranjani',22,'S R2 G2 M1 D2 N2 S','S N2 D2 M1 G2 R2 S'],
+  ['Suruti',28,'S R2 M1 P N2 S','S N2 D2 P M1 G3 P M1 R2 S'],
+  ['Valaji',28,'S G3 P D2 N2 S','S N2 D2 P G3 S'],
+  ['Vasanta',17,'S M1 G3 M1 D1 N3 S','S N3 D1 M1 G3 R1 S'],
+  ['Yadukulakambhoji',28,'S R2 M1 P D2 S','S N2 D2 P M1 G3 R2 S']
+];
+
+/* =====================================================
+   TUNER (Raga tab) — Round 1a
+   Listens to the mic, finds the pitch (YIN, then a long-lag refinement for sub-cent accuracy),
+   and names the svara against the Tanpura's Sa. Targets are natural intervals (Pa 702, Ga3 386 cents...).
+   Violin: middle Sa = the Tanpura's Sa. Voice: one octave lower.
+   ===================================================== */
+const TU_POS_CENTS = [0,112,204,316,386,498,590,702,814,884,996,1088];   // 1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 16/9, 15/8
+const TU_TOKEN_POS = {S:0,R1:1,R2:2,G1:2,R3:3,G2:3,G3:4,M1:5,M2:6,P:7,D1:8,D2:9,N1:9,D3:10,N2:10,N3:11};
+const TU_DEFAULT_TOKEN = ['S','R1','R2','G2','G3','M1','M2','P','D1','D2','N2','N3'];
+const TU_SHORT = {S:'Sa',R1:'Ri1',R2:'Ri2',R3:'Ri3',G1:'Ga1',G2:'Ga2',G3:'Ga3',M1:'Ma1',M2:'Ma2',P:'Pa',D1:'Da1',D2:'Da2',D3:'Da3',N1:'Ni1',N2:'Ni2',N3:'Ni3'};
+const TU_FULL = {S:'Shadja',R1:'Shuddha Rishabha',R2:'Chatushruti Rishabha',R3:'Shatshruti Rishabha',G1:'Shuddha Gandhara',G2:'Sadharana Gandhara',G3:'Antara Gandhara',M1:'Shuddha Madhyama',M2:'Prati Madhyama',P:'Panchama',D1:'Shuddha Dhaivata',D2:'Chatushruti Dhaivata',D3:'Shatshruti Dhaivata',N1:'Shuddha Nishada',N2:'Kaisiki Nishada',N3:'Kakali Nishada'};
+const TU_EDIT_TOKENS = ['S','R1','R2','R3','G1','G2','G3','M1','M2','P','D1','D2','D3','N1','N2','N3'];
+const TU_OCT_NAME = {'-2':'below mandra sthayi','-1':'mandra sthayi','0':'madhya sthayi','1':'tara sthayi','2':'ati-tara sthayi'};
+const TU_NOTE_LETTERS = ['A','A#','B','C','C#','D','D#','E','F','F#','G','G#'];   // semitones above A
+const TU_MODES = {
+  violin:{bandOk:5, bandNear:15, med:3, hold:3, slide:28, minHz:150, maxHz:2400, octDown:0},
+  voice: {bandOk:10, bandNear:25, med:5, hold:4, slide:40, minHz:70,  maxHz:1100, octDown:1}
+};
+const TU_N = 4096, TU_W = 2048, TU_FRAME_MS = 25;
+
+/* ---------- saved choices ---------- */
+function tuPrefs(){ S.tuner = S.tuner || {}; const t = S.tuner; t.ragaEdits ||= {}; t.customRagas ||= []; return t; }
+let tuMode = (S.tuner && TU_MODES[S.tuner.mode]) ? S.tuner.mode : 'violin';
+
+/* ---------- ragas ---------- */
+function tuParse(str){ return String(str||'').trim().split(/\s+/).filter(t=>t in TU_TOKEN_POS); }
+function tuAllRagas(){
+  const p = tuPrefs(), out = [];
+  for(let n=1;n<=72;n++){
+    const sc = tuMelaScale(n), id = 'mela'+n, a = TU_MELA_ALIAS[n];
+    out.push({id, name: TU_MELA_NAMES[n-1] + (a ? ' ('+a+')' : ''), search: (TU_MELA_NAMES[n-1]+' '+(a||'')).toLowerCase(), tag:'Melakarta '+n, aro:sc.aro, avaro:sc.avaro, builtIn:true, mela:n});
+  }
+  for(const [name, parent, aro, avaro] of TU_JANYA){
+    const id = 'janya-'+name.toLowerCase().replace(/[^a-z]+/g,'-');
+    out.push({id, name, search:name.toLowerCase(), tag:'Janya of '+parent+' '+TU_MELA_NAMES[parent-1], aro:tuParse(aro), avaro:tuParse(avaro), builtIn:true});
+  }
+  for(const c of p.customRagas){ if(c && c.id && c.name) out.push({id:c.id, name:c.name, search:c.name.toLowerCase(), tag:'Your raga', aro:tuParse(c.aro), avaro:tuParse(c.avaro), builtIn:false}); }
+  for(const r of out){ const e = p.ragaEdits[r.id]; if(r.builtIn && e){ r.aro = tuParse(e.aro); r.avaro = tuParse(e.avaro); r.edited = true; } }
+  return out.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function tuRagaById(id){ return id && id!=='all' ? tuAllRagas().find(r=>r.id===id) || null : null; }
+let tuRaga = null;
+function tuLoadRaga(){ tuRaga = tuRagaById(tuPrefs().raga); }
+function tuRagaTokenAt(pos){   // the raga's own name for a position, or null when the raga does not use it
+  if(!tuRaga) return TU_DEFAULT_TOKEN[pos];
+  const t = tuRaga.aro.concat(tuRaga.avaro).find(x=>TU_TOKEN_POS[x]===pos);
+  return t || null;
+}
+function tuScaleText(toks, down){
+  return toks.map((t,i)=> t==='S' && ((!down && i===toks.length-1 && i>0) || (down && i===0 && toks.length>1)) ? 'Ṡ' : t).join(' ');
+}
+
+/* ---------- Sa (shared with the Tanpura) ---------- */
+function tuSaHz(){   // middle Sa for the current mode
+  const fine = typeof tpFineCents==='function' ? tpFineCents() : 0;
+  return tpBaseSaFreq() * Math.pow(2, fine/1200) / (tuMode==='voice' ? 2 : 1);
+}
+function tuLetter(semisAboveSa){ const p = $('#tpPitch').value; return TU_NOTE_LETTERS[((TP_PITCH_SEMITONE[p]||3) + semisAboveSa) % 12]; }
+
+/* ---------- pitch detection ---------- */
+function tuDiff(b, tau, W){ let s = 0; for(let i=0;i<W;i++){ const x = b[i]-b[i+tau]; s += x*x; } return s; }
+function tuDetect(b, sr, minHz, maxHz){
+  // YIN: cumulative mean normalised difference, first dip under the threshold, parabolic refinement
+  const W = TU_W, minLag = Math.max(2, Math.floor(sr/maxHz)), maxLag = Math.min(Math.ceil(sr/minHz), b.length - W - 2);
+  const d = new Float32Array(maxLag+2);
+  let run = 0; d[0] = 1;
+  for(let tau=1; tau<=maxLag+1; tau++){ const v = tuDiff(b, tau, W); run += v; d[tau] = run ? v*tau/run : 1; }
+  let tau = -1, best = 1;
+  for(let t=minLag; t<=maxLag; t++){ if(d[t] < 0.15){ while(t+1<=maxLag && d[t+1] < d[t]) t++; tau = t; best = d[t]; break; } }
+  if(tau < 2) return null;
+  // an octave check: if half the period dips nearly as deep, the true pitch is the higher one
+  const h = Math.round(tau/2);
+  if(h >= minLag && d[h] < best + 0.03 && d[h] < 0.15){ tau = h; while(tau+1<=maxLag && d[tau+1] < d[tau]) tau++; while(tau-1>=minLag && d[tau-1] < d[tau]) tau--; best = d[tau]; }
+  const a = d[tau-1], m = d[tau], c = d[tau+1], den = a + c - 2*m;
+  let P = tau + (den ? Math.max(-1, Math.min(1, (a - c)/(2*den))) : 0);
+  // long-lag refinement: the dip near k periods away, divided by k, cuts the rounding error k times
+  const W2 = 1024, limit = b.length - W2 - 2;
+  for(const frac of [0.25, 1]){
+    const k = Math.max(1, Math.floor(frac * limit / P)); if(k < 2) continue;
+    const L0 = Math.round(k*P), span = Math.min(Math.ceil(k*0.02*P/8)+2, Math.floor(P/3));
+    let bl = -1, bv = Infinity;
+    for(let L=Math.max(2, L0-span); L<=Math.min(limit-1, L0+span); L++){ const v = tuDiff(b, L, W2); if(v < bv){ bv = v; bl = L; } }
+    if(bl < 3 || bl >= limit-1) continue;
+    const va = tuDiff(b, bl-1, W2), vc = tuDiff(b, bl+1, W2), dd = va + vc - 2*bv;
+    const Lr = bl + (dd > 0 ? Math.max(-1, Math.min(1, (va - vc)/(2*dd))) : 0);
+    const P2 = Lr / k;
+    if(Math.abs(P2 - P) < 0.5) P = P2;
+  }
+  const f = sr / P;
+  return (f >= minHz*0.97 && f <= maxHz*1.03) ? {f, clarity: 1 - best} : null;
+}
+
+/* ---------- listening ---------- */
+let tuOn = false, tuStream = null, tuSrc = null, tuAn = null, tuTimer = null, tuBuf = null, tuOwnStream = false;
+let tuHist = [], tuCur = null, tuCand = null, tuCandN = 0, tuLastHeard = 0, tuQuietSince = 0;
+let tuSlideUntil = 0, tuGate = 0.004, tuCal = null, tuToneUntil = 0, tuLockString = -1;
+const tuState = {listening:false, state:'off', f:0, cents:0, note:null, octave:0, dev:0, inRaga:true, string:-1, stringDev:0, gate:0.004};
+window.tuState = tuState;
+
+async function tuStart(streamOverride){
+  if(tuOn) return;
+  const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}
+  let stream = streamOverride || null;
+  if(!stream){
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
+    tuSetStatus('Allow the microphone…');
+    try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+    catch(e){ tuSetStatus(''); toast('Microphone permission is needed for the tuner'); tuRender(); return; }
+    tuOwnStream = true;
+  }else tuOwnStream = false;
+  if(!tuOnRagaTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
+  tuStream = stream; tuSrc = ctx.createMediaStreamSource(stream);
+  tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
+  tuBuf = new Float32Array(TU_N);
+  tuOn = true; tuHist = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
+  tuState.listening = true;
+  acquireWakeLock();
+  tuGate = 0.004; if(tpPlaying) tuCalibrate();
+  tuTimer = setInterval(tuFrame, TU_FRAME_MS);
+  tuRender();
+}
+function tuStop(){
+  if(!tuOn) return;
+  clearInterval(tuTimer); tuTimer = null;
+  try{ tuSrc.disconnect(); }catch(e){}
+  if(tuOwnStream && tuStream) tuStream.getTracks().forEach(t=>t.stop());
+  tuStream = tuSrc = tuAn = null; tuOn = false; tuCal = null;
+  tuState.listening = false; tuState.state = 'off'; tuCur = null;
+  releaseWakeLock();
+  tuRender();
+}
+function tuOnRagaTab(){ const p = $('#paneRaga'); return !!(p && p.classList.contains('on')); }
+
+/* With the Tanpura playing through the speaker, the mic hears it too. For a moment the tuner measures how loud
+   the Tanpura alone is, and from then on only reacts to sound clearly louder than that. */
+function tuCalibrate(){ if(!tuOn) return; tuCal = {until: performance.now()+1400, levels:[]}; tuRender(); }
+
+function tuFrame(){
+  if(!tuOn || !tuAn) return;
+  const now = performance.now();
+  tuAn.getFloatTimeDomainData(tuBuf);
+  let rms = 0; for(let i=TU_N-TU_W;i<TU_N;i++) rms += tuBuf[i]*tuBuf[i]; rms = Math.sqrt(rms/TU_W);
+  if(tuCal){
+    tuCal.levels.push(rms);
+    if(now >= tuCal.until){
+      const l = tuCal.levels.sort((a,b)=>a-b), p90 = l[Math.floor(l.length*0.9)] || 0;
+      tuGate = Math.max(0.004, p90*2.0); tuCal = null; tuState.gate = tuGate;
+    }
+    tuState.state = 'calibrating'; tuPaint(); return;
+  }
+  if(now < tuToneUntil){ tuState.state = 'tone'; tuPaint(); return; }
+  const M = TU_MODES[tuMode];
+  let det = null;
+  if(rms >= tuGate) det = tuDetect(tuBuf, tuAn.context.sampleRate, M.minHz, M.maxHz);
+  if(!det){
+    const quietMin = tuGate > 0.0045 ? tuGate*0.6 : 0.0015;   // with the Tanpura measured, its own sound is not a quiet note
+    if(rms >= quietMin && rms < tuGate){ if(!tuQuietSince) tuQuietSince = now; } else tuQuietSince = 0;
+    if(now - tuLastHeard > 250){ tuHist = []; tuCand = null; tuCandN = 0; }
+    if(now - tuLastHeard > 1200) tuCur = null;
+    tuState.state = (tuQuietSince && now - tuQuietSince > 1000) ? 'quiet' : (tuCur ? 'fading' : 'listening');
+    tuState.f = 0; tuPaint(); return;
+  }
+  tuQuietSince = 0; tuLastHeard = now;
+  const saHz = tuSaHz(), abs = 1200*Math.log2(det.f/saHz);
+  tuHist.push({t:now, c:abs}); while(tuHist.length && now - tuHist[0].t > 400) tuHist.shift();
+  const recent = tuHist.slice(-M.med).map(h=>h.c).sort((a,b)=>a-b), c = recent[recent.length>>1];
+  // nearest position, as an absolute index (octave*12 + position)
+  const o = Math.floor(c/1200), r = c - o*1200;
+  let bi = 0, bd = Infinity;
+  for(let i=0;i<=12;i++){ const tc = i<12 ? TU_POS_CENTS[i] : 1200, dd = Math.abs(r - tc); if(dd < bd){ bd = dd; bi = i; } }
+  const absIdx = (o + (bi===12 ? 1 : 0))*12 + (bi===12 ? 0 : bi);
+  if(tuCur===null){ tuCur = absIdx; tuCand = null; tuCandN = 0; }
+  else if(absIdx !== tuCur){ if(tuCand===absIdx) tuCandN++; else { tuCand = absIdx; tuCandN = 1; } if(tuCandN >= M.hold){ tuCur = absIdx; tuCand = null; tuCandN = 0; } }
+  else { tuCand = null; tuCandN = 0; }
+  const oct = Math.floor(tuCur/12), pos = ((tuCur%12)+12)%12, target = oct*1200 + TU_POS_CENTS[pos];
+  // sliding (gamaka): over the last 200 ms the pitch moved a long way (start and end each smoothed over 3 readings).
+  // Ordinary vibrato of about ±10 cents stays below this.
+  const win = tuHist.filter(h=> now - h.t <= 200);
+  // A slide moves in many small steps the same way; a change of note is one big jump, which is not a slide.
+  if(win.length >= 5){
+    const md = arr=>arr.map(h=>h.c).sort((x,y)=>x-y)[1], net = md(win.slice(-3)) - md(win.slice(0,3));
+    if(Math.abs(net) > M.slide){
+      let maxStep = 0, same = 0;
+      for(let i=1;i<win.length;i++){ const st = win[i].c - win[i-1].c; maxStep = Math.max(maxStep, Math.abs(st)); if(Math.sign(st)===Math.sign(net) && Math.abs(st) > 1) same++; }
+      if(maxStep < 0.5*Math.abs(net) && same >= 4) tuSlideUntil = now + 120;
+    }
+  }
+  const sliding = now < tuSlideUntil;
+  Object.assign(tuState, {state: sliding ? 'sliding' : 'note', f: det.f, cents: c, note: pos, octave: oct, dev: c - target, inRaga: !!tuRagaTokenAt(pos)});
+  tuStringsTrack(det.f);
+  tuPaint();
+}
+
+/* ---------- violin string helper ---------- */
+const TU_STRINGS = [{c:-498, name:'Low Pa', semis:-5},{c:0, name:'Sa', semis:0},{c:702, name:'Pa', semis:7},{c:1200, name:'High Sa', semis:12}];
+function tuStringsTrack(f){
+  if(tuMode!=='violin'){ tuState.string = -1; return; }
+  const cRel = 1200*Math.log2(f/tuSaHz());
+  let bi = -1, bd = Infinity;
+  TU_STRINGS.forEach((s,i)=>{ const d = Math.abs(cRel - s.c); if(d < bd){ bd = d; bi = i; } });
+  if(tuLockString >= 0){ bi = tuLockString; bd = Math.abs(cRel - TU_STRINGS[bi].c); }
+  if(bd > 250){ tuState.string = -1; return; }
+  tuState.string = bi; tuState.stringDev = cRel - TU_STRINGS[bi].c;
+}
+function tuPlayString(i){
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
+  const f = tuSaHz() * Math.pow(2, TU_STRINGS[i].c/1200), t = ctx.currentTime + 0.03, dur = 1.8;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t+0.05); g.gain.setValueAtTime(0.22, t+dur-0.4); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f*6);
+  const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+  o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+  tuToneUntil = performance.now() + (dur+0.25)*1000;   // the mic would hear the tone: don't read it
+}
+
+/* ---------- drawing ---------- */
+const TU_CX = 150, TU_CY = 140, TU_R = 112, TU_DEG = 62;   // ±50 cents = ±62°
+function tuArc(c0, c1){
+  const a0 = (c0/50)*TU_DEG*Math.PI/180, a1 = (c1/50)*TU_DEG*Math.PI/180;
+  const p = a=>[TU_CX + TU_R*Math.sin(a), TU_CY - TU_R*Math.cos(a)];
+  const [x0,y0] = p(a0), [x1,y1] = p(a1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${TU_R} ${TU_R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+function tuDrawBands(){
+  const M = TU_MODES[tuMode];
+  $('#tuArcNear').setAttribute('d', tuArc(-M.bandNear, M.bandNear));
+  $('#tuArcOk').setAttribute('d', tuArc(-M.bandOk, M.bandOk));
+}
+function tuSetStatus(t){ const el = $('#tuStatusMsg'); if(el) el.textContent = t; }
+let tuLastPaint = '';
+function tuPaint(){
+  const s = tuState, M = TU_MODES[tuMode];
+  let big = '–', full = '', dotsUp = 0, dotsDown = 0, pill = '', pillCls = '', needleDeg = 0, needleCls = 'idle', hit = -1, outRaga = false, octTxt = '';
+  if(!s.listening) full = 'Tap Start listening, then play or sing';
+  else if(s.state==='calibrating') full = 'Measuring the Tanpura… stay quiet for a moment';
+  else if(s.state==='tone') full = 'Playing the reference note…';
+  else if(s.state==='quiet') full = 'Too quiet. Bring the phone closer.';
+  else if(s.state==='listening') full = tuMode==='violin' ? 'Listening… play a note' : 'Listening… sing a note';
+  if(tuCur!==null && s.listening && s.state!=='calibrating' && s.state!=='tone'){
+    const pos = ((tuCur%12)+12)%12, oct = Math.floor(tuCur/12), tok = tuRagaTokenAt(pos) || TU_DEFAULT_TOKEN[pos];
+    big = TU_SHORT[tok]; hit = pos; outRaga = !tuRagaTokenAt(pos);
+    full = TU_FULL[tok]; octTxt = TU_OCT_NAME[String(Math.max(-2, Math.min(2, oct)))] || '';
+    if(oct > 0) dotsUp = Math.min(oct, 2); if(oct < 0) dotsDown = Math.min(-oct, 2);
+    if(s.state==='note'){
+      const d = s.dev, ad = Math.abs(d), r = Math.round(d);
+      needleDeg = Math.max(-1.08, Math.min(1.08, d/50))*TU_DEG;
+      if(ad <= M.bandOk){ pill = (r>0?'+':'')+r+' cents · in tune'; pillCls = 'tu-ok'; needleCls = 'tu-ok'; }
+      else if(ad <= M.bandNear){ pill = (r>0?'+':'')+r+' cents · a little '+(d>0?'sharp':'flat'); pillCls = 'tu-near'; needleCls = 'tu-near'; }
+      else { pill = (r>0?'+':'')+r+' cents · '+(d>0?'sharp':'flat'); pillCls = 'tu-off'; needleCls = 'tu-off'; }
+    }else if(s.state==='sliding'){ pill = 'Sliding (gamaka)'; pillCls = 'tu-slide'; needleCls = 'idle'; needleDeg = Math.max(-1.08, Math.min(1.08, s.dev/50))*TU_DEG; }
+    else { needleCls = 'idle'; }
+  }
+  const key = [big, full, octTxt, dotsUp, dotsDown, pill, pillCls, Math.round(needleDeg*4), needleCls, hit, outRaga, s.listening, s.state, s.string, Math.round(s.stringDev)].join('|');
+  if(key === tuLastPaint) return; tuLastPaint = key;
+  $('#tuBig').textContent = big; $('#tuBig').classList.toggle('dim', s.state==='fading' || s.state==='sliding');
+  $('#tuFull').textContent = full; $('#tuOct').textContent = octTxt;
+  $('#tuDotsUp').textContent = '•'.repeat(dotsUp); $('#tuDotsDown').textContent = '•'.repeat(dotsDown);
+  $('#tuNeedle').setAttribute('transform', `rotate(${needleDeg.toFixed(1)} ${TU_CX} ${TU_CY})`);
+  $('#tuNeedle').setAttribute('class', 'tu-needle '+needleCls);
+  const pl = $('#tuPill'); pl.textContent = pill; pl.className = 'tu-pill '+pillCls; pl.style.visibility = pill ? '' : 'hidden';
+  const nr = $('#tuNotInRaga'); nr.style.display = (hit>=0 && outRaga && tuRaga) ? '' : 'none'; if(tuRaga) nr.textContent = 'Not in '+tuRaga.name.replace(/ \(.*\)$/,'');
+  $$('#tuLadder .tu-chip').forEach((el,i)=>{ el.classList.toggle('hit', i===hit); el.classList.toggle('out', i===hit && outRaga); });
+  // strings
+  if(tuMode==='violin'){
+    $$('#tuStrings .tu-str').forEach((el,i)=>{ el.classList.toggle('on', i===s.string && s.listening && s.state==='note'); el.setAttribute('aria-pressed', i===tuLockString ? 'true' : 'false'); });
+    const adv = $('#tuStrAdvice');
+    if(!s.listening) adv.textContent = 'Start listening, then bow one open string.';
+    else if(s.string < 0 || s.state!=='note') adv.textContent = tuLockString>=0 ? 'Bow the '+TU_STRINGS[tuLockString].name+' string.' : 'Bow one open string.';
+    else {
+      const d = Math.round(s.stringDev), nm = TU_STRINGS[s.string].name;
+      adv.innerHTML = Math.abs(d) <= M.bandOk ? '<b>'+nm+' string is in tune.</b>'
+        : '<b>'+nm+' string is '+Math.abs(d)+' cents '+(d<0?'flat':'sharp')+'.</b> '+(d<0?'Tighten':'Loosen')+(Math.abs(d)<=M.bandNear?' a little.':'.');
+      adv.className = 'tu-adv '+(Math.abs(d)<=M.bandOk?'tu-ok':Math.abs(d)<=M.bandNear?'tu-near':'tu-off');
+    }
+    if(!s.listening || s.string<0 || s.state!=='note') adv.className = 'tu-adv';
+  }
+}
+function tuRenderLadder(){
+  const host = $('#tuLadder'); host.innerHTML = '';
+  for(let i=0;i<12;i++){
+    const tok = tuRagaTokenAt(i), el = document.createElement('div');
+    el.className = 'tu-chip' + (tok ? '' : ' dim'); el.textContent = TU_SHORT[tok || TU_DEFAULT_TOKEN[i]];
+    el.title = TU_FULL[tok || TU_DEFAULT_TOKEN[i]];
+    host.appendChild(el);
+  }
+}
+function tuRenderStrings(){
+  const host = $('#tuStrRow'); host.innerHTML = '';
+  TU_STRINGS.forEach((s,i)=>{
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tu-str';
+    b.innerHTML = '<b>'+(s.name.includes('Pa')?'Pa':'Sa')+'</b><span>'+s.name.replace(/ ?(Pa|Sa)$/,'').replace(/^$/,'Middle')+' · '+tuLetter(((s.semis%12)+12)%12)+'</span>';
+    b.setAttribute('aria-label', s.name+' string, '+tuLetter(((s.semis%12)+12)%12)+'. Tap to hear it and tune to it');
+    b.addEventListener('click', ()=>{ tuLockString = (tuLockString===i ? -1 : i); if(tuLockString===i) tuPlayString(i); tuLastPaint = ''; tuPaint(); });
+    host.appendChild(b);
+  });
+}
+function tuRender(){
+  const p = $('#tpPitch').value, fine = typeof tpFineCents==='function' ? tpFineCents() : 0;
+  $('#tuSaLine').textContent = 'Sa = '+p+' ('+(TP_KATTAI[p]||'')+' kattai)'+(fine ? ' · '+(fine>0?'+':'')+fine+' cents' : '');
+  $('#tuRagaName').textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes';
+  $$('#tuModeSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===tuMode ? 'true' : 'false'));
+  $('#tuStrings').style.display = tuMode==='violin' ? '' : 'none';
+  const b = $('#tuStart'); b.textContent = tuOn ? 'Stop listening' : 'Start listening'; b.classList.toggle('on', tuOn); b.setAttribute('aria-pressed', tuOn?'true':'false');
+  tuDrawBands(); tuRenderLadder(); if(tuMode==='violin') tuRenderStrings();
+  tuTpSync();
+  tuLastPaint = ''; tuPaint();
+}
+
+/* ---------- Tanpura row on the Raga tab (same Tanpura, same Sa) ---------- */
+function tuTpSync(){
+  const pitch = $('#tpPitch').value, i = TP_SCALE_ORDER.indexOf(pitch);
+  $('#tuTpScale').textContent = pitch; $('#tuTpKattai').textContent = TP_KATTAI[pitch] ? TP_KATTAI[pitch]+' kattai' : '';
+  $('#tuTpDown').disabled = i<=0; $('#tuTpUp').disabled = i<0 || i>=TP_SCALE_ORDER.length-1;
+  const on = tpPlaying, b = $('#tuTpPlay');
+  b.innerHTML = on ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG; b.setAttribute('aria-label', on ? 'Stop the Tanpura' : 'Play the Tanpura'); b.classList.toggle('on', on);
+  $('#tuTpVol').value = $('#tpVol').value;
+  $('#tuEarHint').style.display = on ? '' : 'none';
+}
+function tuTpStep(dir){
+  const sel = $('#tpPitch'), i = TP_SCALE_ORDER.indexOf(sel.value), j = i + dir; if(i<0 || j<0 || j>=TP_SCALE_ORDER.length) return;
+  sel.value = TP_SCALE_ORDER[j]; sel.dispatchEvent(new Event('change'));
+  tuRender(); if(tuOn && tpPlaying) setTimeout(tuCalibrate, 300);
+}
+$('#tuTpDown').addEventListener('click', ()=>tuTpStep(-1));
+$('#tuTpUp').addEventListener('click', ()=>tuTpStep(1));
+$('#tuTpPlay').addEventListener('click', ()=>{
+  if(tpPlaying && tpHeld){ tpResumeNow(); return; }
+  if(tpPlaying){ tpStop(); tuGate = 0.004; tuTpSync(); return; }
+  tpStart(); tuTpSync(); if(tuOn) setTimeout(tuCalibrate, 700);   // let the Tanpura fade in, then measure it
+});
+{ let vt = 0; $('#tuTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#tuTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); clearTimeout(vt); if(tuOn && tpPlaying) vt = setTimeout(tuCalibrate, 500); }); }
+$('#tpVol').addEventListener('input', ()=>{ const v = $('#tuTpVol'); if(v) v.value = $('#tpVol').value; });
+{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ tuRender(); }catch(e){} return r; }; }
+$('#tuRecal').addEventListener('click', ()=>{ if(tuOn && tpPlaying) tuCalibrate(); });
+
+/* ---------- controls ---------- */
+$('#tuStart').addEventListener('click', ()=>{
+  if(tuOn){ tuStop(); return; }
+  tuStart();
+  // bring the note, needle and ladder on screen together (the card starts under the banner on phones)
+  const card = $('#tuHost'), bar = $('.appbar'), top = card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8;
+  if(Math.abs(top - window.scrollY) > 4) window.scrollTo({top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
+$$('#tuModeSeg button').forEach(b=>b.addEventListener('click', ()=>{
+  tuMode = b.dataset.mode; tuPrefs().mode = tuMode; persistLazy();
+  tuHist = []; tuCur = null; tuLockString = -1; tuRender();
+}));
+document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && tuOn) tuStop(); if(e.detail==='raga') tuRender(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tuOn && tuOwnStream) tuStop(); });
+
+/* ---------- raga picker ---------- */
+function tuPickerRender(){
+  const q = ($('#tuRagaSearch').value||'').trim().toLowerCase(), list = $('#tuRagaList'), cur = tuPrefs().raga || 'all';
+  list.innerHTML = '';
+  const rows = [{id:'all', name:'All 12 notes', tag:'No raga filter'}].concat(tuAllRagas().filter(r=>!q || r.search.includes(q) || String(r.mela||'')===q));
+  for(const r of rows){
+    if(q && r.id==='all') continue;
+    const row = document.createElement('div'); row.className = 'tu-rrow'; row.setAttribute('role','radio'); row.setAttribute('aria-checked', r.id===cur?'true':'false'); row.tabIndex = 0;
+    const txt = document.createElement('div'); txt.className = 'tu-rtxt';
+    const nm = document.createElement('div'); nm.className = 'tu-rname'; nm.textContent = r.name + (r.edited ? ' · edited' : '');
+    const sub = document.createElement('div'); sub.className = 'tu-rsub';
+    sub.textContent = r.aro ? r.tag+' · '+tuScaleText(r.aro)+'  |  '+tuScaleText(r.avaro, true) : r.tag;
+    txt.append(nm, sub); row.append(txt);
+    const dot = document.createElement('span'); dot.className = 'tu-rdot'; row.append(dot);
+    if(r.id!=='all'){
+      const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'tu-redit'; ed.setAttribute('aria-label', 'Edit the scale of '+r.name);
+      ed.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+      ed.addEventListener('click', e=>{ e.stopPropagation(); tuEditOpen(r.id); });
+      row.append(ed);
+    }
+    const pick = ()=>{ tuPrefs().raga = r.id; persistLazy(); tuLoadRaga(); closeModal('mdRaga'); tuRender(); };
+    row.addEventListener('click', pick); row.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); pick(); } });
+    list.append(row);
+  }
+  if(!list.children.length){ const p = document.createElement('p'); p.className = 'tu-empty'; p.textContent = 'No raga with that name. Use Add a raga to make it.'; list.append(p); }
+}
+$('#tuRagaBtn').addEventListener('click', ()=>{ $('#tuRagaSearch').value = ''; tuPickerRender(); openModal('mdRaga'); const sel = $('#tuRagaList [aria-checked="true"]'); if(sel) sel.scrollIntoView({block:'center'}); });
+$('#tuRagaSearch').addEventListener('input', tuPickerRender);
+$('#tuRagaAdd').addEventListener('click', ()=>tuEditOpen(null));
+
+/* ---------- raga editor: add your own raga, or change the scale of any raga ---------- */
+let tuEditId = null, tuEditSel = {aro:new Set(), avaro:new Set()};
+function tuEditChips(which){
+  const host = $(which==='aro' ? '#tuEdAro' : '#tuEdAvaro'); host.innerHTML = '';
+  for(const t of TU_EDIT_TOKENS){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tu-echip'; b.textContent = TU_SHORT[t];
+    b.title = TU_FULL[t]; b.setAttribute('aria-label', TU_FULL[t]); b.setAttribute('aria-pressed', tuEditSel[which].has(t)?'true':'false');
+    if(t==='S'){ b.disabled = true; b.setAttribute('aria-pressed','true'); }
+    b.addEventListener('click', ()=>{ const s = tuEditSel[which]; s.has(t) ? s.delete(t) : s.add(t); b.setAttribute('aria-pressed', s.has(t)?'true':'false'); tuEditPreview(); });
+    host.append(b);
+  }
+}
+function tuSeq(set, down){
+  const up = TU_EDIT_TOKENS.filter(t=>t!=='S' && set.has(t)).sort((a,b)=>TU_TOKEN_POS[a]-TU_TOKEN_POS[b] || TU_EDIT_TOKENS.indexOf(a)-TU_EDIT_TOKENS.indexOf(b));
+  const s = ['S'].concat(up, ['S']); return down ? s.reverse() : s;
+}
+function tuEditPreview(){ $('#tuEdPreview').textContent = tuScaleText(tuSeq(tuEditSel.aro))+'  |  '+tuScaleText(tuSeq(tuEditSel.avaro, true), true); }
+function tuEditOpen(id){
+  const r = id ? tuAllRagas().find(x=>x.id===id) : null;
+  tuEditId = id;
+  $('#tuEdTitle').textContent = r ? 'Edit '+r.name : 'Add a raga';
+  const nm = $('#tuEdName'); nm.value = r ? r.name : ''; nm.disabled = !!(r && r.builtIn); $('#tuEdNameField').style.display = (r && r.builtIn) ? 'none' : '';
+  tuEditSel = {aro: new Set(r ? r.aro : ['S']), avaro: new Set(r ? r.avaro : ['S'])};
+  tuEditChips('aro'); tuEditChips('avaro'); tuEditPreview();
+  $('#tuEdReset').style.display = (r && r.builtIn && r.edited) ? '' : 'none';
+  $('#tuEdDelete').style.display = (r && !r.builtIn) ? '' : 'none';
+  $('#tuEdErr').textContent = '';
+  openModal('mdRagaEdit');
+}
+$('#tuEdName').addEventListener('input', ()=>{ $('#tuEdErr').textContent = ''; });
+$('#tuEdSave').addEventListener('click', ()=>{
+  const p = tuPrefs(), r = tuEditId ? tuAllRagas().find(x=>x.id===tuEditId) : null;
+  const aro = tuSeq(tuEditSel.aro).join(' '), avaro = tuSeq(tuEditSel.avaro, true).join(' ');
+  if(tuEditSel.aro.size < 3 || tuEditSel.avaro.size < 3){ $('#tuEdErr').textContent = 'Choose at least two notes besides Sa, going up and coming down.'; return; }
+  if(r && r.builtIn){ p.ragaEdits[r.id] = {aro, avaro}; }
+  else {
+    const name = $('#tuEdName').value.trim().replace(/\s+/g,' ');
+    if(!name){ $('#tuEdErr').textContent = 'Enter a name for the raga.'; $('#tuEdName').focus(); return; }
+    if(tuAllRagas().some(x=>x.name.toLowerCase()===name.toLowerCase() && x.id!==tuEditId)){ $('#tuEdErr').textContent = 'A raga with that name is already in the list.'; return; }
+    if(r){ const c = p.customRagas.find(x=>x.id===r.id); Object.assign(c, {name, aro, avaro}); }
+    else { const id = 'own-'+Date.now().toString(36); p.customRagas.push({id, name, aro, avaro}); p.raga = id; }
+  }
+  persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender(); toast('Raga saved');
+});
+$('#tuEdReset').addEventListener('click', ()=>{ const p = tuPrefs(); delete p.ragaEdits[tuEditId]; persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender(); toast('Original scale restored'); });
+$('#tuEdDelete').addEventListener('click', ()=>{
+  const p = tuPrefs(), i = p.customRagas.findIndex(x=>x.id===tuEditId); if(i<0) return;
+  const gone = p.customRagas.splice(i,1)[0], wasSel = p.raga===gone.id; if(wasSel) p.raga = 'all';
+  persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender();
+  undoToast('Deleted '+gone.name, ()=>{ p.customRagas.splice(i,0,gone); if(wasSel) p.raga = gone.id; persist(); tuLoadRaga(); tuPickerRender(); tuRender(); });
+});
+
+tuLoadRaga();
+tuRender();
 
 /* ---------- keep saved data safe ---------- */
 keepStorage();
