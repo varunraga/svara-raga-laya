@@ -118,7 +118,7 @@ async function run(name, ctxOpts, full) {
   if (full) {
     // Offline: hand pictures and Manjira come from the app's saved copy
     await page.evaluate(() => navigator.serviceWorker.ready);
-    const HAND = ['open','clap','wave'].concat(['little','ring','middle','index','thumb'].flatMap(f => ['tint-' + f, 'mark-' + f])).map(k => 'img/hand-' + k + (/little/.test(k) ? '-2' : '') + '.webp');
+    const HAND = ['open','clap','wave'].concat(['little','ring','middle','index','thumb'].flatMap(f => ['tint-' + f, 'mark-' + f])).map(k => 'img/hand-' + k + (/little/.test(k) ? '-3' : '') + '.webp');
     await until(page, async (files) => { for (const f of files) if (!(await caches.match(f))) return false; return !!(await caches.match('audio/manjira-other.mp3')); }, 60000, HAND);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');

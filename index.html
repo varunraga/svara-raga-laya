@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09j -->
+<!-- Build: 2026-12-09k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -619,10 +619,11 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   :root[data-theme="dark"] .hand-med{border-color:#3A3026;box-shadow:0 0 0 6px rgba(255,177,0,.08),0 12px 30px rgba(0,0,0,.6)}
   .hand-canvas{position:absolute;width:94.815%;left:2.593%;top:-5.556%;aspect-ratio:2/3;container-type:inline-size}
   .hand-canvas img{position:absolute;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
-  .hand-canvas .pose{inset:0;width:100%;height:100%;opacity:0;transition:opacity 80ms linear}
+  /* hand timing follows the tempo: --pms is the glide between poses (about a third of a beat), set per beat from JS; the finger tint arrives a moment after the finger and leaves a little faster */
+  .hand-canvas .pose{inset:0;width:100%;height:100%;opacity:0;transition:opacity var(--pms,80ms) var(--pease,linear)}
   .hand-canvas .pose.on{opacity:1}
-  .hand-canvas .ov{height:auto;opacity:0;transition:opacity 60ms linear}
-  .hand-canvas .ov.on{opacity:1}
+  .hand-canvas .ov{height:auto;opacity:0;transition:opacity var(--ooff,60ms) ease-in}
+  .hand-canvas .ov.on{opacity:1;transition:opacity var(--oms,60ms) ease-out var(--odel,0ms)}
   .hand-canvas .ov.tint{mix-blend-mode:multiply}
   @keyframes pvStrike{0%{transform:translateY(-2.5%) scale(1.015)}60%{transform:translateY(.6%) scale(.995)}100%{transform:none}}
   @keyframes pvClap{0%{transform:translateY(-5%) scale(1.03)}55%{transform:translateY(1.2%) scale(.99)}100%{transform:none}}
@@ -1235,7 +1236,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09j';
+const BUILD = '2026-12-09k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2809,6 +2810,19 @@ async function talaEnsureManjiraLoaded(quiet){
   }
   talaManjiraLoading = false;
 }
+// Manjira strike: the first moments play as recorded, then the ring fades to nothing by 0.6 s, so the next beat starts clean (also on Bluetooth speakers)
+const TALA_RING_FADE_FROM = 0.08, TALA_RING_END = 0.6;
+function talaManjiraPlay(ctx, buf, vol, when, extraDest){
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const g = ctx.createGain(), v = Math.max(vol, 0.0001);
+  g.gain.setValueAtTime(v, when);
+  g.gain.setValueAtTime(v, when+TALA_RING_FADE_FROM);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+TALA_RING_END);
+  src.connect(g); g.connect(ctx.destination);
+  if(extraDest) g.connect(extraDest);
+  src.start(when); src.stop(when+TALA_RING_END+0.02);
+  return src;
+}
 function talaClickSound(gesture, soft){
   const vol = (+$('#talaVol').value)/100 * (soft ? 0.4 : 1);   // the count-in cycle is lighter, so the loop's first beat stands out
   if(vol<=0) return;
@@ -2817,13 +2831,7 @@ function talaClickSound(gesture, soft){
   const now = talaCtx.currentTime;
   if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){
     const buf = gesture==='clap' ? talaManjiraBackhandBuf : talaManjiraOtherBuf;
-    const src = talaCtx.createBufferSource();
-    src.buffer = buf;
-    const g = talaCtx.createGain();
-    g.gain.value = Math.max(vol, 0.0001);
-    src.connect(g); g.connect(talaCtx.destination);
-    if(talaExportDest) g.connect(talaExportDest);
-    src.start(now);
+    talaManjiraPlay(talaCtx, buf, vol, now, talaExportDest);
     return;
   }
   const osc = talaCtx.createOscillator();
@@ -2841,8 +2849,8 @@ const TALA_IMG = {
   open:'img/hand-open.webp',
   clap:'img/hand-clap.webp',
   wave:'img/hand-wave.webp',
-  tint_little:'img/hand-tint-little-2.webp',
-  mark_little:'img/hand-mark-little-2.webp',
+  tint_little:'img/hand-tint-little-3.webp',
+  mark_little:'img/hand-mark-little-3.webp',
   tint_ring:'img/hand-tint-ring.webp',
   mark_ring:'img/hand-mark-ring.webp',
   tint_middle:'img/hand-tint-middle.webp',
@@ -2875,12 +2883,23 @@ function talaHandBuild(){
   c.innerHTML = h;
 }
 // show one beat on the hand: the pose, the finger's tint + marking, and the quick press
-function talaHandShow(gesture, count, strike){
+// how long the hand takes to glide to its next pose: about a third of a beat, never faster than 110 ms or slower than 430 ms
+function talaHandGlide(beatMs){ return Math.max(110, Math.min(430, beatMs*0.36)); }
+function talaHandStrike(gesture, beatMs){
   const c = $('#talaHandCanvas'); if(!c) return;
+  c.classList.remove('strike','clap'); void c.offsetWidth;
+  c.style.animationDuration = Math.round(Math.max(170, Math.min(380, (beatMs||talaTempoMs())*0.3)))+'ms';
+  c.classList.add(gesture==='clap' ? 'clap' : 'strike');
+}
+function talaHandShow(gesture, count, strike, beatMs){
+  const c = $('#talaHandCanvas'); if(!c) return;
+  { const d = talaHandGlide(beatMs||talaTempoMs());
+    c.style.setProperty('--pms', Math.round(d)+'ms'); c.style.setProperty('--pease', 'cubic-bezier(.4,0,.2,1)');
+    c.style.setProperty('--oms', Math.round(d*0.55)+'ms'); c.style.setProperty('--odel', Math.round(d*0.45)+'ms'); c.style.setProperty('--ooff', Math.round(d*0.35)+'ms'); }
   const pose = gesture==='clap' ? 'clap' : (gesture==='wave' ? 'wave' : 'open');
   c.querySelectorAll('.pose').forEach(p=>p.classList.toggle('on', p.dataset.pose===pose));
   c.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on', pose==='open' && o.dataset.f===gesture));
-  if(strike){ c.classList.remove('strike','clap'); void c.offsetWidth; c.classList.add(gesture==='clap' ? 'clap' : 'strike'); }
+  if(strike) talaHandStrike(gesture, beatMs);
 }
 function talaHandReset(){ talaHandShow('clap', null, false); const c = $('#talaHandCanvas'); if(c) c.classList.remove('strike','clap'); }
 function talaAngaWord(beat){
@@ -2904,7 +2923,8 @@ function talaStatusIdle(){
 }
 function talaApplyGesture(beat, count, info){
   info = info || {};
-  talaHandShow(beat.gesture, count, true);
+  if(info.handEarly) talaHandStrike(beat.gesture, info.beatMs);   // the hand already glided in a moment ago: this is the press on the beat
+  else talaHandShow(beat.gesture, count, true, info.beatMs);
   talaStatusSet(count, info.total!=null ? info.total : talaCurrentBeats().length, talaAngaWord(beat), !!info.first, info.cycle || '');
 }
 /* ---- Full-screen Play view (phones): the status card, the hand and its label move in here while it is open ---- */
@@ -3012,10 +3032,11 @@ function talaTick(){
 /* ---- precise, drift-free beat scheduling — same lookahead technique as the Tanpura engine,
    driven off the Web Audio clock rather than setInterval, so sound/visual/highlight for a
    given beat are always triggered together, and the tempo doesn't drift over a long play. ---- */
-const TALA_LOOKAHEAD = 0.12;      // seconds — how far ahead we schedule
+const TALA_LOOKAHEAD = 0.5;       // seconds — how far ahead we schedule (the hand starts gliding up to 0.26 s before its beat, so the beat is known early)
 const TALA_SCHED_CHECK_MS = 25;   // how often we check whether it's time to schedule more
 let talaNextBeatTime = 0;         // in AudioContext seconds
 let talaSchedTimer = null;
+let talaRunId = 0;               // changes on every Play, so a beat queued before a Stop can never fire after the next Play
 
 function talaScheduler(){
   const beats = talaCurrentBeats();
@@ -3038,9 +3059,14 @@ function talaScheduler(){
     const delayMs = Math.max(0, (when - talaCtx.currentTime)*1000);
     const beatIdxForTimeline = talaBeatIdx;
     const countIn = talaCountIn && talaSchedCycle===0;
-    const stInfo = { total, first: (talaBeatIdx===0 || beats[talaBeatIdx-1].angaIdx!==beat.angaIdx), cycle: countIn ? 'COUNT-IN' : 'CYCLE '+(talaCountIn ? talaSchedCycle : talaSchedCycle+1) };
+    const beatMs = beatSec*1000*(beat.durationFrac||1);
+    const stInfo = { total, first: (talaBeatIdx===0 || beats[talaBeatIdx-1].angaIdx!==beat.angaIdx), cycle: countIn ? 'COUNT-IN' : 'CYCLE '+(talaCountIn ? talaSchedCycle : talaSchedCycle+1), beatMs, handEarly:true };
+    const run = talaRunId;
+    // the hand starts its glide a little before the beat (0.6 of the glide time), so it lands as the sound and the number arrive
+    const lead = Math.min(delayMs, talaHandGlide(beatMs)*0.6);
+    if(!stopHere) setTimeout(()=>{ if(talaPlaying && run===talaRunId) talaHandShow(beat.gesture, count, false, beatMs); }, delayMs-lead);
     setTimeout(()=>{
-      if(!talaPlaying) return; // guard: playback may have stopped while this was pending
+      if(!talaPlaying || run!==talaRunId) return; // guard: playback may have stopped (or restarted) while this was pending
       if(stopHere){ talaStop(); return; }
       talaCountingNow = countIn;
       talaClickSound(beat.gesture, countIn);
@@ -3144,7 +3170,7 @@ function talaStart(){
   acquireWakeLock();
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
-  talaPlaying = true;
+  talaPlaying = true; talaRunId++;
   try{ talaPvSyncPlay(); }catch(e){}
   talaBeatIdx = 0;
   talaSchedCycle = 0; talaSchedCycleSeen = -1; talaTrainEnding = false; talaCountingNow = false;
@@ -3796,9 +3822,7 @@ function mtClick(when){
   const vol = (+$('#mtVol').value)/100; if(vol<=0) return;
   const ctx = mtCtx; let node;
   if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){   // the Tala tab's Manjira sound, when it is chosen there
-    const src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = talaManjiraBackhandBuf; g.gain.value = Math.max(vol, 0.0001);
-    src.connect(g); g.connect(ctx.destination); src.start(when); node = src;
+    node = talaManjiraPlay(ctx, talaManjiraBackhandBuf, vol, when);
   }else{                                                                             // the Tala's low downbeat ("clap") click
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = 'triangle'; osc.frequency.value = 950;
