@@ -213,6 +213,24 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-echip{min-height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:14px}
 .tu-echip[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .tu-echip:disabled{opacity:.75}
+.tu-edhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
+.tu-edtarget{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:8px 0;min-height:40px;text-align:left}
+.tu-edtarget[aria-pressed="true"]{color:var(--tx);font-weight:700}
+.tu-edplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--on);color:var(--onTx);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.tu-edplay:disabled{opacity:.35}
+.tu-edplay .tala-ic{width:18px;height:18px}
+.tu-edseq{display:flex;flex-wrap:wrap;gap:5px;min-height:50px;border:1.5px solid var(--bd);border-radius:12px;padding:6px;background:var(--bg);cursor:pointer}
+.tu-edseq.target{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tu-tok{min-width:40px;min-height:36px;border:0;border-radius:8px;background:var(--on);color:var(--onTx);font:inherit;font-weight:700;font-size:15px;padding:0 8px}
+.tu-tok.now{outline:3px solid var(--acc);outline-offset:1px}
+.tu-edempty{color:var(--mut);font-size:13px;align-self:center;padding-left:4px}
+.tu-edadd{font-size:12px;color:var(--mut);margin:12px 0 6px}
+#tuEdPal{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tu-edtools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tu-edtools .tu-btn{font-size:13px;padding:0 6px}
+.tu-edtools .tu-btn[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.tu-edsound{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px;min-height:40px}
+.tu-edsound input{width:20px;height:20px;accent-color:var(--on)}
 .tu-edprev{font-size:13px;color:var(--mut);margin-top:10px;overflow-wrap:anywhere}
 .tu-ederr{color:var(--tuOff);font-size:13px;min-height:18px;margin-top:6px}
 .mt-box{margin-top:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:12px 12px 14px}
@@ -1045,12 +1063,20 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     <div class="modal-hd"><h2 id="tuEdTitle">Add a raga</h2>
       <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="field" id="tuEdNameField"><label for="tuEdName">Name</label><input id="tuEdName" autocomplete="off"></div>
-    <div class="lbl">Going up (arohanam)</div>
-    <div class="tu-egrid" id="tuEdAro"></div>
-    <div class="lbl">Coming down (avarohanam)</div>
-    <div class="tu-egrid" id="tuEdAvaro"></div>
-    <div class="tu-edprev" id="tuEdPreview"></div>
-    <p class="tu-strhelp">Notes are kept in order of pitch. A raga with a zig-zag (vakra) order shows straight once you edit it; the tuner only needs to know which notes it uses.</p>
+    <div class="tu-edhead" data-line="aro"><button type="button" class="tu-edtarget" aria-pressed="true">Going up (arohanam)</button><button type="button" class="tu-edplay" data-line="aro" aria-label="Play going up"></button></div>
+    <div class="tu-edseq target" id="tuEdSeqAro" aria-label="Going up, in order"></div>
+    <div class="tu-edhead" data-line="avaro"><button type="button" class="tu-edtarget" aria-pressed="false">Coming down (avarohanam)</button><button type="button" class="tu-edplay" data-line="avaro" aria-label="Play coming down"></button></div>
+    <div class="tu-edseq" id="tuEdSeqAvaro" aria-label="Coming down, in order"></div>
+    <div class="tu-edadd" id="tuEdAddTo" aria-live="polite">Adding to: Going up</div>
+    <div class="tu-egrid" id="tuEdPal"></div>
+    <div class="tu-edtools">
+      <button type="button" class="tu-btn" id="tuEdLower" aria-pressed="false">Lower octave &bull;</button>
+      <button type="button" class="tu-btn" id="tuEdUpper" aria-pressed="false">Upper octave &bull;</button>
+      <button type="button" class="tu-btn" id="tuEdUndo">Undo</button>
+      <button type="button" class="tu-btn" id="tuEdClear">Clear line</button>
+    </div>
+    <label class="tu-edsound"><input type="checkbox" id="tuEdSound" checked> Play notes as I tap</label>
+    <p class="tu-strhelp">Tap Going up or Coming down to choose a line, then tap notes in the order you sing them; notes can go up and down and repeat. Tap a note in a line to remove it, and Undo to bring it back. Lower or Upper octave adds a dot to the next note you tap.</p>
     <div class="tu-ederr" id="tuEdErr" role="alert"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px">
       <button type="button" class="tu-btn danger" id="tuEdDelete">Delete</button>
@@ -3780,19 +3806,26 @@ function tuPrefs(){ S.tuner = S.tuner || {}; const t = S.tuner; t.ragaEdits ||= 
 let tuMode = (S.tuner && TU_MODES[S.tuner.mode]) ? S.tuner.mode : 'violin';
 
 /* ---------- ragas ---------- */
-function tuParse(str){ return String(str||'').trim().split(/\s+/).filter(t=>t in TU_TOKEN_POS); }
+function tuBase(t){ return String(t).replace(/[',]+$/,''); }
+function tuOct(t){ const m = String(t).match(/[',]+$/); return m ? (m[0][0]==="'" ? m[0].length : -m[0].length) : 0; }
+function tuExplicit(toks, down){   // older scales write upper Sa as plain S at the end (or start, coming down): mark it S'
+  if(toks.some(t=>tuOct(t)!==0)) return toks;
+  return toks.map((t,i)=> t==='S' && toks.length>1 && (down ? i===0 : i===toks.length-1) ? "S'" : t);
+}
+function tuParse(str, down){ return tuExplicit(String(str||'').trim().split(/\s+/).filter(t=>tuBase(t) in TU_TOKEN_POS), down); }
+function tuShow(t){ const b = tuBase(t), o = tuOct(t); return b[0] + (o>0 ? '\u0307'.repeat(o) : o<0 ? '\u0323'.repeat(-o) : '') + b.slice(1); }
 function tuAllRagas(){
   const p = tuPrefs(), out = [];
   for(let n=1;n<=72;n++){
     const sc = tuMelaScale(n), id = 'mela'+n, a = TU_MELA_ALIAS[n];
-    out.push({id, name: TU_MELA_NAMES[n-1] + (a ? ' ('+a+')' : ''), search: (TU_MELA_NAMES[n-1]+' '+(a||'')).toLowerCase(), tag:'Melakarta '+n, aro:sc.aro, avaro:sc.avaro, builtIn:true, mela:n});
+    out.push({id, name: TU_MELA_NAMES[n-1] + (a ? ' ('+a+')' : ''), search: (TU_MELA_NAMES[n-1]+' '+(a||'')).toLowerCase(), tag:'Melakarta '+n, aro:tuExplicit(sc.aro), avaro:tuExplicit(sc.avaro, true), builtIn:true, mela:n});
   }
   for(const [name, parent, aro, avaro] of TU_JANYA){
     const id = 'janya-'+name.toLowerCase().replace(/[^a-z]+/g,'-');
-    out.push({id, name, search:name.toLowerCase(), tag:'Janya of '+parent+' '+TU_MELA_NAMES[parent-1], aro:tuParse(aro), avaro:tuParse(avaro), builtIn:true});
+    out.push({id, name, search:name.toLowerCase(), tag:'Janya of '+parent+' '+TU_MELA_NAMES[parent-1], aro:tuParse(aro), avaro:tuParse(avaro, true), builtIn:true});
   }
-  for(const c of p.customRagas){ if(c && c.id && c.name) out.push({id:c.id, name:c.name, search:c.name.toLowerCase(), tag:'Your raga', aro:tuParse(c.aro), avaro:tuParse(c.avaro), builtIn:false}); }
-  for(const r of out){ const e = p.ragaEdits[r.id]; if(r.builtIn && e){ r.aro = tuParse(e.aro); r.avaro = tuParse(e.avaro); r.edited = true; } }
+  for(const c of p.customRagas){ if(c && c.id && c.name) out.push({id:c.id, name:c.name, search:c.name.toLowerCase(), tag:'Your raga', aro:tuParse(c.aro), avaro:tuParse(c.avaro, true), builtIn:false}); }
+  for(const r of out){ const e = p.ragaEdits[r.id]; if(r.builtIn && e){ r.aro = tuParse(e.aro); r.avaro = tuParse(e.avaro, true); r.edited = true; } }
   return out.sort((a,b)=>a.name.localeCompare(b.name));
 }
 function tuRagaById(id){ return id && id!=='all' ? tuAllRagas().find(r=>r.id===id) || null : null; }
@@ -3800,12 +3833,10 @@ let tuRaga = null;
 function tuLoadRaga(){ tuRaga = tuRagaById(tuPrefs().raga); }
 function tuRagaTokenAt(pos){   // the raga's own name for a position, or null when the raga does not use it
   if(!tuRaga) return TU_DEFAULT_TOKEN[pos];
-  const t = tuRaga.aro.concat(tuRaga.avaro).find(x=>TU_TOKEN_POS[x]===pos);
-  return t || null;
+  const t = tuRaga.aro.concat(tuRaga.avaro).find(x=>TU_TOKEN_POS[tuBase(x)]===pos);
+  return t ? tuBase(t) : null;
 }
-function tuScaleText(toks, down){
-  return toks.map((t,i)=> t==='S' && ((!down && i===toks.length-1 && i>0) || (down && i===0 && toks.length>1)) ? 'Ṡ' : t).join(' ');
-}
+function tuScaleText(toks){ return toks.map(tuShow).join(' '); }
 
 /* ---------- Sa (shared with the Tanpura) ---------- */
 function tuSaHz(){   // middle Sa for the current mode
@@ -4115,7 +4146,7 @@ function tuPickerRender(){
     const txt = document.createElement('div'); txt.className = 'tu-rtxt';
     const nm = document.createElement('div'); nm.className = 'tu-rname'; nm.textContent = r.name + (r.edited ? ' · edited' : '');
     const sub = document.createElement('div'); sub.className = 'tu-rsub';
-    sub.textContent = r.aro ? r.tag+' · '+tuScaleText(r.aro)+'  |  '+tuScaleText(r.avaro, true) : r.tag;
+    sub.textContent = r.aro ? r.tag+' · '+tuScaleText(r.aro)+'  |  '+tuScaleText(r.avaro) : r.tag;
     txt.append(nm, sub); row.append(txt);
     const dot = document.createElement('span'); dot.className = 'tu-rdot'; row.append(dot);
     if(r.id!=='all'){
@@ -4134,40 +4165,103 @@ $('#tuRagaBtn').addEventListener('click', ()=>{ $('#tuRagaSearch').value = ''; t
 $('#tuRagaSearch').addEventListener('input', tuPickerRender);
 $('#tuRagaAdd').addEventListener('click', ()=>tuEditOpen(null));
 
-/* ---------- raga editor: add your own raga, or change the scale of any raga ---------- */
-let tuEditId = null, tuEditSel = {aro:new Set(), avaro:new Set()};
-function tuEditChips(which){
-  const host = $(which==='aro' ? '#tuEdAro' : '#tuEdAvaro'); host.innerHTML = '';
-  for(const t of TU_EDIT_TOKENS){
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tu-echip'; b.textContent = TU_SHORT[t];
-    b.title = TU_FULL[t]; b.setAttribute('aria-label', TU_FULL[t]); b.setAttribute('aria-pressed', tuEditSel[which].has(t)?'true':'false');
-    if(t==='S'){ b.disabled = true; b.setAttribute('aria-pressed','true'); }
-    b.addEventListener('click', ()=>{ const s = tuEditSel[which]; s.has(t) ? s.delete(t) : s.add(t); b.setAttribute('aria-pressed', s.has(t)?'true':'false'); tuEditPreview(); });
+/* ---------- raga editor: tap the notes in the order they are sung (zig-zag / vakra orders kept as they are) ----------
+   A note is written like S, R2, G3; a dot above or below is kept as ' or , after it (S' = upper Sa, P, = lower Pa). */
+const TU_PALETTE = ['S','R1','R2','R3','G1','G2','G3','M1','M2','P','D1','D2','D3','N1','N2','N3',"S'"];
+let tuEditId = null, tuEd = {aro:[], avaro:[], target:'aro', oct:0}, tuEdPlay = null, tuEdHist = [];
+function tuEdSnap(){ tuEdHist.push({aro:tuEd.aro.slice(), avaro:tuEd.avaro.slice(), target:tuEd.target}); if(tuEdHist.length > 100) tuEdHist.shift(); }
+function tuEdLabel(line){ return line==='aro' ? 'Going up' : 'Coming down'; }
+function tuSoftNote(tok, when, dur){ tuSoftNoteTo(tok, when, dur, getSharedAudioCtx().destination); }
+function tuEdSoundOn(){ return tuPrefs().edSound !== false; }
+function tuEdPlayStop(){ if(!tuEdPlay) return; tuEdPlay.timers.forEach(clearTimeout); const ctx = getSharedAudioCtx(); tuEdPlay.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); tuEdPlay = null; tuEdRender(); }
+function tuEdPlayLine(line){
+  if(tuEdPlay){ const same = tuEdPlay.line===line; tuEdPlayStop(); if(same) return; }
+  const toks = tuEd[line]; if(!toks.length) return;
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
+  const step = 0.45, t0 = ctx.currentTime + 0.08, gain = ctx.createGain(); gain.connect(ctx.destination);
+  // all notes go through one gain, so Stop can silence notes already scheduled
+  tuEdPlay = {line, timers:[], gain, at:-1};
+  toks.forEach((t,i)=>{
+    tuSoftNoteTo(t, t0 + i*step, step*0.95, gain);
+    tuEdPlay.timers.push(setTimeout(()=>{ if(tuEdPlay){ tuEdPlay.at = i; tuEdRender(); } }, (t0 + i*step - ctx.currentTime)*1000));
+  });
+  tuEdPlay.timers.push(setTimeout(()=>{ tuEdPlay = null; tuEdRender(); }, (t0 + toks.length*step - ctx.currentTime)*1000 + 150));
+  tuEdRender();
+}
+function tuSoftNoteTo(tok, when, dur, dest){
+  const ctx = getSharedAudioCtx(), b = tuBase(tok), cents = tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[b]];
+  const f = tuSaHz() * Math.pow(2, cents/1200), g = ctx.createGain(), out = ctx.createGain();
+  out.gain.value = 0.32; g.connect(out); out.connect(dest);
+  g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(1, when+0.03);
+  g.gain.setTargetAtTime(0.55, when+0.05, 0.25); g.gain.setTargetAtTime(0.0001, when+dur-0.08, 0.04);
+  [[1,1],[2,0.25],[3,0.08]].forEach(([h,a])=>{ const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f*h; og.gain.value = a; o.connect(og); og.connect(g); o.start(when); o.stop(when+dur+0.2); });
+  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25)*1000);
+}
+function tuEdRender(){
+  for(const line of ['aro','avaro']){
+    const box = $(line==='aro' ? '#tuEdSeqAro' : '#tuEdSeqAvaro'); box.innerHTML = '';
+    box.classList.toggle('target', tuEd.target===line);
+    $$('.tu-edhead[data-line="'+line+'"] .tu-edtarget').forEach(b=>b.setAttribute('aria-pressed', tuEd.target===line ? 'true' : 'false'));
+    tuEd[line].forEach((t,i)=>{
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tu-tok'; b.textContent = tuShow(t);
+      if(tuEdPlay && tuEdPlay.line===line && tuEdPlay.at===i) b.classList.add('now');
+      b.setAttribute('aria-label', 'Remove '+TU_FULL[tuBase(t)]+(tuOct(t)>0?' (upper)':tuOct(t)<0?' (lower)':'')+', note '+(i+1));
+      b.addEventListener('click', e=>{ e.stopPropagation(); tuEdPlayStop(); tuEdSnap(); tuEd[line].splice(i,1); tuEd.target = line; tuEdRender(); });
+      box.append(b);
+    });
+    if(!tuEd[line].length){ const p = document.createElement('span'); p.className = 'tu-edempty'; p.textContent = 'Tap notes below to add them'; box.append(p); }
+    const pb = $('.tu-edplay[data-line="'+line+'"]'), on = !!(tuEdPlay && tuEdPlay.line===line);
+    pb.innerHTML = on ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG; pb.setAttribute('aria-label', (on ? 'Stop playing ' : 'Play ')+tuEdLabel(line).toLowerCase()); pb.disabled = !tuEd[line].length;
+  }
+  $('#tuEdAddTo').textContent = 'Adding to: '+tuEdLabel(tuEd.target);
+  $('#tuEdLower').setAttribute('aria-pressed', tuEd.oct<0 ? 'true' : 'false');
+  $('#tuEdUpper').setAttribute('aria-pressed', tuEd.oct>0 ? 'true' : 'false');
+  $('#tuEdSound').checked = tuEdSoundOn();
+}
+function tuEdBuildPalette(){
+  const host = $('#tuEdPal'); host.innerHTML = '';
+  for(const t of TU_PALETTE){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tu-echip';
+    b.textContent = t==="S'" ? 'Ṡa' : TU_SHORT[t];
+    b.setAttribute('aria-label', 'Add '+(t==="S'" ? 'upper Shadja' : TU_FULL[t]));
+    b.addEventListener('click', ()=>{
+      const base = tuBase(t), o = tuOct(t) + tuEd.oct;
+      const tok = base + (o>0 ? "'".repeat(Math.min(o,2)) : o<0 ? ','.repeat(Math.min(-o,2)) : '');
+      tuEdSnap(); tuEd[tuEd.target].push(tok); tuEd.oct = 0; $('#tuEdErr').textContent = '';
+      if(tuEdSoundOn()){ const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){} tuSoftNote(tok, ctx.currentTime+0.02, 0.5); }
+      tuEdRender();
+    });
     host.append(b);
   }
 }
-function tuSeq(set, down){
-  const up = TU_EDIT_TOKENS.filter(t=>t!=='S' && set.has(t)).sort((a,b)=>TU_TOKEN_POS[a]-TU_TOKEN_POS[b] || TU_EDIT_TOKENS.indexOf(a)-TU_EDIT_TOKENS.indexOf(b));
-  const s = ['S'].concat(up, ['S']); return down ? s.reverse() : s;
-}
-function tuEditPreview(){ $('#tuEdPreview').textContent = tuScaleText(tuSeq(tuEditSel.aro))+'  |  '+tuScaleText(tuSeq(tuEditSel.avaro, true), true); }
 function tuEditOpen(id){
   const r = id ? tuAllRagas().find(x=>x.id===id) : null;
-  tuEditId = id;
+  tuEditId = id; tuEdPlayStop();
   $('#tuEdTitle').textContent = r ? 'Edit '+r.name : 'Add a raga';
-  const nm = $('#tuEdName'); nm.value = r ? r.name : ''; nm.disabled = !!(r && r.builtIn); $('#tuEdNameField').style.display = (r && r.builtIn) ? 'none' : '';
-  tuEditSel = {aro: new Set(r ? r.aro : ['S']), avaro: new Set(r ? r.avaro : ['S'])};
-  tuEditChips('aro'); tuEditChips('avaro'); tuEditPreview();
+  const nm = $('#tuEdName'); nm.value = r ? r.name : ''; $('#tuEdNameField').style.display = (r && r.builtIn) ? 'none' : '';
+  tuEd = {aro: r ? r.aro.slice() : ['S'], avaro: r ? r.avaro.slice() : ["S'"], target:'aro', oct:0}; tuEdHist = [];
+  tuEdBuildPalette(); tuEdRender();
   $('#tuEdReset').style.display = (r && r.builtIn && r.edited) ? '' : 'none';
   $('#tuEdDelete').style.display = (r && !r.builtIn) ? '' : 'none';
   $('#tuEdErr').textContent = '';
   openModal('mdRagaEdit');
 }
+$$('.tu-edtarget').forEach(b=>b.addEventListener('click', ()=>{ tuEd.target = b.closest('.tu-edhead').dataset.line; tuEdRender(); }));
+$('#tuEdSeqAro').addEventListener('click', e=>{ if(e.target===e.currentTarget || e.target.classList.contains('tu-edempty')){ tuEd.target = 'aro'; tuEdRender(); } });
+$('#tuEdSeqAvaro').addEventListener('click', e=>{ if(e.target===e.currentTarget || e.target.classList.contains('tu-edempty')){ tuEd.target = 'avaro'; tuEdRender(); } });
+$$('.tu-edplay').forEach(b=>b.addEventListener('click', ()=>tuEdPlayLine(b.dataset.line)));
+$('#tuEdLower').addEventListener('click', ()=>{ tuEd.oct = tuEd.oct<0 ? 0 : -1; tuEdRender(); });
+$('#tuEdUpper').addEventListener('click', ()=>{ tuEd.oct = tuEd.oct>0 ? 0 : 1; tuEdRender(); });
+$('#tuEdUndo').addEventListener('click', ()=>{ tuEdPlayStop(); const h = tuEdHist.pop(); if(h){ tuEd.aro = h.aro; tuEd.avaro = h.avaro; tuEd.target = h.target; } tuEdRender(); });
+$('#tuEdClear').addEventListener('click', ()=>{ tuEdPlayStop(); if(tuEd[tuEd.target].length){ tuEdSnap(); tuEd[tuEd.target] = []; } tuEdRender(); });
+$('#tuEdSound').addEventListener('change', ()=>{ tuPrefs().edSound = $('#tuEdSound').checked; persistLazy(); });
 $('#tuEdName').addEventListener('input', ()=>{ $('#tuEdErr').textContent = ''; });
+$('#mdRagaEdit').addEventListener('click', e=>{ if(e.target.closest('[data-close]')) tuEdPlayStop(); });
 $('#tuEdSave').addEventListener('click', ()=>{
   const p = tuPrefs(), r = tuEditId ? tuAllRagas().find(x=>x.id===tuEditId) : null;
-  const aro = tuSeq(tuEditSel.aro).join(' '), avaro = tuSeq(tuEditSel.avaro, true).join(' ');
-  if(tuEditSel.aro.size < 3 || tuEditSel.avaro.size < 3){ $('#tuEdErr').textContent = 'Choose at least two notes besides Sa, going up and coming down.'; return; }
+  const distinct = arr=>new Set(arr.map(tuBase).filter(b=>b!=='S')).size;
+  if(tuEd.aro.length < 3 || tuEd.avaro.length < 3 || distinct(tuEd.aro) < 2 || distinct(tuEd.avaro) < 2){ $('#tuEdErr').textContent = 'Add at least two notes besides Sa, going up and coming down.'; return; }
+  const aro = tuEd.aro.join(' '), avaro = tuEd.avaro.join(' ');
   if(r && r.builtIn){ p.ragaEdits[r.id] = {aro, avaro}; }
   else {
     const name = $('#tuEdName').value.trim().replace(/\s+/g,' ');
@@ -4176,10 +4270,11 @@ $('#tuEdSave').addEventListener('click', ()=>{
     if(r){ const c = p.customRagas.find(x=>x.id===r.id); Object.assign(c, {name, aro, avaro}); }
     else { const id = 'own-'+Date.now().toString(36); p.customRagas.push({id, name, aro, avaro}); p.raga = id; }
   }
-  persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender(); toast('Raga saved');
+  tuEdPlayStop(); persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender(); toast('Raga saved');
 });
-$('#tuEdReset').addEventListener('click', ()=>{ const p = tuPrefs(); delete p.ragaEdits[tuEditId]; persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender(); toast('Original scale restored'); });
+$('#tuEdReset').addEventListener('click', ()=>{ tuEdPlayStop(); const p = tuPrefs(); delete p.ragaEdits[tuEditId]; persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender(); toast('Original scale restored'); });
 $('#tuEdDelete').addEventListener('click', ()=>{
+  tuEdPlayStop();
   const p = tuPrefs(), i = p.customRagas.findIndex(x=>x.id===tuEditId); if(i<0) return;
   const gone = p.customRagas.splice(i,1)[0], wasSel = p.raga===gone.id; if(wasSel) p.raga = 'all';
   persist(); tuLoadRaga(); closeModal('mdRagaEdit'); tuPickerRender(); tuRender();

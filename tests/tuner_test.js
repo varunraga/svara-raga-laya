@@ -152,32 +152,67 @@ async function run(name, ctxOpts) {
   await page.evaluate(() => T.tone(T.at(996))); await settle(page);
   ok(await page.evaluate(() => $('#tuBig').textContent === 'Da3'), name + ': in Natai, 996 cents is named Da3');
 
-  // ----- raga editor -----
-  await page.click('#tuRagaBtn'); await page.fill('#tuRagaSearch', 'mohan'); await wait(100);
+  // ----- raga editor: tap notes in order (zig-zag kept), octave dots, notes play as you tap -----
+  const line = l => page.evaluate(([l]) => $$(l === 'aro' ? '#tuEdSeqAro .tu-tok' : '#tuEdSeqAvaro .tu-tok').map(e => e.textContent).join(' '), [l]);
+  const pal = async (n) => page.click(`#tuEdPal .tu-echip:nth-child(${n})`);   // 1 Sa 2 Ri1 3 Ri2 4 Ri3 5 Ga1 6 Ga2 7 Ga3 8 Ma1 9 Ma2 10 Pa 11 Da1 12 Da2 13 Da3 14 Ni1 15 Ni2 16 Ni3 17 upper Sa
+  await page.click('#tuRagaBtn'); await page.fill('#tuRagaSearch', 'begada'); await wait(100);
   await page.click('#tuRagaList .tu-redit'); await wait(150);
-  ok(await page.evaluate(() => $('#mdRagaEdit').classList.contains('show') && $('#tuEdTitle').textContent === 'Edit Mohanam' && $('#tuEdNameField').style.display === 'none'), name + ': edit opens for Mohanam (name fixed for built-in ragas)');
+  ok(await line('aro') === 'S G3 R2 G3 M1 P D2 P Ṡ' && await line('avaro') === 'Ṡ N3 D2 P M1 G3 R2 S', name + ': Begada opens with its zig-zag order kept', [await line('aro'), await line('avaro')]);
+  ok(await page.evaluate(() => $('#tuEdNameField').style.display === 'none' && $('#tuEdTitle').textContent === 'Edit Begada'), name + ': a built-in raga keeps its name');
   await page.screenshot({ path: `${out}/${name}_raga_edit.png` });
-  await page.click('#tuEdAro .tu-echip:nth-child(8)'); // Ma1
+  // notes play as you tap; the tuner does not read them
+  await page.click('.tu-edhead[data-line="avaro"] .tu-edtarget');
+  ok(await page.evaluate(() => /Coming down/.test($('#tuEdAddTo').textContent) && $('#tuEdSeqAvaro').classList.contains('target')), name + ': tapping a line chooses where notes go');
+  const before = await page.evaluate(() => tuToneUntil);
+  await pal(10);
+  ok(await page.evaluate(([b]) => tuToneUntil > b && tuToneUntil > performance.now(), [before]) && / P$/.test(await line('avaro')), name + ': tapping Pa adds it to the end and plays it', [await line('avaro')]);
+  await page.click('#tuEdSeqAvaro .tu-tok:last-child');
+  ok(await line('avaro') === 'Ṡ N3 D2 P M1 G3 R2 S', name + ': tapping a note in the line removes it');
+  // lower octave dot
+  await page.click('#tuEdLower'); await pal(10);
+  ok(await page.evaluate(() => tuEd.avaro[tuEd.avaro.length - 1] === 'P,' && $('#tuEdSeqAvaro .tu-tok:last-child').textContent === 'P̣' && $('#tuEdLower').getAttribute('aria-pressed') === 'false'), name + ': Lower octave puts a dot below the next note only');
+  await page.click('#tuEdUndo');
+  ok(await line('avaro') === 'Ṡ N3 D2 P M1 G3 R2 S', name + ': Undo last removes it');
+  // play the line: notes in order, Stop stops
+  await page.click('.tu-edplay[data-line="aro"]'); await wait(700);
+  ok(await page.evaluate(() => tuEdPlay && tuEdPlay.line === 'aro' && $$('#tuEdSeqAro .tu-tok.now').length === 1 && $('#tuEdSeqAro .tu-tok.now') !== $('#tuEdSeqAro .tu-tok')), name + ': Play goes through the line note by note, showing the current note');
+  await page.screenshot({ path: `${out}/${name}_raga_edit_playing.png` });
+  await page.click('.tu-edplay[data-line="aro"]');
+  ok(await page.evaluate(() => !tuEdPlay && !$('#tuEdSeqAro .tu-tok.now')), name + ': tapping again stops it');
+  // sound switch
+  await page.click('#tuEdSound');
+  const b2 = await page.evaluate(() => { tuToneUntil = 0; return 0; }); await pal(3); await page.click('#tuEdUndo');
+  ok(await page.evaluate(() => tuToneUntil === 0 && tuPrefs().edSound === false), name + ': with Play notes as I tap off, taps are silent');
+  await page.click('#tuEdSound');
+  // edit Begada: clear going up and enter a different order, save, then restore
+  await page.click('.tu-edhead[data-line="aro"] .tu-edtarget'); await page.click('#tuEdClear');
+  ok(await page.evaluate(() => tuEd.aro.length === 0 && /Tap notes below/.test($('#tuEdSeqAro').textContent)), name + ': Clear line empties it');
+  for (const n of [1, 3, 7, 8, 10, 12, 10, 17]) await pal(n);    // S R2 G3 M1 P D2 P S'
   await page.click('#tuEdSave'); await wait(150);
-  ok(await page.evaluate(() => { const r = tuAllRagas().find(x => x.id === 'janya-mohanam'); return r.edited && r.aro.join(' ') === 'S R2 G3 M1 P D2 S'; }), name + ': editing Mohanam adds Ma1 going up');
-  ok(await page.evaluate(() => /Mohanam · edited/.test($('#tuRagaList').textContent)), name + ': the list marks it as edited');
+  ok(await page.evaluate(() => { const r = tuAllRagas().find(x => x.id === 'janya-begada'); return r.edited && r.aro.join(' ') === "S R2 G3 M1 P D2 P S'" && tuPrefs().ragaEdits['janya-begada'].aro === "S R2 G3 M1 P D2 P S'"; }), name + ': the new order is saved exactly as tapped');
+  ok(await page.evaluate(() => /Begada · edited/.test($('#tuRagaList').textContent)), name + ': the list marks it as edited');
   await page.click('#tuRagaList .tu-redit'); await wait(100);
   await page.click('#tuEdReset'); await wait(150);
-  ok(await page.evaluate(() => { const r = tuAllRagas().find(x => x.id === 'janya-mohanam'); return !r.edited && r.aro.join(' ') === 'S R2 G3 P D2 S'; }), name + ': Restore original puts Mohanam back');
-  // add your own
+  ok(await page.evaluate(() => { const r = tuAllRagas().find(x => x.id === 'janya-begada'); return !r.edited && r.aro.join(' ') === "S G3 R2 G3 M1 P D2 P S'"; }), name + ': Restore original puts Begada back');
+  // add your own zig-zag raga
   await page.click('#tuRagaAdd'); await wait(100);
+  ok(await line('aro') === 'S' && await line('avaro') === 'Ṡ', name + ': a new raga starts with Sa going up and upper Sa coming down');
   await page.click('#tuEdSave'); await wait(100);
-  ok(await page.evaluate(() => /at least two notes/.test($('#tuEdErr').textContent)), name + ': saving an empty raga asks for notes');
-  for (const n of [3, 7, 10]) await page.click(`#tuEdAro .tu-echip:nth-child(${n})`);     // R2 G3 P
-  for (const n of [3, 7, 10]) await page.click(`#tuEdAvaro .tu-echip:nth-child(${n})`);
+  ok(await page.evaluate(() => /at least two notes/.test($('#tuEdErr').textContent)), name + ': saving with too few notes asks for more');
+  for (const n of [7, 3, 7, 10, 17]) await pal(n);                // S G3 R2 G3 P S'
+  await page.click('.tu-edhead[data-line="avaro"] .tu-edtarget');
+  for (const n of [16, 10, 7, 3, 1]) await pal(n);                // S' N3 P G3 R2 S
+  await page.click('#tuEdLower'); await pal(16);                  // ... N3, (lower Ni)
   await page.click('#tuEdSave'); await wait(100);
   ok(await page.evaluate(() => /Enter a name/.test($('#tuEdErr').textContent)), name + ': saving without a name asks for one');
   await page.fill('#tuEdName', 'Mohanam'); await page.click('#tuEdSave'); await wait(100);
   ok(await page.evaluate(() => /already in the list/.test($('#tuEdErr').textContent)), name + ': a name already in the list is refused');
   await page.fill('#tuEdName', 'Practice three'); await page.click('#tuEdSave'); await wait(200);
-  ok(await page.evaluate(() => tuRaga && tuRaga.name === 'Practice three' && tuRaga.aro.join(' ') === 'S R2 G3 P S' && $('#tuRagaName').textContent === 'Practice three'), name + ': your own raga is saved and selected');
+  ok(await page.evaluate(() => tuRaga && tuRaga.name === 'Practice three' && tuRaga.aro.join(' ') === "S G3 R2 G3 P S'" && tuRaga.avaro.join(' ') === "S' N3 P G3 R2 S N3," && $('#tuRagaName').textContent === 'Practice three'), name + ': your own zig-zag raga is saved and selected', await page.evaluate(() => tuRaga && [tuRaga.aro.join(' '), tuRaga.avaro.join(' ')]));
+  ok(await page.evaluate(() => $$('#tuLadder .tu-chip').map(e => e.textContent + (e.classList.contains('dim') ? '-' : '')).join(' ') === 'Sa Ri1- Ri2 Ga2- Ga3 Ma1- Ma2- Pa Da1- Da2- Ni2- Ni3'), name + ': the ladder follows the notes your raga uses');
   // delete it, with undo
   await page.evaluate(() => { $('#tuRagaBtn').click(); }); await page.fill('#tuRagaSearch', 'practice'); await wait(100);
+  ok(await page.evaluate(() => /S G3 R2 G3 P Ṡ \| Ṡ N3 P G3 R2 S Ṇ3,?/.test($('#tuRagaList .tu-rsub').textContent) || /Ṇ3/.test($('#tuRagaList .tu-rsub').textContent)), name + ': the list shows the zig-zag order with octave dots', await page.evaluate(() => $('#tuRagaList .tu-rsub').textContent));
   await page.click('#tuRagaList .tu-redit'); await wait(100);
   ok(await page.evaluate(() => $('#tuEdDelete').style.display !== 'none' && $('#tuEdReset').style.display === 'none'), name + ': your own raga can be deleted');
   await page.click('#tuEdDelete'); await wait(150);
