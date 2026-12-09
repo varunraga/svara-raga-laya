@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09l -->
+<!-- Build: 2026-12-09m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -375,6 +375,42 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tala-fold[open]>summary .c{transform:rotate(180deg)}
 .tala-fold>.tala-fields-grid,.tala-fold>.tala-more-body,.tala-fold>#talaSuladiExtras{padding-left:12px;padding-right:12px}
 .tala-fold>#talaSuladiExtras{padding-bottom:12px}
+#talaHost.card{overflow:clip}
+.tala-fold>.tb-sec,.tala-fold>.tb-sum,.tala-fold>.tb-special>.tb-sec{padding-left:12px;padding-right:12px}
+.tb-sum{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px;border-radius:12px 12px 0 0}
+.tb-sum-t{font-size:14px;line-height:1.35;color:var(--ink)}
+.tb-sum-t b{font-weight:600}
+.tb-rib{display:flex;gap:3px;height:10px;margin-top:8px}
+.tb-rib i{display:block;min-width:3px;border-radius:3px;background:var(--gold)}
+.tb-rib i.d{background:var(--teal)}
+.tb-rib i.u{background:var(--purple)}
+.tb-sec{padding-top:12px;padding-bottom:4px}
+.tb-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.tb-lab{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);margin:10px 0 6px}
+.tb-q{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--mut);font:inherit;font-size:12px;font-weight:700;padding:0;cursor:pointer;line-height:1}
+.tb-help{font-size:12.5px;line-height:1.4;color:var(--mut);background:var(--gold-bg-subtle);border-radius:8px;padding:8px 10px;margin:0 0 8px}
+.tb-help[hidden]{display:none}
+.tb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.tb-chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.tb-chip.on{border-color:var(--gold);background:var(--gold-bg-subtle);font-weight:600}
+.tb-chip:disabled{opacity:.45;cursor:default}
+.tb-note{font-size:12px;color:var(--mut);margin:6px 0 0}
+.tb-note:empty{display:none}
+.tb-rows{border:1px solid var(--line);border-radius:10px;margin-top:10px;overflow:hidden}
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.tb-row:last-child{border-bottom:0}
+.tb-row .r{color:var(--mut);font-size:13px;letter-spacing:.08em;white-space:nowrap}
+.tb-row.on{background:var(--gold-bg-subtle);font-weight:600}
+.tb-empty{padding:12px;font-size:12.5px;color:var(--mut)}
+.tb-startline{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+.tb-startline b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-special{margin:12px 12px 12px;border:1px dashed var(--line);border-radius:12px}
+.tb-special>summary{list-style:none;cursor:pointer;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.tb-special>summary::-webkit-details-marker{display:none}
+.tb-special>summary .c{transition:transform .15s}
+.tb-special[open]>summary .c{transform:rotate(180deg)}
+.tb-special>.tb-sec{padding-bottom:12px}
+.tala-fold>.tb-special>.tb-sec{padding-left:12px;padding-right:12px}
 #paneLaya .tala-viewsw{display:flex;margin:0 0 8px}
 #paneLaya .tala-viewsw button{flex:1;min-height:44px;font-size:14px;font-weight:400;padding:0 10px;background:var(--paper);color:var(--ink);border-color:var(--line)}
 #paneLaya .tala-viewsw button.on{background:var(--on);border-color:var(--on);color:var(--onTx)}
@@ -944,6 +980,9 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
             <div class="tala-total" id="talaTotal"></div>
             <details class="tala-fold" id="talaBuildFold">
               <summary><span>Build your own tala</span><span class="tala-fold-hint">Angas, jaati, kalai, nadai, Mukhi</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+            <div class="tb-sum" id="tbSum" aria-live="polite"><div class="tb-sum-t" id="tbSumT"></div><div class="tb-rib" id="tbRib" aria-hidden="true"></div></div>
+            <div class="tb-sec" id="tbStart"></div>
+            <div id="tbLogic" hidden>
             <div class="tala-fields-grid">
               <div class="field tala-legacy">
                 <label for="talaType">Tala type</label>
@@ -990,10 +1029,10 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
             </div>
             <div class="tala-more-body" id="talaMoreBody"><div class="tala-more-grid">
               <div class="field tala-suladi-field tala-dwi-hideable">
-                <label for="talaKalai">Kalai (repeats every beat)</label>
+                <label for="talaKalai">Kalai</label>
                 <select id="talaKalai">
-                  <option value="1" selected>1 — Ekakalai (single speed)</option>
-                  <option value="2">2 — Eradu Kalai (double speed)</option>
+                  <option value="1" selected>1 — Each beat once</option>
+                  <option value="2">2 — Each beat twice</option>
                 </select>
               </div>
               <div class="field tala-suladi-field tala-nadai-hideable">
@@ -1024,6 +1063,13 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
                 </div>
               </div>
             </div></div>
+            </div>
+            <div class="tb-sec tb-suladi" id="tbShape">
+              <div class="tb-h"><span>Shape</span></div>
+              <div class="tb-lab"><span>Jaati</span><button type="button" class="tb-q" data-help="jaati" aria-label="About Jaati">?</button></div>
+              <div class="tb-help" id="tbHelp-jaati" hidden></div>
+              <div class="tb-chips" id="tbJaati" role="group" aria-label="Jaati"></div>
+            </div>
             <div id="talaSuladiExtras">
               <div class="tala-add-head"><span>Add an anga</span><button type="button" class="tala-clear" id="talaClearAll">Clear all</button></div>
               <div class="tala-tiles">
@@ -1033,6 +1079,30 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
               </div>
               <div class="tala-sequence" id="talaSequence"></div>
             </div>
+            <div class="tb-sec tb-suladi" id="tbSpeed">
+              <div class="tb-h"><span>Speed and subdivision</span></div>
+              <div class="tb-lab"><span>Kalai</span><button type="button" class="tb-q" data-help="kalai" aria-label="About Kalai">?</button></div>
+              <div class="tb-help" id="tbHelp-kalai" hidden></div>
+              <div class="tb-chips" id="tbKalai" role="group" aria-label="Kalai"></div>
+              <div class="tb-note" id="tbKalaiNote"></div>
+              <div class="tb-lab"><span>Nadai</span><button type="button" class="tb-q" data-help="nadai" aria-label="About Nadai">?</button></div>
+              <div class="tb-help" id="tbHelp-nadai" hidden></div>
+              <div class="tb-chips" id="tbNadai" role="group" aria-label="Nadai"></div>
+              <div class="tb-note" id="tbNadaiNote"></div>
+              <div class="tb-lab"><span>Dwi Nadai</span><button type="button" class="tb-q" data-help="dwi" aria-label="About Dwi Nadai">?</button></div>
+              <div class="tb-help" id="tbHelp-dwi" hidden></div>
+              <div class="tb-chips" id="tbDwi" role="group" aria-label="Dwi Nadai"></div>
+              <div class="tb-note" id="tbDwiNote"></div>
+            </div>
+            <details class="tb-special tb-suladi" id="tbSpecial">
+              <summary><span>Special talas</span><span class="tala-fold-hint" id="tbSpecialHint">Mukhi</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+              <div class="tb-sec">
+                <div class="tb-lab"><span>Mukhi</span><button type="button" class="tb-q" data-help="mukhi" aria-label="About Mukhi">?</button></div>
+                <div class="tb-help" id="tbHelp-mukhi" hidden></div>
+                <div class="tb-chips" id="tbMukhi" role="group" aria-label="Mukhi"></div>
+                <div class="tb-note" id="tbMukhiNote"></div>
+              </div>
+            </details>
             </details>
           </div>
 
@@ -1263,7 +1333,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09l';
+const BUILD = '2026-12-09m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2598,10 +2668,131 @@ function talaMoreSync(){
   $('#talaMoreSummary').textContent = talaMoreSummary();
 }
 $('#talaMoreBtn').addEventListener('click', ()=>{ talaMoreOpen = !talaMoreOpen; talaMoreSync(); });
+
+/* ---------- Build your own tala: summary, start-from list, chips (they drive the hidden selects above) ---------- */
+let tbCat = null, tbStartOpen = false, tbStartName = null;
+const TB_HELP = {
+  jaati: 'How many counts each Laghu has: Tishra 3, Chatushra 4, Khanda 5, Mishra 7, Sankeerna 9.',
+  kalai: 'Kalai 2 plays every beat twice, so the cycle has twice as many beats. For example, Adi becomes 16 beats.',
+  nadai: 'How many sub-beats each beat is split into: Chatushra 4, Tishra 3, Khanda 5, Mishra 7.',
+  dwi: 'Different angas in different nadai, for example Laghu in Tishra and Dhrutams in Chatushra. Cannot be used with Mukhi.',
+  mukhi: 'Every clap (downward beat) is played in Tishra (Trimukhi), Khanda (Panchamukhi) or Mishra (Saptamukhi) nadai. Finger counts and waves stay in Chatushra nadai.'
+};
+const TB_JAATI = [['tishra','Tishra 3'],['chatushra','Chatushra 4'],['khanda','Khanda 5'],['mishra','Mishra 7'],['sankeerna','Sankeerna 9']];
+const TB_KALAI = [['1','1 · Each beat once'],['2','2 · Each beat twice']];
+const TB_NADAI = [['normal','Chatushra'],['tishra','Tishra'],['khanda','Khanda'],['mishra','Mishra']];
+const TB_DWI = [['no','Off: same for every anga'],['yes','On: set per anga']];
+const TB_MUKHI = [['off','Off'],['trimukhi','Trimukhi'],['panchamukhi','Panchamukhi'],['saptamukhi','Saptamukhi']];
+function tbCap(x){ return x.charAt(0).toUpperCase()+x.slice(1); }
+function tbChips(id, selId, opts, cur, disabled){
+  const el = $('#'+id); if(!el) return;
+  el.innerHTML = opts.map(o=>'<button type="button" class="tb-chip'+(String(o[0])===String(cur)?' on':'')+'" data-sel="'+selId+'" data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'"'+(disabled?' disabled':'')+'>'+esc(o[1])+'</button>').join('');
+}
+function tbSumName(){
+  const cur = {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas};
+  const fp = talaPatternFp(cur);
+  const saved = (S.talaPatterns||[]).filter(p=>!p.deletedAt && talaPatternFp(p)===fp)[0];
+  if(saved) return saved.name;
+  return talaNameForState({type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:talaAngas}).replace(/^\w+ Jaati /,'');
+}
+function tbRenderSummary(){
+  const t = $('#tbSumT'), rib = $('#tbRib'); if(!t) return;
+  if(talaType==='chapu'){
+    let n = 0, ak = 0; try{ const b = talaCurrentBeats(); n = b.length; ak = b.reduce((a,x)=>a+x.durationFrac,0); }catch(e){}
+    t.innerHTML = '<b>'+esc(tbSumName())+'</b> · '+ak+' aksharas · '+n+' strikes per cycle'; rib.innerHTML = ''; return;
+  }
+  if(!talaAngas.length){ t.innerHTML = '<b>Empty tala</b> · add an anga below'; rib.innerHTML = ''; return; }
+  const total = talaMukhi!=='off' ? talaCurrentBeats().length : talaAngas.reduce((s,a)=>s+talaAngaCount(a),0);
+  const parts = ['<b>'+esc(tbSumName())+'</b>'];
+  if(talaAngas.some(a=>a.type==='laghu')) parts.push(tbCap(talaJaati)+' jaati');
+  parts.push(talaDwiNadai ? 'Kalai per anga' : 'Kalai '+talaKalai);
+  parts.push(talaMukhi!=='off' ? tbCap(talaMukhi)+' (nadai set by Mukhi)' : talaDwiNadai ? 'Dwi Nadai' : ({normal:'Chatushra',tishra:'Tishra',khanda:'Khanda',mishra:'Mishra'}[talaNadai]||'Chatushra')+' nadai');
+  parts.push(total+' aksharas');
+  t.innerHTML = parts.join(' · ');
+  const cls = {laghu:'', dhruta:'d', anudhruta:'u'};
+  rib.innerHTML = talaAngas.map(a=>'<i class="'+(cls[a.type]||'')+'" style="flex-grow:'+Math.max(1,talaAngaCount(a))+'"></i>').join('');
+}
+function tbStartRows(){
+  const rows = [];
+  if(tbCat==='saved'){
+    (S.talaPatterns||[]).filter(p=>!p.deletedAt).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(p=>{
+      const types = (p.angas||[]).map(a=>typeof a==='string' ? a : a.type);
+      rows.push({k:'saved:'+p.id, name:p.name, right: p.type==='chapu' ? '' : talaAngaSymbolString(types)});
+    });
+  } else if(tbCat==='suladi'){
+    Object.keys(SULADI_TALA_PRESETS).forEach(k=>{
+      const pr = SULADI_TALA_PRESETS[k];
+      rows.push({k:'o:'+k, name: k==='triputa' ? 'Triputa (Adi)' : pr.name.replace(/ Tala$/,''), right: talaAngaSymbolString(pr.angas)});
+    });
+  } else {
+    [['khandaChapu','Khanda Chapu'],['mishraChapu','Mishra Chapu'],['vilomaChapu','Viloma Chapu']].forEach(r=>rows.push({k:r[0], name:r[1], right:''}));
+  }
+  return rows;
+}
+function tbRenderStart(){
+  const el = $('#tbStart'); if(!el) return;
+  const nSaved = (S.talaPatterns||[]).filter(p=>!p.deletedAt).length;
+  if(tbCat===null) tbCat = nSaved ? 'saved' : 'suladi';
+  if(!tbStartOpen){
+    el.innerHTML = '<div class="tb-startline"><span>Start from</span><span>·</span><b>'+esc(tbSumName() || 'Empty')+'</b><button type="button" class="btn tiny" data-tb="change">Change</button></div>';
+    return;
+  }
+  const cats = [['saved','Saved'],['suladi','Suladi sapta'],['chapu','Chapu']];
+  const rows = tbStartRows();
+  let h = '<div class="tb-h"><span>Start from</span></div><div class="tb-chips" role="group" aria-label="Start from">'
+    + cats.map(c=>'<button type="button" class="tb-chip'+(c[0]===tbCat?' on':'')+'" data-tb="cat" data-v="'+c[0]+'" aria-pressed="'+(c[0]===tbCat)+'">'+c[1]+'</button>').join('')+'</div>';
+  h += '<div class="tb-rows">';
+  if(tbCat==='saved' && !rows.length) h += '<div class="tb-empty">No saved talas yet. Build one below and use Save.</div>';
+  rows.forEach(r=>{ h += '<button type="button" class="tb-row" data-tb="pick" data-k="'+esc(r.k)+'"><span>'+esc(r.name)+'</span><span class="r">'+esc(r.right)+'</span></button>'; });
+  h += '<button type="button" class="tb-row" data-tb="pick" data-k="empty"><span>Start empty</span><span class="r"></span></button></div>';
+  el.innerHTML = h;
+}
+function tbSync(){
+  if(!$('#tbSum')) return;
+  tbRenderSummary(); tbRenderStart();
+  const chapu = talaType==='chapu', mk = talaMukhi!=='off';
+  $$('.tb-suladi').forEach(e=>{ e.style.display = chapu ? 'none' : ''; });
+  tbChips('tbJaati','talaJaati',TB_JAATI,talaJaati,false);
+  tbChips('tbKalai','talaKalai',TB_KALAI,talaKalai,talaDwiNadai);
+  tbChips('tbNadai','talaNadai',TB_NADAI,talaNadai,mk||talaDwiNadai);
+  tbChips('tbDwi','talaDwiNadaiBtn',TB_DWI,talaDwiNadai?'yes':'no',mk);
+  tbChips('tbMukhi','talaMukhi',TB_MUKHI,talaMukhi,talaDwiNadai);
+  const note = (id,txt)=>{ const n = $('#'+id); if(n) n.textContent = txt; };
+  note('tbKalaiNote', talaDwiNadai ? 'Set per anga: tap an anga above.' : '');
+  note('tbNadaiNote', mk ? 'Nadai is set by Mukhi while it is on.' : talaDwiNadai ? 'Set per anga: tap an anga above.' : '');
+  note('tbDwiNote', mk ? 'Dwi Nadai is off while Mukhi is on.' : '');
+  note('tbMukhiNote', talaDwiNadai ? 'Mukhi is off while Dwi Nadai is on.' : '');
+  const sp = $('#tbSpecial'); if(sp && mk) sp.open = true;
+  const hint = $('#tbSpecialHint'); if(hint) hint.textContent = mk ? 'Mukhi: '+tbCap(talaMukhi) : 'Mukhi';
+}
+(function tbWire(){
+  const fold = $('#talaBuildFold'); if(!fold) return;
+  fold.addEventListener('click', e=>{
+    const q = e.target.closest('.tb-q');
+    if(q){ const h = $('#tbHelp-'+q.dataset.help); if(h){ if(h.hidden){ h.textContent = TB_HELP[q.dataset.help]; } h.hidden = !h.hidden; } return; }
+    const chip = e.target.closest('.tb-chip[data-sel]');
+    if(chip){
+      if(chip.disabled) return;
+      const sel = $('#'+chip.dataset.sel); if(!sel || sel.value===chip.dataset.v) return;
+      sel.value = chip.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true})); return;
+    }
+    const b = e.target.closest('[data-tb]'); if(!b) return;
+    const act = b.dataset.tb;
+    if(act==='change'){ tbStartOpen = true; tbRenderStart(); return; }
+    if(act==='cat'){ tbCat = b.dataset.v; tbRenderStart(); return; }
+    if(act==='pick'){
+      const k = b.dataset.k;
+      if(k==='empty'){ if(talaType==='chapu'){ const ty = $('#talaType'); ty.value = 'suladi'; ty.dispatchEvent(new Event('change',{bubbles:true})); } $('#talaClearAll').click(); tbStartName = 'Empty'; }
+      else if(k.indexOf('saved:')===0){ const p = (S.talaPatterns||[]).find(x=>x.id===k.slice(6)); if(p){ talaLoadPattern(p); tbStartName = p.name; } }
+      else { const ps = $('#talaPresetSel'); ps.value = k; ps.dispatchEvent(new Event('change',{bubbles:true})); tbStartName = b.querySelector('span').textContent; }
+      tbStartOpen = false; tbSync();
+    }
+  });
+})();
 let talaSel = -1;   // which block of the cycle is selected for editing (-1 = none)
 function renderTalaSequence(){
   const wrap = $('#talaSequence'); if(!wrap) return;
-  talaSyncPresetSelect(); talaUpdateExportEst(); talaMoreSync();
+  talaSyncPresetSelect(); talaUpdateExportEst(); talaMoreSync(); tbSync();
   if(talaType==='chapu'){
     wrap.innerHTML = '';
     const beats = talaCurrentBeats();
@@ -3351,6 +3542,7 @@ function talaLoadPattern(p){
 function talaOpenRename(p){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('mdTalaSave'); $('#talaSaveName').focus(); }
 function renderTalaSavedRow(){
   const wrap = $('#talaSavedRow'); if(!wrap) return;
+  tbRenderStart();
   const hadFocus = document.activeElement && document.activeElement.id==='talaSavedSearch';
   wrap.innerHTML = '';
   const all = (S.talaPatterns||[]).filter(p=>!p.deletedAt).slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
