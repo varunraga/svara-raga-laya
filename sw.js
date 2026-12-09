@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-09c';
+const SHELL_NAME = 'srl-shell-2026-12-09e';
 const MEDIA_NAME = 'srl-media-v5';   // v5: new hand pictures (13 files) replace hand-back / hand-palm; the little-finger tint and marking were redrawn and renamed to *-2.webp so phones fetch them
 const SHELL = [
  "./",
@@ -30,12 +30,12 @@ const MEDIA = [
  "img/hand-mark-thumb.webp",
  "audio/manjira-backhand.mp3",
  "audio/manjira-other.mp3",
- "img/banner-svara2-720.webp",
- "img/banner-svara2-1280.webp",
- "img/banner-raga-720.webp",
- "img/banner-raga-1280.webp",
- "img/banner-laya-720.webp",
- "img/banner-laya-1280.webp",
+ "img/banner-svara3-720.webp",
+ "img/banner-svara3-1280.webp",
+ "img/banner-raga2-720.webp",
+ "img/banner-raga2-1280.webp",
+ "img/banner-laya2-720.webp",
+ "img/banner-laya2-1280.webp",
  "icons/medal-192.webp",
  "icons/medal-512.webp",
  "icons/medal-512-maskable.webp",

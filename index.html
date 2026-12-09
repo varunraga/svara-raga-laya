@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09c -->
+<!-- Build: 2026-12-09e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -51,8 +51,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe-area-inset-bottom) + 16px)}
 .pane{display:none}
 .pane.on{display:block}
-.banner{display:block;width:100%;height:auto;aspect-ratio:3.2/1;max-height:200px;background:#E3C78A;object-fit:cover}
+.banner{display:block;width:100%;height:auto;aspect-ratio:3/1;background:#E3C78A}
 .pad{padding:14px 16px}
+.banner + .pad{padding-top:6px}
 .pane-title{font-size:18px;font-weight:600;margin:4px 0 2px}
 .pane-sub{color:var(--mut);margin:0 0 12px;font-size:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
@@ -534,8 +535,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <main>
   <section class="pane" id="paneSvara" data-pane="svara">
-    <img class="banner" src="img/banner-svara2-1280.webp" srcset="img/banner-svara2-720.webp 720w, img/banner-svara2-1280.webp 1280w"
-         sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="400">
+    <img class="banner" src="img/banner-svara3-1280.webp" srcset="img/banner-svara3-720.webp 720w, img/banner-svara3-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="427">
     <div class="pad">
       <div class="pane-title">Tanpura</div>
       <p class="pane-sub">Studio-recorded and synthesized tanpura in all 12 scales.</p>
@@ -599,8 +600,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     </div>
   </section>
   <section class="pane" id="paneRaga" data-pane="raga">
-    <img class="banner" src="img/banner-raga-1280.webp" srcset="img/banner-raga-720.webp 720w, img/banner-raga-1280.webp 1280w"
-         sizes="(min-width:640px) 640px, 100vw" alt="Tanpura and violin" width="1280" height="400">
+    <img class="banner" src="img/banner-raga2-1280.webp" srcset="img/banner-raga2-720.webp 720w, img/banner-raga2-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
       <div class="pane-title">Tuner and practice</div>
       <p class="pane-sub">See which swara you are playing or singing, and practise swara positions.</p>
@@ -608,8 +609,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     </div>
   </section>
   <section class="pane" id="paneLaya" data-pane="laya">
-    <img class="banner" src="img/banner-laya-1280.webp" srcset="img/banner-laya-720.webp 720w, img/banner-laya-1280.webp 1280w"
-         sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="400">
+    <img class="banner" src="img/banner-laya2-1280.webp" srcset="img/banner-laya2-720.webp 720w, img/banner-laya2-1280.webp 1280w"
+         sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="427">
     <div class="pad">
       <div class="pane-title">Tala</div>
       <p class="pane-sub">Tala presets, tempo plans and saved patterns.</p>
@@ -922,7 +923,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09c';
+const BUILD = '2026-12-09e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);

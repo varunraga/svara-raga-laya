@@ -40,7 +40,7 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
   await page.goto(URL); await page.waitForLoadState('networkidle');
 
   // 16, 13, 12
-  ok(await page.evaluate(() => { const i = document.querySelector('#paneSvara .banner'); return i.complete && i.naturalWidth > 0 && /banner-svara2-/.test(i.currentSrc); }), 'Svara banner is the new crop (option A)');
+  ok(await page.evaluate(() => { const i = document.querySelector('#paneSvara .banner'); return i.complete && i.naturalWidth > 0 && /banner-svara3-/.test(i.currentSrc); }), 'Svara banner is the new full-picture banner');
   await page.screenshot({ path: `${out}/svara_banner.png` });
   const man = await page.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).icons.map(i => i.src));
   ok(man.every(s => s.endsWith('.webp') && s.includes('medal-')), 'app icons are the new medallion, in WebP', man);

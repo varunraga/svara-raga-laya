@@ -23,7 +23,7 @@ async function run(name, ctxOpts) {
   ok(await page.isVisible('#paneSvara .banner'), name + ': banner on Svara tab');
   ok(await page.evaluate(() => { const l = document.querySelector('.logo'); return l.complete && l.naturalWidth > 0; }), name + ': logo shows in title bar');
   const bh = await page.evaluate(() => document.querySelector('#paneSvara .banner').getBoundingClientRect().height);
-  ok(bh > 90 && bh <= 200, name + ': banner height ' + Math.round(bh) + ' px');
+  ok(bh > 90 && bh <= 215, name + ': banner height ' + Math.round(bh) + ' px');
   const bannerOk = await page.evaluate(() => { const i = document.querySelector('.banner'); return i.complete && i.naturalWidth > 0; });
   ok(bannerOk, name + ': banner image loaded');
   await page.screenshot({ path: `${out}/${name}_svara_light.png` });
