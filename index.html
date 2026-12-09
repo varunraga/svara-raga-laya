@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09h -->
+<!-- Build: 2026-12-09i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -222,6 +222,46 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-echip{min-height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:14px}
 .tu-echip[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .tu-echip:disabled{opacity:.75}
+/* ---------- Practice (Raga tab) ---------- */
+.pr-viewseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);margin-bottom:10px}
+.pr-viewseg button{border:0;border-radius:11px;min-height:40px;background:none;color:var(--mut);font:inherit;font-weight:700;font-size:15px}
+.pr-viewseg button[aria-pressed="true"]{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pr-modes{display:grid;gap:6px;margin-top:12px}
+.pr-mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);padding:10px 12px;font:inherit;min-height:52px}
+.pr-mode b{font-size:15px}
+.pr-mode span{font-size:12px;color:var(--mut)}
+.pr-mode[aria-checked="true"]{border:2px solid var(--on);padding:9px 11px}
+.pr-mode:disabled{opacity:.5}
+.pr-set{margin-top:10px}
+.pr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--trk);font-size:14px}
+.pr-row select{min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;padding:0 8px;max-width:60%}
+.pr-row.pr-chk input{width:22px;height:22px;accent-color:var(--on)}
+.pr-note{font-size:12px;color:var(--mut);margin:6px 2px 0;min-height:16px}
+.pr-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:12px}
+.pr-card{margin-top:8px;border:2px solid var(--bd);border-radius:16px;padding:12px 10px 14px;text-align:center;background:var(--bg);transition:border-color .15s}
+.pr-card.right{border-color:var(--tuOk)} .pr-card.wrong{border-color:var(--tuOff)} .pr-card.missed{border-color:var(--tuNear)}
+.pr-ask{font-size:13px;color:var(--mut)}
+.pr-big{font-size:54px;font-weight:700;line-height:1.05}
+.pr-card.right .pr-big{color:var(--tuOk)}
+.pr-full{font-size:15px;font-weight:600;min-height:20px}
+.pr-msg{font-size:14px;margin-top:6px;min-height:20px;font-weight:600}
+.pr-card.right .pr-msg{color:var(--tuOk)} .pr-card.wrong .pr-msg{color:var(--tuOff)}
+:root[data-theme="light"] .pr-card.missed .pr-msg{color:#8A6200} :root[data-theme="dark"] .pr-card.missed .pr-msg{color:var(--tuNear)}
+.pr-bar{position:relative;height:30px;margin:10px auto 0;max-width:280px}
+.pr-bar i{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--trk)}
+.pr-zone-near,.pr-zone-ok{position:absolute;top:6px;height:18px;border-radius:5px}
+.pr-zone-near{background:var(--tuNear);opacity:.28} .pr-zone-ok{background:var(--tuOk);opacity:.4}
+.pr-bar b{position:absolute;top:0;width:4px;height:30px;border-radius:2px;background:var(--tuNeedle);transform:translateX(-2px);transition:left .08s linear}
+.pr-you{font-size:12px;color:var(--mut);min-height:16px;margin-top:4px}
+.pr-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pr-btns .tu-btn{flex:1;min-width:90px}
+.pr-btns .pr-wide{flex-basis:100%}
+.pr-sumhd{font-size:18px;font-weight:700;margin-top:12px}
+.pr-sumsub{font-size:13px;color:var(--mut);margin-top:2px}
+.pr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-chip{border-radius:9px;padding:6px 9px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;min-width:52px;line-height:1.2}
+.pr-chip small{font-size:11px;font-weight:600}
+.pr-chip.c-ok{background:var(--tuOk);color:var(--tuOkTx)} .pr-chip.c-near{background:var(--tuNear);color:var(--tuNearTx)} .pr-chip.c-off{background:var(--tuOff);color:var(--tuOffTx)}
 .tu-edhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
 .tu-edtarget{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:8px 0;min-height:40px;text-align:left}
 .tu-edtarget[aria-pressed="true"]{color:var(--tx);font-weight:700}
@@ -722,6 +762,10 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
       <div class="pane-title">Tuner and practice</div>
       <p class="pane-sub">See which svara you are playing or singing, and how close it is.</p>
       <div class="card tu" id="tuHost">
+        <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or practice">
+          <button type="button" data-view="tuner" aria-pressed="true">Tuner</button>
+          <button type="button" data-view="practice" aria-pressed="false">Practice</button>
+        </div>
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
           <button type="button" data-mode="violin" aria-pressed="true">Violin</button>
           <button type="button" data-mode="voice" aria-pressed="false">Voice</button>
@@ -730,6 +774,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <span class="sa" id="tuSaLine">Sa = C</span>
           <button type="button" class="tu-raga" id="tuRagaBtn" aria-haspopup="dialog"><small>Raga:</small><span id="tuRagaName">All 12 notes</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
+        <div id="tuView">
         <div class="tu-note" aria-live="polite">
           <div class="tu-dots" id="tuDotsUp" aria-hidden="true"></div>
           <div class="tu-big" id="tuBig">&ndash;</div>
@@ -752,6 +797,54 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <div class="tu-strrow" id="tuStrRow"></div>
           <div class="tu-adv" id="tuStrAdvice"></div>
           <p class="tu-strhelp">The helper picks the nearest string by itself. Tap a string to hear its note and tune only that string; tap it again to let go.</p>
+        </div>
+        </div>
+        <div id="prView" hidden>
+          <div id="prHome">
+            <div class="pr-modes" role="radiogroup" aria-label="Practice mode">
+              <button type="button" class="pr-mode" data-pmode="call" role="radio" aria-checked="true"><b>Svara call</b><span>The app calls a svara, you play or sing it</span></button>
+              <button type="button" class="pr-mode" data-pmode="walk" role="radio" aria-checked="false" disabled><b>Scale walk</b><span>Coming in the next update</span></button>
+              <button type="button" class="pr-mode" data-pmode="hold" role="radio" aria-checked="false" disabled><b>Hold a note</b><span>Coming in the next update</span></button>
+            </div>
+            <div class="pr-set">
+              <label class="pr-row"><span>How it calls</span><select id="prCall"><option value="both">Show and play</option><option value="show">Show only</option><option value="play">Play only (ear training)</option></select></label>
+              <label class="pr-row"><span>Notes</span><select id="prNotes"><option value="raga">This raga's notes</option><option value="all">All 12 notes</option></select></label>
+              <label class="pr-row"><span>Octaves</span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
+              <label class="pr-row"><span>Round</span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
+              <label class="pr-row pr-chk"><span>Any octave counts</span><input type="checkbox" id="prAnyOct"></label>
+            </div>
+            <p class="pr-note" id="prNoteLine"></p>
+            <button type="button" class="tu-start" id="prStart">Start practice</button>
+          </div>
+          <div id="prRun" hidden>
+            <div class="pr-top"><span id="prProg">1 of 10</span><span id="prTries"></span></div>
+            <div class="pr-card" id="prCard" aria-live="polite">
+              <div class="pr-ask" id="prAsk">Play this</div>
+              <div class="tu-dots" id="prDotsUp" aria-hidden="true"></div>
+              <div class="pr-big" id="prBig">&ndash;</div>
+              <div class="tu-dots" id="prDotsDown" aria-hidden="true"></div>
+              <div class="pr-full" id="prFull"></div>
+              <div class="pr-msg" id="prMsg"></div>
+              <div class="pr-bar" id="prBarWrap" aria-hidden="true"><div class="pr-zone-near" id="prZoneNear"></div><div class="pr-zone-ok" id="prZoneOk"></div><i></i><b id="prMark"></b></div>
+              <div class="pr-you" id="prYou"></div>
+            </div>
+            <div class="pr-btns">
+              <button type="button" class="tu-btn" id="prHear">Hear again</button>
+              <button type="button" class="tu-btn" id="prSkip">Skip</button>
+              <button type="button" class="tu-btn" id="prStop">Stop</button>
+            </div>
+          </div>
+          <div id="prSum" hidden>
+            <div class="pr-sumhd" id="prSumHd"></div>
+            <div class="pr-sumsub" id="prSumSub"></div>
+            <div class="pr-chips" id="prChips"></div>
+            <p class="pr-note" id="prWeak"></p>
+            <div class="pr-btns">
+              <button type="button" class="tu-btn gold" id="prAgain">Again</button>
+              <button type="button" class="tu-btn" id="prDone">Done</button>
+              <button type="button" class="tu-btn pr-wide" id="prWeakBtn">Practise weak svaras</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tu-tp" id="tuTp" role="group" aria-label="Tanpura">
@@ -1122,7 +1215,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09h';
+const BUILD = '2026-12-09i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1148,28 +1241,30 @@ function persist(){
 /* Second copy of the saved settings and patterns, kept in a separate part of the app's storage.
    If the main copy is ever lost (storage cleared), it is put back automatically on the next open. */
 const MIRROR_STORE = 'srl-data-v1', MIRROR_KEY = 'https://srl-data.invalid/state';   // a key only, never fetched
-let _mirrorT = 0, _mirrorJson = '';
+let _mirrorT = 0, _mirrorJson = '', _mirrorReady = false;   // ready: the restore check at start-up has finished
 function mirrorSave(json){
   _mirrorJson = json; clearTimeout(_mirrorT);
-  _mirrorT = setTimeout(async()=>{
+  _mirrorT = setTimeout(async function write(){
+    // Never overwrite the second copy before the start-up check has had the chance to restore from it.
+    if(!_mirrorReady){ _mirrorT = setTimeout(write, 500); return; }
     try{ if(!window.caches) return; const c = await caches.open(MIRROR_STORE);
       await c.put(MIRROR_KEY, new Response(_mirrorJson, {headers:{'content-type':'application/json','x-saved':String(Date.now())}})); }catch(e){}
   }, 800);
 }
 async function mirrorRestoreIfNeeded(){
   try{
-    if(!window.caches) return;
-    const r = await (await caches.open(MIRROR_STORE)).match(MIRROR_KEY); if(!r) return;
-    const m = JSON.parse(await r.text()); if(!m || typeof m!=='object') return;
+    if(!window.caches){ _mirrorReady = true; return; }
+    const r = await (await caches.open(MIRROR_STORE)).match(MIRROR_KEY); if(!r){ _mirrorReady = true; return; }
+    const m = JSON.parse(await r.text()); if(!m || typeof m!=='object'){ _mirrorReady = true; return; }
     const live = arr=>(arr||[]).filter(p=>p && !p.deletedAt).length;
     const lost = !S_FOUND || (!live(S.talaPatterns) && live(m.talaPatterns) > 0);
-    if(!lost) return;
+    if(!lost){ _mirrorReady = true; return; }
     let again = ''; try{ again = sessionStorage.getItem('srl_restored'); }catch(e){}
-    if(again) return;                                   // only once per session, never a loop
+    if(again){ _mirrorReady = true; return; }           // only once per session, never a loop
     localStorage.setItem(STORE_KEY, JSON.stringify(m));
     try{ sessionStorage.setItem('srl_restored', '1'); }catch(e){}
     location.reload();
-  }catch(e){ debugLog('mirror restore failed', e); }
+  }catch(e){ debugLog('mirror restore failed', e); _mirrorReady = true; }
 }
 // Ask the browser to keep this app's storage even when the phone runs low on space.
 // Installed apps usually get this automatically; nothing is shown to the user.
@@ -4155,6 +4250,7 @@ function tuPaint(){
     else { needleCls = 'idle'; }
   }
   const key = [big, full, octTxt, dotsUp, dotsDown, pill, pillCls, Math.round(needleDeg*4), needleCls, hit, outRaga, s.listening, s.state, s.string, Math.round(s.stringDev)].join('|');
+  if(tuOn && window.prReady) prTick();
   tuLevelPaint();
   tuGaugePaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null);
   if(key === tuLastPaint) return; tuLastPaint = key;
@@ -4440,10 +4536,235 @@ $('#tuEdDelete').addEventListener('click', ()=>{
 tuLoadRaga();
 tuRender();
 
+/* =====================================================
+   PRACTICE (Raga tab) — Svara call, with the shared checker used by every practice mode.
+   It listens through the tuner (same engine, same octave vote, Tanpura handling and mic recovery).
+   A note counts only when held steady (violin 0.6 s, voice 0.8 s); slides are ignored; after an answer the next
+   one needs a fresh note (a pause or a change of note), so a held note can't answer twice; the app's own notes are
+   never heard as answers (the tuner ignores them while they play).
+   ===================================================== */
+const PR_HOLD = {violin:600, voice:800}, PR_TRIES = 3;
+function prPrefs(){ const t = tuPrefs(); t.pr = t.pr || {}; const p = t.pr;
+  if(!['both','show','play'].includes(p.call)) p.call = 'both';
+  if(!['raga','all'].includes(p.notes)) p.notes = 'raga';
+  if(!['m','mu','lm','lmu'].includes(p.oct)) p.oct = 'm';
+  if(![10,20,30].includes(p.round)) p.round = 10;
+  p.anyOct = !!p.anyOct; return p; }
+let tuView = (S.tuner && S.tuner.view==='practice') ? 'practice' : 'tuner';
+let pr = null;   // the round in progress
+
+/* ---------- what can be called ---------- */
+function prPool(){
+  const p = prPrefs(), octs = {m:[0], mu:[0,1], lm:[-1,0], lmu:[-1,0,1]}[p.oct];
+  const useRaga = p.notes==='raga' && tuRaga;
+  const toks = [];
+  for(let pos=0; pos<12; pos++){ const t = useRaga ? tuRagaTokenAt(pos) : TU_DEFAULT_TOKEN[pos]; if(t) toks.push(t); }
+  const out = [];
+  for(const o of octs) for(const t of toks){
+    const c = o*1200 + TU_POS_CENTS[TU_TOKEN_POS[t]];
+    if(c < -498 || c > 1902) continue;   // mandra Pa to tara Pa: the range a violin's open strings and most voices cover
+    out.push({tok:t, oct:o, idx:o*12 + TU_TOKEN_POS[t]});
+  }
+  return out;
+}
+function prTokOct(c){ return c.tok + (c.oct>0 ? "'".repeat(c.oct) : c.oct<0 ? ','.repeat(-c.oct) : ''); }
+function prName(c){ return TU_SHORT[c.tok]; }
+function prShort(c){ const n = TU_SHORT[c.tok]; return n[0] + (c.oct>0 ? '\u0307'.repeat(c.oct) : c.oct<0 ? '\u0323'.repeat(-c.oct) : '') + n.slice(1); }
+
+/* ---------- round flow ---------- */
+function prStartRound(list){
+  const pool = prPool();
+  if(pool.length < 2){ toast('Choose a raga with more notes, or All 12 notes'); return; }
+  pr = {calls:[], i:-1, n: list ? list.length : prPrefs().round, list: list || null, pool, phase:'idle', results:[], startedAt: performance.now()};
+  prShow('run');
+  const go = ()=>prNext();
+  if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+}
+function prPick(){
+  if(pr.list) return pr.list[pr.i];
+  const prev = pr.calls[pr.calls.length-1];
+  const choices = pr.pool.filter(c=>!prev || c.idx !== prev.idx);
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+function prNext(){
+  if(!pr) return;
+  pr.i++;
+  if(pr.i >= pr.n){ prFinish(); return; }
+  const c = prPick(); pr.calls.push(c);
+  pr.cur = {c, tries:0, wrongs:[], devs:[], result:null};
+  pr.phase = 'ask'; pr.candIdx = null; pr.candSince = 0; pr.devBuf = [];
+  if(pr.i === 0) pr.needFresh = false;   // later calls: set when answered, cleared by a 0.2 s pause (see prTick)
+  prRenderRun();
+  if(prPrefs().call !== 'show') prPlayTarget();
+}
+function prPlayTarget(){
+  if(!pr || !pr.cur) return;
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
+  tuSoftNote(prTokOct(pr.cur.c), ctx.currentTime + 0.05, 0.9);   // the tuner ignores the app's own note while it plays
+}
+function prAnswer(idx, dev){
+  const c = pr.cur.c, p = prPrefs();
+  const same = idx === c.idx || (p.anyOct && ((idx - c.idx) % 12 === 0));
+  if(same){
+    pr.cur.result = pr.cur.tries === 0 ? 'first' : 'retry'; pr.cur.cents = dev; pr.needFresh = true;   // that note can't answer the next call
+    pr.results.push(pr.cur); pr.phase = 'right';
+    prRenderRun(); pr.timer = setTimeout(prNext, 1100);
+    return;
+  }
+  pr.cur.tries++; pr.cur.wrongs.push(idx); pr.needFresh = true;
+  if(pr.cur.tries >= PR_TRIES){
+    pr.cur.result = 'missed'; pr.results.push(pr.cur); pr.phase = 'missed'; pr.needFresh = true;
+    prRenderRun(); prPlayTarget(); pr.timer = setTimeout(prNext, 2400);
+    return;
+  }
+  pr.phase = 'wrong'; pr.lastWrong = idx; prRenderRun();
+}
+function prSkip(){
+  if(!pr || !pr.cur || pr.phase==='right' || pr.phase==='missed') return;
+  pr.cur.result = 'skipped'; pr.results.push(pr.cur); pr.phase = 'missed';
+  prRenderRun(); prPlayTarget(); clearTimeout(pr.timer); pr.timer = setTimeout(prNext, 2000);
+}
+function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
+
+/* ---------- the shared checker: called on every tuner reading ---------- */
+function prTick(){
+  if(!pr || !pr.cur) return;
+  const now = performance.now(), s = tuState;
+  const steady = s.listening && s.state==='note' && tuCur!==null;
+  // A real pause (0.2 s, not a slide, not the app's own note) clears the way for the next answer.
+  // Pauses count whatever is on screen (also while Right or the answer is showing).
+  if(!steady){ if(s.state!=='sliding' && s.state!=='tone' && s.state!=='calibrating'){ if(!pr.gapSince) pr.gapSince = now; if(now - pr.gapSince >= 200) pr.needFresh = false; } }
+  else pr.gapSince = 0;
+  if(pr.phase!=='ask' && pr.phase!=='wrong') return;
+  if(!steady){ pr.candIdx = null; pr.devBuf = []; prRenderLive(); return; }
+  const idx = tuCur;
+  if(pr.needFresh){
+    const last = pr.cur.wrongs.length ? pr.cur.wrongs[pr.cur.wrongs.length-1] : pr.prevIdx;
+    if(idx === last){ prRenderLive(); return; }
+    pr.needFresh = false;
+  }
+  if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; }
+  pr.devBuf.push(s.dev);
+  prRenderLive();
+  if(now - pr.candSince >= PR_HOLD[tuMode]){
+    const d = pr.devBuf.slice().sort((a,b)=>a-b)[pr.devBuf.length>>1];   // middle reading of the held note
+    pr.prevIdx = idx; pr.candIdx = null; pr.devBuf = [];
+    prAnswer(idx, d);
+  }
+}
+
+/* ---------- drawing ---------- */
+function prShow(which){
+  $('#prHome').hidden = which!=='home'; $('#prRun').hidden = which!=='run'; $('#prSum').hidden = which!=='sum';
+}
+function prDots(c){ $('#prDotsUp').textContent = c && c.oct>0 ? '•'.repeat(c.oct) : ''; $('#prDotsDown').textContent = c && c.oct<0 ? '•'.repeat(-c.oct) : ''; }
+function prRel(played, target){
+  const d = played - target, nm = TU_SHORT[tuRagaTokenAt(((played%12)+12)%12) || TU_DEFAULT_TOKEN[((played%12)+12)%12]];
+  if(d % 12 === 0) return 'You played '+nm+' an octave '+(d>0?'higher':'lower')+'.';
+  return 'You played '+nm+', which is '+(d>0?'higher':'lower')+'.';
+}
+function prRenderRun(){
+  if(!pr || !pr.cur) return;
+  const c = pr.cur.c, p = prPrefs(), card = $('#prCard');
+  $('#prProg').textContent = (pr.i+1)+' of '+pr.n;
+  $('#prTries').textContent = (pr.phase==='ask' || pr.phase==='wrong') && pr.cur.tries && pr.cur.tries < PR_TRIES ? 'Try '+(pr.cur.tries+1)+' of '+PR_TRIES : '';
+  const hide = p.call==='play' && pr.phase!=='right' && pr.phase!=='missed';
+  $('#prAsk').textContent = pr.phase==='right' ? 'Right' : pr.phase==='missed' ? (pr.cur.result==='skipped' ? 'Skipped. It was' : 'It was') : hide ? 'Listen, then play it' : 'Play this';
+  $('#prBig').textContent = hide ? '?' : prName(c);
+  $('#prFull').textContent = hide ? '' : TU_FULL[c.tok] + (c.oct ? ' · '+TU_OCT_NAME[String(c.oct)] : '');
+  if(hide) prDots(null); else prDots(c);
+  card.className = 'pr-card'+(pr.phase==='right' ? ' right' : pr.phase==='wrong' ? ' wrong' : pr.phase==='missed' ? ' missed' : '');
+  const msg = $('#prMsg');
+  if(pr.phase==='right'){ const r = Math.round(pr.cur.cents); msg.textContent = (r>0?'+':'')+r+' cents'+(pr.cur.result==='retry' ? ' · on try '+(pr.cur.tries+1) : ''); }
+  else if(pr.phase==='wrong') msg.textContent = prRel(pr.lastWrong, c.idx)+' Try again.';
+  else if(pr.phase==='missed') msg.textContent = pr.cur.result==='skipped' ? 'Listen to it now.' : 'Three tries used. Listen to it now.';
+  else msg.textContent = '';
+  const M = TU_MODES[tuMode], X = v=> (50 + Math.max(-50, Math.min(50, v)))+'%';
+  $('#prZoneNear').style.left = X(-M.bandNear); $('#prZoneNear').style.width = (2*M.bandNear)+'%';   // the bar is -50..+50 cents, 1 cent = 1%
+  $('#prZoneOk').style.left = X(-M.bandOk); $('#prZoneOk').style.width = (2*M.bandOk)+'%';
+  $('#prHear').disabled = false;
+  prRenderLive();
+}
+function prRenderLive(){
+  if(!pr || !pr.cur) return;
+  const s = tuState, mark = $('#prMark'), you = $('#prYou');
+  const on = s.listening && s.state==='note' && tuCur!==null;
+  if(on && (tuCur === pr.cur.c.idx || (prPrefs().anyOct && (tuCur - pr.cur.c.idx) % 12 === 0))){
+    mark.style.visibility = ''; mark.style.left = (50 + Math.max(-50, Math.min(50, s.dev)))+'%';
+    you.textContent = pr.phase==='right' ? '' : 'Hold it…';
+  } else {
+    mark.style.visibility = 'hidden';
+    you.textContent = pr.phase==='right' || pr.phase==='missed' ? '' : on ? 'You: '+TU_SHORT[tuRagaTokenAt(((tuCur%12)+12)%12) || TU_DEFAULT_TOKEN[((tuCur%12)+12)%12]] : (s.state==='masked' || s.state==='quiet' || s.state==='paused' ? $('#tuFull').textContent : 'Listening…');
+  }
+}
+function prFinish(){
+  if(!pr) return;
+  clearTimeout(pr.timer);
+  const res = pr.results, first = res.filter(r=>r.result==='first').length, retry = res.filter(r=>r.result==='retry').length;
+  const missed = res.filter(r=>r.result==='missed' || r.result==='skipped').length;
+  const rights = res.filter(r=>r.cents!==undefined), avg = rights.length ? rights.reduce((a,r)=>a+Math.abs(r.cents),0)/rights.length : 0;
+  const secs = Math.round((performance.now() - pr.startedAt)/1000);
+  $('#prSumHd').textContent = 'Round done · '+first+' of '+res.length+' right first time';
+  $('#prSumSub').textContent = (retry ? retry+' right after trying again · ' : '') + (missed ? missed+' missed · ' : '') + (rights.length ? 'average '+Math.round(avg)+(Math.round(avg)===1?' cent':' cents')+' off · ' : '') + (secs>=60 ? Math.floor(secs/60)+' min '+(secs%60)+' s' : secs+' s');
+  // one chip per svara asked (by svara and octave): worst result and average cents
+  const by = new Map();
+  for(const r of res){ const k = r.c.idx; const e = by.get(k) || {c:r.c, n:0, miss:0, cents:[]}; e.n++; if(r.cents===undefined) e.miss++; else e.cents.push(Math.abs(r.cents)); by.set(k, e); }
+  const M = TU_MODES[tuMode], chips = $('#prChips'); chips.innerHTML = '';
+  const list = [...by.values()].sort((a,b)=>a.c.idx-b.c.idx);
+  for(const e of list){
+    const avgC = e.cents.length ? e.cents.reduce((a,b)=>a+b,0)/e.cents.length : null;
+    const cls = e.miss ? 'c-off' : avgC <= M.bandOk ? 'c-ok' : avgC <= M.bandNear ? 'c-near' : 'c-off';
+    const el = document.createElement('div'); el.className = 'pr-chip '+cls;
+    el.innerHTML = '<span></span><small></small>';
+    el.firstChild.textContent = prShort(e.c);
+    el.lastChild.textContent = e.miss ? (e.miss===e.n ? 'missed' : e.miss+' missed') : Math.round(avgC)+(Math.round(avgC)===1?' cent':' cents');
+    chips.append(el);
+  }
+  const weak = list.filter(e=>e.miss || (e.cents.length && e.cents.reduce((a,b)=>a+b,0)/e.cents.length > M.bandOk))
+    .sort((a,b)=>(b.miss - a.miss) || ((b.cents.reduce((x,y)=>x+y,0)/Math.max(1,b.cents.length)) - (a.cents.reduce((x,y)=>x+y,0)/Math.max(1,a.cents.length))));
+  pr.weak = weak.slice(0,3).map(e=>e.c);
+  $('#prWeak').textContent = weak.length ? 'Weakest: '+pr.weak.map(prShort).join(', ') : 'All in tune. Well played.';
+  $('#prWeakBtn').disabled = !pr.weak.length;
+  pr.phase = 'done'; pr.cur = null; prShow('sum');
+}
+function prHomeNote(){
+  const p = prPrefs(), pool = prPool();
+  $('#prNotes').disabled = !tuRaga; if(!tuRaga) $('#prNotes').value = 'all';
+  $('#prNoteLine').textContent = pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
+}
+function prRenderHome(){
+  const p = prPrefs();
+  $('#prCall').value = p.call; $('#prNotes').value = tuRaga ? p.notes : 'all'; $('#prOct').value = p.oct; $('#prRound').value = String(p.round); $('#prAnyOct').checked = p.anyOct;
+  prHomeNote();
+}
+function tuSetView(v, save){
+  tuView = v; if(save){ tuPrefs().view = v; persistLazy(); }
+  $$('#tuViewSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.view===v ? 'true' : 'false'));
+  $('#tuView').hidden = v!=='tuner'; $('#prView').hidden = v!=='practice';
+  if(v==='practice'){ if(!pr) { prShow('home'); prRenderHome(); } }
+  else if(pr && pr.phase!=='done'){ prStopRound(); }
+}
+
+/* ---------- controls ---------- */
+$$('#tuViewSeg button').forEach(b=>b.addEventListener('click', ()=>tuSetView(b.dataset.view, true)));
+[['#prCall','call'],['#prNotes','notes'],['#prOct','oct'],['#prRound','round']].forEach(([sel,k])=>$(sel).addEventListener('change', ()=>{ const v = $(sel).value; prPrefs()[k] = k==='round' ? +v : v; persistLazy(); prHomeNote(); }));
+$('#prAnyOct').addEventListener('change', ()=>{ prPrefs().anyOct = $('#prAnyOct').checked; persistLazy(); });
+$('#prStart').addEventListener('click', ()=>prStartRound());
+$('#prHear').addEventListener('click', prPlayTarget);
+$('#prSkip').addEventListener('click', prSkip);
+$('#prStop').addEventListener('click', prStopRound);
+$('#prAgain').addEventListener('click', ()=>{ pr = null; prStartRound(); });
+$('#prWeakBtn').addEventListener('click', ()=>{ const w = pr && pr.weak || []; if(!w.length) return; const list = []; for(let i=0;i<10;i++){ let c; do{ c = w[Math.floor(Math.random()*w.length)]; } while(w.length>1 && list.length && c.idx===list[list.length-1].idx); list.push(c); } pr = null; prStartRound(list); });
+$('#prDone').addEventListener('click', ()=>{ pr = null; prShow('home'); prRenderHome(); });
+document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && pr && pr.phase!=='done') prStopRound(); });
+tuSetView(tuView);
+window.prReady = true;
+
 /* ---------- keep saved data safe ---------- */
 keepStorage();
 (async()=>{
   if(!S_FOUND || !(S.talaPatterns||[]).some(p=>!p.deletedAt)) await mirrorRestoreIfNeeded();   // reloads if it restored
+  else _mirrorReady = true;
   if(S_FOUND) mirrorSave(JSON.stringify(S));
 })();
 
