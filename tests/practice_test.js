@@ -1,4 +1,4 @@
-// Practice (Raga tab), piece 1: the Tuner | Practice switch, the shared checker and Svara call.
+// Practice (Raga tab): the Tuner | Practice switch, the shared checker, Svara call, Scale walk and Hold a note.
 // A scripted "student" answers through the tuner's real listening path (test microphone in the page).
 // Run: python3 -m http.server 8765 &  then  node tests/practice_test.js [screenshotDir]
 const { chromium, devices } = require('playwright');
@@ -31,7 +31,7 @@ async function run(name, ctxOpts, shots) {
   ok(await page.isVisible('#tuViewSeg') && await page.isVisible('#tuView') && !(await page.isVisible('#prView')), name + ': Tuner | Practice switch shows, Tuner first');
   await page.click('#tuViewSeg button[data-view="practice"]'); await wait(150);
   ok(await page.isVisible('#prHome') && !(await page.isVisible('#tuView')), name + ': Practice shows its home');
-  ok(await page.evaluate(() => $('.pr-mode[data-pmode="call"]').getAttribute('aria-checked') === 'true' && $('.pr-mode[data-pmode="walk"]').disabled && $('.pr-mode[data-pmode="hold"]').disabled), name + ': Svara call is chosen; Scale walk and Hold a note say they come next');
+  ok(await page.evaluate(() => $('.pr-mode[data-pmode="call"]').getAttribute('aria-checked') === 'true' && !$('.pr-mode[data-pmode="walk"]').disabled && !$('.pr-mode[data-pmode="hold"]').disabled), name + ': Svara call is chosen first; Scale walk and Hold a note are there too');
   ok(await page.evaluate(() => $('#prCall').value === 'both' && $('#prOct').value === 'm' && $('#prRound').value === '10' && !$('#prAnyOct').checked), name + ': defaults: Show and play, middle octave, 10 svaras, any octave off');
   ok(await page.evaluate(() => $('#prNotes').disabled && $('#prNotes').value === 'all' && /12 svaras can be called/.test($('#prNoteLine').textContent)), name + ': with no raga chosen, all 12 notes are used');
   const small = await page.evaluate(() => ['#tuViewSeg button', '#prCall', '#prOct', '#prRound', '#prStart', '.pr-mode'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
@@ -48,6 +48,7 @@ async function run(name, ctxOpts, shots) {
   await page.click('#prStart'); await wait(100);
   let p = await P();
   ok(p.phase === 'ask' && p.i === 0 && await page.isVisible('#prRun') && await page.evaluate(() => $('#prProg').textContent === '1 of 10'), name + ': Start practice calls the first svara (1 of 10)', p);
+  ok(await page.evaluate(() => $('#prLine').getBoundingClientRect().height === 0 && $('#prTrace').getBoundingClientRect().height === 0), name + ': Svara call shows no walk line and no pitch-line space');
   ok(await page.evaluate(() => tuToneUntil > performance.now() && ['S', 'R2', 'G3', 'P', 'D2'].includes(pr.cur.c.tok) && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': Show and play: the name shows and the flute plays it; only Mohanam notes are called');
   // answering while the app's own note plays does not count
   await play(await targetCents()); await wait(500);
@@ -148,9 +149,140 @@ async function run(name, ctxOpts, shots) {
   await browser.close();
 }
 
+async function runWalkHold(name, ctxOpts, shots) {
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const ctx = await browser.newContext(ctxOpts);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const darkShot = async (p) => { await page.evaluate(() => document.documentElement.setAttribute('data-theme','dark')); await page.screenshot({ path: p }); await page.evaluate(() => document.documentElement.setAttribute('data-theme','light')); };
+  await page.goto(URL); await page.waitForLoadState('networkidle');
+  await page.click('.tab[data-tab="raga"]'); await wait(200);
+  await page.click('#tuViewSeg button[data-view="practice"]'); await wait(150);
+  const cents = c => page.evaluate(([c]) => c.oct * 1200 + TU_POS_CENTS[TU_TOKEN_POS[c.tok]], [c]);
+  const play = (c, amp) => page.evaluate(([c, a]) => T.tone(T.at(c), a), [c, amp || 0.25]);
+  const quiet = async () => { await page.evaluate(() => T.off()); await wait(350); };
+  const rows = () => page.evaluate(() => $$('#prHome .pr-row').filter(r => r.getBoundingClientRect().height > 0).map(r => r.querySelector('span').textContent));   // what is really on screen
+
+  // ----- Scale walk: home -----
+  await page.click('.pr-mode[data-pmode="walk"]'); await wait(100);
+  ok(await page.evaluate(() => $('.pr-mode[data-pmode="walk"]').getAttribute('aria-checked') === 'true' && prPrefs().mode === 'walk'), name + ': Scale walk can be chosen');
+  ok(JSON.stringify(await rows()) === JSON.stringify(['How each note is given', 'Direction', 'Any octave counts']), name + ': Scale walk shows only its own settings', await rows());
+  ok(await page.evaluate(() => /Choose a raga first/.test($('#prNoteLine').textContent)), name + ': with no raga it asks for one');
+  await page.click('#prStart'); await wait(250);
+  ok(await page.evaluate(() => $('#mdRaga').classList.contains('show') && pr === null), name + ': Start with no raga opens the raga list');
+  await page.evaluate(() => closeModal('mdRaga'));
+  await page.evaluate(() => { tuPrefs().raga = 'janya-begada'; tuLoadRaga(); tuRender(); });
+  const line = await page.evaluate(() => $('#prNoteLine').textContent);
+  ok(line === '16 notes in Begada: S G3 R2 G3 M1 P D2 P Ṡ N3 D2 P M1 G3 R2 S'.replace('Ṡ', 'Ṡa').replace(/\bṠa\b/, 'Ṡa') || /^16 notes in Begada: Sa Ga3 Ri2 Ga3 Ma1 Pa Da2 Pa Ṡa Ni3 Da2 Pa Ma1 Ga3 Ri2 Sa$/.test(line), name + ': Begada\'s walk: its zig-zag up, down from upper Sa (asked once), 16 notes', line);
+  if (shots) await page.screenshot({ path: `${out}/${name}_walk_home.png`, fullPage: true });
+
+  // ----- Scale walk: run (Show only, so the test doesn't wait for the flute) -----
+  await page.selectOption('#prCall', 'show');
+  await page.evaluate(SETUP); await wait(300);
+  await page.click('#prStart'); await wait(150);
+  ok(await page.evaluate(() => $('#prTrace').getBoundingClientRect().height === 0), name + ': no empty pitch line space in the walk card');
+  ok(await page.evaluate(() => pr && pr.kind === 'walk' && pr.n === 16 && !$('#prLine').hidden && $$('#prLine .pr-step').length === 16 && $('#prLine .pr-step').classList.contains('now') && /^Going up · note 1 of 16$/.test($('#prProg').textContent)), name + ': the walk shows the whole line, the first note marked, "Going up · note 1 of 16"');
+  const seq = await page.evaluate(() => pr.list.map(c => ({ tok: c.tok, oct: c.oct, idx: c.idx })));
+  for (let i = 0; i < 16; i++) {
+    await page.waitForFunction(([i]) => pr.i === i && pr.phase === 'ask', [i], { timeout: 4000 });
+    const want = await cents(seq[i]);
+    if (i === 1) {   // a wrong note at Ga3 (the first zig): Ma1
+      await play(want + 112); await page.waitForFunction(() => pr.phase === 'wrong', null, { timeout: 4000 });
+      const m = await page.evaluate(() => $('#prMsg').textContent);
+      ok(m === 'You played Ma1, which is higher. Go down to Ga3.', name + ': a wrong note says what was played and which way to go', m);
+      if (shots) await page.screenshot({ path: `${out}/${name}_walk_wrong.png` });
+    }
+    if (i === 9) ok(await page.evaluate(() => /^Coming down · note 10 of 16$/.test($('#prProg').textContent) && pr.cur.c.tok === 'N3'), name + ': after upper Sa it turns to coming down (upper Sa not asked twice)');
+    if (i > 0 && seq[i].idx === seq[i - 1].idx) await quiet();   // the same note twice in a row needs a fresh stroke
+    await play(want + (i % 3) - 1);
+    await page.waitForFunction(([i]) => pr.phase === 'done' || (pr.results.length > i), [i], { timeout: 5000 });
+    if (i === 4 && shots) { await wait(100); await page.screenshot({ path: `${out}/${name}_walk_run.png` }); await darkShot(`${out}/${name}_walk_run_dark.png`); }
+  }
+  await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 5000 });
+  const sum = await page.evaluate(() => ({ hd: $('#prSumHd').textContent, chips: $$('#prChips .pr-chip').map(e => e.firstChild.textContent), weakHidden: $('#prWeakBtn').hidden }));
+  ok(sum.hd === 'Scale walk done · 15 of 16 right first time', name + ': walk summary: 15 of 16 right first time (one note needed a second try)', sum.hd);
+  ok(await page.evaluate(() => $('#prSumTrace').getBoundingClientRect().height === 0 && $('#prWeakBtn').getBoundingClientRect().height === 0), name + ': the walk summary has no empty graph space and no weak-svaras button');
+  ok(sum.chips.length === 16 && sum.chips.join(' ') === 'Sa Ga3 Ri2 Ga3 Ma1 Pa Da2 Pa Ṡa Ni3 Da2 Pa Ma1 Ga3 Ri2 Sa' && sum.weakHidden, name + ': the summary shows the walk in its own order, note by note', sum);
+  if (shots) await page.screenshot({ path: `${out}/${name}_walk_summary.png`, fullPage: true });
+  await quiet();
+  await page.click('#prDone');
+  // a student playing straight through at a steady pace (0.8 s a note) without waiting for the app
+  await page.click('#prStart'); await wait(150);
+  for (let i = 0; i < 16; i++) { if (i > 0 && seq[i].idx === seq[i - 1].idx) { await page.evaluate(() => T.off()); await wait(250); } await play(await cents(seq[i])); await wait(800); }
+  await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 5000 }).catch(() => {});
+  const pace = await page.evaluate(() => $('#prSumHd').textContent);
+  ok(pace === 'Scale walk done · 16 of 16 right first time', name + ': played straight through at 0.8 s a note, without waiting, every note counts', pace);
+  await quiet(); await page.click('#prDone');
+  await page.selectOption('#prDir', 'up');
+  ok(await page.evaluate(() => /^9 notes in Begada/.test($('#prNoteLine').textContent)), name + ': Going up only is the 9 notes of the arohanam');
+  await page.selectOption('#prDir', 'down');
+  ok(await page.evaluate(() => /^8 notes in Begada: Ṡa Ni3/.test($('#prNoteLine').textContent)), name + ': Coming down only starts from upper Sa');
+  await page.selectOption('#prDir', 'both');
+  // Show and play gives each note first
+  await page.selectOption('#prCall', 'both'); await page.evaluate(() => { tuToneUntil = 0; });
+  await page.click('#prStart'); await wait(150);
+  ok(await page.evaluate(() => tuToneUntil > performance.now()), name + ': with Show and play, each note of the walk is played first');
+  await page.click('#prStop'); await wait(150);
+  ok(await page.isVisible('#prHome'), name + ': Stop before any answer goes back home');
+
+  // ----- Hold a note -----
+  await page.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); });
+  await page.click('.pr-mode[data-pmode="hold"]'); await wait(100);
+  ok(JSON.stringify(await rows()) === JSON.stringify(['How the svara is given', 'Svara', 'Hold for', 'Any octave counts']), name + ': Hold a note shows only its own settings', await rows());
+  ok(await page.evaluate(() => $$('#prHoldTok option').map(o => o.value).join(' ') === "S R2 G3 P D2 S'" && $('#prHoldTok').value === 'P' && $('#prHoldLen').value === '8'), name + ': the svaras of Mohanam (and upper Sa) to choose from; Pa and 8 seconds to start with');
+  await page.selectOption('#prHoldLen', '5'); await page.selectOption('#prCall', 'show');
+  const holdRound = async (fn) => {
+    await quiet(); await page.click('#prStart'); await wait(150);
+    await fn();
+    await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 12000 });
+    const r = await page.evaluate(() => ({ hd: $('#prSumHd').textContent, sub: $('#prSumSub').textContent, tip: $('#prWeak').textContent, path: ($('#prSumTrace path') || {}).getAttribute ? $('#prSumTrace path').getAttribute('d').length : 0, graphH: $('#prSumTrace').getBoundingClientRect().height }));
+    await quiet(); await page.click('#prDone'); return r;
+  };
+  const pa = 702;
+  // steady
+  let r = await holdRound(async () => {
+    ok(await page.evaluate(() => $('#prAsk').textContent === 'Hold this' && $('#prBig').textContent === 'Pa' && /timer starts/.test($('#prMsg').textContent) && $('#prSkip').getBoundingClientRect().height === 0 && $('#prLine').getBoundingClientRect().height === 0), name + ': Hold shows the svara and waits for you to settle (no walk line, no Skip on screen)');
+    await play(386); await wait(700);
+    ok(await page.evaluate(() => $('#prYou').textContent === 'You: Ga3. Find Pa.' && pr.phase === 'wait'), name + ': a different svara does not start the timer, and says so');
+    await play(pa); await wait(2200);
+    ok(await page.evaluate(() => pr.phase === 'hold' && /^\d\.\d s of 5 · in tune \d+%$/.test($('#prMsg').textContent) && $('#prTrace').getBoundingClientRect().height > 50), name + ': settling on Pa starts the timer, and the live pitch line is on screen');
+    if (shots) { await page.screenshot({ path: `${out}/${name}_hold_run.png` }); await darkShot(`${out}/${name}_hold_run_dark.png`); }
+  });
+  const pct = x => +((x.sub.match(/In tune (\d+)%/) || [])[1]);
+  const wob = x => +((x.sub.match(/wobble ±(\d+)/) || [])[1]);
+  const avg = x => +((x.sub.match(/average ([+-]?\d+)/) || [])[1]);
+  ok(r.hd === 'Held Pa for 5 seconds' && pct(r) >= 95 && wob(r) <= 1 && Math.abs(avg(r)) <= 1 && /Steady and in tune/.test(r.tip) && r.path > 50 && r.graphH > 50, name + ': a steady Pa: in tune ' + pct(r) + '%, wobble ±' + wob(r) + ', "Steady and in tune", pitch line graph on screen', r);
+  if (shots) { await quiet(); await page.click('#prStart'); await play(pa); await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 12000 }); await page.screenshot({ path: `${out}/${name}_hold_summary.png`, fullPage: true }); await darkShot(`${out}/${name}_hold_summary_dark.png`); await quiet(); await page.click('#prDone'); }
+  // wavering (±12 cents, 5 per second)
+  r = await holdRound(async () => { await page.evaluate(([c]) => T.vibrato(T.at(c), 12, 5), [pa]); });
+  await page.evaluate(() => { T.lfoG.gain.value = 0; });
+  ok(pct(r) < 70 && wob(r) >= 9 && wob(r) <= 13 && /wavers/.test(r.tip), name + ': a wavering Pa (±12 cents): in tune ' + pct(r) + '%, wobble ±' + wob(r) + ' (close to the real ±12), "the note wavers"', r);
+  // flat by 10
+  r = await holdRound(async () => { await play(pa - 10); });
+  ok(avg(r) >= -11 && avg(r) <= -9 && pct(r) === 0 && /a little flat/.test(r.tip), name + ': a Pa held 10 cents flat: average ' + avg(r) + ', in tune 0%, "a little flat"', r);
+  // leaving the svara for part of the time
+  r = await holdRound(async () => { await play(pa); await wait(2000); await page.evaluate(() => T.off()); await wait(1400); await play(pa); });
+  ok(/left the svara/.test(r.tip) && pct(r) < 85, name + ': stopping for part of the hold counts as not in tune, and says so', r);
+  // stop during the hold goes home
+  await page.click('#prStart'); await play(pa); await wait(1200); await page.click('#prStop'); await wait(150);
+  ok(await page.isVisible('#prHome') && await page.evaluate(() => pr === null), name + ': Stop during a hold goes back home');
+  await quiet();
+  // remembered
+  await page.evaluate(() => persist());
+  await page.reload(); await page.waitForLoadState('networkidle'); await page.click('.tab[data-tab="raga"]'); await wait(200);
+  ok(await page.evaluate(() => prPrefs().mode === 'hold' && $('#prHoldLen').value === '5' && $('.pr-mode[data-pmode="hold"]').getAttribute('aria-checked') === 'true'), name + ': the chosen mode and its settings are remembered');
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ': no sideways overflow');
+  ok(errors.length === 0, name + ': no page errors', errors);
+  await browser.close();
+}
+
 (async () => {
   await run('phone', { ...devices['Pixel 7'] }, true);
   await run('laptop', { viewport: { width: 1280, height: 800 } }, false);
+  await runWalkHold('phone', { ...devices['Pixel 7'] }, true);
+  await runWalkHold('laptop', { viewport: { width: 1280, height: 800 } }, false);
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');
   process.exit(fails ? 1 : 0);
 })();

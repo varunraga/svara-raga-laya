@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09i -->
+<!-- Build: 2026-12-09j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -223,6 +223,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-echip[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .tu-echip:disabled{opacity:.75}
 /* ---------- Practice (Raga tab) ---------- */
+[hidden]{display:none !important}   /* anything marked hidden stays hidden, whatever its own display style */
 .pr-viewseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);margin-bottom:10px}
 .pr-viewseg button{border:0;border-radius:11px;min-height:40px;background:none;color:var(--mut);font:inherit;font-weight:700;font-size:15px}
 .pr-viewseg button[aria-pressed="true"]{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -256,6 +257,19 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .pr-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .pr-btns .tu-btn{flex:1;min-width:90px}
 .pr-btns .pr-wide{flex-basis:100%}
+.pr-line{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pr-step{min-width:34px;padding:5px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);font-size:13px;font-weight:700;text-align:center;line-height:1.2}
+.pr-step small{display:block;font-size:10px;font-weight:600}
+.pr-step.now{border:2px solid var(--on);padding:4px 5px}
+.pr-step.c-ok{background:var(--tuOk);color:var(--tuOkTx);border-color:var(--tuOk)}
+.pr-step.c-near{background:var(--tuNear);color:var(--tuNearTx);border-color:var(--tuNear)}
+.pr-step.c-off{background:var(--tuOff);color:var(--tuOffTx);border-color:var(--tuOff)}
+.pr-step.turn{margin-left:10px}
+.pr-trace{display:block;width:100%;max-width:320px;margin:8px auto 0}
+.pr-trace .zn{fill:var(--tuNear);opacity:.22} .pr-trace .zo{fill:var(--tuOk);opacity:.3}
+.pr-trace .mid{stroke:var(--tuOk);stroke-dasharray:4 4;stroke-width:1}
+.pr-trace .ln{fill:none;stroke:var(--tuNeedle);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.pr-trace text{fill:var(--mut);font-size:10px}
 .pr-sumhd{font-size:18px;font-weight:700;margin-top:12px}
 .pr-sumsub{font-size:13px;color:var(--mut);margin-top:2px}
 .pr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -803,14 +817,17 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <div id="prHome">
             <div class="pr-modes" role="radiogroup" aria-label="Practice mode">
               <button type="button" class="pr-mode" data-pmode="call" role="radio" aria-checked="true"><b>Svara call</b><span>The app calls a svara, you play or sing it</span></button>
-              <button type="button" class="pr-mode" data-pmode="walk" role="radio" aria-checked="false" disabled><b>Scale walk</b><span>Coming in the next update</span></button>
-              <button type="button" class="pr-mode" data-pmode="hold" role="radio" aria-checked="false" disabled><b>Hold a note</b><span>Coming in the next update</span></button>
+              <button type="button" class="pr-mode" data-pmode="walk" role="radio" aria-checked="false"><b>Scale walk</b><span>The raga's arohanam and avarohanam, note by note</span></button>
+              <button type="button" class="pr-mode" data-pmode="hold" role="radio" aria-checked="false"><b>Hold a note</b><span>Hold one svara steady and see how well</span></button>
             </div>
             <div class="pr-set">
-              <label class="pr-row"><span>How it calls</span><select id="prCall"><option value="both">Show and play</option><option value="show">Show only</option><option value="play">Play only (ear training)</option></select></label>
-              <label class="pr-row"><span>Notes</span><select id="prNotes"><option value="raga">This raga's notes</option><option value="all">All 12 notes</option></select></label>
-              <label class="pr-row"><span>Octaves</span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
-              <label class="pr-row"><span>Round</span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
+              <label class="pr-row" data-for="call walk hold"><span id="prCallLab">How it calls</span><select id="prCall"><option value="both">Show and play</option><option value="show">Show only</option><option value="play">Play only (ear training)</option></select></label>
+              <label class="pr-row" data-for="walk"><span>Direction</span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option></select></label>
+              <label class="pr-row" data-for="hold"><span>Svara</span><select id="prHoldTok"></select></label>
+              <label class="pr-row" data-for="hold"><span>Hold for</span><select id="prHoldLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
+              <label class="pr-row" data-for="call"><span>Notes</span><select id="prNotes"><option value="raga">This raga's notes</option><option value="all">All 12 notes</option></select></label>
+              <label class="pr-row" data-for="call"><span>Octaves</span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
+              <label class="pr-row" data-for="call"><span>Round</span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
               <label class="pr-row pr-chk"><span>Any octave counts</span><input type="checkbox" id="prAnyOct"></label>
             </div>
             <p class="pr-note" id="prNoteLine"></p>
@@ -818,6 +835,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           </div>
           <div id="prRun" hidden>
             <div class="pr-top"><span id="prProg">1 of 10</span><span id="prTries"></span></div>
+            <div class="pr-line" id="prLine" hidden></div>
             <div class="pr-card" id="prCard" aria-live="polite">
               <div class="pr-ask" id="prAsk">Play this</div>
               <div class="tu-dots" id="prDotsUp" aria-hidden="true"></div>
@@ -827,6 +845,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
               <div class="pr-msg" id="prMsg"></div>
               <div class="pr-bar" id="prBarWrap" aria-hidden="true"><div class="pr-zone-near" id="prZoneNear"></div><div class="pr-zone-ok" id="prZoneOk"></div><i></i><b id="prMark"></b></div>
               <div class="pr-you" id="prYou"></div>
+              <svg class="pr-trace" id="prTrace" viewBox="0 0 300 110" hidden role="img" aria-label="Your pitch while holding the note"></svg>
             </div>
             <div class="pr-btns">
               <button type="button" class="tu-btn" id="prHear">Hear again</button>
@@ -838,6 +857,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
             <div class="pr-sumhd" id="prSumHd"></div>
             <div class="pr-sumsub" id="prSumSub"></div>
             <div class="pr-chips" id="prChips"></div>
+            <svg class="pr-trace" id="prSumTrace" viewBox="0 0 300 110" hidden role="img" aria-label="Your pitch while holding the note"></svg>
             <p class="pr-note" id="prWeak"></p>
             <div class="pr-btns">
               <button type="button" class="tu-btn gold" id="prAgain">Again</button>
@@ -1215,7 +1235,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09i';
+const BUILD = '2026-12-09j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4313,6 +4333,7 @@ function tuRender(){
   tuDrawBands(); tuRenderLadder(); if(tuMode==='violin') tuRenderStrings();
   tuTpSync();
   tuLastPaint = ''; tuPaint();
+  if(window.prReady && tuView==='practice' && !$('#prHome').hidden) prRenderHome();
 }
 
 /* ---------- Tanpura row on the Raga tab (same Tanpura, same Sa) ---------- */
@@ -4549,6 +4570,10 @@ function prPrefs(){ const t = tuPrefs(); t.pr = t.pr || {}; const p = t.pr;
   if(!['raga','all'].includes(p.notes)) p.notes = 'raga';
   if(!['m','mu','lm','lmu'].includes(p.oct)) p.oct = 'm';
   if(![10,20,30].includes(p.round)) p.round = 10;
+  if(!['call','walk','hold'].includes(p.mode)) p.mode = 'call';
+  if(!['both','up','down'].includes(p.dir)) p.dir = 'both';
+  if(![5,8,10].includes(p.holdLen)) p.holdLen = 8;
+  if(typeof p.holdTok !== 'string') p.holdTok = 'P';
   p.anyOct = !!p.anyOct; return p; }
 let tuView = (S.tuner && S.tuner.view==='practice') ? 'practice' : 'tuner';
 let pr = null;   // the round in progress
@@ -4572,13 +4597,34 @@ function prName(c){ return TU_SHORT[c.tok]; }
 function prShort(c){ const n = TU_SHORT[c.tok]; return n[0] + (c.oct>0 ? '\u0307'.repeat(c.oct) : c.oct<0 ? '\u0323'.repeat(-c.oct) : '') + n.slice(1); }
 
 /* ---------- round flow ---------- */
-function prStartRound(list){
+function prStartRound(list, kind){
   const pool = prPool();
-  if(pool.length < 2){ toast('Choose a raga with more notes, or All 12 notes'); return; }
-  pr = {calls:[], i:-1, n: list ? list.length : prPrefs().round, list: list || null, pool, phase:'idle', results:[], startedAt: performance.now()};
+  if(!list && pool.length < 2){ toast('Choose a raga with more notes, or All 12 notes'); return; }
+  pr = {kind: kind || 'call', calls:[], i:-1, n: list ? list.length : prPrefs().round, list: list || null, pool, phase:'idle', results:[], startedAt: performance.now()};
   prShow('run');
   const go = ()=>prNext();
   if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+}
+function prStart(){
+  const p = prPrefs();
+  if(p.mode==='walk'){
+    const seq = prWalkSeq();
+    if(!seq){ toast('Choose a raga for the scale walk'); $('#tuRagaBtn').click(); return; }
+    prStartRound(seq.list, 'walk'); if(pr) pr.turnAt = seq.turnAt;
+  } else if(p.mode==='hold') prStartHold();
+  else prStartRound();
+}
+function prStep(t){ const b = tuBase(t), o = tuOct(t); return {tok:b, oct:o, idx:o*12 + TU_TOKEN_POS[b]}; }
+function prWalkSeq(){
+  // The raga's own order (zig-zag kept), with its octave dots. Going up ends on upper Sa and coming down starts
+  // from it, so the shared upper Sa is asked once.
+  if(!tuRaga) return null;
+  const dir = prPrefs().dir, up = tuRaga.aro.map(prStep), down = tuRaga.avaro.map(prStep);
+  let list, turnAt = -1;
+  if(dir==='up') list = up;
+  else if(dir==='down') list = down;
+  else { const d = down.length && up.length && down[0].idx===up[up.length-1].idx ? down.slice(1) : down; turnAt = up.length; list = up.concat(d); }
+  return list.length >= 2 ? {list, turnAt} : null;
 }
 function prPick(){
   if(pr.list) return pr.list[pr.i];
@@ -4592,8 +4638,8 @@ function prNext(){
   if(pr.i >= pr.n){ prFinish(); return; }
   const c = prPick(); pr.calls.push(c);
   pr.cur = {c, tries:0, wrongs:[], devs:[], result:null};
-  pr.phase = 'ask'; pr.candIdx = null; pr.candSince = 0; pr.devBuf = [];
-  if(pr.i === 0) pr.needFresh = false;   // later calls: set when answered, cleared by a 0.2 s pause (see prTick)
+  pr.phase = 'ask';
+  if(pr.i === 0){ pr.needFresh = false; pr.candIdx = null; pr.candSince = 0; pr.devBuf = []; }   // later calls: set when answered, cleared by a 0.2 s pause (see prTick)
   prRenderRun();
   if(prPrefs().call !== 'show') prPlayTarget();
 }
@@ -4608,7 +4654,7 @@ function prAnswer(idx, dev){
   if(same){
     pr.cur.result = pr.cur.tries === 0 ? 'first' : 'retry'; pr.cur.cents = dev; pr.needFresh = true;   // that note can't answer the next call
     pr.results.push(pr.cur); pr.phase = 'right';
-    prRenderRun(); pr.timer = setTimeout(prNext, 1100);
+    prRenderRun(); pr.timer = setTimeout(prNext, pr.kind==='walk' ? 350 : 1100);   // a scale walk moves on quickly, at playing pace
     return;
   }
   pr.cur.tries++; pr.cur.wrongs.push(idx); pr.needFresh = true;
@@ -4624,10 +4670,11 @@ function prSkip(){
   pr.cur.result = 'skipped'; pr.results.push(pr.cur); pr.phase = 'missed';
   prRenderRun(); prPlayTarget(); clearTimeout(pr.timer); pr.timer = setTimeout(prNext, 2000);
 }
-function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
+function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); if(pr.kind==='hold'){ pr = null; prShow('home'); prRenderHome(); return; } const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
 
 /* ---------- the shared checker: called on every tuner reading ---------- */
 function prTick(){
+  if(pr && pr.kind==='hold'){ prHoldTick(); return; }
   if(!pr || !pr.cur) return;
   const now = performance.now(), s = tuState;
   const steady = s.listening && s.state==='note' && tuCur!==null;
@@ -4635,16 +4682,19 @@ function prTick(){
   // Pauses count whatever is on screen (also while Right or the answer is showing).
   if(!steady){ if(s.state!=='sliding' && s.state!=='tone' && s.state!=='calibrating'){ if(!pr.gapSince) pr.gapSince = now; if(now - pr.gapSince >= 200) pr.needFresh = false; } }
   else pr.gapSince = 0;
-  if(pr.phase!=='ask' && pr.phase!=='wrong') return;
-  if(!steady){ pr.candIdx = null; pr.devBuf = []; prRenderLive(); return; }
+  const asking = pr.phase==='ask' || pr.phase==='wrong';
+  if(!steady){ pr.candIdx = null; pr.devBuf = []; if(asking) prRenderLive(); return; }
+  // The note being played is followed all the time (also while Right is showing), and timed from when it began,
+  // so a scale played at a steady pace is not left behind by the app's own pauses.
   const idx = tuCur;
+  if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; }
+  pr.devBuf.push(s.dev);
+  if(!asking) return;
   if(pr.needFresh){
     const last = pr.cur.wrongs.length ? pr.cur.wrongs[pr.cur.wrongs.length-1] : pr.prevIdx;
     if(idx === last){ prRenderLive(); return; }
     pr.needFresh = false;
   }
-  if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; }
-  pr.devBuf.push(s.dev);
   prRenderLive();
   if(now - pr.candSince >= PR_HOLD[tuMode]){
     const d = pr.devBuf.slice().sort((a,b)=>a-b)[pr.devBuf.length>>1];   // middle reading of the held note
@@ -4666,17 +4716,20 @@ function prRel(played, target){
 function prRenderRun(){
   if(!pr || !pr.cur) return;
   const c = pr.cur.c, p = prPrefs(), card = $('#prCard');
-  $('#prProg').textContent = (pr.i+1)+' of '+pr.n;
+  const walk = pr.kind==='walk';
+  $('#prProg').textContent = walk ? (pr.turnAt>0 ? (pr.i < pr.turnAt ? 'Going up' : 'Coming down') : (prPrefs().dir==='down' ? 'Coming down' : 'Going up'))+' \u00b7 note '+(pr.i+1)+' of '+pr.n : (pr.i+1)+' of '+pr.n;
+  $('#prLine').hidden = !walk; $('#prTrace').toggleAttribute('hidden', true); $('#prSkip').hidden = false;
+  if(walk) prRenderLine();
   $('#prTries').textContent = (pr.phase==='ask' || pr.phase==='wrong') && pr.cur.tries && pr.cur.tries < PR_TRIES ? 'Try '+(pr.cur.tries+1)+' of '+PR_TRIES : '';
   const hide = p.call==='play' && pr.phase!=='right' && pr.phase!=='missed';
-  $('#prAsk').textContent = pr.phase==='right' ? 'Right' : pr.phase==='missed' ? (pr.cur.result==='skipped' ? 'Skipped. It was' : 'It was') : hide ? 'Listen, then play it' : 'Play this';
+  $('#prAsk').textContent = pr.phase==='right' ? 'Right' : pr.phase==='missed' ? (pr.cur.result==='skipped' ? 'Skipped. It was' : 'It was') : hide ? 'Listen, then play it' : walk ? 'Next note' : 'Play this';
   $('#prBig').textContent = hide ? '?' : prName(c);
   $('#prFull').textContent = hide ? '' : TU_FULL[c.tok] + (c.oct ? ' · '+TU_OCT_NAME[String(c.oct)] : '');
   if(hide) prDots(null); else prDots(c);
   card.className = 'pr-card'+(pr.phase==='right' ? ' right' : pr.phase==='wrong' ? ' wrong' : pr.phase==='missed' ? ' missed' : '');
   const msg = $('#prMsg');
   if(pr.phase==='right'){ const r = Math.round(pr.cur.cents); msg.textContent = (r>0?'+':'')+r+' cents'+(pr.cur.result==='retry' ? ' · on try '+(pr.cur.tries+1) : ''); }
-  else if(pr.phase==='wrong') msg.textContent = prRel(pr.lastWrong, c.idx)+' Try again.';
+  else if(pr.phase==='wrong') msg.textContent = prRel(pr.lastWrong, c.idx)+(walk && !hide ? ' Go '+(pr.lastWrong < c.idx ? 'up' : 'down')+' to '+prShort(c)+'.' : ' Try again.');
   else if(pr.phase==='missed') msg.textContent = pr.cur.result==='skipped' ? 'Listen to it now.' : 'Three tries used. Listen to it now.';
   else msg.textContent = '';
   const M = TU_MODES[tuMode], X = v=> (50 + Math.max(-50, Math.min(50, v)))+'%';
@@ -4697,6 +4750,19 @@ function prRenderLive(){
     you.textContent = pr.phase==='right' || pr.phase==='missed' ? '' : on ? 'You: '+TU_SHORT[tuRagaTokenAt(((tuCur%12)+12)%12) || TU_DEFAULT_TOKEN[((tuCur%12)+12)%12]] : (s.state==='masked' || s.state==='quiet' || s.state==='paused' ? $('#tuFull').textContent : 'Listening…');
   }
 }
+function prRenderLine(){
+  const host = $('#prLine'), M = TU_MODES[tuMode], play = prPrefs().call==='play'; host.innerHTML = '';
+  pr.list.forEach((c,i)=>{
+    const el = document.createElement('div'); el.className = 'pr-step';
+    if(i === pr.turnAt) el.classList.add('turn');
+    const r = pr.results[i];
+    if(r){ const a = r.cents===undefined ? null : Math.abs(r.cents); el.classList.add(a===null ? 'c-off' : a <= M.bandOk ? 'c-ok' : a <= M.bandNear ? 'c-near' : 'c-off'); }
+    else if(i === pr.i) el.classList.add('now');
+    el.textContent = (play && !r) ? '?' : prShort(c);
+    el.setAttribute('aria-label', (play && !r) ? 'Hidden note' : TU_FULL[c.tok] + (r ? (r.cents===undefined ? ', missed' : ', '+Math.round(r.cents)+' cents') : i===pr.i ? ', now' : ''));
+    host.append(el);
+  });
+}
 function prFinish(){
   if(!pr) return;
   clearTimeout(pr.timer);
@@ -4704,14 +4770,23 @@ function prFinish(){
   const missed = res.filter(r=>r.result==='missed' || r.result==='skipped').length;
   const rights = res.filter(r=>r.cents!==undefined), avg = rights.length ? rights.reduce((a,r)=>a+Math.abs(r.cents),0)/rights.length : 0;
   const secs = Math.round((performance.now() - pr.startedAt)/1000);
-  $('#prSumHd').textContent = 'Round done · '+first+' of '+res.length+' right first time';
+  $('#prSumHd').textContent = (pr.kind==='walk' ? 'Scale walk done \u00b7 ' : 'Round done \u00b7 ')+first+' of '+res.length+' right first time';
+  $('#prSumTrace').toggleAttribute('hidden', true); $('#prWeakBtn').hidden = pr.kind==='walk';
   $('#prSumSub').textContent = (retry ? retry+' right after trying again · ' : '') + (missed ? missed+' missed · ' : '') + (rights.length ? 'average '+Math.round(avg)+(Math.round(avg)===1?' cent':' cents')+' off · ' : '') + (secs>=60 ? Math.floor(secs/60)+' min '+(secs%60)+' s' : secs+' s');
   // one chip per svara asked (by svara and octave): worst result and average cents
   const by = new Map();
   for(const r of res){ const k = r.c.idx; const e = by.get(k) || {c:r.c, n:0, miss:0, cents:[]}; e.n++; if(r.cents===undefined) e.miss++; else e.cents.push(Math.abs(r.cents)); by.set(k, e); }
   const M = TU_MODES[tuMode], chips = $('#prChips'); chips.innerHTML = '';
   const list = [...by.values()].sort((a,b)=>a.c.idx-b.c.idx);
-  for(const e of list){
+  if(pr.kind==='walk'){   // the walk in its own order, note by note
+    for(const r of res){
+      const a = r.cents===undefined ? null : Math.abs(r.cents), el = document.createElement('div');
+      el.className = 'pr-chip '+(a===null ? 'c-off' : a <= M.bandOk ? 'c-ok' : a <= M.bandNear ? 'c-near' : 'c-off');
+      el.innerHTML = '<span></span><small></small>'; el.firstChild.textContent = prShort(r.c);
+      el.lastChild.textContent = a===null ? (r.result==='skipped' ? 'skipped' : 'missed') : Math.round(a)+(Math.round(a)===1?' cent':' cents');
+      chips.append(el);
+    }
+  } else for(const e of list){
     const avgC = e.cents.length ? e.cents.reduce((a,b)=>a+b,0)/e.cents.length : null;
     const cls = e.miss ? 'c-off' : avgC <= M.bandOk ? 'c-ok' : avgC <= M.bandNear ? 'c-near' : 'c-off';
     const el = document.createElement('div'); el.className = 'pr-chip '+cls;
@@ -4727,13 +4802,121 @@ function prFinish(){
   $('#prWeakBtn').disabled = !pr.weak.length;
   pr.phase = 'done'; pr.cur = null; prShow('sum');
 }
+
+/* ---------- Hold a note: settle on the svara, then every reading for the chosen time is recorded ---------- */
+function prStartHold(){
+  const p = prPrefs(), target = prStep(p.holdTok);
+  pr = {kind:'hold', target, cur:{c:target}, len:p.holdLen*1000, phase:'wait', samples:[], t0:0, settleSince:0, startedAt:performance.now()};
+  prShow('run');
+  const go = ()=>{ prRenderHold(); if(p.call !== 'show') prPlayTarget(); };
+  if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+}
+function prOnTarget(){
+  const s = tuState; if(!(s.listening && s.state==='note' && tuCur!==null)) return false;
+  return tuCur === pr.target.idx || (prPrefs().anyOct && (tuCur - pr.target.idx) % 12 === 0);
+}
+function prHoldTick(){
+  if(!pr || pr.phase==='done') return;
+  const now = performance.now(), on = prOnTarget();
+  if(pr.phase==='wait'){
+    // the timer starts once the player has settled on the svara for 0.3 s (the app's own note never counts)
+    if(on){ if(!pr.settleSince) pr.settleSince = now; if(now - pr.settleSince >= 300){ pr.phase = 'hold'; pr.t0 = now; } }
+    else pr.settleSince = 0;
+    prRenderHold(); return;
+  }
+  const t = now - pr.t0;
+  // Each reading as heard (not the tuner's smoothed one), so a fast waver is measured at its real size.
+  // Off the svara (or a slide) counts as not in tune.
+  let dev = null;
+  if(on){ const h = tuHist[tuHist.length-1], tgt = Math.floor(tuCur/12)*1200 + TU_POS_CENTS[((tuCur%12)+12)%12]; dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev; }
+  pr.samples.push({t, dev});
+  if(t >= pr.len){ prFinishHold(); return; }
+  prRenderHold();
+}
+function prHoldStats(){
+  const M = TU_MODES[tuMode], all = pr.samples, on = all.filter(x=>x.dev!==null).map(x=>x.dev);
+  const inTune = all.length ? all.filter(x=>x.dev!==null && Math.abs(x.dev) <= M.bandOk).length / all.length : 0;
+  const avg = on.length ? on.reduce((a,b)=>a+b,0)/on.length : 0;
+  // wobble: the typical swing either side, half the spread between the lowest and highest tenth of the readings
+  const srt = on.slice().sort((a,b)=>a-b), q = f=>srt[Math.min(srt.length-1, Math.max(0, Math.round(f*(srt.length-1))))];
+  const wob = srt.length > 4 ? (q(0.9) - q(0.1))/2 : 0;
+  return {inTune, avg, wob, onShare: all.length ? on.length/all.length : 0};
+}
+function prTraceDraw(svg, samples, len){
+  // pitch over time: the middle line is the svara exactly; green = in tune, amber = close; ±30 cents shown
+  const M = TU_MODES[tuMode], H = 110, mid = 55, k = 45/30, Y = c=>mid - Math.max(-32, Math.min(32, c))*k;
+  let g = `<rect class="zn" x="0" y="${Y(M.bandNear)}" width="300" height="${2*M.bandNear*k}"/><rect class="zo" x="0" y="${Y(M.bandOk)}" width="300" height="${2*M.bandOk*k}"/>`;
+  g += `<line class="mid" x1="0" y1="${mid}" x2="300" y2="${mid}"/><text x="2" y="${Y(25)+3}">+25</text><text x="2" y="${Y(-25)+3}">−25</text>`;
+  let d = '', pen = false;
+  for(const sm of samples){ const x = (sm.t/len*300).toFixed(1); if(sm.dev===null){ pen = false; continue; } d += (pen ? 'L' : 'M')+x+' '+Y(sm.dev).toFixed(1); pen = true; }
+  g += `<path class="ln" d="${d}"/>`;
+  svg.innerHTML = g;
+}
+function prRenderHold(){
+  if(!pr || pr.kind!=='hold') return;
+  const c = pr.target, M = TU_MODES[tuMode];
+  $('#prLine').hidden = true; $('#prSkip').hidden = true; $('#prTries').textContent = '';
+  $('#prProg').textContent = 'Hold for '+(pr.len/1000)+' seconds';
+  $('#prAsk').textContent = 'Hold this';
+  $('#prBig').textContent = prName(c); prDots(c);
+  $('#prFull').textContent = TU_FULL[c.tok] + (c.oct ? ' · '+TU_OCT_NAME[String(c.oct)] : '');
+  $('#prCard').className = 'pr-card';
+  const X = v=> (50 + Math.max(-50, Math.min(50, v)))+'%';
+  $('#prZoneNear').style.left = X(-M.bandNear); $('#prZoneNear').style.width = (2*M.bandNear)+'%';
+  $('#prZoneOk').style.left = X(-M.bandOk); $('#prZoneOk').style.width = (2*M.bandOk)+'%';
+  const on = prOnTarget(), mark = $('#prMark'), you = $('#prYou'), msg = $('#prMsg'), tr = $('#prTrace');
+  if(on){ mark.style.visibility = ''; mark.style.left = X(tuState.dev); } else mark.style.visibility = 'hidden';
+  if(pr.phase==='wait'){
+    msg.textContent = 'Play and hold it. The timer starts when you settle on it.';
+    const s = tuState, other = s.listening && s.state==='note' && tuCur!==null && !on;
+    you.textContent = other ? 'You: '+TU_SHORT[tuRagaTokenAt(((tuCur%12)+12)%12) || TU_DEFAULT_TOKEN[((tuCur%12)+12)%12]]+'. Find '+prShort(c)+'.' : (s.state==='masked' || s.state==='quiet' || s.state==='paused' ? $('#tuFull').textContent : on ? 'Settling…' : 'Listening…');
+    tr.hidden = true;
+  } else {
+    const t = Math.min(pr.len, performance.now() - pr.t0), st = prHoldStats();
+    msg.textContent = (t/1000).toFixed(1)+' s of '+(pr.len/1000)+' · in tune '+Math.round(st.inTune*100)+'%';
+    you.textContent = on ? '' : 'Back to '+prShort(c)+'…';
+    tr.toggleAttribute('hidden', false); prTraceDraw(tr, pr.samples, pr.len);
+  }
+}
+function prFinishHold(){
+  const st = prHoldStats(), M = TU_MODES[tuMode], c = pr.target, r = Math.round(st.avg), w = Math.round(st.wob);
+  pr.phase = 'done';
+  $('#prSumHd').textContent = 'Held '+prShort(c)+' for '+(pr.len/1000)+' seconds';
+  $('#prSumSub').textContent = 'In tune '+Math.round(st.inTune*100)+'% of the time · average '+(r>0?'+':'')+r+(Math.abs(r)===1?' cent':' cents')+' · wobble ±'+w;
+  $('#prChips').innerHTML = '';
+  const tr = $('#prSumTrace'); tr.toggleAttribute('hidden', false); prTraceDraw(tr, pr.samples, pr.len);   // a graph (svg) has no .hidden switch, so set the attribute itself
+  const tips = [];
+  if(st.onShare < 0.9) tips.push('You left the svara for part of the time.');
+  if(Math.abs(st.avg) > M.bandOk) tips.push('On average a little '+(st.avg>0?'sharp':'flat')+'.');
+  if(st.wob > M.bandOk) tips.push('The note wavers; try a slower, even bow or breath.');
+  $('#prWeak').textContent = tips.length ? tips.join(' ') : 'Steady and in tune. Well held.';
+  $('#prWeakBtn').hidden = true;
+  prShow('sum');
+}
 function prHomeNote(){
   const p = prPrefs(), pool = prPool();
   $('#prNotes').disabled = !tuRaga; if(!tuRaga) $('#prNotes').value = 'all';
-  $('#prNoteLine').textContent = pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
+  if(p.mode==='walk'){
+    const seq = prWalkSeq();
+    $('#prNoteLine').textContent = !tuRaga ? 'Choose a raga first (Raga, above). Start practice opens the list.' : seq.list.length+' notes in '+tuRaga.name.replace(/ \(.*\)$/,'')+': '+seq.list.map(prShort).join(' ');
+  } else if(p.mode==='hold'){
+    $('#prNoteLine').textContent = 'The timer starts when you settle on the svara. Green on the line is in tune.';
+  } else $('#prNoteLine').textContent = pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
+}
+function prHoldOptions(){
+  const sel = $('#prHoldTok'), toks = []; sel.innerHTML = '';
+  for(let pos=0; pos<12; pos++){ const t = tuRaga ? tuRagaTokenAt(pos) : TU_DEFAULT_TOKEN[pos]; if(t) toks.push(t); }
+  const opts = toks.map(t=>[t, TU_SHORT[t]+' \u00b7 '+TU_FULL[t]]).concat([["S'", 'Upper Sa \u00b7 Shadja, tara sthayi']]);
+  for(const [v,l] of opts){ const o = document.createElement('option'); o.value = v; o.textContent = l; sel.append(o); }
+  const p = prPrefs(); if(!opts.some(o=>o[0]===p.holdTok)) p.holdTok = opts.some(o=>o[0]==='P') ? 'P' : 'S';
+  sel.value = p.holdTok;
 }
 function prRenderHome(){
   const p = prPrefs();
+  $$('.pr-mode').forEach(b=>b.setAttribute('aria-checked', b.dataset.pmode===p.mode ? 'true' : 'false'));
+  $$('#prHome .pr-row[data-for]').forEach(r=>{ r.hidden = !r.dataset.for.split(' ').includes(p.mode); });
+  $('#prCallLab').textContent = p.mode==='call' ? 'How it calls' : p.mode==='walk' ? 'How each note is given' : 'How the svara is given';
+  $('#prDir').value = p.dir; $('#prHoldLen').value = String(p.holdLen); prHoldOptions();
   $('#prCall').value = p.call; $('#prNotes').value = tuRaga ? p.notes : 'all'; $('#prOct').value = p.oct; $('#prRound').value = String(p.round); $('#prAnyOct').checked = p.anyOct;
   prHomeNote();
 }
@@ -4749,11 +4932,15 @@ function tuSetView(v, save){
 $$('#tuViewSeg button').forEach(b=>b.addEventListener('click', ()=>tuSetView(b.dataset.view, true)));
 [['#prCall','call'],['#prNotes','notes'],['#prOct','oct'],['#prRound','round']].forEach(([sel,k])=>$(sel).addEventListener('change', ()=>{ const v = $(sel).value; prPrefs()[k] = k==='round' ? +v : v; persistLazy(); prHomeNote(); }));
 $('#prAnyOct').addEventListener('change', ()=>{ prPrefs().anyOct = $('#prAnyOct').checked; persistLazy(); });
-$('#prStart').addEventListener('click', ()=>prStartRound());
+$('#prStart').addEventListener('click', prStart);
+$$('.pr-mode').forEach(b=>b.addEventListener('click', ()=>{ prPrefs().mode = b.dataset.pmode; persistLazy(); prRenderHome(); }));
+$('#prDir').addEventListener('change', ()=>{ prPrefs().dir = $('#prDir').value; persistLazy(); prHomeNote(); });
+$('#prHoldTok').addEventListener('change', ()=>{ prPrefs().holdTok = $('#prHoldTok').value; persistLazy(); });
+$('#prHoldLen').addEventListener('change', ()=>{ prPrefs().holdLen = +$('#prHoldLen').value; persistLazy(); });
 $('#prHear').addEventListener('click', prPlayTarget);
 $('#prSkip').addEventListener('click', prSkip);
 $('#prStop').addEventListener('click', prStopRound);
-$('#prAgain').addEventListener('click', ()=>{ pr = null; prStartRound(); });
+$('#prAgain').addEventListener('click', ()=>{ pr = null; prStart(); });
 $('#prWeakBtn').addEventListener('click', ()=>{ const w = pr && pr.weak || []; if(!w.length) return; const list = []; for(let i=0;i<10;i++){ let c; do{ c = w[Math.floor(Math.random()*w.length)]; } while(w.length>1 && list.length && c.idx===list[list.length-1].idx); list.push(c); } pr = null; prStartRound(list); });
 $('#prDone').addEventListener('click', ()=>{ pr = null; prShow('home'); prRenderHome(); });
 document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && pr && pr.phase!=='done') prStopRound(); });
