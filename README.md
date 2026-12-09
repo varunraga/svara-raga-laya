@@ -12,7 +12,7 @@ Open it at **https://varunraga.github.io/svara-raga-laya/** and use "Add to Home
 | `index.html` | The whole app: one file, no outside libraries. The first line holds the build marker. |
 | `sw.js` | Service worker. Two stores: `srl-shell-<build>` for the app page (renewed each release: bump `SHELL_NAME`) and `srl-media-v1` for recordings, pictures and icons (kept across releases; bump `MEDIA_NAME` only if a media file is replaced under the same name). It never touches other apps' stores on varunraga.github.io, and re-saves anything missing each time the app opens online. |
 | `manifest.webmanifest` | Install details: name, icons and colours. |
-| `audio/` | Studio tanpura loops, named `<Scale>_<pa or ma>.<ext>` with `#` written as `sharp` (for example `Csharp_pa.m4a`). `audio/manifest.json` lists them. Also the two Manjira tick sounds for the Tala. |
+| `audio/` | Studio tanpura loops, named `<Scale>_<pa or ma>.<ext>` with `#` written as `sharp` (for example `Csharp_pa.m4a`). `audio/manifest.json` lists them. Also the two Manjira tick sounds for the Tala, and two flute notes (`flute-clean-c5.m4a`, `flute-fresh-c5.m4a`, both recorded C5 at 523.2 Hz) that the raga editor shifts to play each svara. |
 | `img/` | Tab banners, round logo, and the hand pictures for the Tala hand view. |
 | `icons/` | App icon in the sizes needed. |
 | `tools/precompute_loops.js` | Works out each studio loop's seamless join once and saves it in `audio/manifest.json`. Run it after adding or replacing a recording. |

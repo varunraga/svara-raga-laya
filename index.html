@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09f -->
+<!-- Build: 2026-12-09g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -231,6 +231,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-edtools .tu-btn[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .tu-edsound{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px;min-height:40px}
 .tu-edsound input{width:20px;height:20px;accent-color:var(--on)}
+.tu-edvoice button{min-height:44px;font-size:13px;padding:6px 2px}
 .tu-edprev{font-size:13px;color:var(--mut);margin-top:10px;overflow-wrap:anywhere}
 .tu-ederr{color:var(--tuOff);font-size:13px;min-height:18px;margin-top:6px}
 .mt-box{margin-top:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:12px 12px 14px}
@@ -1076,6 +1077,12 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
       <button type="button" class="tu-btn" id="tuEdClear">Clear line</button>
     </div>
     <label class="tu-edsound"><input type="checkbox" id="tuEdSound" checked> Play notes as I tap</label>
+    <div class="lbl">Sound of the notes</div>
+    <div class="seg tu-edvoice" id="tuEdVoice" role="group" aria-label="Sound of the notes">
+      <button type="button" data-voice="clean" aria-pressed="true">Clean flute</button>
+      <button type="button" data-voice="fresh" aria-pressed="false">Fresh flute</button>
+      <button type="button" data-voice="soft" aria-pressed="false">Soft tone</button>
+    </div>
     <p class="tu-strhelp">Tap Going up or Coming down to choose a line, then tap notes in the order you sing them; notes can go up and down and repeat. Tap a note in a line to remove it, and Undo to bring it back. Lower or Upper octave adds a dot to the next note you tap.</p>
     <div class="tu-ederr" id="tuEdErr" role="alert"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px">
@@ -1107,7 +1114,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09f';
+const BUILD = '2026-12-09g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4171,7 +4178,31 @@ const TU_PALETTE = ['S','R1','R2','R3','G1','G2','G3','M1','M2','P','D1','D2','D
 let tuEditId = null, tuEd = {aro:[], avaro:[], target:'aro', oct:0}, tuEdPlay = null, tuEdHist = [];
 function tuEdSnap(){ tuEdHist.push({aro:tuEd.aro.slice(), avaro:tuEd.avaro.slice(), target:tuEd.target}); if(tuEdHist.length > 100) tuEdHist.shift(); }
 function tuEdLabel(line){ return line==='aro' ? 'Going up' : 'Coming down'; }
-function tuSoftNote(tok, when, dur){ tuSoftNoteTo(tok, when, dur, getSharedAudioCtx().destination); }
+function tuSoftNote(tok, when, dur){ tuNoteTo(tok, when, dur, getSharedAudioCtx().destination); }
+/* Flute: one recorded C5 note per sound, shifted to each svara (playback rate = svara pitch / recorded pitch).
+   The recorded pitch was measured from the files. Until a file has loaded (first tap), the soft tone plays instead. */
+const TU_FLUTES = {clean:{file:'audio/flute-clean-c5.m4a', hz:523.55, skip:0.15, label:'Clean flute'}, fresh:{file:'audio/flute-fresh-c5.m4a', hz:522.43, skip:0.15, label:'Fresh flute'}};   // skip: the player settles onto the note after the first moment
+const tuFluteBuf = {}, tuFluteLoading = {};
+function tuEdVoice(){ const v = tuPrefs().edVoice; return v==='fresh' || v==='soft' ? v : 'clean'; }
+function tuLoadFlute(k){
+  if(!TU_FLUTES[k] || tuFluteBuf[k] || tuFluteLoading[k]) return tuFluteLoading[k];
+  return tuFluteLoading[k] = fetch(TU_FLUTES[k].file).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab=>new Promise((res, rej)=>getSharedAudioCtx().decodeAudioData(ab, res, rej)))
+    .then(buf=>{ tuFluteBuf[k] = buf; return buf; })
+    .catch(e=>{ debugLog('flute load failed', e); tuFluteLoading[k] = null; });
+}
+function tuNoteHz(tok){ return tuSaHz() * Math.pow(2, (tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(tok)]])/1200); }
+function tuNoteTo(tok, when, dur, dest){
+  const v = tuEdVoice(), buf = tuFluteBuf[v];
+  if(v==='soft' || !buf){ if(v!=='soft') tuLoadFlute(v); window.tuLastNote = {voice:'soft'}; return tuSoftNoteTo(tok, when, dur, dest); }
+  const ctx = getSharedAudioCtx(), src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = buf; src.playbackRate.value = tuNoteHz(tok) / TU_FLUTES[v].hz;
+  g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.9, when+0.025);
+  g.gain.setValueAtTime(0.9, Math.max(when+0.03, when+dur-0.09)); g.gain.setTargetAtTime(0.0001, when+dur-0.08, 0.03);
+  src.connect(g); g.connect(dest); src.start(when, TU_FLUTES[v].skip); src.stop(when+dur+0.15);
+  window.tuLastNote = {voice:v, rate:src.playbackRate.value};
+  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25)*1000);
+}
 function tuEdSoundOn(){ return tuPrefs().edSound !== false; }
 function tuEdPlayStop(){ if(!tuEdPlay) return; tuEdPlay.timers.forEach(clearTimeout); const ctx = getSharedAudioCtx(); tuEdPlay.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); tuEdPlay = null; tuEdRender(); }
 function tuEdPlayLine(line){
@@ -4182,7 +4213,7 @@ function tuEdPlayLine(line){
   // all notes go through one gain, so Stop can silence notes already scheduled
   tuEdPlay = {line, timers:[], gain, at:-1};
   toks.forEach((t,i)=>{
-    tuSoftNoteTo(t, t0 + i*step, step*0.95, gain);
+    tuNoteTo(t, t0 + i*step, step*0.95, gain);
     tuEdPlay.timers.push(setTimeout(()=>{ if(tuEdPlay){ tuEdPlay.at = i; tuEdRender(); } }, (t0 + i*step - ctx.currentTime)*1000));
   });
   tuEdPlay.timers.push(setTimeout(()=>{ tuEdPlay = null; tuEdRender(); }, (t0 + toks.length*step - ctx.currentTime)*1000 + 150));
@@ -4217,6 +4248,7 @@ function tuEdRender(){
   $('#tuEdLower').setAttribute('aria-pressed', tuEd.oct<0 ? 'true' : 'false');
   $('#tuEdUpper').setAttribute('aria-pressed', tuEd.oct>0 ? 'true' : 'false');
   $('#tuEdSound').checked = tuEdSoundOn();
+  $$('#tuEdVoice button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.voice===tuEdVoice() ? 'true' : 'false'));
 }
 function tuEdBuildPalette(){
   const host = $('#tuEdPal'); host.innerHTML = '';
@@ -4240,7 +4272,7 @@ function tuEditOpen(id){
   $('#tuEdTitle').textContent = r ? 'Edit '+r.name : 'Add a raga';
   const nm = $('#tuEdName'); nm.value = r ? r.name : ''; $('#tuEdNameField').style.display = (r && r.builtIn) ? 'none' : '';
   tuEd = {aro: r ? r.aro.slice() : ['S'], avaro: r ? r.avaro.slice() : ["S'"], target:'aro', oct:0}; tuEdHist = [];
-  tuEdBuildPalette(); tuEdRender();
+  tuEdBuildPalette(); tuEdRender(); if(tuEdVoice()!=='soft') tuLoadFlute(tuEdVoice());
   $('#tuEdReset').style.display = (r && r.builtIn && r.edited) ? '' : 'none';
   $('#tuEdDelete').style.display = (r && !r.builtIn) ? '' : 'none';
   $('#tuEdErr').textContent = '';
@@ -4254,6 +4286,11 @@ $('#tuEdLower').addEventListener('click', ()=>{ tuEd.oct = tuEd.oct<0 ? 0 : -1; 
 $('#tuEdUpper').addEventListener('click', ()=>{ tuEd.oct = tuEd.oct>0 ? 0 : 1; tuEdRender(); });
 $('#tuEdUndo').addEventListener('click', ()=>{ tuEdPlayStop(); const h = tuEdHist.pop(); if(h){ tuEd.aro = h.aro; tuEd.avaro = h.avaro; tuEd.target = h.target; } tuEdRender(); });
 $('#tuEdClear').addEventListener('click', ()=>{ tuEdPlayStop(); if(tuEd[tuEd.target].length){ tuEdSnap(); tuEd[tuEd.target] = []; } tuEdRender(); });
+$$('#tuEdVoice button').forEach(b=>b.addEventListener('click', async ()=>{
+  tuPrefs().edVoice = b.dataset.voice; persistLazy(); tuEdRender();
+  if(b.dataset.voice!=='soft') await tuLoadFlute(b.dataset.voice);
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){} tuSoftNote('S', ctx.currentTime+0.03, 0.6);   // let them hear the chosen sound
+}));
 $('#tuEdSound').addEventListener('change', ()=>{ tuPrefs().edSound = $('#tuEdSound').checked; persistLazy(); });
 $('#tuEdName').addEventListener('input', ()=>{ $('#tuEdErr').textContent = ''; });
 $('#mdRagaEdit').addEventListener('click', e=>{ if(e.target.closest('[data-close]')) tuEdPlayStop(); });
