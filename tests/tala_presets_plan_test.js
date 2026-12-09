@@ -31,7 +31,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  await p.evaluate(()=>document.querySelector('#talaViewSw [data-v="circle"]').click());
  let c=await p.evaluate(()=>({wrap:getComputedStyle($('#talaCircleWrap')).display, hand:getComputedStyle($('#talaHandPhoto')).display, segs:document.querySelectorAll('#talaCircle .tc-seg').length, tl:getComputedStyle($('.tala-timeline-wrap')).display, main:$('#tcMain').textContent, sub:$('#tcSub').textContent, nums:document.querySelectorAll('#talaCircle .tc-num').length, syms:[...document.querySelectorAll('#talaCircle .tc-sym')].map(x=>x.textContent).join('')}));
  ok(c.wrap==='block' && c.hand==='none' && c.segs===8 && c.tl==='none','circle shown, hand hidden, 8 segments, box strip gone',c);
- ok(c.main==='Adi' && /80 BPM/.test(c.sub),'idle centre shows tala name and BPM',c); ok(c.nums===8 && c.syms==='|OO' || c.syms.length===3,'beat numbers and anga symbols drawn',c);
+ ok(c.main==='8 beats' && /80 BPM/.test(c.sub),'idle centre shows the beat count and BPM (the name sits above the circle)',c); ok(c.nums===8 && c.syms==='|OO' || c.syms.length===3,'beat numbers and anga symbols drawn',c);
  await p.evaluate(()=>{ talaSetBpm(200); $('#talaPlay').click(); }); await p.waitForTimeout(700);
  const m1=await p.evaluate(()=>({act:document.querySelectorAll('#talaCircle .tc-seg.active').length, tr:$('#tcNeedle').getAttribute('transform'), main:$('#tcMain').textContent}));
  await p.waitForTimeout(110);
@@ -41,7 +41,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  const mono=ang.every((x,i)=>i===0||x>=ang[i-1]-0.5||ang[i-1]>300); ok(mono,'needle only moves clockwise',ang.slice(0,14));
  await p.evaluate(()=>$('#talaPlay').click()); await p.waitForTimeout(200);
  c=await p.evaluate(()=>({act:document.querySelectorAll('#talaCircle .tc-seg.active').length,tr:$('#tcNeedle').getAttribute('transform'),main:$('#tcMain').textContent}));
- ok(c.act===0 && /rotate\(0/.test(c.tr) && c.main==='Adi','stopping resets the circle',c);
+ ok(c.act===0 && /rotate\(0/.test(c.tr) && c.main==='8 beats','stopping resets the circle',c);
  await pick('khandaChapu'); c=await p.evaluate(()=>({segs:document.querySelectorAll('#talaCircle .tc-seg').length,syms:document.querySelectorAll('#talaCircle .tc-sym').length}));
  ok(c.segs===3 && c.syms===0,'Khanda Chapu circle: 3 segments',c);
  await pick('adiTishra'); c=await p.evaluate(()=>document.querySelectorAll('#talaCircle .tc-seg').length); const tb2=await p.evaluate(()=>talaCurrentBeats().length); ok(c===tb2 && c>8,'Tishra nadai circle: one segment per sub-beat',[c,tb2]);
