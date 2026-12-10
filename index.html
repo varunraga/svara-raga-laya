@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09p -->
+<!-- Build: 2026-12-10a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -466,6 +466,15 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 #paneLaya #talaHandPhoto,#paneLaya #talaCircleWrap{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tpv-stage .tala-circle-wrap{display:block;width:min(340px,88vw,max(200px,calc(100dvh - 540px)));max-width:none;margin:0 auto;cursor:default}
 .tpv-stage #talaHandPhoto{cursor:default}
+.tpv-stage.v-hand .tala-circle-wrap{display:none}
+.tpv-stage.v-circle #talaHandPhoto{display:none}
+.tpv-vsw{flex:none;margin:8px 0 0}
+/* wide, short screens (laptops, tablets on their side): the hand or circle big on the left, the beat details on the right */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  #talaPv .tpv-main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:"stage ." "stage sw" "stage st" "stage strip" "stage mix" "stage .";align-content:stretch;justify-items:center;column-gap:36px;row-gap:16px;padding:12px 36px}
+  #talaPv #pvViewSw{grid-area:sw;margin:0} #talaPv #pvStatusSlot{grid-area:st} #talaPv #pvHandSlot{grid-area:stage;align-self:center} #talaPv #pvStrip{grid-area:strip} #talaPv .tpv-mix{grid-area:mix;margin:0;width:100%}
+  #talaPv .tpv-stage .hand-med{width:min(560px,46vw,calc(100dvh - 250px))}
+}
 #paneLaya .tsc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #paneLaya .tsc-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--on);color:var(--onTx)}
 #paneLaya #talaLoadedLine{flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
@@ -1268,7 +1277,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 </div>
 <div class="tpv" id="talaPv" role="dialog" aria-label="Tala play view" aria-hidden="true">
   <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura C</button></div>
-  <div class="tpv-main"><div id="pvStatusSlot" style="width:100%;display:flex;justify-content:center"></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
+  <div class="tpv-main"><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand">Hand</button><button type="button" data-v="circle">Circle</button></div><div id="pvStatusSlot" style="width:100%;display:flex;justify-content:center"></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
     <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span>Tanpura</span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
   <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm"><input id="pvBpmIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Tempo in BPM" value="80"><span>BPM</span></b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvStop">&#9632; Stop</button></div>
 </div>
@@ -1349,7 +1358,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09p';
+const BUILD = '2026-12-10a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2626,7 +2635,7 @@ function talaBeatText(beat, count, total){
 }
 let talaTlStrikes = [];
 function renderTalaTimeline(){
-  try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen) talaPvBuildStrip(); }catch(e){}
+  try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen){ talaPvBuildStrip(); talaPvFit(); } }catch(e){}
   try{ renderTalaCircle(); }catch(e){}   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const strikes = talaCurrentBeats(), bl = talaBeatList(strikes);
@@ -3215,8 +3224,9 @@ function talaPvOpenView(){
   talaPvIsOpen = true;
   $('#pvName').textContent = talaPatternName(); $('#pvSub').textContent = talaPvSub();
   talaPvBuildStrip(); talaPvSyncTp(); talaPvSyncSliders(); talaPvSyncPlay(); talaUpdateBpmLabel();
-  talaPvMoved = [['#talaStatus','#pvStatusSlot'], [talaView==='circle' ? '#talaCircleWrap' : '#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
+  talaPvMoved = [['#talaStatus','#pvStatusSlot'], ['#talaCircleWrap','#pvHandSlot'], ['#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false'); document.body.classList.add('tpv-lock');
+  talaPvViewSync(); talaPvFit(); requestAnimationFrame(talaPvFit);
   try{ history.pushState({t:'tpv'}, ''); }catch(e){}
   if(talaPlaying && talaBeatIdx>0) talaPvStripActive(talaBeatIdx-1);
 }
@@ -3225,12 +3235,38 @@ function talaPvClose(fromPop){
   talaPvIsOpen = false;
   talaPvMoved.slice().reverse().forEach(r=>{ r.parent.insertBefore(r.el, r.next && r.next.parentNode===r.parent ? r.next : null); });
   talaPvMoved = [];
+  const cw = $('#talaCircleWrap'); if(cw) cw.style.width = '';
   const pv = $('#talaPv'); pv.classList.remove('open'); pv.setAttribute('aria-hidden','true'); document.body.classList.remove('tpv-lock');
   if(!fromPop){ try{ if(history.state && history.state.t==='tpv') history.back(); }catch(e){} }
   try{ updateTalaFloatBar(); }catch(e){}
 }
 window.addEventListener('popstate', e=>{ if(talaPvIsOpen && !(e.state && e.state.t==='tpv')) talaPvClose(true); });
 $('#pvClose').addEventListener('click', ()=>talaPvClose(false));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && talaPvIsOpen && !document.querySelector('.modal-bg.show')) talaPvClose(false); });
+// Hand / Circle switch inside the full-screen view; the choice carries back to the page
+function talaPvViewSync(){
+  const slot = $('#pvHandSlot'); if(slot){ slot.classList.toggle('v-circle', talaView==='circle'); slot.classList.toggle('v-hand', talaView!=='circle'); }
+  $$('#pvViewSw button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===talaView); b.setAttribute('aria-pressed', b.dataset.v===talaView ? 'true' : 'false'); });
+}
+$('#pvViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===talaView) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){} talaViewApply(); talaPvViewSync(); talaPvFit(); });
+// the circle takes all the height the other parts leave free (measured, not guessed), up to 600 px
+const talaPvWideMQ = window.matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)');
+function talaPvFit(){
+  if(!talaPvIsOpen) return;
+  const main = $('#talaPv .tpv-main'), cw = $('#talaCircleWrap'); if(!main || !cw) return;
+  if(talaView!=='circle'){ cw.style.width = ''; return; }
+  const svg = $('#talaCircle'), nm = $('#tcName'), wide = talaPvWideMQ.matches, slot = $('#pvHandSlot');
+  if(wide){   // two columns: the circle has the whole left column
+    let u = (nm ? nm.offsetHeight + 4 : 0) + 40; slot.childNodes.forEach(ch=>{ if(ch!==cw && ch.nodeType===1) u += ch.offsetHeight; });
+    cw.style.width = Math.max(200, Math.floor(Math.min(main.clientHeight - u, slot.parentNode.clientWidth * 0.52, 640))) + 'px'; return;
+  }
+  let used = 0; [...main.children].forEach(ch=>{ if(ch.id!=='pvHandSlot') used += ch.offsetHeight; });
+  $('#pvHandSlot').childNodes.forEach(ch=>{ if(ch!==cw && ch.nodeType===1) used += ch.offsetHeight; });
+  used += (nm ? nm.offsetHeight + 4 : 0) + 8 * (main.children.length + 1);   // a little air between the parts
+  const byH = main.clientHeight - used, byW = Math.min(main.clientWidth - 28, 600);
+  cw.style.width = Math.max(200, Math.floor(Math.min(byH, byW))) + 'px';
+}
+window.addEventListener('resize', ()=>{ try{ talaPvFit(); }catch(e){} });
 function talaPvSyncPlay(){ const b = $('#pvStop'); if(!b) return; b.innerHTML = talaPlaying ? '&#9632; Stop' : '&#9654; Play'; }
 $('#pvStop').addEventListener('click', ()=>{ if(talaPlaying){ talaStop(); talaPvClose(false); } else { talaStart(); talaPvSyncPlay(); } });
 // tap (or click) the hand or the circle to open the full-screen view; the ✕ or Back returns here
@@ -3436,7 +3472,7 @@ function talaStart(){
   talaSchedTimer = setInterval(talaScheduler, TALA_SCHED_CHECK_MS);
   talaStartKeepalive();
   updateTalaFloatBar();
-  if(talaPvMQ.matches && talaPaneVisible()){ try{ talaPvOpenView(); }catch(e){} }
+  if(talaPaneVisible()){ try{ talaPvOpenView(); }catch(e){} }   // phones, tablets and laptops alike
 }
 function talaStop(){
   const wasPlaying = talaPlaying;
@@ -3482,7 +3518,7 @@ function updateTalaFloatBar(){
   if('IntersectionObserver' in window && $('#talaPlay')) new IntersectionObserver(kick).observe($('#talaPlay')); }
 // switching tabs / screens changes whether the Tala tab is on screen, so the bars are re-checked then too
 let talaView = 'hand'; try{ const v = localStorage.getItem('srl_tala_view'); if(v==='circle' || v==='boxes') talaView = 'circle'; }catch(e){}   // the old Boxes view is now the Circle
-function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('circle-view', talaView==='circle'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); if(talaView==='circle') talaCircleKick(); setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
+function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('circle-view', talaView==='circle'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); if(talaView==='circle') talaCircleKick(); try{ talaPvViewSync(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
 $('#talaQuick').addEventListener('click', e=>{ const b = e.target.closest('[data-q]'); if(!b) return; const sel = $('#talaPresetSel'); sel.value = b.dataset.q; sel.dispatchEvent(new Event('change', {bubbles:true})); });
 $('#talaViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){} talaViewApply(); });
 talaViewApply();   // show the remembered view on load, not just after a tap

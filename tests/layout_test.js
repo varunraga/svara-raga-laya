@@ -60,7 +60,9 @@ const app = process.argv[2]; const url = app==='raga' ? 'http://localhost:8765/i
   } else {
     await p.evaluate(()=>{ talaView='hand'; talaViewApply(); });
     await p.click('#talaPlay'); await p.waitForTimeout(500);
-    ok(T+'PC: Play does not take over the screen', await p.evaluate(()=>talaPlaying && !talaPvIsOpen));
+    ok(T+'PC: Play opens the full-screen view too (asked for on 10 Dec)', await p.evaluate(()=>talaPlaying && talaPvIsOpen));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    ok(T+'PC: Esc closes it and the tala keeps playing', await p.evaluate(()=>talaPlaying && !talaPvIsOpen));
     await p.click('#talaPlay'); await p.waitForTimeout(300);
   }
   await ctx.close();
