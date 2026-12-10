@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-10d';
+const SHELL_NAME = 'srl-shell-2026-12-10e';
 const MEDIA_NAME = 'srl-media-v5';   // v5: new hand pictures (13 files); the little-finger tint and marking are renamed (-3, ending at the same knuckle as the other fingers) so phones fetch them
 const SHELL = [
  "./",
@@ -98,7 +98,7 @@ self.addEventListener('install', e=>{
 // outgoing version can still save one last page into its old store while handing over.
 async function clearOld(){
   for(const k of await caches.keys()){
-    const oldShell = k.startsWith('srl-shell-') && k!==SHELL_NAME;
+    const oldShell = k.startsWith('srl-shell-2026-12-10e') && k!==SHELL_NAME;
     const oldMedia = k.startsWith('srl-media-') && k!==MEDIA_NAME;
     const legacy = /^srl-\d{4}-\d{2}-\d{2}[a-z]?$/.test(k);   // single store used up to build 2026-12-08g
     if(oldShell || oldMedia || legacy) await caches.delete(k);

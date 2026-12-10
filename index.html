@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-10d -->
+<!-- Build: 2026-12-10e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -24,18 +24,18 @@
 /* Light: grey with green (theme 2) */
 :root[data-theme="light"]{
   --bg:#DEDCD7; --card:#F1F0EC; --bar:#0D3B2B; --barTx:#E9E6DF; --acc:#FFB020;
-  --on:#0D3B2B; --onTx:#FFB020; --tx:#232426; --mut:#5F5C56; --bd:#B3AEA4; --trk:#CBC7BF;
+  --on:#0D3B2B; --onTx:#FFB020; --tx:#121314; --mut:#3B3934; --bd:#B3AEA4; --trk:#CBC7BF;
   --navOn:#FFB020; --shadow:0 6px 24px rgba(0,0,0,.18); color-scheme:light;
 }
 /* Dark: dark grey (theme 3) */
 :root[data-theme="dark"]{
   --bg:#25272A; --card:#33363A; --bar:#1A1B1D; --barTx:#C9C6BF; --acc:#FFB020;
-  --on:#FFB020; --onTx:#1A1B1D; --tx:#ECEAE5; --mut:#A29E96; --bd:#4C5055; --trk:#45484D;
+  --on:#FFB020; --onTx:#1A1B1D; --tx:#F4F2ED; --mut:#C9C4BA; --bd:#565A60; --trk:#45484D;
   --navOn:#FFB020; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:15px;line-height:1.5;
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:15px;line-height:1.5;font-weight:500;
   -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .appbar{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barTx);
@@ -56,7 +56,10 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .banner + .pad{padding-top:6px}
 .pane-title{font-size:18px;font-weight:600;margin:4px 0 2px}
 .pane-sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+.pane-foot{color:var(--mut);font-size:13px;text-align:center;margin:18px 8px 4px}
+.banner + .pad{padding-top:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+:root[data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 2px 10px rgba(0,0,0,.25)}
 .soon{color:var(--mut);font-size:14px;margin:0}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);
   padding-bottom:env(safe-area-inset-bottom)}
@@ -64,9 +67,33 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .tab{background:none;border:0;border-top:2px solid transparent;color:var(--barTx);opacity:.72;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
 .tab svg{width:22px;height:22px}
-.tab .t1{font-size:13px;font-weight:600;line-height:1.1}
-.tab .t2{font-size:11px;line-height:1.1}
+.tab .t1{font-size:19px;font-weight:700;line-height:1.1;letter-spacing:.3px}
+.tab .t2{font-size:12px;font-weight:500;line-height:1.15;margin-top:2px}
+.tab{gap:0;border-top-width:3px}
 .tab[aria-selected="true"]{opacity:1;color:var(--navOn);border-top-color:var(--navOn)}
+.tab{opacity:.8}
+
+/* ---------- colour themes: three for light mode, three for dark (Settings) ---------- */
+:root[data-theme="light"]{ --pillOn:#FFF3D6; --pillBd:#0D3B2B; --tlGold:#F0A010; }
+:root[data-theme="dark"]{ --pillOn:#4A3A17; --pillBd:#FFB020; --tlGold:#FFB020; --tlGoldInk:#FFD08A; --tlGoldBg:#4A3415; --tlGoldSub:#33291A; }
+/* light: plum with peach */
+:root[data-theme="light"][data-lt="plum"]{ --bar:#4A1942; --barTx:#F3E5EF; --acc:#E8876A; --on:#5C2052; --onTx:#FFD3BF; --navOn:#FFB59A;
+  --prIcBg:#5C2052; --prIcFg:#FFD3BF; --prOrb:#F6D9CC; --tuNeedle:#5C2052; --pillOn:#F8E1EE; --pillBd:#5C2052; }
+/* light: royal purple with mint */
+:root[data-theme="light"][data-lt="royal"]{ --bar:#2E1A5E; --barTx:#E9E4F7; --acc:#2FA58F; --on:#3D2480; --onTx:#FFFFFF; --navOn:#7FE3CF;
+  --prIcBg:#3D2480; --prIcFg:#FFFFFF; --prOrb:#DCD3F0; --tuNeedle:#3D2480; --pillOn:#E6E0F6; --pillBd:#3D2480; }
+/* dark: mint */
+:root[data-theme="dark"][data-dk="mint"]{ --acc:#5FD6C4; --on:#5FD6C4; --onTx:#08302A; --navOn:#5FD6C4;
+  --prIcBg:#1E4A43; --prIcFg:#5FD6C4; --prOrb:#1F3F3A; --pillOn:#1E4A43; --pillBd:#5FD6C4;
+  --tlGold:#5FD6C4; --tlGoldInk:#A8EFE3; --tlGoldBg:#1E4A43; --tlGoldSub:#1B302D; }
+/* dark: peach */
+:root[data-theme="dark"][data-dk="peach"]{ --acc:#FFB59A; --on:#FFB59A; --onTx:#3A1608; --navOn:#FFB59A;
+  --prIcBg:#5A3326; --prIcFg:#FFB59A; --prOrb:#4D3027; --pillOn:#5A3326; --pillBd:#FFB59A;
+  --tlGold:#FFB59A; --tlGoldInk:#FFD6C7; --tlGoldBg:#4F2E24; --tlGoldSub:#36241F; }
+.th-row{display:flex;gap:10px;flex-wrap:wrap}
+.th-sw{display:flex;flex-direction:column;align-items:center;gap:5px;width:88px;padding:8px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12px;font-weight:600}
+.th-sw i{display:block;width:46px;height:26px;border-radius:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.th-sw[aria-pressed="true"]{border:2px solid var(--on)}
 /* modal */
 .modal-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 .modal-bg.show{display:flex}
@@ -130,9 +157,13 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 /* ---------- Tuner (Raga tab) ---------- */
 :root[data-theme="light"]{ --tuOk:#2E7D4F; --tuOkTx:#fff; --tuNear:#E3A400; --tuNearTx:#3A2A00; --tuOff:#B3261E; --tuOffTx:#fff; --tuNeedle:#0D3B2B; }
 :root[data-theme="dark"]{ --tuOk:#4CAF7A; --tuOkTx:#0E2016; --tuNear:#F2C14E; --tuNearTx:#2A1E00; --tuOff:#F2766B; --tuOffTx:#2A0B08; --tuNeedle:#ECEAE5; }
-.tu .tu-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
-.tu .tu-seg button{border:0;background:var(--bg);color:var(--tx);min-height:44px;font:inherit;font-weight:600;font-size:15px}
-.tu .tu-seg button[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
+.tu .tu-seg{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tu .tu-seg .tu-seglab{width:100%;font-size:13px;font-weight:600;color:var(--mut)}
+.tu .tu-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:136px;min-height:44px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:15px;padding:0 12px}
+.tu .tu-seg button svg{flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.tu .tu-seg button .tick{display:none;font-weight:700}
+.tu .tu-seg button[aria-pressed="true"]{background:var(--pillOn);border:2px solid var(--pillBd)}
+.tu .tu-seg button[aria-pressed="true"] .tick{display:inline}
 .tu-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 2px 0;flex-wrap:wrap}
 .tu-meta .sa{font-size:13px;color:var(--mut)}
 .tu-raga{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;min-height:40px;padding:0 10px;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px;max-width:62%}
@@ -224,9 +255,9 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tu-echip:disabled{opacity:.75}
 /* ---------- Practice (Raga tab) ---------- */
 [hidden]{display:none !important}   /* anything marked hidden stays hidden, whatever its own display style */
-.pr-viewseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);margin-bottom:10px}
-.pr-viewseg button{border:0;border-radius:11px;min-height:40px;background:none;color:var(--mut);font:inherit;font-weight:700;font-size:15px}
-.pr-viewseg button[aria-pressed="true"]{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pr-viewseg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.pr-viewseg button{border:0;min-height:46px;background:var(--bg);color:var(--tx);font:inherit;font-weight:700;font-size:16px}
+.pr-viewseg button[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
 .pr-modes{display:grid;gap:12px;margin-top:14px}
 :root[data-theme="light"]{--prIcBg:#0D3B2B;--prIcFg:#FFB020;--prCard:#F7F6F3;--prOrb:#F7E2B0}
 :root[data-theme="dark"]{--prIcBg:#4A3A17;--prIcFg:#FFB020;--prCard:#3A3D42;--prOrb:#4A3E22}
@@ -242,7 +273,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .pr-md{font-size:13px;color:var(--mut);line-height:1.35}
 .pr-chev{flex:none;align-self:center;font-size:26px;line-height:1;color:var(--mut)}
 .pr-pvq{font-style:normal;font-size:20px;font-weight:700;color:var(--on)}
-:root[data-theme="light"] .pr-pvq{color:#0D3B2B} :root[data-theme="dark"] .pr-pvq{color:var(--acc)}
+:root[data-theme="light"] .pr-pvq{color:var(--prIcBg)} :root[data-theme="dark"] .pr-pvq{color:var(--acc)}
 .pr-pvw{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .pr-pvw span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--bd);background:var(--bg)}
 .pr-pvw span.on{background:var(--prIcBg);border-color:var(--prIcBg);color:var(--prIcFg)}
@@ -390,7 +421,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
   --purple:#7A5AA8; --purple-bg:#E3D9F0; --purple-ink:#4A3270; --red:#B3412F;
 }
 :root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaPv,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave,:root[data-theme="dark"] #mdTalaImport{
-  --gold:#FFB020; --gold-ink:#FFD08A; --gold-bg:#4A3415; --gold-bg-subtle:#33291A;
+  --gold:var(--tlGold); --gold-ink:var(--tlGoldInk); --gold-bg:var(--tlGoldBg); --gold-bg-subtle:var(--tlGoldSub);
   --teal:#5CC2B3; --teal-bg:#1F3B37; --teal-ink:#A8E4DA;
   --purple:#B39BDB; --purple-bg:#362B4A; --purple-ink:#DCCEF2; --red:#FF8A7A;
 }
@@ -837,8 +868,6 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     <img class="banner" src="img/banner-svara3-1280.webp" srcset="img/banner-svara3-720.webp 720w, img/banner-svara3-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="427">
     <div class="pad">
-      <div class="pane-title">Tanpura</div>
-      <p class="pane-sub">Studio-recorded and synthesized tanpura in all 12 scales.</p>
       <div class="card tp-card" id="tpHost">
         <div class="tp-sl">Scale (kattai)</div>
         <div class="tp-chips" id="tpScaleChips" role="group" aria-label="Scale"></div>
@@ -896,22 +925,22 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <select id="tpPause" aria-hidden="true" tabindex="-1"><option value="last">After last string</option><option value="first">After first string</option><option value="both">After first and last</option></select>
         </div>
       </div>
+      <p class="pane-foot">Tanpura · Studio-recorded and synthesized tanpura in all 12 scales.</p>
     </div>
   </section>
   <section class="pane" id="paneRaga" data-pane="raga">
     <img class="banner" src="img/banner-raga2-1280.webp" srcset="img/banner-raga2-720.webp 720w, img/banner-raga2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
-      <div class="pane-title">Tuner and practice</div>
-      <p class="pane-sub">See which svara you are playing or singing, and how close it is.</p>
       <div class="card tu" id="tuHost">
         <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or practice">
           <button type="button" data-view="tuner" aria-pressed="true">Tuner</button>
           <button type="button" data-view="practice" aria-pressed="false">Practice</button>
         </div>
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
-          <button type="button" data-mode="violin" aria-pressed="true">Violin</button>
-          <button type="button" data-mode="voice" aria-pressed="false">Voice</button>
+          <span class="tu-seglab" aria-hidden="true">Listening to</span>
+          <button type="button" data-mode="violin" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true"><g transform="rotate(40 12 12.5)"><path d="M12 8.4c-2.3 0-4.1 1-4.1 2.8 0 1.1.9 1.6.9 2.4s-1.5 1.3-1.5 3.4c0 2.8 2.2 4.8 4.7 4.8s4.7-2 4.7-4.8c0-2.1-1.5-2.6-1.5-3.4s.9-1.3.9-2.4c0-1.8-1.8-2.8-4.1-2.8z" fill="currentColor" fill-opacity=".16"/><path d="M12 8.4V2.9"/><circle cx="12" cy="2" r="1"/><path d="M12 9.6v8.8" stroke-width="1"/><path d="M3.2 17.4h17.6"/></g></svg><span>Violin</span><span class="tick" aria-hidden="true">&#10003;</span></button>
+          <button type="button" data-mode="voice" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg><span>Voice</span><span class="tick" aria-hidden="true">&#10003;</span></button>
         </div>
         <div class="tu-meta">
           <span class="sa" id="tuSaLine">Sa = C</span>
@@ -1011,14 +1040,13 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
         <input type="range" id="tuTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume">
       </div>
       <p class="tu-hint" id="tuEarHint" style="display:none">With the Tanpura playing aloud, earphones give the clearest reading. <button type="button" id="tuRecal">Measure the Tanpura again</button></p>
+      <p class="pane-foot">Tuner and practice · See which svara you are playing or singing, and how close it is.</p>
     </div>
   </section>
   <section class="pane" id="paneLaya" data-pane="laya">
     <img class="banner" src="img/banner-laya2-1280.webp" srcset="img/banner-laya2-720.webp 720w, img/banner-laya2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="427">
     <div class="pad">
-      <div class="pane-title">Tala</div>
-      <p class="pane-sub">Tala presets, tempo plans and saved patterns.</p>
       <div class="card tala-card" id="talaHost">
           <div class="tala-layout">
           <div class="tala-builder">
@@ -1289,19 +1317,17 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <div class="tala-saved-row" id="talaSavedRow"></div>
           <div id="talaLoadedLine"></div>
       </div>
+      <p class="pane-foot">Tala · Tala presets, tempo plans and saved patterns.</p>
     </div>
   </section>
 </main>
 
 <nav class="nav" aria-label="Sections"><div class="nav-in" role="tablist">
   <button class="tab" role="tab" data-tab="svara" aria-selected="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg>
     <span class="t1">Svara</span><span class="t2">Tanpura</span></button>
   <button class="tab" role="tab" data-tab="raga" aria-selected="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
-    <span class="t1">Raga</span><span class="t2">Tuner</span></button>
+    <span class="t1">Raga</span><span class="t2">Tuner &amp; Practice</span></button>
   <button class="tab" role="tab" data-tab="laya" aria-selected="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l4 18H5z"/><path d="M12 17l4-10"/><path d="M8 17h8"/></svg>
     <span class="t1">Laya</span><span class="t2">Tala</span></button>
 </div></nav>
 
@@ -1315,6 +1341,10 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
       <button data-theme-pick="light">Light</button>
       <button data-theme-pick="dark">Dark</button>
     </div>
+    <div class="lbl">Light mode colour</div>
+    <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 55%,#FFB020 55% 100%)"></i>Temple green</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#5C2052 0 55%,#FFD3BF 55% 100%)"></i>Plum</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#3D2480 0 55%,#7FE3CF 55% 100%)"></i>Royal purple</button></div>
+    <div class="lbl">Dark mode colour</div>
+    <div class="th-row" id="dkSeg"><button type="button" class="th-sw" data-dk="marigold"><i style="background:linear-gradient(90deg,#25272A 0 55%,#FFB020 55% 100%)"></i>Marigold</button><button type="button" class="th-sw" data-dk="mint"><i style="background:linear-gradient(90deg,#25272A 0 55%,#5FD6C4 55% 100%)"></i>Mint</button><button type="button" class="th-sw" data-dk="peach"><i style="background:linear-gradient(90deg,#25272A 0 55%,#FFB59A 55% 100%)"></i>Peach</button></div>
     <div class="lbl">Offline</div>
     <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
     <div class="lbl">Version</div>
@@ -1408,7 +1438,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-10d';
+const BUILD = '2026-12-10e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1502,7 +1532,11 @@ function applyTheme(){
   const p = themePref();
   const t = p==='auto' ? (mqDark.matches ? 'dark' : 'light') : p;
   document.documentElement.dataset.theme = t;
-  const bar = t==='dark' ? '#1A1B1D' : '#0D3B2B';
+  const lt = lsGet('ltColor', 'green'), dk = lsGet('dkColor', 'marigold');
+  document.documentElement.dataset.lt = lt; document.documentElement.dataset.dk = dk;
+  $$('#ltSeg [data-lt]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lt===lt)));
+  $$('#dkSeg [data-dk]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.dk===dk)));
+  const bar = t==='dark' ? '#1A1B1D' : ({plum:'#4A1942', royal:'#2E1A5E'}[lt] || '#0D3B2B');
   $$('meta[name="theme-color"]').forEach(m=>{ m.removeAttribute('media'); m.content = bar; });
   $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themePick===p)));
   $('#btnTheme').setAttribute('aria-label', t==='dark' ? 'Switch to light theme' : 'Switch to dark theme');
@@ -1512,6 +1546,8 @@ $('#themeSeg').addEventListener('click', e=>{
   const b = e.target.closest('[data-theme-pick]'); if(!b) return;
   lsSet('theme', b.dataset.themePick); applyTheme();
 });
+$('#ltSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-lt]'); if(!b) return; lsSet('ltColor', b.dataset.lt); applyTheme(); });
+$('#dkSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-dk]'); if(!b) return; lsSet('dkColor', b.dataset.dk); applyTheme(); });
 $('#btnTheme').addEventListener('click', ()=>{
   lsSet('theme', document.documentElement.dataset.theme==='dark' ? 'light' : 'dark'); applyTheme();
 });

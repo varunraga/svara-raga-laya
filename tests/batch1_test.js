@@ -47,17 +47,17 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
   ok(await page.evaluate(() => { const l = document.querySelector('.logo'); return l.complete && l.naturalWidth > 0 && /medal-logo/.test(l.src) && /medal-apple-touch/.test(document.querySelector('link[rel=apple-touch-icon]').href) && /medal-favicon/.test(document.querySelector('link[rel=icon]').href); }), 'title-bar logo, iPhone icon and browser-tab icon are the crest');
   const iconBytes = await page.evaluate(async (srcs) => { let t = 0; for (const s of srcs.concat(['icons/medal-apple-touch.png', 'icons/medal-favicon-32.png', 'icons/medal-favicon-48.png'])) { const r = await fetch(s); t += (await r.arrayBuffer()).byteLength; } return t; }, man);
   ok(iconBytes < 220 * 1024, 'all icons together ' + Math.round(iconBytes / 1024) + ' KB (was 1,075 KB before WebP)');
-  ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mut').trim().toUpperCase() === '#5F5C56'), 'helper text is darker in light mode');
+  ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mut').trim().toUpperCase() === '#3B3934'), 'helper text is darker in light mode (darker still since 10 Dec)');
 
   // 17: swipe between tabs
   await page.evaluate(() => go('svara'));
-  await swipe(page, 300, 80, 450); ok(await tab(page) === 'raga', 'swipe left: Svara -> Raga');
-  await swipe(page, 300, 80, 450); ok(await tab(page) === 'laya', 'swipe left: Raga -> Laya');
-  await swipe(page, 300, 80, 450); ok(await tab(page) === 'laya', 'swipe left on the last tab stays on Laya');
-  await swipe(page, 80, 300, 450); ok(await tab(page) === 'raga', 'swipe right: Laya -> Raga');
-  await swipe(page, 120, 160, 450, 8, 600); ok(await tab(page) === 'raga', 'a short slow sideways drag does not switch');
-  await swipe(page, 10, 300, 450); ok(await tab(page) === 'raga', 'a swipe starting at the screen edge is left to the phone (back gesture)');
-  await swipe(page, 80, 300, 450); ok(await tab(page) === 'svara', 'swipe right: Raga -> Svara');
+  await swipe(page, 300, 80, 262); ok(await tab(page) === 'raga', 'swipe left: Svara -> Raga');
+  await swipe(page, 300, 80, 262); ok(await tab(page) === 'laya', 'swipe left: Raga -> Laya');
+  await swipe(page, 300, 80, 262); ok(await tab(page) === 'laya', 'swipe left on the last tab stays on Laya');
+  await swipe(page, 80, 300, 262); ok(await tab(page) === 'raga', 'swipe right: Laya -> Raga');
+  await swipe(page, 120, 160, 262, 8, 600); ok(await tab(page) === 'raga', 'a short slow sideways drag does not switch');
+  await swipe(page, 10, 300, 262); ok(await tab(page) === 'raga', 'a swipe starting at the screen edge is left to the phone (back gesture)');
+  await swipe(page, 80, 300, 262); ok(await tab(page) === 'svara', 'swipe right: Raga -> Svara');
   await vswipe(page, 200, 600, 250); ok(await tab(page) === 'svara', 'scrolling up and down never switches tabs');
   const vol = await page.evaluate(() => { const r = $('#tpVol').getBoundingClientRect(); window.scrollTo(0, r.top + scrollY - 300); const r2 = $('#tpVol').getBoundingClientRect(); return { y: r2.top + r2.height / 2, v: $('#tpVol').value }; });
   await swipe(page, 300, 80, vol.y); ok(await tab(page) === 'svara', 'dragging the volume slider does not switch tabs');
