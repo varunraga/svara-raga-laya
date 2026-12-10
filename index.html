@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-10b -->
+<!-- Build: 2026-12-10c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1408,7 +1408,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-10b';
+const BUILD = '2026-12-10c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4407,14 +4407,15 @@ function tuBetween(b, sr, f, m){   // share of energy between the overtones of f
   let S = 0; for(let k=1; k*f/m<=top && k<=16*m; k++) if(k % m) S += tuPow(b, sr, k*f/m);
   return H > 0 ? S/H : 0;
 }
-function tuDetect(b, sr, minHz, maxHz){
+function tuDetect(b, sr, minHz, maxHz, noOct, thr){
+  thr = thr || 0.15;
   // YIN: cumulative mean normalised difference, first dip under the threshold, parabolic refinement
   const W = TU_W, minLag = Math.max(2, Math.floor(sr/maxHz)), maxLag = Math.min(Math.ceil(sr/minHz), b.length - W - 2);
   const d = new Float32Array(maxLag+2);
   let run = 0; d[0] = 1;
   for(let tau=1; tau<=maxLag+1; tau++){ const v = tuDiff(b, tau, W); run += v; d[tau] = run ? v*tau/run : 1; }
   let tau = -1, best = 1;
-  for(let t=minLag; t<=maxLag; t++){ if(d[t] < 0.15){ while(t+1<=maxLag && d[t+1] < d[t]) t++; tau = t; best = d[t]; break; } }
+  for(let t=minLag; t<=maxLag; t++){ if(d[t] < thr){ while(t+1<=maxLag && d[t+1] < d[t]) t++; tau = t; best = d[t]; break; } }
   if(tau < 2) return null;
   // Octave check (voices on phone mics): the mic cuts a low voice's fundamental, so the wave can look one or two
   // octaves too high. A lower octave is taken only when two independent checks agree: the wave repeats clearly better
@@ -4424,7 +4425,7 @@ function tuDetect(b, sr, minHz, maxHz){
     const v1 = vtx(tau);
     const pa = d[tau-1], pm = d[tau], pc = d[tau+1], pden = pa + pc - 2*pm;
     const fEst = sr / (tau + (pden ? Math.max(-1, Math.min(1, (pa - pc)/(2*pden))) : 0));   // between-sample pitch
-    if(fEst < 700) for(const m of [2,3]){   // only low notes lose their fundamental on a phone mic
+    if(fEst < 700 && !noOct) for(const m of [2,3]){   // only low notes lose their fundamental on a phone mic
       let t = Math.round(tau*m); if(t+2 > maxLag) break;
       while(t+1<=maxLag && d[t+1] < d[t]) t++; while(t-1>tau && d[t-1] < d[t]) t--;
       if(Math.abs(t/m - tau) < tau*0.04 && d[t] < 0.15 && vtx(t) < 0.6*v1 && tuBetween(b, sr, fEst, m) > 0.0015){ tau = t; best = d[t]; break; }
@@ -4448,8 +4449,117 @@ function tuDetect(b, sr, minHz, maxHz){
   return (f >= minHz*0.97 && f <= maxHz*1.03) ? {f, clarity: 1 - best} : null;
 }
 
+/* ---------- tanpura removal (the mic hears the speaker's tanpura too) ---------- */
+// While the Tanpura plays, the tuner learns its sound (how strong it is at every frequency) and takes that out of what
+// the mic hears before looking for the note. The exact cents then come from the voice's own overtones that stand clear of
+// the Tanpura's partials, so the reading is neither pulled towards the Tanpura nor hidden by it.
+const TU_N8 = 8192;
+const TU_HANN8 = (()=>{ const w = new Float32Array(TU_N8); for(let i=0;i<TU_N8;i++) w[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(TU_N8-1)); return w; })();
+const tuFft = (()=>{   // in-place radix-2 FFT, size 8192
+  const n = TU_N8, rev = new Uint32Array(n), cs = new Float64Array(n/2), sn = new Float64Array(n/2);
+  for(let i=0, j=0; i<n; i++){ rev[i] = j; let b = n>>1; while(j & b){ j ^= b; b >>= 1; } j |= b; }
+  for(let i=0;i<n/2;i++){ cs[i] = Math.cos(2*Math.PI*i/n); sn[i] = -Math.sin(2*Math.PI*i/n); }
+  return (re, im, inv)=>{
+    for(let i=0;i<n;i++){ const j = rev[i]; if(j > i){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for(let size=2; size<=n; size<<=1){
+      const half = size>>1, step = n/size;
+      for(let s=0; s<n; s+=size) for(let k=0; k<half; k++){
+        const wr = cs[k*step], wi = inv ? -sn[k*step] : sn[k*step], a = s+k, b = a+half;
+        const tr = re[b]*wr - im[b]*wi, ti = re[b]*wi + im[b]*wr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+    if(inv) for(let i=0;i<n;i++){ re[i] /= n; im[i] /= n; }
+  };
+})();
+const tuDr = { prof:null, n:0, re:new Float64Array(TU_N8), im:new Float64Array(TU_N8), P:new Float64Array(TU_N8/2+1), clean:new Float32Array(4096) };
+function tuDrSpec(b8){   // power spectrum of the last 8192 samples (Hann), kept in tuDr.re/im for the inverse
+  const re = tuDr.re, im = tuDr.im, P = tuDr.P;
+  for(let i=0;i<TU_N8;i++){ re[i] = b8[i]*TU_HANN8[i]; im[i] = 0; }
+  tuFft(re, im, false);
+  for(let k=0;k<=TU_N8/2;k++) P[k] = re[k]*re[k] + im[k]*im[k];
+  return P;
+}
+function tuDrReset(){ tuDr.prof = null; tuDr.n = 0; tuDrPk = null; }
+function tuDrLearn(){   // call right after tuDrSpec on a frame of Tanpura alone
+  const P = tuDr.P, L = P.length;
+  if(!tuDr.prof){ tuDr.prof = new Float64Array(L); tuDr.n = 0; }
+  const a = tuDr.n < 40 ? 1/(tuDr.n+1) : 0.03, pr = tuDr.prof;
+  for(let k=0;k<L;k++) pr[k] += a*(P[k] - pr[k]);
+  tuDr.n++; if(tuDr.n % 40 === 0) tuDrPk = null;   // find its partials again now and then
+}
+const TU_DR_ALPHA = 2.0;
+function tuDrClean(){   // uses tuDr.re/im from tuDrSpec; returns 4096 samples with the Tanpura taken out
+  const re = tuDr.re, im = tuDr.im, P = tuDr.P, D = tuDr.prof, H = TU_N8/2;
+  for(let k=0;k<=H;k++){
+    const d = Math.max(D[k], k ? D[k-1] : 0, k<H ? D[k+1] : 0);
+    const g = P[k] > 0 ? Math.sqrt(Math.max(0, 1 - TU_DR_ALPHA*d/P[k])) : 0;
+    re[k] *= g; im[k] *= g; if(k && k<H){ re[TU_N8-k] *= g; im[TU_N8-k] *= g; }
+  }
+  tuFft(re, im, true);
+  const c = tuDr.clean, o = TU_N8/4;
+  for(let i=0;i<4096;i++) c[i] = re[o+i] / Math.max(1e-3, TU_HANN8[o+i]);
+  return c;
+}
+let tuDrPk = null;   // the Tanpura's own partials (bins), found from its learned sound
+function tuDrPartials(){ const D = tuDr.prof, L = D.length; let mx = 0; for(let k=3;k<L;k++) if(D[k] > mx) mx = D[k];
+  const out = []; for(let k=3;k<L-3;k++) if(D[k] > 0.002*mx && D[k] >= D[k-1] && D[k] >= D[k+1] && D[k] > D[k-2] && D[k] > D[k+2]) out.push(k); tuDrPk = out; }
+function tuDrGrid(){   // the Tanpura's partials sit on multiples of u; which string(s) each multiple belongs to
+  const t = $('#tpTuning').value, S = tpBaseSaFreq() * Math.pow(2, tpFineCents()/1200);
+  if(t==='ma') return {u: S/6, grp: m=> (m % 3 === 0 ? 1 : 0) | (m % 4 === 0 ? 2 : 0)};   // Sa strings, Ma string
+  if(t==='sa') return {u: S/2, grp: m=> 1};
+  return {u: S/4, grp: m=> (m % 2 === 0 ? 1 : 0) | (m % 3 === 0 ? 2 : 0)};                   // Sa strings, Pa string
+}
+function tuDrVoiceShare(f0, sr){   // 0..1: how much of the note is more than the Tanpura alone would give right now
+  const P = tuDr.P, D = tuDr.prof, bin = sr/TU_N8, top = Math.min(4000, sr/2 - 500);
+  if(!tuDrPk) tuDrPartials();
+  // each string is plucked on its own, so its strength right now is measured from its own partials
+  const G = tuDrGrid(), ratios = {1:[], 2:[], all:[]};
+  for(const k of tuDrPk){ if(!(D[k] > 0)) continue; const r = Math.max(P[k-1], P[k], P[k+1]) / D[k]; ratios.all.push(r);
+    const m = Math.round(k*bin/G.u); if(Math.abs(k*bin - m*G.u) > 2*bin) continue; const g = G.grp(m); if(g === 1 || g === 2) ratios[g].push(r); }
+  const med = a=>{ if(!a.length) return null; a.sort((x,y)=>x-y); return a[a.length>>1]; };
+  const gAll = Math.max(0.5, med(ratios.all) || 1), g1 = med(ratios[1]) ?? gAll, g2 = med(ratios[2]) ?? gAll;
+  // (one overall strength: a voice on Sa or Pa lands exactly on that string's partials, so a per-string strength would absorb it)
+  const gainAt = f=> gAll;
+  let all = 0, over = 0, tp = 0; for(let k=2;k<D.length;k++) tp += D[k]; tp *= gAll;   // the whole Tanpura's power now
+  for(let h=1; h*f0<=top && h<=30; h++){ const i = Math.round(h*f0/bin); if(i < 2 || i >= P.length-2) continue;
+    let p = 0, d = 0; for(let j=i-2;j<=i+2;j++){ if(P[j] > p) p = P[j]; if(D[j] > d) d = D[j]; }
+    all += p; over += Math.max(0, p - 3*gainAt(h*f0)*d); }
+  // a voice (or violin) stands out at its overtones; a pure tone has only one, so a strong single one counts too
+  return all > 0 ? Math.max(over/all, Math.min(1, over/(0.8*tp))) : 0;
+}
+function tuDrRawPeak(f0, sr){   // when no overtone stands clear: the strongest of the first few overtones in the original sound
+  const P = tuDr.P, bin = sr/TU_N8; let best = 0, bf = null;
+  for(let h=1; h<=4; h++){ const fh = h*f0, i0 = Math.max(2, Math.floor(fh*Math.pow(2,-60/1200)/bin)), i1 = Math.min(P.length-2, Math.ceil(fh*Math.pow(2,60/1200)/bin));
+    let k = i0; for(let i=i0;i<=i1;i++) if(P[i] > P[k]) k = i;
+    if(k<=i0 || k>=i1 || P[k] <= best) continue;
+    const y0 = Math.log(P[k-1]+1e-30), y1 = Math.log(P[k]+1e-30), y2 = Math.log(P[k+1]+1e-30), den = y0 - 2*y1 + y2;
+    best = P[k]; bf = (k + (den < 0 ? 0.5*(y0-y2)/den : 0))*bin/h; }
+  return bf;
+}
+function tuDrRefine(f0, sr){   // exact pitch from the voice's overtones that stand clear of the Tanpura; null if too few
+  const P = tuDr.P, D = tuDr.prof, bin = sr/TU_N8, top = Math.min(4000, sr/2 - 500), sep = 14;
+  let sw = 0, sc = 0, n = 0; const cs = [], ws = [];
+  for(let h=1; h*f0<=top && h<60; h++){
+    const fh = h*f0, i0 = Math.max(2, Math.floor(fh*Math.pow(2,-35/1200)/bin)), i1 = Math.ceil(fh*Math.pow(2,35/1200)/bin)+1;
+    if(i1 <= i0+2) continue;
+    let k = i0; for(let i=i0;i<i1;i++) if(P[i] > P[k]) k = i;
+    if(k<=i0 || k>=i1-1) continue;
+    const y0 = Math.log(P[k-1]+1e-30), y1 = Math.log(P[k]+1e-30), y2 = Math.log(P[k+1]+1e-30), den = y0 - 2*y1 + y2;
+    const fp = (k + (den < 0 ? 0.5*(y0-y2)/den : 0))*bin;
+    let dmax = 0; for(let j=Math.floor((fp-sep)/bin); j<=Math.ceil((fp+sep)/bin); j++) if(D[j] > dmax) dmax = D[j];
+    if(dmax*2 > 0.25*P[k]) continue;   // a Tanpura partial close by: this overtone can't be read cleanly
+    cs.push(1200*Math.log2(fp/h/f0)); ws.push(P[k]*h*h);
+  }
+  if(cs.length < 2) return null;
+  const md = cs.slice().sort((a,b)=>a-b)[cs.length>>1];
+  for(let i=0;i<cs.length;i++) if(Math.abs(cs[i]-md) < 8){ sc += cs[i]*ws[i]; sw += ws[i]; n++; }
+  return n >= 2 ? f0*Math.pow(2, sc/sw/1200) : null;
+}
+
 /* ---------- listening ---------- */
-let tuOn = false, tuStream = null, tuSrc = null, tuAn = null, tuTimer = null, tuBuf = null, tuOwnStream = false;
+let tuOn = false, tuStream = null, tuSrc = null, tuAn = null, tuTimer = null, tuBuf = null, tuBuf8 = null, tuOwnStream = false;
+let tuDrKey = '', tuDrLevel = 0;   // which Tanpura was learned, and how loud it is alone
 let tuHist = [], tuCur = null, tuCand = null, tuCandN = 0, tuLastHeard = 0, tuQuietSince = 0;
 const TU_BASE_GATE = 0.002;
 let tuMaskedSince = 0, tuLevels = [], tuTpWas = false, tuTpOffAt = 0, tuZeroSince = 0, tuLastRestart = 0;
@@ -4476,8 +4586,8 @@ async function tuStart(streamOverride){
   }else tuOwnStream = false;
   if(!tuOnRagaTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
   tuStream = stream; tuSrc = ctx.createMediaStreamSource(stream);
-  tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
-  tuBuf = new Float32Array(TU_N);
+  tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N8; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
+  tuBuf8 = new Float32Array(TU_N8); tuBuf = tuBuf8.subarray(TU_N8 - TU_N);
   tuOn = true; tuHist = []; tuVotes = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
   tuState.listening = true;
   acquireWakeLock();
@@ -4506,14 +4616,15 @@ function tuOnRagaTab(){ const p = $('#paneRaga'); return !!(p && p.classList.con
 
 /* With the Tanpura playing through the speaker, the mic hears it too. For a moment the tuner measures how loud
    the Tanpura alone is, and from then on only reacts to sound clearly louder than that. */
-function tuCalibrate(delay){ if(!tuOn) return; const t = performance.now() + (delay||0); tuCal = {start: t, until: t+1400, levels:[]}; tuTpWas = tpPlaying; tuRender(); }
+function tuCalibrate(delay){ if(!tuOn) return; const t = performance.now() + (delay||0); tuCal = {start: t, until: t+1400, levels:[]}; tuTpWas = tpPlaying; tuDrReset(); tuDrKey = tuTpKey(); tuDrLevel = 0; tuRender(); }
+function tuTpKey(){ try{ return [$('#tpPitch').value, $('#tpTuning').value, $('#tpSource').value, tpFineCents(), Math.round(+$('#tpVol').value/10)].join('|'); }catch(e){ return ''; } }   // a louder or softer Tanpura is learned again too
 
 function tuFrame(){
   if(!tuOn || !tuAn) return;
   const now = performance.now(), actx = tuAn.context;
   // 1. The phone can pause the sound engine (calls, other apps, screen off). Wake it, and say so meanwhile.
   if(actx.state !== 'running'){ actx.resume().catch(()=>{}); tuState.state = 'paused'; tuState.level = 0; tuPaint(); return; }
-  tuAn.getFloatTimeDomainData(tuBuf);
+  tuAn.getFloatTimeDomainData(tuBuf8);
   let rms = 0, peak = 0; for(let i=TU_N-TU_W;i<TU_N;i++){ const v = tuBuf[i]; rms += v*v; if(v > peak) peak = v; else if(-v > peak) peak = -v; } rms = Math.sqrt(rms/TU_W);
   tuState.level = rms;
   // 2. A microphone that has been taken away delivers exact zeros: reconnect it (at most every 8 s).
@@ -4524,9 +4635,10 @@ function tuFrame(){
   //    While it plays, the level can only fall back towards what the mic really hears (never stays stuck high).
   if(tuTpWas && !tpPlaying) tuTpOffAt = now;
   if(!tuTpWas && tpPlaying) tuCalibrate(700);   // started from anywhere: let it fade in, then measure it
+  else if(tpPlaying && !tuCal && tuDrKey && tuTpKey() !== tuDrKey) tuCalibrate(900);   // a different Tanpura now: learn it again
   tuTpWas = tpPlaying;
   tuLevels.push(rms); if(tuLevels.length > 120) tuLevels.shift();
-  if(!tpPlaying){ if(now - tuTpOffAt > 1500){ tuGate = TU_BASE_GATE; tuCal = null; } }
+  if(!tpPlaying){ if(now - tuTpOffAt > 1500){ tuGate = TU_BASE_GATE; tuCal = null; tuDrReset(); tuDrKey = ''; } }
   else if(!tuCal && tuGate > TU_BASE_GATE && tuLevels.length >= 40){
     const srt = tuLevels.slice().sort((a,b)=>a-b), p10 = srt[Math.floor(srt.length*0.1)];
     tuGate = Math.min(tuGate, Math.max(TU_BASE_GATE, p10*2));
@@ -4534,20 +4646,34 @@ function tuFrame(){
   tuState.gate = tuGate;
   if(tuCal){
     if(now < tuCal.start){ tuState.state = 'calibrating'; tuPaint(); return; }
-    tuCal.levels.push(rms);
+    tuCal.levels.push(rms); tuDrSpec(tuBuf8); tuDrLearn();
     if(now >= tuCal.until){
       const l = tuCal.levels.sort((a,b)=>a-b), p50 = l[Math.floor(l.length*0.5)] || 0;
-      tuGate = Math.max(TU_BASE_GATE, p50*2.0); tuCal = null; tuState.gate = tuGate; tuLevels = [];
+      tuGate = Math.max(TU_BASE_GATE, p50*2.0); tuCal = null; tuState.gate = tuGate; tuLevels = []; tuDrLevel = p50;
     }
     tuState.state = 'calibrating'; tuPaint(); return;
   }
   if(now < tuToneUntil){ tuState.state = 'tone'; tuPaint(); return; }
   const M = TU_MODES[tuMode];
   let det = null, heardTp = false;
-  if(rms >= TU_BASE_GATE) det = tuDetect(tuBuf, actx.sampleRate, M.minHz, M.maxHz);
+  const sr = actx.sampleRate, drOn = tpPlaying && tuDr.prof && tuDr.n >= 20;
+  tuState.tpRemoved = !!drOn;
+  if(drOn){
+    // 4a. The Tanpura's learned sound is taken out of what the mic hears; what is left is you. A little Tanpura is always
+    //     left over (its plucks vary), so only sound clearly above that counts. The exact cents come from your own overtones.
+    tuDrSpec(tuBuf8); const cl = tuDrClean();
+    let e = 0; for(let i=TU_N-TU_W;i<TU_N;i++) e += cl[i]*cl[i]; e = Math.sqrt(e/TU_W);
+    tuState.clean = e;
+    if(e >= Math.max(TU_BASE_GATE, 0.75*tuDrLevel)){ det = tuDetect(cl, sr, M.minHz, M.maxHz, true, 0.25);   // a little leftover Tanpura roughens the wave; the check below guards
+      if(det && (tuState.voiceShare = tuDrVoiceShare(det.f, sr)) < 0.25){ det = null; heardTp = true; }   // only leftover Tanpura
+      if(det){ const r = tuDrRefine(det.f, sr) || tuDrRawPeak(det.f, sr); if(r && Math.abs(1200*Math.log2(r/det.f)) < 60) det.f = r; } }
+    else { heardTp = true; if(e < 0.35*tuDrLevel && rms < 1.15*tuDrLevel) tuDrLearn(); }   // clearly only the Tanpura: keep its sound up to date
+    // (learning only then, so a soft held note is never taken for part of the Tanpura)
+  }
+  else if(rms >= TU_BASE_GATE) det = tuDetect(tuBuf, sr, M.minHz, M.maxHz);
   // 4. Below the Tanpura level, a reading of the Tanpura's own notes (Sa, Ma, Pa in any octave) is the Tanpura, not you.
-  //    Any other svara is you, however softly you play or sing it.
-  if(det && rms < tuGate){ const pos = ((tuIdx(1200*Math.log2(det.f/tuSaHz())) % 12) + 12) % 12; if(pos===0 || pos===5 || pos===7){ det = null; heardTp = true; } }
+  //    Any other svara is you, however softly you play or sing it. (Not needed once the Tanpura is taken out.)
+  if(det && !drOn && rms < tuGate){ const pos = ((tuIdx(1200*Math.log2(det.f/tuSaHz())) % 12) + 12) % 12; if(pos===0 || pos===5 || pos===7){ det = null; heardTp = true; } }
   if(!det){
     if(rms >= 0.0008 && rms < TU_BASE_GATE){ if(!tuQuietSince) tuQuietSince = now; } else tuQuietSince = 0;
     if(now - tuLastHeard > 250){ tuHist = []; tuVotes = []; tuCand = null; tuCandN = 0; }
