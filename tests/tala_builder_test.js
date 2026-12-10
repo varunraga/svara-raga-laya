@@ -10,7 +10,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1280,height:900}}],['phone',de
  await p.waitForTimeout(400);
  const st=()=>p.evaluate(()=>({types:talaAngas.map(a=>a.type[0]).join(''),blocks:[...document.querySelectorAll('#talaSequence .tala-anga-block')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),sel:document.querySelectorAll('.tala-anga-block.sel').length,bar:!!document.getElementById('talaAngaBar'),lab:(document.querySelector('.tala-seqlab')||{}).textContent,total:$('#talaTotal').textContent}));
  await p.evaluate(()=>{ const s=$('#talaPresetSel'); s.value='adi1'; s.dispatchEvent(new Event('change',{bubbles:true})); });
- let r=await st(); ok(r.types==='ldd' && r.blocks.length===3 && /Laghu 8/.test(r.blocks[0]) && /Dhruta 4/.test(r.blocks[1]) && r.lab==='Your cycle · 16 aksharas' && !r.bar,'Adi shows 3 coloured blocks: Laghu 8, Dhruta 4, Dhruta 4',r);
+ let r=await st(); ok(r.types==='ldd' && r.blocks.length===3 && /Laghu 16/.test(r.blocks[0]) && /Dhruta 8/.test(r.blocks[1]) && r.lab==='Your cycle · 32 aksharas' && !r.bar,'Adi shows 3 coloured blocks: Laghu 16, Dhruta 8, Dhruta 8',r);
  const cols=await p.evaluate(()=>[...document.querySelectorAll('#talaSequence .tala-anga-block')].map(b=>getComputedStyle(b).backgroundColor)); ok(cols[0]!==cols[1] && cols[1]===cols[2],'laghu and dhruta have different colours',cols);
  const tiles=await p.evaluate(()=>[...document.querySelectorAll('.tala-tile')].map(t=>t.textContent.replace(/\s+/g,' ').trim()).join('|')); ok(tiles==='|Laghu+ add|ODhruta+ add|UAnudhruta+ add','three add tiles',tiles);
  await p.evaluate(()=>$('#talaAddAnudhruta').click()); r=await st(); ok(r.types==='ldda' && r.blocks.length===4 && r.sel===0,'tapping a tile adds that anga at the end',r);

@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09o -->
+<!-- Build: 2026-12-09p -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -562,6 +562,10 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tala-timeline.dense .tala-timeline-beat{width:22px;height:22px;font-size:.62rem;border-radius:5px}
   .tala-timeline.dense .tala-timeline-boxes{gap:3px;padding:4px}
   .tala-timeline-beat small{display:none}
+  .tala-timeline-beat{position:relative}
+  .tala-timeline-beat .tk{position:absolute;left:0;right:0;bottom:2px;display:flex;gap:2px;justify-content:center;font-style:normal;pointer-events:none}
+  .tala-timeline-beat .tk i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.35}
+  .tala-timeline-beat .tk i.on{opacity:1}
   .tala-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
   .tala-quick button{font:inherit;font-size:.82rem;font-weight:600;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
   .tala-quick button:hover{background:var(--gold-bg);border-color:var(--gold)}
@@ -626,6 +630,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   #talaCircle .tc-seg{fill:none;stroke:color-mix(in srgb,var(--gold) 20%,var(--card));stroke-width:30}
   #talaCircle .tc-seg.sam{stroke:color-mix(in srgb,var(--gold) 38%,var(--card))}
   #talaCircle .tc-seg.active{stroke:var(--gold);filter:drop-shadow(0 0 6px var(--gold))}
+  #talaCircle .tc-tk{stroke:var(--card);stroke-width:2;stroke-linecap:round}
   #talaCircle .tc-num{fill:var(--ink);font-size:12px;font-weight:800;text-anchor:middle}
   #talaCircle .tc-lab{fill:var(--muted);font-size:11.5px;text-anchor:middle}
   #talaCircle .tc-sym{fill:var(--gold-ink);font-size:16px;font-weight:800;text-anchor:middle}
@@ -719,6 +724,10 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tpv-grp.l .tpv-t.done,.tpv-grp.c .tpv-t.done{background:var(--gold-bg);border-color:var(--gold)}
   .tpv-grp.d .tpv-t.done{background:var(--teal-bg);border-color:var(--teal)}
   .tpv-grp.u .tpv-t.done{background:var(--purple-bg);border-color:var(--purple)}
+  .tpv-t{position:relative}
+  .tpv-tk{position:absolute;left:0;right:0;bottom:3px;display:flex;gap:2px;justify-content:center;font-style:normal;pointer-events:none}
+  .tpv-tk i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.35}
+  .tpv-tk i.on{opacity:1}
   .tpv-t.now{background:var(--gold)!important;border-color:var(--gold)!important;color:var(--on-gold)!important;transform:scale(1.12);box-shadow:0 2px 8px rgba(255,149,0,.45)}
   .tpv-gl{font-size:11px;font-weight:700;color:var(--muted)}
   /* long tala (more than 32 beats): one bar per anga that fills as you play, a moving row of boxes, and one line of text */
@@ -1340,7 +1349,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09o';
+const BUILD = '2026-12-09p';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2507,6 +2516,8 @@ function talaLaghuBeats(jaati){
 }
 function talaFullBeatSequence(angas, jaati){
   const beats = [];
+  let bn = 0;   // real beat number: the strikes that show one beat's 3 / 5 / 7 aksharas all share it
+  const AK = { normal:4, tishra:3, khanda:5, mishra:7 };   // aksharas in one beat of each nadai
   const TALA_MUKHI_NADAI = { trimukhi:'tishra', panchamukhi:'khanda', saptamukhi:'mishra' };
   const splitsTableMatched = { normal:[4], tishra:[2,4], khanda:[4,2,4], mishra:[2,4,4,4] };
   const splitsTableCompressed = { tishra:[2,4], khanda:[4,2,4], mishra:[2,4,4,4] }; // no 'normal' entry — stays unsplit
@@ -2531,8 +2542,10 @@ function talaFullBeatSequence(angas, jaati){
       // Dwi Nadai, just driven by gesture type instead of an explicit per-anga choice.
       const mukhiNadaiName = TALA_MUKHI_NADAI[talaMukhi];
       angaBeats.forEach(b=>{
-        const fractions = b.gesture==='clap' ? splitsTableMatched[mukhiNadaiName] : splitsTableMatched.normal;
-        fractions.forEach((frac,idx)=>{ beats.push({...b, durationFrac: b.durationFrac*frac, nadaiPart:idx}); });
+        const nm = b.gesture==='clap' ? mukhiNadaiName : 'normal';
+        const fractions = splitsTableMatched[nm];
+        fractions.forEach((frac,idx)=>{ beats.push({...b, durationFrac: b.durationFrac*frac, nadaiPart:idx, beatNo:bn, sub:idx, subCount:fractions.length, aks:AK[nm]}); });
+        bn++;
       });
       return;
     }
@@ -2548,64 +2561,57 @@ function talaFullBeatSequence(angas, jaati){
     const fractions = splitsTable[angaNadai];
     if(fractions){
       angaBeats.forEach(b=>{
-        fractions.forEach((frac,idx)=>{ beats.push({...b, durationFrac: b.durationFrac*frac, nadaiPart:idx}); });
+        fractions.forEach((frac,idx)=>{ beats.push({...b, durationFrac: b.durationFrac*frac, nadaiPart:idx, beatNo:bn, sub:idx, subCount:fractions.length, aks:AK[angaNadai]}); });
+        bn++;
       });
     } else {
-      beats.push(...angaBeats);
+      angaBeats.forEach(b=>{ beats.push({...b, beatNo:bn, sub:0, subCount:1, aks:AK.normal}); bn++; });
     }
   });
   return beats;
 }
 function talaChapuBeatSequence(preset){
-  // Chapu talas are simple fixed presets, not built from Laghu/Dhruta/Anudhruta — confirmed structure
-  // directly with the user (strike counts and akshara totals both verified: Khanda = 3 strikes/10
-  // aksharas, Mishra = 4 strikes/14 aksharas). durationFrac here is in AKSHARA-COUNT units directly —
-  // for these talas beatSec represents one akshara's duration, not one whole beat as in Suladi talas —
-  // but the scheduler/export code doesn't need to know that distinction; it just multiplies beatSec by
-  // durationFrac either way, so no other code needs to change to support this.
-  if(preset==='mishra'){
-    // 1 forehand/wave in Tishra Nadai (splits into 2 then 4 aksharas) + 2 backhand claps in
-    // Chatushra Nadai (4 aksharas each) = 4 total strikes, 14 aksharas
-    return [
-      {anga:'chapu', gesture:'wave', durationFrac:2, nadaiPart:0},
-      {anga:'chapu', gesture:'wave', durationFrac:4, nadaiPart:1},
-      {anga:'chapu', gesture:'clap', durationFrac:4},
-      {anga:'chapu', gesture:'clap', durationFrac:4},
-    ];
-  }
-  if(preset==='viloma'){
-    // Viloma Chapu: confirmed identical to Mishra Chapu in every respect (4 strikes, 14 aksharas,
-    // same 2-then-4 internal split on the wave) — just reversed order: both backhand claps come
-    // first, forehand/wave (with its own split unchanged) comes last, instead of first.
-    return [
-      {anga:'chapu', gesture:'clap', durationFrac:4},
-      {anga:'chapu', gesture:'clap', durationFrac:4},
-      {anga:'chapu', gesture:'wave', durationFrac:2, nadaiPart:0},
-      {anga:'chapu', gesture:'wave', durationFrac:4, nadaiPart:1},
-    ];
-  }
-  // Khanda Chapu (default): 1 backhand clap in Chatushra Nadai (4 aksharas) + 1 backhand clap in
-  // Tishra Nadai (splits into 2 then 4 aksharas) = 3 total strikes, 10 aksharas
-  return [
-    {anga:'chapu', gesture:'clap', durationFrac:4},
-    {anga:'chapu', gesture:'clap', durationFrac:2, nadaiPart:0},
-    {anga:'chapu', gesture:'clap', durationFrac:4, nadaiPart:1},
+  // Chapu talas are fixed presets (not built from Laghu/Dhruta/Anudhruta). durationFrac is in half-akshara units, so the
+  // strike timing is unchanged. What counts as a BEAT: a beat of 3 aksharas is shown by a two-strike chapu (1 + 2 aksharas) but it
+  // is still ONE beat. Khanda Chapu = 2 beats (2 + 3 aksharas); Mishra Chapu = 3 beats (3 + 2 + 2); Viloma Chapu = 3 beats (2 + 2 + 3).
+  const one = (gesture, units, beatNo, aks)=>({anga:'chapu', gesture, durationFrac:units, beatNo, sub:0, subCount:1, aks});
+  const chapu = (gesture, beatNo)=>[
+    {anga:'chapu', gesture, durationFrac:2, nadaiPart:0, beatNo, sub:0, subCount:2, aks:3},
+    {anga:'chapu', gesture, durationFrac:4, nadaiPart:1, beatNo, sub:1, subCount:2, aks:3}
   ];
+  if(preset==='mishra') return [...chapu('wave',0), one('clap',4,1,2), one('clap',4,2,2)];
+  if(preset==='viloma') return [one('clap',4,0,2), one('clap',4,1,2), ...chapu('wave',2)];
+  return [one('clap',4,0,2), ...chapu('clap',1)];   // Khanda Chapu
 }
 function talaCurrentBeats(){
   return talaType==='chapu' ? talaChapuBeatSequence(talaChapuPreset) : talaFullBeatSequence(talaAngas, talaJaati);
 }
+// The strikes above are what plays (sound, hand, timing). Everything that COUNTS or DRAWS works on real beats:
+function talaBeatList(strikes){   // [{i0, n, b (first strike), frac, aks, strikes:[indexes]}] one per real beat
+  const out = [];
+  strikes.forEach((st,i)=>{
+    const k = st.beatNo;
+    if(!out[k]) out[k] = {i0:i, n:0, b:st, frac:0, aks:st.aks||0, strikes:[]};
+    const g = out[k]; g.n++; g.frac += (st.durationFrac||1); g.strikes.push(i);
+  });
+  return out;
+}
+function talaBeatCount(strikes){ return strikes.length ? strikes[strikes.length-1].beatNo+1 : 0; }
+function talaTotalAksharas(strikes){ return strikes.reduce((a,st)=>a+(st.sub===0 ? (st.aks||0) : 0), 0); }
+function talaAngaAkList(){   // aksharas in each anga of the cycle, counted from its real beats (follows Kalai, Nadai, Dwi Nadai and Mukhi)
+  const out = talaAngas.map(()=>0);
+  try{ talaFullBeatSequence(talaAngas, talaJaati).forEach(st=>{ if(st.sub===0 && st.angaIdx!==undefined) out[st.angaIdx] += st.aks; }); }catch(e){}
+  return out;
+}
 
 let talaAngas = [], talaJaati = 'chatushra', talaKalai = 1, talaNadai = 'normal', talaDwiNadai = false, talaMukhi = 'off', talaType = 'suladi', talaChapuPreset = 'khanda', talaPlaying = false, talaTimer = null, talaBeatIdx = 0, talaCtx = null;
 
-const TALA_NADAI_AKSHARA_COUNT = { tishra:3, khanda:5, mishra:7 }; // classical akshara (time-value) count per beat, for the displayed total only — matches TALA_JAATI_COUNTS' same values. 'normal' isn't listed here since it's a flat 2 regardless of Nadai/Dwi Nadai (handled directly below). Does not feed into actual playback/hand-animation timing in any way — that stays driven entirely by talaFullBeatSequence/splitsTable, unchanged.
+const TALA_NADAI_AKSHARA_COUNT = { tishra:3, khanda:5, mishra:7 }; // classical akshara (time-value) count per beat, for the displayed total only — matches TALA_JAATI_COUNTS' same values. 'normal' isn't listed here since it's a flat 4 regardless of Nadai/Dwi Nadai (handled directly below). Does not feed into actual playback/hand-animation timing in any way — that stays driven entirely by talaFullBeatSequence/splitsTable, unchanged.
 function talaAngaCount(angaObj){
   const type = angaObj.type, kalai = angaObj.kalai||1, nadai = angaObj.nadai||'normal';
   const base = type==='laghu' ? TALA_JAATI_COUNTS[talaJaati] : (type==='dhruta' ? 2 : 1);
-  // 'normal' Nadai (Chatushra) is always 2 aksharas per beat — confirmed with the user this stays
-  // true whether Dwi Nadai is on or off (never 1, never 4). This is a display-only figure; it has
-  // no bearing on the real playback timing below, which stays exactly as it's always been.
-  const nadaiMult = nadai==='normal' ? 2 : (TALA_NADAI_AKSHARA_COUNT[nadai]||1);
+  // Chatushra is 4 aksharas per beat, Tishra 3, Khanda 5, Mishra 7. Display-only figure; it has no bearing on playback timing.
+  const nadaiMult = nadai==='normal' ? 4 : (TALA_NADAI_AKSHARA_COUNT[nadai]||1);
   return base * (kalai===2?2:1) * nadaiMult;
 }
 // "Beat 3 of 8 · Laghu · ring finger" — what the hand is doing on this beat, in words
@@ -2618,23 +2624,24 @@ function talaBeatText(beat, count, total){
   const what = (g==='clap' || g==='wave') ? g : g+' finger';
   return 'Beat '+count+' of '+total+' \u00b7 '+name+' \u00b7 '+what;
 }
+let talaTlStrikes = [];
 function renderTalaTimeline(){
   try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen) talaPvBuildStrip(); }catch(e){}
   try{ renderTalaCircle(); }catch(e){}   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
-  const beats = talaCurrentBeats();
+  const strikes = talaCurrentBeats(), bl = talaBeatList(strikes);
+  talaTlStrikes = strikes;
   wrap.innerHTML = '';
-  wrap.classList.toggle('dense', beats.length>24);
-  if(!beats.length){
+  wrap.classList.toggle('dense', bl.length>24);
+  if(!bl.length){
     wrap.innerHTML = '<div class="tala-timeline-empty">Build a pattern to see the cycle</div>';
     return;
   }
-  // Group consecutive beats by their source anga (angaIdx) so Laghu/Dhruta/Anudhruta blocks
-  // get a visually distinct cluster with a thicker gap between clusters. Chapu beats have no
-  // angaIdx, so they all share one group key and render as a single unbroken cluster.
-  let groups = [], curKey = null, curGroupEl = null;
-  beats.forEach((b,i)=>{
-    const key = (b.angaIdx!==undefined) ? b.angaIdx : 'chapu';
+  // One box per real beat. A beat shown by a chapu (3, 5 or 7 aksharas) is still ONE box, with a small dot for each strike.
+  // Boxes are grouped by their source anga so Laghu/Dhruta/Anudhruta get a distinct cluster with a thicker gap between clusters.
+  let curKey = null, curGroupEl = null;
+  bl.forEach((g,k)=>{
+    const b = g.b, key = (b.angaIdx!==undefined) ? b.angaIdx : 'chapu';
     if(key !== curKey){
       const grp = document.createElement('div');
       grp.className = 'tala-timeline-group';
@@ -2645,16 +2652,19 @@ function renderTalaTimeline(){
       curKey = key;
     }
     const box = document.createElement('div');
-    box.className = 'tala-timeline-beat'+(i===0?' sam':'');
-    box.dataset.index = i;
-    box.innerHTML = '<span>'+(i+1)+'</span><small>'+esc(b.gesture||'')+'</small>';
-    box.title = talaBeatText(b, i+1, beats.length);
+    box.className = 'tala-timeline-beat'+(k===0?' sam':'');
+    box.dataset.index = k;
+    box.innerHTML = '<span>'+(k+1)+'</span><small>'+esc(b.gesture||'')+'</small>'+(g.n>1 ? '<em class="tk">'+g.strikes.map((_,s)=>'<i data-s="'+s+'"></i>').join('')+'</em>' : '');
+    box.title = talaBeatText(b, k+1, bl.length);
     curGroupEl.appendChild(box);
   });
 }
-function talaSetTimelineActive(idx){
+function talaSetTimelineActive(idx){   // idx is the strike that is sounding; the box lit is its beat, with its dots lit up to this strike
+  const st = talaTlStrikes[idx], bn = st ? st.beatNo : -1, sub = st ? st.sub : -1;
   $$('.tala-timeline-beat').forEach(el=>{
-    el.classList.toggle('active', parseInt(el.dataset.index,10)===idx);
+    const on = parseInt(el.dataset.index,10)===bn;
+    el.classList.toggle('active', on);
+    el.querySelectorAll('.tk i').forEach(t=>t.classList.toggle('on', on && +t.dataset.s<=sub));
   });
   try{ talaCircleActive(idx); }catch(e){}
   try{ talaPvStripActive(idx); }catch(e){}
@@ -2697,11 +2707,11 @@ function tbSumName(){
 function tbRenderSummary(){
   const t = $('#tbSumT'), rib = $('#tbRib'); if(!t) return;
   if(talaType==='chapu'){
-    let n = 0, ak = 0; try{ const b = talaCurrentBeats(); n = b.length; ak = b.reduce((a,x)=>a+x.durationFrac,0); }catch(e){}
-    t.innerHTML = '<b>'+esc(tbSumName())+'</b> · '+ak+' aksharas · '+n+' strikes per cycle'; rib.innerHTML = ''; return;
+    let n = 0, ak = 0; try{ const b = talaCurrentBeats(); n = talaBeatCount(b); ak = talaTotalAksharas(b); }catch(e){}
+    t.innerHTML = '<b>'+esc(tbSumName())+'</b> · '+ak+' aksharas · '+n+' beats per cycle'; rib.innerHTML = ''; return;
   }
   if(!talaAngas.length){ t.innerHTML = '<b>Empty tala</b> · add an anga below'; rib.innerHTML = ''; return; }
-  const total = talaMukhi!=='off' ? talaCurrentBeats().length : talaAngas.reduce((s,a)=>s+talaAngaCount(a),0);
+  const aksL = talaAngaAkList(), total = aksL.reduce((s,x)=>s+x,0);
   const parts = ['<b>'+esc(tbSumName())+'</b>'];
   if(talaAngas.some(a=>a.type==='laghu')) parts.push(tbCap(talaJaati)+' jaati');
   parts.push(talaDwiNadai ? 'Kalai per anga' : 'Kalai '+talaKalai);
@@ -2709,7 +2719,7 @@ function tbRenderSummary(){
   parts.push(total+' aksharas');
   t.innerHTML = parts.join(' · ');
   const cls = {laghu:'', dhruta:'d', anudhruta:'u'};
-  rib.innerHTML = talaAngas.map(a=>'<i class="'+(cls[a.type]||'')+'" style="flex-grow:'+Math.max(1,talaAngaCount(a))+'"></i>').join('');
+  rib.innerHTML = talaAngas.map((a,i)=>'<i class="'+(cls[a.type]||'')+'" style="flex-grow:'+Math.max(1,aksL[i])+'"></i>').join('');
 }
 function tbSync(){
   if(!$('#tbSum')) return;
@@ -2782,8 +2792,7 @@ function renderTalaSequence(){
   if(talaType==='chapu'){
     wrap.innerHTML = '';
     const beats = talaCurrentBeats();
-    const totalAksharas = beats.reduce((sum,b)=>sum+b.durationFrac,0);
-    $('#talaTotal').textContent = 'Total: '+totalAksharas+' aksharas · '+beats.length+' strikes per cycle';
+    $('#talaTotal').textContent = 'Total: '+talaTotalAksharas(beats)+' aksharas · '+talaBeatCount(beats)+' beats per cycle';
     renderTalaTimeline();
     return;
   }
@@ -2792,11 +2801,11 @@ function renderTalaSequence(){
   if(!talaAngas.length){
     wrap.innerHTML = '<div class="tiny" style="color:var(--muted)">Nothing added yet — tap Laghu, Dhruta, or Anudhruta above to start building.</div>';
   } else {
-    const sumA = talaAngas.reduce((q,a)=>q+talaAngaCount(a),0) || 1;
+    const aksL = talaAngaAkList(), sumA = aksL.reduce((q,x)=>q+x,0) || 1;
     const lab = document.createElement('div'); lab.className = 'tala-seqlab'; lab.textContent = 'Your cycle · '+sumA+' aksharas'; wrap.appendChild(lab);
     const strip = document.createElement('div'); strip.className = 'tala-strip'; wrap.appendChild(strip);
     talaAngas.forEach((angaObj,i)=>{
-      const n = talaAngaCount(angaObj), name = angaObj.type.charAt(0).toUpperCase()+angaObj.type.slice(1);
+      const n = aksL[i], name = angaObj.type.charAt(0).toUpperCase()+angaObj.type.slice(1);
       const bl = document.createElement('button'); bl.type = 'button';
       bl.className = 'tala-anga-block t-'+angaObj.type+(i===talaSel?' sel':'');
       bl.style.flex = n+' 1 '+Math.max(40, Math.round(n*7))+'px';
@@ -2808,7 +2817,7 @@ function renderTalaSequence(){
     if(talaSel>=0){
       const a = talaAngas[talaSel], name = a.type.charAt(0).toUpperCase()+a.type.slice(1);
       const bar = document.createElement('div'); bar.className = 'tala-anga-bar'; bar.id = 'talaAngaBar';
-      let inner = '<div class="who">'+TALA_ANGA_SYMBOL[a.type]+' '+name+' · '+talaAngaCount(a)+' aksharas (number '+(talaSel+1)+' of '+talaAngas.length+')</div>';
+      let inner = '<div class="who">'+TALA_ANGA_SYMBOL[a.type]+' '+name+' · '+aksL[talaSel]+' aksharas (number '+(talaSel+1)+' of '+talaAngas.length+')</div>';
       if(talaDwiNadai){
         inner += '<select class="anga-kalai-select" aria-label="Kalai"><option value="1"'+(a.kalai===1?' selected':'')+'>Ekakalai</option><option value="2"'+(a.kalai===2?' selected':'')+'>Eradu Kalai</option></select>'+
           '<select class="anga-nadai-select" aria-label="Nadai"><option value="normal"'+(a.nadai==='normal'?' selected':'')+'>Chatushra Nadai</option><option value="tishra"'+(a.nadai==='tishra'?' selected':'')+'>Tishra Nadai</option><option value="khanda"'+(a.nadai==='khanda'?' selected':'')+'>Khanda Nadai</option><option value="mishra"'+(a.nadai==='mishra'?' selected':'')+'>Mishra Nadai</option></select>';
@@ -2823,7 +2832,7 @@ function renderTalaSequence(){
       const ns = bar.querySelector('.anga-nadai-select'); if(ns) ns.addEventListener('change', e=>{ talaAngas[talaSel].nadai = e.target.value; talaEdit(); renderTalaSequence(); });
     }
   }
-  const total = talaMukhi!=='off' ? talaCurrentBeats().length : talaAngas.reduce((sum,a)=>sum+talaAngaCount(a),0);
+  const total = talaAngaAkList().reduce((sum,x)=>sum+x,0);
   $('#talaTotal').textContent = talaAngas.length ? ('Total: '+total+' aksharas per cycle · '+talaAngaSymbolString(talaAngas.map(a=>a.type))) : '';
   renderTalaTimeline();
 }
@@ -3122,14 +3131,14 @@ function talaStatusSet(num, total, angaText, hot, cycleText){
 // before play / after stop: the card shows the first anga and the cycle length, the hand rests closed
 function talaStatusIdle(){
   let beats = []; try{ beats = talaCurrentBeats(); }catch(e){}
-  talaStatusSet('–', beats.length, beats.length ? talaAngaWord(beats[0]) : '–', false, 'CYCLE –');
+  talaStatusSet('–', talaBeatCount(beats), beats.length ? talaAngaWord(beats[0]) : '–', false, 'CYCLE –');
   talaUpdateBpmLabel();
 }
 function talaApplyGesture(beat, count, info){
   info = info || {};
   if(info.handEarly) talaHandStrike(beat.gesture, info.beatMs);   // the hand already glided in a moment ago: this is the press on the beat
   else talaHandShow(beat.gesture, count, true, info.beatMs);
-  talaStatusSet(count, info.total!=null ? info.total : talaCurrentBeats().length, talaAngaWord(beat), !!info.first, info.cycle || '');
+  talaStatusSet(count, info.total!=null ? info.total : talaBeatCount(talaCurrentBeats()), talaAngaWord(beat), !!info.first, info.cycle || '');
 }
 /* ---- Full-screen Play view (phones): the status card, the hand and its label move in here while it is open ---- */
 const talaPvMQ = window.matchMedia('(max-width:700px)');
@@ -3142,34 +3151,39 @@ function talaPvSub(){
   return 'Kalai '+talaKalai+' · '+(nn[talaNadai]||'Chatushra')+' nadai';
 }
 const TALA_LONG_BEATS = 32;   // up to this many beats the full-screen view and the circle show one box or segment per beat; a longer cycle shows one bar per anga instead
-let talaPvGroups = [], talaPvBeats = [], talaPvOwner = [];
+let talaPvGroups = [], talaPvBeats = [], talaPvOwner = [], talaPvStrikes = [], talaPvBl = [];
 function talaPvBuildStrip(){
   const wrap = $('#pvStrip'); if(!wrap) return;
-  const beats = talaCurrentBeats();
+  const strikes = talaCurrentBeats(), bl = talaBeatList(strikes);
   const groups = []; let key = null;
-  beats.forEach((b,i)=>{ const k = (b.angaIdx!==undefined) ? b.angaIdx : 'chapu'; if(k!==key){ groups.push({b, tiles:[]}); key = k; } groups[groups.length-1].tiles.push(i); });
+  bl.forEach((g,i)=>{ const b = g.b, k = (b.angaIdx!==undefined) ? b.angaIdx : 'chapu'; if(k!==key){ groups.push({b, tiles:[]}); key = k; } groups[groups.length-1].tiles.push(i); });
   const cls = {laghu:'l', dhruta:'d', anudhruta:'u'};
-  talaPvGroups = groups; talaPvBeats = beats; talaPvOwner = []; groups.forEach((g,k)=>g.tiles.forEach(i=>{ talaPvOwner[i] = k; }));
-  if(beats.length<=TALA_LONG_BEATS){
-    wrap.classList.remove('long'); wrap.classList.toggle('dense', beats.length>24);
-    wrap.innerHTML = groups.map(g=>'<div class="tpv-grp '+(cls[g.b.anga]||'c')+'"><div class="tpv-tiles">'+g.tiles.map(i=>'<div class="tpv-t" data-i="'+i+'">'+(i+1)+'</div>').join('')+'</div><div class="tpv-gl">'+esc(talaAngaWord(g.b))+'</div></div>').join('');
+  talaPvGroups = groups; talaPvStrikes = strikes; talaPvBl = bl; talaPvBeats = bl.map(g=>g.b); talaPvOwner = []; groups.forEach((g,k)=>g.tiles.forEach(i=>{ talaPvOwner[i] = k; }));
+  if(bl.length<=TALA_LONG_BEATS){
+    wrap.classList.remove('long'); wrap.classList.toggle('dense', bl.length>24);
+    // one tile per real beat; a beat shown by a chapu carries one small dot per strike
+    wrap.innerHTML = groups.map(g=>'<div class="tpv-grp '+(cls[g.b.anga]||'c')+'"><div class="tpv-tiles">'+g.tiles.map(i=>'<div class="tpv-t" data-i="'+i+'">'+(i+1)+(bl[i].n>1 ? '<em class="tpv-tk">'+bl[i].strikes.map((_,s)=>'<i data-s="'+s+'"></i>').join('')+'</em>' : '')+'</div>').join('')+'</div><div class="tpv-gl">'+esc(talaAngaWord(g.b))+'</div></div>').join('');
     return;
   }
   // a long tala: the bars show where you are in the cycle, the row of boxes shows what is just behind and just ahead
   wrap.classList.remove('dense'); wrap.classList.add('long');
   const same = {}, seen = {}; groups.forEach(g=>{ const t = g.b.anga||'c'; same[t] = (same[t]||0)+1; });
   groups.forEach(g=>{ const t = g.b.anga||'c'; seen[t] = (seen[t]||0)+1; g.name = talaAngaWord(g.b); g.label = g.name+(same[t]>1 ? ' '+seen[t] : ''); g.cls = cls[g.b.anga]||'c'; });
-  const tot = beats.length;
+  const tot = bl.length;
   wrap.innerHTML = '<div class="tpv-rib">'+groups.map(g=>'<div class="tpv-rs '+g.cls+'" style="flex-grow:'+g.tiles.length+'"><i></i></div>').join('')+'</div>'
     + '<div class="tpv-rl">'+groups.map(g=>'<span style="flex-grow:'+g.tiles.length+'">'+esc(g.tiles.length/tot>=0.12 ? g.label : g.label.charAt(0))+'</span>').join('')+'</div>'
     + '<div class="tpv-win" id="pvWin"></div><div class="tpv-st" id="pvSt"></div>';
   talaPvStripActive(-1);
 }
-function talaPvStripActive(idx){
+function talaPvStripActive(sidx){   // sidx is the strike that is sounding; the tile lit is its beat
   if(!talaPvIsOpen) return;
   const wrap = $('#pvStrip');
+  const cur = talaPvStrikes[sidx], idx = cur ? cur.beatNo : -1, sub = cur ? cur.sub : -1;
   if(!(wrap && wrap.classList.contains('long'))){
-    $$('#pvStrip .tpv-t').forEach(t=>{ const k = +t.dataset.i; t.classList.toggle('now', k===idx); t.classList.toggle('done', idx>=0 && k<idx); });
+    $$('#pvStrip .tpv-t').forEach(t=>{
+      const k = +t.dataset.i; t.classList.toggle('now', k===idx); t.classList.toggle('done', idx>=0 && k<idx);
+      t.querySelectorAll('.tpv-tk i').forEach(d=>d.classList.toggle('on', k===idx && +d.dataset.s<=sub));
+    });
     return;
   }
   const n = talaPvBeats.length;
@@ -3260,7 +3274,7 @@ function talaTick(){
   if(!beats.length){ talaStop(); return; }
   if(talaBeatIdx>=beats.length) talaBeatIdx=0;
   const beat = beats[talaBeatIdx];
-  const count = talaBeatIdx + 1;
+  const count = (beat.beatNo||0) + 1;
   talaClickSound(beat.gesture);
   talaApplyGesture(beat, count);
   $('#talaBeatLabel').textContent = talaBeatShort(beat, count);
@@ -3292,8 +3306,8 @@ function talaScheduler(){
       if(talaTrain.cue){ cueBpm = talaTrain.cue; talaTrain.cue = 0; }
     }
     const beat = beats[talaBeatIdx];
-    const count = talaBeatIdx + 1;
-    const total = beats.length;
+    const count = (beat.beatNo||0) + 1;           // the beat number: stays the same through the strikes of one chapu
+    const total = talaBeatCount(beats);
     const when = talaNextBeatTime;
     const delayMs = Math.max(0, (when - talaCtx.currentTime)*1000);
     const beatIdxForTimeline = talaBeatIdx;
@@ -3662,7 +3676,7 @@ function talaCircleCenter(main, sub){
 }
 function talaCircleIdleText(){
   const nm = $('#tcName'); if(nm) nm.textContent = talaPatternName();
-  let n = 0; try{ n = talaCurrentBeats().length; }catch(e){}
+  let n = 0; try{ n = talaBeatCount(talaCurrentBeats()); }catch(e){}
   talaCircleCenter(n ? n+' beats' : '', (+$('#talaTempo').value)+' BPM');
 }
 const TALA_CIRCLE_R = 122;
@@ -3672,7 +3686,7 @@ function talaCircleDrawLong(svg, beats, segs){
   const R = TALA_CIRCLE_R, W = 26, cls = {laghu:'', dhruta:' d', anudhruta:' u'};
   const keyOf = b=>(b.angaIdx!==undefined)?b.angaIdx:'c';
   const arcs = []; let key = null;
-  beats.forEach((b,i)=>{ const k = keyOf(b); if(k!==key){ arcs.push({b, s:segs[i][0], e:segs[i][1], n:0}); key = k; } const a = arcs[arcs.length-1]; a.e = segs[i][1]; a.n++; });
+  beats.forEach((b,i)=>{ const k = keyOf(b); if(k!==key){ arcs.push({b, s:segs[i][0], e:segs[i][1], n:0}); key = k; } const a = arcs[arcs.length-1]; a.e = segs[i][1]; if(!b.sub) a.n++; });   // the label counts real beats, not strikes
   let h = '';
   arcs.forEach((a,k)=>{
     const gap = Math.min(2.2, (a.e-a.s)*0.2), s = a.s+gap, e = a.e-gap, c = cls[a.b.anga]||'';
@@ -3695,7 +3709,7 @@ function talaCircleProgress(curA){
 }
 function renderTalaCircle(){
   const svg = $('#talaCircle'); if(!svg) return;
-  const beats = talaCurrentBeats();
+  const beats = talaCurrentBeats(), bl = talaBeatList(beats);
   { const q = $('#talaQuick'); if(q) q.style.display = beats.length ? 'none' : ''; }
   if(!beats.length){
     svg.innerHTML = '<circle cx="200" cy="200" r="122" fill="none" stroke="var(--line)" stroke-width="30" stroke-dasharray="84 14" opacity=".9" transform="rotate(-96 200 200)"/>'
@@ -3703,12 +3717,13 @@ function renderTalaCircle(){
       + '<text x="200" y="226" text-anchor="middle" style="font-size:14px;fill:var(--muted)">to see its cycle here</text>';
     talaCircleGeo = null; return;
   }
-  const n = beats.length, total = beats.reduce((a,b)=>a+(b.durationFrac||1),0), cx=200, cy=200, R=122, W=30;
+  const n = bl.length, total = beats.reduce((a,b)=>a+(b.durationFrac||1),0), cx=200, cy=200, R=122, W=30;
   const pt=(a,r)=>{ const t=a*Math.PI/180; return [cx+r*Math.sin(t), cy-r*Math.cos(t)]; };
   const arc=(a0,a1,r)=>{ const s0=pt(a0,r), e=pt(a1,r); return 'M'+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+' A'+r+' '+r+' 0 '+((a1-a0)>180?1:0)+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1); };
   const keyOf=b=>(b.angaIdx!==undefined)?b.angaIdx:'c';
   let acc=0; const segs=[];
-  beats.forEach(b=>{ const f=(b.durationFrac||1); segs.push([acc/total*360,(acc+f)/total*360]); acc+=f; });
+  beats.forEach(b=>{ const f=(b.durationFrac||1); segs.push([acc/total*360,(acc+f)/total*360]); acc+=f; });   // one arc per strike: the needle follows these
+  const bsegs = bl.map(g=>[segs[g.strikes[0]][0], segs[g.strikes[g.strikes.length-1]][1]]);               // one arc per real beat: what is drawn
   if(n>TALA_LONG_BEATS){
     const arcs = talaCircleDrawLong(svg, beats, segs);
     talaCircleGeo = {segs, beats, arcs};
@@ -3717,23 +3732,24 @@ function renderTalaCircle(){
     return;
   }
   let h='';
-  beats.forEach((b,i)=>{
-    const sg=segs[i], span=sg[1]-sg[0], firstA=(i===0||keyOf(beats[i-1])!==keyOf(b)), lastA=(i===n-1||keyOf(beats[i+1])!==keyOf(b));
+  bl.forEach((g,i)=>{
+    const b=g.b, sg=bsegs[i], span=sg[1]-sg[0], firstA=(i===0||keyOf(bl[i-1].b)!==keyOf(b)), lastA=(i===n-1||keyOf(bl[i+1].b)!==keyOf(b));
     const g0=Math.min(firstA?3:1.1, span*0.3), g1=Math.min(lastA?3:1.1, span*0.3);
     h+='<path class="tc-seg'+(i===0?' sam':'')+'" id="tcs'+i+'" d="'+arc(sg[0]+g0, sg[1]-g1, R)+'"/>';
+    g.strikes.slice(1).forEach(si=>{ const p0=pt(segs[si][0],R-W/2), p1=pt(segs[si][0],R+W/2); h+='<line class="tc-tk" x1="'+p0[0].toFixed(1)+'" y1="'+p0[1].toFixed(1)+'" x2="'+p1[0].toFixed(1)+'" y2="'+p1[1].toFixed(1)+'"/>'; });   // a small mark where the next strike of the same beat lands
     const mid=(sg[0]+sg[1])/2, arcLen=span*Math.PI/180*R;
     if(n<=32 && arcLen>=17){ const q=pt(mid,R); h+='<text class="tc-num" x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'">'+(i+1)+'</text>'; }
     if(n<=16){ const q=pt(mid,R+W/2+22); h+='<text class="tc-lab" x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'">'+esc(talaGestureWords(b.gesture).replace(' finger',''))+'</text>'; }
   });
-  if(beats[0].angaIdx!==undefined){
-    let st=0; for(let i=0;i<=n;i++){ if(i===n || (i>0 && keyOf(beats[i])!==keyOf(beats[i-1]))){ const mid=(segs[st][0]+segs[i-1][1])/2, q=pt(mid,R-W/2-17); h+='<text class="tc-sym" x="'+q[0].toFixed(1)+'" y="'+(q[1]+6).toFixed(1)+'">'+esc(TALA_ANGA_SYMBOL[beats[st].anga]||'')+'</text>'; st=i; } }
+  if(bl[0].b.angaIdx!==undefined){
+    let st=0; for(let i=0;i<=n;i++){ if(i===n || (i>0 && keyOf(bl[i].b)!==keyOf(bl[i-1].b))){ const mid=(bsegs[st][0]+bsegs[i-1][1])/2, q=pt(mid,R-W/2-17); h+='<text class="tc-sym" x="'+q[0].toFixed(1)+'" y="'+(q[1]+6).toFixed(1)+'">'+esc(TALA_ANGA_SYMBOL[bl[st].b.anga]||'')+'</text>'; st=i; } }
   }
   const tp=pt(0,R+W/2+8);
   h+='<path d="M'+(tp[0]-6)+' '+(tp[1]-8)+' L'+(tp[0]+6)+' '+(tp[1]-8)+' L'+tp[0]+' '+(tp[1]+1)+' Z" fill="var(--ink)"/>';
   h+='<line class="tc-needle" id="tcNeedle" x1="200" y1="'+(cy-60)+'" x2="200" y2="'+(cy-R+W/2-3)+'"/>';
   h+='<text class="tc-main" id="tcMain" x="200" y="'+(cy+4)+'"></text><text class="tc-sub" id="tcSub" x="200" y="'+(cy+26)+'"></text>';
   svg.innerHTML = h;
-  talaCircleGeo = {segs, beats};
+  talaCircleGeo = {segs, beats, bl};
   talaCircleBeat = {idx:-1, t0:0, dur:1000};
   talaCircleIdleText();
 }
@@ -3752,11 +3768,11 @@ function talaCircleLoop(){
 function talaCircleKick(){ if(talaPlaying && talaView==='circle' && !talaCircleRaf) talaCircleRaf = requestAnimationFrame(talaCircleLoop); }
 function talaCircleActive(idx){
   const g = talaCircleGeo; if(!g) return;
-  g.beats.forEach((b,i)=>{ const el=$('#tcs'+i); if(el) el.classList.toggle('active', i===idx); });
+  { const bn = g.beats[idx] ? g.beats[idx].beatNo : -1; (g.bl||[]).forEach((x,k)=>{ const el=$('#tcs'+k); if(el) el.classList.toggle('active', k===bn); }); }
   if(idx<0 || !g.beats[idx]){ talaCircleBeat = {idx:-1,t0:0,dur:1000}; talaCircleNeedle(); talaCircleIdleText(); return; }
   const b = g.beats[idx];
   talaCircleBeat = {idx, t0:performance.now(), dur:Math.max(60, talaTempoMs()*(b.durationFrac||1))};
-  if(talaCountingNow) talaCircleCenter('Count-in', 'Beat '+(idx+1)); else talaCircleCenter(String(idx+1), talaGestureWords(b.gesture));
+  if(talaCountingNow) talaCircleCenter('Count-in', 'Beat '+(b.beatNo+1)); else talaCircleCenter(String(b.beatNo+1), talaGestureWords(b.gesture));
   talaCircleKick();
 }
 $('#talaTempo').addEventListener('input', ()=>{ if(!talaPlaying) talaCircleIdleText(); });

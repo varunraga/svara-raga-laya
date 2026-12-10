@@ -1,4 +1,4 @@
-// Long tala (176 beats): the full-screen ribbon and moving row, the circle with one arc per anga, the name above the circle,
+// Long tala (44 real beats, 176 strikes): the full-screen ribbon and moving row, the circle with one arc per anga, the name above the circle,
 // the BPM typed in the full-screen bar; and a short tala keeps its boxes.
 // Run: python3 -m http.server 8765 &  then  node tests/tala_long_test.js [screenshotDir]
 const { chromium, devices } = require('playwright');
@@ -45,13 +45,13 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   await page.waitForTimeout(300);
   await page.screenshot({ path: out + '/full_strip.png' });
   const st = await page.evaluate(() => ({ tiles: document.querySelectorAll('#pvWin .tpv-wt').length, now: [...document.querySelectorAll('#pvWin .tpv-wt.now')].map(x => x.textContent), text: $('#pvSt').textContent, boxes: document.querySelectorAll('#pvStrip .tpv-t').length, bars: document.querySelectorAll('#pvStrip .tpv-rs').length, ow: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, fill0: $('#pvStrip .tpv-rs i').style.width }));
-  ok(st.boxes === 0 && st.bars === 4, 'strip: bars instead of 176 boxes', st);
-  ok(st.tiles === 11 && st.now.join() === '29', 'strip: 11 boxes in the row with beat 29 marked', st);
-  ok(/Laghu 1 · beat 29 of 72/.test(st.text) && /29 of 176/.test(st.text), 'strip: line says where you are', st.text);
+  ok(st.boxes === 0 && st.bars === 4, 'strip: bars instead of 44 boxes', st);
+  ok(st.tiles === 11 && st.now.join() === '8', 'strip: 11 boxes in the row with beat 8 marked (strike 29 is in beat 8)', st);
+  ok(/Laghu 1 · beat 8 of 18/.test(st.text) && /8 of 44/.test(st.text), 'strip: line says where you are', st.text);
   ok(st.ow <= st.cw, 'no sideways overflow', st);
   await page.evaluate(() => talaPvStripActive(170));
   const st2 = await page.evaluate(() => ({ now: [...document.querySelectorAll('#pvWin .tpv-wt')].map(x => x.textContent + (x.classList.contains('next') ? 'n' : '')), text: $('#pvSt').textContent }));
-  ok(/Dhrutam 2 · beat 11 of 16/.test(st2.text), 'strip: later anga is numbered', st2);
+  ok(/Dhrutam 2 · beat 3 of 4/.test(st2.text) && /43 of 44/.test(st2.text), 'strip: later anga is numbered', st2);
   console.log(JSON.stringify(st2.now));
   // BPM typed in the full-screen bar
   const bpm = await page.evaluate(async () => {

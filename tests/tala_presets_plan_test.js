@@ -43,8 +43,8 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  c=await p.evaluate(()=>({act:document.querySelectorAll('#talaCircle .tc-seg.active').length,tr:$('#tcNeedle').getAttribute('transform'),main:$('#tcMain').textContent}));
  ok(c.act===0 && /rotate\(0/.test(c.tr) && c.main==='8 beats','stopping resets the circle',c);
  await pick('khandaChapu'); c=await p.evaluate(()=>({segs:document.querySelectorAll('#talaCircle .tc-seg').length,syms:document.querySelectorAll('#talaCircle .tc-sym').length}));
- ok(c.segs===3 && c.syms===0,'Khanda Chapu circle: 3 segments',c);
- await pick('adiTishra'); c=await p.evaluate(()=>document.querySelectorAll('#talaCircle .tc-seg').length); const tb2=await p.evaluate(()=>talaCurrentBeats().length); ok(c===tb2 && c>8,'Tishra nadai circle: one segment per sub-beat',[c,tb2]);
+ ok(c.segs===2 && c.syms===0,'Khanda Chapu circle: 2 beats (2 + 3 aksharas), one arc each',c);
+ await pick('adiTishra'); c=await p.evaluate(()=>document.querySelectorAll('#talaCircle .tc-seg').length); const tb2=await p.evaluate(()=>talaCurrentBeats().length); { const nb=await p.evaluate(()=>talaBeatCount(talaCurrentBeats())); ok(c===nb && nb<tb2,'Tishra nadai circle: one segment per real beat, not per strike',[c,nb,tb2]); }
  const stored=await p.evaluate(()=>localStorage.getItem('srl_tala_view')); ok(stored==='circle','view choice remembered',stored);
  await pick('adi1'); await p.evaluate(()=>{ talaSetBpm(80); });
  // ---- count-in ----
