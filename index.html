@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-10c -->
+<!-- Build: 2026-12-10d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1408,7 +1408,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-10c';
+const BUILD = '2026-12-10d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3136,11 +3136,11 @@ const TALA_IMG = {
    Poses: clap (back of the hand, closed), wave (palm, closed), open (back, open: the finger-count beats).
    Positions are percentages of the canvas (left/top/width), the same table the video export uses. */
 const TALA_LAYER = {
-  little:{t:[72.852,21.810,12.109], m:[71.973,20.898,14.453]},
-  ring:  {t:[61.719,10.221,11.719], m:[60.645, 9.440,14.160]},
-  middle:{t:[50.586, 8.464,13.770], m:[49.609, 7.552,15.820]},
-  index: {t:[40.332,11.849,12.891], m:[38.965,10.938,15.332]},
-  thumb: {t:[15.039,37.305,23.145], m:[13.672,36.393,25.488]}
+  little:{t:[71.680,21.680,13.477], m:[71.680,21.680,13.477]},
+  ring:{t:[62.109,11.589,11.816], m:[62.109,11.589,11.816]},
+  middle:{t:[51.660,8.333,12.500], m:[51.660,8.333,12.500]},
+  index:{t:[39.746,11.719,14.160], m:[39.746,11.719,14.160]},
+  thumb:{t:[14.844,37.174,24.609], m:[14.844,37.174,24.609]}
 };
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
 function talaHandBuild(){
