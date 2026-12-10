@@ -23,6 +23,8 @@ async function run(name, ctxOpts, shots) {
   const P = () => page.evaluate(() => pr && pr.cur ? { phase: pr.phase, i: pr.i, tries: pr.cur.tries, idx: pr.cur.c.idx, tok: pr.cur.c.tok, oct: pr.cur.c.oct, results: pr.results.length } : { phase: pr ? pr.phase : null });
   const targetCents = () => page.evaluate(() => pr.cur.c.oct * 1200 + TU_POS_CENTS[TU_TOKEN_POS[pr.cur.c.tok]]);
   const quiet = async () => { await page.evaluate(() => T.off()); await wait(350); };
+  const chip = async (id, v) => { await page.click(`.pr-chipset[data-chipfor="${id}"] .pr-ch[data-v="${v}"]`); await wait(60); };
+  const pickMode = async (m) => { if (await page.isVisible('#prBack')) { await page.click('#prBack'); await wait(80); } await page.click(`.pr-mode[data-pmode="${m}"]`); await wait(120); };
   const afterCall = () => until(page, () => performance.now() > tuToneUntil + 50, 8000);
   const play = (cents) => page.evaluate(([c]) => T.tone(T.at(c)), [cents]);
   const nextCall = async (i) => { await until(page, ([i]) => pr && pr.phase === 'ask' && pr.i === i, 9000, [i]); await afterCall(); };
@@ -31,16 +33,26 @@ async function run(name, ctxOpts, shots) {
   ok(await page.isVisible('#tuViewSeg') && await page.isVisible('#tuView') && !(await page.isVisible('#prView')), name + ': Tuner | Practice switch shows, Tuner first');
   await page.click('#tuViewSeg button[data-view="practice"]'); await wait(150);
   ok(await page.isVisible('#prHome') && !(await page.isVisible('#tuView')), name + ': Practice shows its home');
-  ok(await page.evaluate(() => $('.pr-mode[data-pmode="call"]').getAttribute('aria-checked') === 'true' && !$('.pr-mode[data-pmode="walk"]').disabled && !$('.pr-mode[data-pmode="hold"]').disabled), name + ': Svara call is chosen first; Scale walk and Hold a note are there too');
+  const pick = await page.evaluate(() => ({ cards: $$('.pr-mode').filter(c => c.getBoundingClientRect().height >= 90).map(c => c.dataset.pmode), icons: $$('.pr-mode .pr-ic svg').length, settings: $('#prSetup').getBoundingClientRect().height, tp: $('#tuTp').getBoundingClientRect().height, start: $('#prStart').getBoundingClientRect().height, cur: $('.pr-mode[aria-current="true"]').dataset.pmode }));
+  ok(pick.cards.join() === 'call,walk,hold' && pick.icons === 3 && pick.settings === 0 && pick.tp === 0 && pick.start === 0 && pick.cur === 'call', name + ': Practice first shows only the three types, as big cards with icons (no settings, no Tanpura, no Start yet)', pick);
+  if (shots) await page.screenshot({ path: `${out}/${name}_pick.png` });
+  await pickMode('call');
+  const setup = await page.evaluate(() => ({ title: $('#prHeadTitle').textContent, ic: !!$('#prHeadIc svg'), tpIn: !!$('#tuTp').closest('#prSetup'), tpH: $('#tuTp').getBoundingClientRect().height, tpAboveStart: $('#tuTp').getBoundingClientRect().bottom <= $('#prStart').getBoundingClientRect().top, cards: $('#prPick').getBoundingClientRect().height, chips: $$('.pr-chipset[data-chipfor="prCall"] .pr-ch').map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
+  ok(setup.title === 'Svara call' && setup.ic && setup.tpIn && setup.tpH > 40 && setup.tpAboveStart && setup.cards === 0, name + ': tapping Svara call opens its own page: header with icon, its settings, the Tanpura card, then Start', setup);
+  ok(setup.chips.join('|') === 'Show and play*|Show only|Play only (ear training)', name + ': settings are tap chips, the chosen one marked', setup.chips);
   ok(await page.evaluate(() => $('#prCall').value === 'both' && $('#prOct').value === 'm' && $('#prRound').value === '10' && !$('#prAnyOct').checked), name + ': defaults: Show and play, middle octave, 10 svaras, any octave off');
   ok(await page.evaluate(() => $('#prNotes').disabled && $('#prNotes').value === 'all' && /12 svaras can be called/.test($('#prNoteLine').textContent)), name + ': with no raga chosen, all 12 notes are used');
-  const small = await page.evaluate(() => ['#tuViewSeg button', '#prCall', '#prOct', '#prRound', '#prStart', '.pr-mode'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
+  const small = await page.evaluate(() => ['#tuViewSeg button', '.pr-chipset[data-chipfor="prCall"] .pr-ch', '.pr-chipset[data-chipfor="prOct"] .pr-ch', '.pr-chipset[data-chipfor="prRound"] .pr-ch', '#prStart', '#prBack', '.pr-row.pr-chk'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
   ok(small.length === 0, name + ': practice controls are touch size', small);
   await page.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); prRenderHome(); });
   ok(await page.evaluate(() => !$('#prNotes').disabled && $('#prNotes').value === 'raga' && /5 svaras can be called from Mohanam/.test($('#prNoteLine').textContent)), name + ': with Mohanam, the 5 notes of Mohanam are called');
-  await page.selectOption('#prOct', 'mu');
+  await chip('prOct', 'mu');
   ok(await page.evaluate(() => /9 svaras can be called/.test($('#prNoteLine').textContent)), name + ': middle and upper octaves give 9 (upper Pa is the top, so upper Da2 is left out)');
-  await page.selectOption('#prOct', 'm');
+  await chip('prOct', 'm');
+  await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="1"]'); await wait(60);
+  ok(await page.evaluate(() => $('#prRound').value === '20' && prPrefs().round === 20 && /20 svaras/.test($('.pr-chipset[data-chipfor="prRound"] b').textContent)), name + ': Round + goes to 20 svaras');
+  await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]'); await wait(60);
+  ok(await page.evaluate(() => $('#prRound').value === '10' && $('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]').disabled), name + ': and − back to 10 (the smallest, so − is off)');
   if (shots) await page.screenshot({ path: `${out}/${name}_home.png`, fullPage: true });
 
   // ----- start a round (test microphone) -----
@@ -50,6 +62,7 @@ async function run(name, ctxOpts, shots) {
   ok(p.phase === 'ask' && p.i === 0 && await page.isVisible('#prRun') && await page.evaluate(() => $('#prProg').textContent === '1 of 10'), name + ': Start practice calls the first svara (1 of 10)', p);
   ok(await page.evaluate(() => $('#prLine').getBoundingClientRect().height === 0 && $('#prTrace').getBoundingClientRect().height === 0), name + ': Svara call shows no walk line and no pitch-line space');
   ok(await page.evaluate(() => tuToneUntil > performance.now() && ['S', 'R2', 'G3', 'P', 'D2'].includes(pr.cur.c.tok) && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': Show and play: the name shows and the flute plays it; only Mohanam notes are called');
+  ok(await page.evaluate(() => { const o = getComputedStyle($('.pr-orb')); return o.borderTopColor === 'rgb(255, 176, 32)' && o.backgroundColor !== o.borderTopColor; }), name + ': while asking, the svara sits in a soft marigold circle');
   // answering while the app's own note plays does not count
   await play(await targetCents()); await wait(500);
   ok((await P()).phase === 'ask', name + ': the app\'s own flute note never counts as an answer');
@@ -59,6 +72,9 @@ async function run(name, ctxOpts, shots) {
   p = await P();
   ok(p.phase === 'right' && await page.evaluate(() => /^\+[345] cents$/.test($('#prMsg').textContent) && $('#prCard').classList.contains('right')), name + ': a right, steady answer shows Right and about +4 cents', [p.phase, await page.evaluate(() => $('#prMsg').textContent)]);
   if (shots) await page.screenshot({ path: `${out}/${name}_right.png` });
+  const look = await page.evaluate(() => { const o = getComputedStyle($('.pr-orb')), ok = getComputedStyle(document.documentElement).getPropertyValue('--tuOk').trim(); return { orbBg: o.backgroundColor, ok, anim: getComputedStyle($('#prCard')).animationName, icon: !!$('#prRunIc svg'), orbW: Math.round($('.pr-orb').getBoundingClientRect().width), bigIn: $('.pr-orb').contains($('#prBig')) }; });
+  const hex = h => { const n = parseInt(h.replace('#', ''), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+  ok(look.orbBg === hex(look.ok) && look.anim === 'prFlash' && look.icon && look.orbW >= 130 && look.bigIn, name + ': the svara sits in a circle that turns green, the card flashes green, the run shows the type icon', look);
   // the held note can't answer the next call
   await nextCall(1); await wait(1200);
   p = await P();
@@ -122,7 +138,7 @@ async function run(name, ctxOpts, shots) {
   await page.click('#prStop'); await wait(150);
   ok(await page.isVisible('#prHome') && await page.evaluate(() => pr === null), name + ': Stop before any answer goes back to the practice home');
   // Play only hides the name until answered
-  await page.selectOption('#prCall', 'play');
+  await chip('prCall', 'play');
   await page.click('#prStart'); await wait(150);
   ok(await page.evaluate(() => $('#prBig').textContent === '?' && $('#prFull').textContent === '' && tuToneUntil > performance.now()), name + ': Play only: the flute plays and the name is hidden');
   await afterCall(); await play(await targetCents()); await wait(1000);
@@ -132,7 +148,7 @@ async function run(name, ctxOpts, shots) {
   await page.click('#prStop'); await wait(150);
   ok(await page.isVisible('#prSum'), name + ': Stop after answering shows the summary so far');
   await page.click('#prDone');
-  await page.selectOption('#prCall', 'show');
+  await chip('prCall', 'show');
   await page.evaluate(() => { tuToneUntil = 0; });
   await page.click('#prStart'); await wait(200);
   ok(await page.evaluate(() => tuToneUntil === 0 && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': Show only: the name shows and nothing plays');
@@ -163,11 +179,13 @@ async function runWalkHold(name, ctxOpts, shots) {
   const cents = c => page.evaluate(([c]) => c.oct * 1200 + TU_POS_CENTS[TU_TOKEN_POS[c.tok]], [c]);
   const play = (c, amp) => page.evaluate(([c, a]) => T.tone(T.at(c), a), [c, amp || 0.25]);
   const quiet = async () => { await page.evaluate(() => T.off()); await wait(350); };
+  const chip = async (id, v) => { await page.click(`.pr-chipset[data-chipfor="${id}"] .pr-ch[data-v="${v}"]`); await wait(60); };
+  const pickMode = async (m) => { if (await page.isVisible('#prBack')) { await page.click('#prBack'); await wait(80); } await page.click(`.pr-mode[data-pmode="${m}"]`); await wait(120); };
   const rows = () => page.evaluate(() => $$('#prHome .pr-row').filter(r => r.getBoundingClientRect().height > 0).map(r => r.querySelector('span').textContent));   // what is really on screen
 
   // ----- Scale walk: home -----
-  await page.click('.pr-mode[data-pmode="walk"]'); await wait(100);
-  ok(await page.evaluate(() => $('.pr-mode[data-pmode="walk"]').getAttribute('aria-checked') === 'true' && prPrefs().mode === 'walk'), name + ': Scale walk can be chosen');
+  await pickMode('walk');
+  ok(await page.evaluate(() => $('.pr-mode[data-pmode="walk"]').getAttribute('aria-current') === 'true' && $('#prHeadTitle').textContent === 'Scale walk' && prPrefs().mode === 'walk'), name + ': Scale walk can be chosen');
   ok(JSON.stringify(await rows()) === JSON.stringify(['How each note is given', 'Direction', 'Any octave counts']), name + ': Scale walk shows only its own settings', await rows());
   ok(await page.evaluate(() => /Choose a raga first/.test($('#prNoteLine').textContent)), name + ': with no raga it asks for one');
   await page.click('#prStart'); await wait(250);
@@ -179,7 +197,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   if (shots) await page.screenshot({ path: `${out}/${name}_walk_home.png`, fullPage: true });
 
   // ----- Scale walk: run (Show only, so the test doesn't wait for the flute) -----
-  await page.selectOption('#prCall', 'show');
+  await chip('prCall', 'show');
   await page.evaluate(SETUP); await wait(300);
   await page.click('#prStart'); await wait(150);
   ok(await page.evaluate(() => $('#prTrace').getBoundingClientRect().height === 0), name + ': no empty pitch line space in the walk card');
@@ -215,13 +233,13 @@ async function runWalkHold(name, ctxOpts, shots) {
   const pace = await page.evaluate(() => $('#prSumHd').textContent);
   ok(pace === 'Scale walk done · 16 of 16 right first time', name + ': played straight through at 0.8 s a note, without waiting, every note counts', pace);
   await quiet(); await page.click('#prDone');
-  await page.selectOption('#prDir', 'up');
+  await chip('prDir', 'up');
   ok(await page.evaluate(() => /^9 notes in Begada/.test($('#prNoteLine').textContent)), name + ': Going up only is the 9 notes of the arohanam');
-  await page.selectOption('#prDir', 'down');
+  await chip('prDir', 'down');
   ok(await page.evaluate(() => /^8 notes in Begada: Ṡa Ni3/.test($('#prNoteLine').textContent)), name + ': Coming down only starts from upper Sa');
-  await page.selectOption('#prDir', 'both');
+  await chip('prDir', 'both');
   // Show and play gives each note first
-  await page.selectOption('#prCall', 'both'); await page.evaluate(() => { tuToneUntil = 0; });
+  await chip('prCall', 'both'); await page.evaluate(() => { tuToneUntil = 0; });
   await page.click('#prStart'); await wait(150);
   ok(await page.evaluate(() => tuToneUntil > performance.now()), name + ': with Show and play, each note of the walk is played first');
   await page.click('#prStop'); await wait(150);
@@ -229,10 +247,10 @@ async function runWalkHold(name, ctxOpts, shots) {
 
   // ----- Hold a note -----
   await page.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); });
-  await page.click('.pr-mode[data-pmode="hold"]'); await wait(100);
+  await pickMode('hold');
   ok(JSON.stringify(await rows()) === JSON.stringify(['How the svara is given', 'Svara', 'Hold for', 'Any octave counts']), name + ': Hold a note shows only its own settings', await rows());
   ok(await page.evaluate(() => $$('#prHoldTok option').map(o => o.value).join(' ') === "S R2 G3 P D2 S'" && $('#prHoldTok').value === 'P' && $('#prHoldLen').value === '8'), name + ': the svaras of Mohanam (and upper Sa) to choose from; Pa and 8 seconds to start with');
-  await page.selectOption('#prHoldLen', '5'); await page.selectOption('#prCall', 'show');
+  await chip('prHoldLen', '5'); await chip('prCall', 'show');
   const holdRound = async (fn) => {
     await quiet(); await page.click('#prStart'); await wait(150);
     await fn();
@@ -272,7 +290,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   // remembered
   await page.evaluate(() => persist());
   await page.reload(); await page.waitForLoadState('networkidle'); await page.click('.tab[data-tab="raga"]'); await wait(200);
-  ok(await page.evaluate(() => prPrefs().mode === 'hold' && $('#prHoldLen').value === '5' && $('.pr-mode[data-pmode="hold"]').getAttribute('aria-checked') === 'true'), name + ': the chosen mode and its settings are remembered');
+  ok(await page.evaluate(() => prPrefs().mode === 'hold' && $('#prHoldLen').value === '5' && $('.pr-mode[data-pmode="hold"]').getAttribute('aria-current') === 'true'), name + ': the chosen mode and its settings are remembered');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ': no sideways overflow');
   ok(errors.length === 0, name + ': no page errors', errors);
   await browser.close();
