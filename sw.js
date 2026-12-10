@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-10f';
+const SHELL_NAME = 'srl-shell-2026-12-10g';
 const MEDIA_NAME = 'srl-media-v6';   // v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
@@ -14,8 +14,38 @@ const SHELL = [
  "audio/manifest.json"
 ];
 const MEDIA = [
- "audio/flute-clean-c5.m4a",
- "audio/flute-fresh-c5.m4a",
+ "audio/violin-a3.mp3",
+ "audio/violin-a4.mp3",
+ "audio/violin-a5.mp3",
+ "audio/violin-a6.mp3",
+ "audio/violin-c5.mp3",
+ "audio/violin-c6.mp3",
+ "audio/violin-e4.mp3",
+ "audio/violin-e5.mp3",
+ "audio/violin-e6.mp3",
+ "audio/violin-g3.mp3",
+ "audio/violin-g4.mp3",
+ "audio/violin-g5.mp3",
+ "audio/piano-a2.mp3",
+ "audio/piano-a3.mp3",
+ "audio/piano-a4.mp3",
+ "audio/piano-a5.mp3",
+ "audio/piano-a6.mp3",
+ "audio/piano-c2.mp3",
+ "audio/piano-c3.mp3",
+ "audio/piano-c4.mp3",
+ "audio/piano-c5.mp3",
+ "audio/piano-c6.mp3",
+ "audio/piano-ds2.mp3",
+ "audio/piano-ds3.mp3",
+ "audio/piano-ds4.mp3",
+ "audio/piano-ds5.mp3",
+ "audio/piano-ds6.mp3",
+ "audio/piano-fs2.mp3",
+ "audio/piano-fs3.mp3",
+ "audio/piano-fs4.mp3",
+ "audio/piano-fs5.mp3",
+ "audio/piano-fs6.mp3",
  "img/medal-logo-128.png",
  "img/hand-open.webp",
  "img/hand-clap.webp",
@@ -104,6 +134,9 @@ async function clearOld(){
     const legacy = /^srl-\d{4}-\d{2}-\d{2}[a-z]?$/.test(k);   // single store used up to build 2026-12-08g
     if(oldShell || oldMedia || legacy) await caches.delete(k);
   }
+  // files the app no longer uses (named one by one, so nothing else in the store is touched)
+  const RETIRED = ['audio/flute-clean-c5.m4a', 'audio/flute-fresh-c5.m4a'];   // 2026-12-10: flutes replaced by violin and piano
+  try{ const c = await caches.open(MEDIA_NAME); for(const f of RETIRED) await c.delete(new URL(f, self.registration.scope).href); }catch(err){}
 }
 self.addEventListener('activate', e=>{
   e.waitUntil((async()=>{ await clearOld(); await self.clients.claim(); await tellPages(); })());

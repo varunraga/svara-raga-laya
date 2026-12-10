@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-10f -->
+<!-- Build: 2026-12-10g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -91,6 +91,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
   --prIcBg:#5A3326; --prIcFg:#FFB59A; --prOrb:#4D3027; --pillOn:#5A3326; --pillBd:#FFB59A;
   --tlGold:#FFB59A; --tlGoldInk:#FFD6C7; --tlGoldBg:#4F2E24; --tlGoldSub:#36241F; }
 .th-row{display:flex;gap:10px;flex-wrap:wrap}
+.set-credit{font-size:12.5px;color:var(--mut);margin:0 0 6px;line-height:1.45}
 .th-sw{display:flex;flex-direction:column;align-items:center;gap:5px;width:88px;padding:8px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12px;font-weight:600}
 .th-sw i{display:block;width:46px;height:26px;border-radius:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .th-sw[aria-pressed="true"]{border:2px solid var(--on)}
@@ -1347,6 +1348,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     <div class="th-row" id="dkSeg"><button type="button" class="th-sw" data-dk="marigold"><i style="background:linear-gradient(90deg,#25272A 0 55%,#FFB020 55% 100%)"></i>Marigold</button><button type="button" class="th-sw" data-dk="mint"><i style="background:linear-gradient(90deg,#25272A 0 55%,#5FD6C4 55% 100%)"></i>Mint</button><button type="button" class="th-sw" data-dk="peach"><i style="background:linear-gradient(90deg,#25272A 0 55%,#FFB59A 55% 100%)"></i>Peach</button></div>
     <div class="lbl">Offline</div>
     <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
+    <div class="lbl">Sounds</div>
+    <p class="set-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Violin: VS Chamber Orchestra Community Edition by Versilian Studios (CC0), with the vibrato taken out.</p>
     <div class="lbl">Version</div>
     <div class="row"><span>Build</span><span id="buildId"></span></div>
   </div>
@@ -1403,9 +1406,9 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     <label class="tu-edsound"><input type="checkbox" id="tuEdSound" checked> Play notes as I tap</label>
     <div class="lbl">Sound of the notes</div>
     <div class="seg tu-edvoice" id="tuEdVoice" role="group" aria-label="Sound of the notes">
-      <button type="button" data-voice="clean" aria-pressed="true">Clean flute</button>
-      <button type="button" data-voice="fresh" aria-pressed="false">Fresh flute</button>
-      <button type="button" data-voice="soft" aria-pressed="false">Soft tone</button>
+      <button type="button" data-voice="violin" aria-pressed="true">Violin</button>
+      <button type="button" data-voice="piano" aria-pressed="false">Piano</button>
+      <button type="button" data-voice="pianosyn" aria-pressed="false">Piano (synthesized)</button>
     </div>
     <p class="tu-strhelp">Tap Going up or Coming down to choose a line, then tap notes in the order you sing them; notes can go up and down and repeat. Tap a note in a line to remove it, and Undo to bring it back. Lower or Upper octave adds a dot to the next note you tap.</p>
     <div class="tu-ederr" id="tuEdErr" role="alert"></div>
@@ -1438,7 +1441,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-10f';
+const BUILD = '2026-12-10g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4995,28 +4998,39 @@ let tuEditId = null, tuEd = {aro:[], avaro:[], target:'aro', oct:0}, tuEdPlay = 
 function tuEdSnap(){ tuEdHist.push({aro:tuEd.aro.slice(), avaro:tuEd.avaro.slice(), target:tuEd.target}); if(tuEdHist.length > 100) tuEdHist.shift(); }
 function tuEdLabel(line){ return line==='aro' ? 'Going up' : 'Coming down'; }
 function tuSoftNote(tok, when, dur){ tuNoteTo(tok, when, dur, getSharedAudioCtx().destination); }
-/* Flute: one recorded C5 note per sound, shifted to each svara (playback rate = svara pitch / recorded pitch).
-   The recorded pitch was measured from the files. Until a file has loaded (first tap), the soft tone plays instead. */
-const TU_FLUTES = {clean:{file:'audio/flute-clean-c5.m4a', hz:523.55, skip:0.15, label:'Clean flute'}, fresh:{file:'audio/flute-fresh-c5.m4a', hz:522.43, skip:0.15, label:'Fresh flute'}};   // skip: the player settles onto the note after the first moment
-const tuFluteBuf = {}, tuFluteLoading = {};
-function tuEdVoice(){ const v = tuPrefs().edVoice; return v==='fresh' || v==='soft' ? v : 'clean'; }
-function tuLoadFlute(k){
-  if(!TU_FLUTES[k] || tuFluteBuf[k] || tuFluteLoading[k]) return tuFluteLoading[k];
-  return tuFluteLoading[k] = fetch(TU_FLUTES[k].file).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(ab=>new Promise((res, rej)=>getSharedAudioCtx().decodeAudioData(ab, res, rej)))
-    .then(buf=>{ tuFluteBuf[k] = buf; return buf; })
-    .catch(e=>{ debugLog('flute load failed', e); tuFluteLoading[k] = null; });
+/* Sound of the notes. Violin: real violin notes (VSCO 2 Community Edition, CC0) with the vibrato taken out, so they sound
+   plain like a Carnatic violin. Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Each note is the nearest
+   recorded note shifted to the svara (playback rate = svara pitch / recorded pitch; the recorded pitch was measured).
+   Below the violin's lowest note (G3) its lowest recording is pitched down. Piano (synthesized) needs no files, and
+   also plays while the recordings are still loading. */
+const TU_SOUNDS = {
+  violin:{label:'Violin', skip:0.02, attack:0.04, notes:[['audio/violin-g3.mp3', 195.936], ['audio/violin-a3.mp3', 220.382], ['audio/violin-e4.mp3', 330.338], ['audio/violin-g4.mp3', 392.876], ['audio/violin-a4.mp3', 443.288], ['audio/violin-c5.mp3', 522.281], ['audio/violin-e5.mp3', 664.266], ['audio/violin-g5.mp3', 785.556], ['audio/violin-a5.mp3', 878.893], ['audio/violin-c6.mp3', 1043.805], ['audio/violin-e6.mp3', 1324.794], ['audio/violin-a6.mp3', 1765.963]]},
+  piano:{label:'Piano', skip:0.0, attack:0.004, notes:[['audio/piano-c2.mp3', 65.52], ['audio/piano-ds2.mp3', 77.958], ['audio/piano-fs2.mp3', 92.508], ['audio/piano-a2.mp3', 110.094], ['audio/piano-c3.mp3', 130.579], ['audio/piano-ds3.mp3', 155.417], ['audio/piano-fs3.mp3', 184.92], ['audio/piano-a3.mp3', 220.186], ['audio/piano-c4.mp3', 261.625], ['audio/piano-ds4.mp3', 311.751], ['audio/piano-fs4.mp3', 369.689], ['audio/piano-a4.mp3', 440.731], ['audio/piano-c5.mp3', 524.646], ['audio/piano-ds5.mp3', 623.528], ['audio/piano-fs5.mp3', 741.929], ['audio/piano-a5.mp3', 883.713], ['audio/piano-c6.mp3', 1051.372], ['audio/piano-ds6.mp3', 1250.398], ['audio/piano-fs6.mp3', 1490.816], ['audio/piano-a6.mp3', 1773.392]]},
+  pianosyn:{label:'Piano (synthesized)'}
+};
+const tuSndBuf = {}, tuSndLoading = {};
+function tuEdVoice(){ const v = tuPrefs().edVoice; return v==='piano' || v==='pianosyn' ? v : v==='soft' ? 'pianosyn' : 'violin'; }   // (older choices: flutes became violin, the soft tone the synthesized piano)
+function tuNotePick(list, f){ let n = list[0]; for(const x of list) if(Math.abs(Math.log2(f/x.hz)) < Math.abs(Math.log2(f/n.hz))) n = x; return n; }   // the nearest recorded note
+function tuLoadSound(k){
+  const S = TU_SOUNDS[k]; if(!S || !S.notes || tuSndBuf[k]) return Promise.resolve(tuSndBuf[k]);
+  if(tuSndLoading[k]) return tuSndLoading[k];
+  const ctx = getSharedAudioCtx();
+  return tuSndLoading[k] = Promise.all(S.notes.map(([file, hz])=>fetch(file).then(r=>{ if(!r.ok) throw new Error(r.status+' '+file); return r.arrayBuffer(); })
+      .then(ab=>new Promise((res, rej)=>ctx.decodeAudioData(ab, res, rej))).then(buf=>({buf, hz}))))
+    .then(list=>{ tuSndBuf[k] = list; return list; })
+    .catch(e=>{ debugLog('note sound load failed', e); tuSndLoading[k] = null; });
 }
 function tuNoteHz(tok){ return tuSaHz() * Math.pow(2, (tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(tok)]])/1200); }
 function tuNoteTo(tok, when, dur, dest){
-  const v = tuEdVoice(), buf = tuFluteBuf[v];
-  if(v==='soft' || !buf){ if(v!=='soft') tuLoadFlute(v); window.tuLastNote = {voice:'soft'}; return tuSoftNoteTo(tok, when, dur, dest); }
+  const v = tuEdVoice(), list = tuSndBuf[v];
+  if(v==='pianosyn' || !list){ if(v!=='pianosyn') tuLoadSound(v); window.tuLastNote = {voice:'pianosyn'}; return tuSoftNoteTo(tok, when, dur, dest); }
+  const S = TU_SOUNDS[v], f = tuNoteHz(tok), n = tuNotePick(list, f);
   const ctx = getSharedAudioCtx(), src = ctx.createBufferSource(), g = ctx.createGain();
-  src.buffer = buf; src.playbackRate.value = tuNoteHz(tok) / TU_FLUTES[v].hz;
-  g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.9, when+0.025);
-  g.gain.setValueAtTime(0.9, Math.max(when+0.03, when+dur-0.09)); g.gain.setTargetAtTime(0.0001, when+dur-0.08, 0.03);
-  src.connect(g); g.connect(dest); src.start(when, TU_FLUTES[v].skip); src.stop(when+dur+0.15);
-  window.tuLastNote = {voice:v, rate:src.playbackRate.value};
+  src.buffer = n.buf; src.playbackRate.value = f / n.hz;
+  g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.9, when+S.attack);
+  g.gain.setValueAtTime(0.9, Math.max(when+S.attack+0.005, when+dur-0.09)); g.gain.setTargetAtTime(0.0001, when+dur-0.08, 0.03);
+  src.connect(g); g.connect(dest); src.start(when, S.skip); src.stop(when+dur+0.15);
+  window.tuLastNote = {voice:v, rate:src.playbackRate.value, hz:n.hz};
   tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25)*1000);
 }
 function tuEdSoundOn(){ return tuPrefs().edSound !== false; }
@@ -5035,13 +5049,22 @@ function tuEdPlayLine(line){
   tuEdPlay.timers.push(setTimeout(()=>{ tuEdPlay = null; tuEdRender(); }, (t0 + toks.length*step - ctx.currentTime)*1000 + 150));
   tuEdRender();
 }
-function tuSoftNoteTo(tok, when, dur, dest){
+function tuSoftNoteTo(tok, when, dur, dest){   // Piano (synthesized): a struck string, made from tones
   const ctx = getSharedAudioCtx(), b = tuBase(tok), cents = tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[b]];
-  const f = tuSaHz() * Math.pow(2, cents/1200), g = ctx.createGain(), out = ctx.createGain();
-  out.gain.value = 0.32; g.connect(out); out.connect(dest);
-  g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(1, when+0.03);
-  g.gain.setTargetAtTime(0.55, when+0.05, 0.25); g.gain.setTargetAtTime(0.0001, when+dur-0.08, 0.04);
-  [[1,1],[2,0.25],[3,0.08]].forEach(([h,a])=>{ const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f*h; og.gain.value = a; o.connect(og); og.connect(g); o.start(when); o.stop(when+dur+0.2); });
+  const f = tuSaHz() * Math.pow(2, cents/1200), out = ctx.createGain(); out.gain.value = 0.24; out.connect(dest);
+  const end = when + dur, B = 0.0004;   // a little string stiffness: upper partials slightly sharp, as on a real piano
+  for(let n=1; n<=10; n++){
+    const fn = n*f*Math.sqrt(1 + B*n*n); if(fn > 9000) break;
+    const o = ctx.createOscillator(), g = ctx.createGain(), a = (n===1 ? 1 : 0.8)/Math.pow(n, 1.15), dec = 1.6/Math.pow(n, 0.7);
+    o.frequency.value = fn;
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(a, when+0.004); g.gain.exponentialRampToValueAtTime(a*0.35, when+0.12);
+    g.gain.exponentialRampToValueAtTime(Math.max(1e-4, a*0.03), end + dec*0.4); g.gain.setTargetAtTime(0.0001, end, 0.05);
+    o.connect(g); g.connect(out); o.start(when); o.stop(end + 0.3);
+  }
+  const nb = ctx.createBuffer(1, Math.round(ctx.sampleRate*0.03), ctx.sampleRate), d = nb.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1-i/d.length);   // the hammer
+  const ns = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
+  ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = Math.min(8000, f*6); ng.gain.value = 0.15; ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(when);
   tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25)*1000);
 }
 function tuEdRender(){
@@ -5088,7 +5111,7 @@ function tuEditOpen(id){
   $('#tuEdTitle').textContent = r ? 'Edit '+r.name : 'Add a raga';
   const nm = $('#tuEdName'); nm.value = r ? r.name : ''; $('#tuEdNameField').style.display = (r && r.builtIn) ? 'none' : '';
   tuEd = {aro: r ? r.aro.slice() : ['S'], avaro: r ? r.avaro.slice() : ["S'"], target:'aro', oct:0}; tuEdHist = [];
-  tuEdBuildPalette(); tuEdRender(); if(tuEdVoice()!=='soft') tuLoadFlute(tuEdVoice());
+  tuEdBuildPalette(); tuEdRender(); tuLoadSound(tuEdVoice());
   $('#tuEdReset').style.display = (r && r.builtIn && r.edited) ? '' : 'none';
   $('#tuEdDelete').style.display = (r && !r.builtIn) ? '' : 'none';
   $('#tuEdErr').textContent = '';
@@ -5104,8 +5127,8 @@ $('#tuEdUndo').addEventListener('click', ()=>{ tuEdPlayStop(); const h = tuEdHis
 $('#tuEdClear').addEventListener('click', ()=>{ tuEdPlayStop(); if(tuEd[tuEd.target].length){ tuEdSnap(); tuEd[tuEd.target] = []; } tuEdRender(); });
 $$('#tuEdVoice button').forEach(b=>b.addEventListener('click', async ()=>{
   tuPrefs().edVoice = b.dataset.voice; persistLazy(); tuEdRender();
-  if(b.dataset.voice!=='soft') await tuLoadFlute(b.dataset.voice);
-  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){} tuSoftNote('S', ctx.currentTime+0.03, 0.6);   // let them hear the chosen sound
+  await tuLoadSound(b.dataset.voice);
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){} tuSoftNote('S', ctx.currentTime+0.03, 0.8);   // let them hear the chosen sound
 }));
 $('#tuEdSound').addEventListener('change', ()=>{ tuPrefs().edSound = $('#tuEdSound').checked; persistLazy(); });
 $('#tuEdName').addEventListener('input', ()=>{ $('#tuEdErr').textContent = ''; });

@@ -6,6 +6,9 @@
 // Run: node tests/offline_store_test.js   (it starts its own server on port 8790)
 const until = require('./until');
 const { chromium } = require('playwright');
+const SWTXT = require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
+const MEDIA_STORE = SWTXT.match(/const MEDIA_NAME = '([^']+)'/)[1];
+const MEDIA_COUNT = JSON.parse(SWTXT.match(/const MEDIA = (\[[\s\S]*?\]);/)[1]).length;   // everything the app keeps offline (recordings, pictures, icons)
 const { execSync, spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const repo = path.join(__dirname, '..'), root = '/tmp/srl_origin', ragaRepo = process.env.RAGA_REPO || '/home/claude/raga_music_classes';
@@ -25,6 +28,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   const audioHits = () => log.filter(l => /GET \/svara-raga-laya\/audio\/[A-G]/.test(l)).length;
   const browser = await chromium.launch();
   const ctx = await browser.newContext();
+  await ctx.addInitScript(`window.MEDIA_STORE = ${JSON.stringify(MEDIA_STORE)}; window.MEDIA_COUNT = ${MEDIA_COUNT};`);   // the page-side checks need these too
   const page = await ctx.newPage();
   const SRL = 'http://localhost:8790/svara-raga-laya/index.html';
   const media = () => page.evaluate(async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).length; return out; });
@@ -39,18 +43,18 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   // 1+2: update to this build
   place(root + '/svara-raga-laya', null, repo);
   await page.goto('about:blank'); await page.goto(SRL);
-  await until(page, async () => { const k = await caches.keys(); return k.includes('srl-media-v5') && !k.includes('srl-2026-12-08g') && (await (await caches.open('srl-media-v5')).keys()).length >= 52; }, 60000);
+  await until(page, async () => { const k = await caches.keys(); return k.includes(MEDIA_STORE) && !k.includes('srl-2026-12-08g') && (await (await caches.open(MEDIA_STORE)).keys()).length >= MEDIA_COUNT - 2; }, 60000);
   let m = await media();
   ok(audioHits() === before, 'update downloads no recordings again (' + (audioHits() - before) + ' new downloads)', m);
-  ok(m['srl-media-v5'] === 54 && Object.keys(m).some(k => k.startsWith('srl-shell-')) && !m['srl-2026-12-08g'], 'files moved to the long-lived media store; old single store removed', m);
+  ok(m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && !m['srl-2026-12-08g'], 'files moved to the long-lived media store; old single store removed', m);
   ok(m['srl-tanpura-loops-v1'] === 1, 'prepared synth loops survive the update', m);
   // a second release later: shell renewed, media untouched, still no downloads
   const shellNow = Object.keys(m).find(k => k.startsWith('srl-shell-'));
-  sh(`sed -i "s/^const SHELL_NAME = .*/const SHELL_NAME = 'srl-shell-test-next';/" ${root}/svara-raga-laya/sw.js`);
+  sh(`sed -i "s/^const SHELL_NAME = .*/const SHELL_NAME = 'srl-shell-2099-01-01a';/" ${root}/svara-raga-laya/sw.js`);
   await page.goto('about:blank'); await page.goto(SRL);
-  await until(page, async (old) => { const k = await caches.keys(); return k.includes('srl-shell-test-next') && !k.includes(old); }, 30000, shellNow);  // old copy cleared on activate or by the repair a few seconds later
+  await until(page, async (old) => { const k = await caches.keys(); return k.includes('srl-shell-2099-01-01a') && !k.includes(old); }, 30000, shellNow);  // old copy cleared on activate or by the repair a few seconds later
   await page.waitForTimeout(500); m = await media();
-  ok(!m[shellNow] && m['srl-shell-test-next'] >= 4 && m['srl-media-v5'] === 54 && audioHits() === before, 'next release: new app copy, recordings kept, nothing re-downloaded', m);
+  ok(!m[shellNow] && m['srl-shell-2099-01-01a'] >= 4 && m[MEDIA_STORE] === MEDIA_COUNT && audioHits() === before, 'next release: new app copy, recordings kept, nothing re-downloaded', m);
 
   // 3: RAGA's old clean-up (before its fix) wipes this app's files.
   //    First close this app and let its own self-repair (4 s after opening) finish, so it doesn't race the wipe.
@@ -59,13 +63,13 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   fs.writeFileSync(root + '/RAGA_Music_Classes/t.html', '<!DOCTYPE html><script>navigator.serviceWorker.register("sw.js")</script>');
   const raga = await ctx.newPage();
   await raga.goto('http://localhost:8790/RAGA_Music_Classes/t.html');
-  await until(raga, async () => (await caches.keys()).includes('raga-v20260730') && !(await caches.keys()).includes('srl-media-v5'), 30000);
+  await until(raga, async () => (await caches.keys()).includes('raga-v20260730') && !(await caches.keys()).includes(MEDIA_STORE), 30000);
   m = await media();
-  ok(!m['srl-media-v5'] && !m['srl-tanpura-loops-v1'], "RAGA's current clean-up deletes this app's stores (the problem)", m);
+  ok(!m[MEDIA_STORE] && !m['srl-tanpura-loops-v1'], "RAGA's current clean-up deletes this app's stores (the problem)", m);
   // self-repair on the next online open
   const b2 = audioHits();
   await page.goto('about:blank'); await page.goto(SRL);
-  await until(page, async () => { const c = await caches.open('srl-media-v5'); return (await c.keys()).length >= 52; }, 60000);
+  await until(page, async () => { const c = await caches.open(MEDIA_STORE); return (await c.keys()).length >= MEDIA_COUNT - 2; }, 60000);
   ok(true, 'self-repair saves all 41 media files again on the next online open (' + (audioHits() - b2) + ' recordings downloaded)');
   await ctx.setOffline(true); await page.goto('about:blank'); await page.goto(SRL).catch(() => {});
   ok(await page.evaluate(async () => { const r = await fetch('audio/E_ma.m4a'); return (await r.arrayBuffer()).byteLength > 100000; }), 'after repair the app and recordings work offline again');
@@ -79,7 +83,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await raga.waitForTimeout(1500);
   const swText = await raga.evaluate(async () => (await (await fetch('sw.js', { cache: 'no-store' })).text()).includes("k.startsWith('raga-')"));
   m = await media();
-  ok(swText && m['srl-media-v5'] === 54 && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v1'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
+  ok(swText && m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v1'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
 
   await browser.close(); srv.kill();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
