@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-09n -->
+<!-- Build: 2026-12-09o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -387,6 +387,19 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tb-sec{padding-top:12px;padding-bottom:4px}
 .tb-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .tb-lab{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);margin:10px 0 6px}
+.tala-preset-field{position:relative}
+.tsel-native{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden}
+.tsel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.tsel-btn[aria-expanded="true"]{border-color:var(--gold)}
+.tsel-btn span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsel-btn .c{color:var(--muted);transition:transform .15s}
+.tsel-btn[aria-expanded="true"] .c{transform:rotate(180deg)}
+.tsel-list{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);max-height:min(60vh,440px);overflow-y:auto;overscroll-behavior:contain}
+.tsel-list[hidden]{display:none}
+.tsel-grp{position:sticky;top:0;z-index:1;padding:8px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+.tsel-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.tsel-row .r{color:var(--muted);font-size:13px;letter-spacing:.08em;white-space:nowrap}
+.tsel-row.on{background:var(--gold-bg-subtle);font-weight:600}
 .tb-hint{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0 0 8px}
 .tb-chips{display:flex;flex-wrap:wrap;gap:8px}
 .tb-chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
@@ -942,8 +955,9 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
           <div class="tala-layout">
           <div class="tala-builder">
               <div class="field tala-preset-field">
-                <label for="talaPresetSel">Tala</label>
-                <select id="talaPresetSel">
+                <label for="tselBtn">Choose your tala</label>
+                <div class="tb-hint" id="talaPresetHint">Pick a ready-made tala. Choose Custom to build your own.</div>
+                <select id="talaPresetSel" class="tsel-native" tabindex="-1" aria-hidden="true">
                   <option value="">Custom &mdash; your own pattern</option>
                   <optgroup label="Everyday talas">
                     <option value="adi1">Adi &mdash; 1 kalai</option>
@@ -972,6 +986,8 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
                     <option value="o:eka">Eka (|)</option>
                   </optgroup>
                 </select>
+                <button type="button" class="tsel-btn" id="tselBtn" aria-haspopup="listbox" aria-expanded="false"><span id="tselBtnT"></span><span class="c" aria-hidden="true">&#9662;</span></button>
+                <div class="tsel-list" id="tselList" role="listbox" aria-label="Choose your tala" hidden></div>
               </div>
             <div class="tala-total" id="talaTotal"></div>
             <details class="tala-fold" id="talaBuildFold">
@@ -1324,7 +1340,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-09n';
+const BUILD = '2026-12-09o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2722,6 +2738,43 @@ function tbSync(){
     sel.value = chip.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true}));
   });
 })();
+/* ---------- Choose your tala: in-app picker over the (hidden) #talaPresetSel ---------- */
+function tselOpen(on){
+  const b = $('#tselBtn'), l = $('#tselList'); if(!b || !l) return;
+  l.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(on){ const cur = l.querySelector('.tsel-row.on'); if(cur) l.scrollTop = cur.offsetTop + cur.offsetHeight > l.clientHeight ? Math.max(0, cur.offsetTop - 80) : 0; }
+}
+function tselSync(){
+  const ps = $('#tselBtn') && $('#talaPresetSel'); if(!ps) return;
+  const sel = $('#talaPresetSel'), o = sel.options[sel.selectedIndex];
+  $('#tselBtnT').textContent = o ? o.textContent : '';
+  $$('#tselList .tsel-row').forEach(r=>{ const on = r.dataset.v === sel.value; r.classList.toggle('on', on); r.setAttribute('aria-selected', on ? 'true' : 'false'); });
+}
+(function tselWire(){
+  const sel = $('#talaPresetSel'), l = $('#tselList'), b = $('#tselBtn'); if(!sel || !l || !b) return;
+  const row = o=>{
+    const t = o.textContent; let name = t, right = '';
+    const m = o.value.indexOf('o:')===0 && t.match(/^(.*?)\s*\(([^)]*)\)$/);
+    if(m){ name = m[1]; right = m[2]; }
+    return '<button type="button" class="tsel-row" role="option" data-v="'+esc(o.value)+'"><span>'+esc(name)+'</span><span class="r">'+esc(right)+'</span></button>';
+  };
+  let h = '';
+  Array.from(sel.children).forEach(c=>{
+    if(c.tagName==='OPTGROUP') h += '<div class="tsel-grp">'+esc(c.label)+'</div>' + Array.from(c.children).map(row).join('');
+    else h += row(c);
+  });
+  l.innerHTML = h;
+  b.addEventListener('click', e=>{ e.stopPropagation(); tselOpen(l.hidden); });
+  l.addEventListener('click', e=>{
+    const r = e.target.closest('.tsel-row'); if(!r) return;
+    const v = r.dataset.v; tselOpen(false);
+    if(sel.value !== v){ sel.value = v; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+    tselSync();
+  });
+  document.addEventListener('click', e=>{ if(!l.hidden && !e.target.closest('#tselList') && !e.target.closest('#tselBtn')) tselOpen(false); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !l.hidden){ tselOpen(false); b.focus(); } });
+  tselSync();
+})();
 let talaSel = -1;   // which block of the cycle is selected for editing (-1 = none)
 function renderTalaSequence(){
   const wrap = $('#talaSequence'); if(!wrap) return;
@@ -3314,6 +3367,7 @@ function talaEdit(){
 // The preset box only shows a tala's name while the pattern still IS that tala.
 function talaSyncPresetSelect(){
   const ps = $('#talaPresetSel'); if(ps) ps.value = talaPresetKey();
+  tselSync();
   const sr = $('.tala-save-row'); if(sr) sr.style.display = (ps && ps.value) ? 'none' : '';   // a ready-made tala needs no saving; your own pattern can be saved
   const sel = $('#talaSuladiPreset'); if(!sel || !sel.value) return;
   const pr = SULADI_TALA_PRESETS[sel.value];

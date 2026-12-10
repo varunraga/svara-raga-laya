@@ -27,6 +27,28 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     ok(/Adi/.test(sum0.t) && /aksharas/.test(sum0.t) && sum0.bars === 3 && sum0.logicHidden === 'none', T + 'summary sentence + 3-bar ribbon; legacy selects hidden', sum0);
     // no duplicate Start-from block; the top dropdown is the only preset picker, in headed groups
     ok(!(await page.$('#tbStart')), T + 'no second Start-from list');
+    // in-app picker replaces the native dropdown
+    const pk = await page.evaluate(() => { const b = $('#tselBtn').getBoundingClientRect(), n = $('#talaPresetSel').getBoundingClientRect(); return { label: $('label[for="tselBtn"]').textContent, hint: $('#talaPresetHint').textContent, btn: $('#tselBtnT').textContent, bw: Math.round(b.width), nativeW: Math.round(n.width), nativeOpacity: getComputedStyle($('#talaPresetSel')).opacity, listHidden: $('#tselList').hidden, order: !!($('label[for="tselBtn"]').compareDocumentPosition($('#talaPresetHint')) & 4) && !!($('#talaPresetHint').compareDocumentPosition($('#tselBtn')) & 4) }; });
+    ok(pk.label === 'Choose your tala' && pk.hint === 'Pick a ready-made tala. Choose Custom to build your own.' && pk.order, T + 'label and hint line above the picker', pk);
+    ok(/Adi|Triputa/.test(pk.btn) && pk.bw > 150 && pk.nativeW <= 1 && pk.nativeOpacity === '0' && pk.listHidden, T + 'picker shows the current tala; native dropdown hidden; list closed', pk);
+    await page.click('#tselBtn');
+    const op = await page.evaluate(() => { const l = $('#tselList'), r = l.getBoundingClientRect(); return { open: !l.hidden, rows: l.querySelectorAll('.tsel-row').length, groups: [...l.querySelectorAll('.tsel-grp')].map(g => g.textContent).join('|'), h: Math.round(r.height), vh: innerHeight, scrolls: l.scrollHeight > l.clientHeight, on: l.querySelector('.tsel-row.on') && l.querySelector('.tsel-row.on').textContent, expanded: $('#tselBtn').getAttribute('aria-expanded') }; });
+    ok(op.open && op.rows === 17 && op.groups === 'Everyday talas|Two kalai|Nadai and jaati variations|Chapu talas|Suladi Sapta Talas' && op.h <= op.vh * 0.6 + 2 && op.scrolls && op.expanded === 'true', T + 'list opens in the page, headed groups, 17 rows, capped height with inner scroll', op);
+    await page.screenshot({ path: `${out}/${vp}_picker_open.png` });
+    await page.evaluate(() => { const l = $('#tselList'); l.scrollTop = l.scrollHeight; });
+    await page.click('#tselList .tsel-row[data-v="o:ata"]');
+    await page.waitForTimeout(100);
+    let pc = await page.evaluate(() => ({ closed: $('#tselList').hidden, btn: $('#tselBtnT').textContent, a: talaAngas.map(x => x.type).join(), sum: $('#tbSumT').textContent, expanded: $('#tselBtn').getAttribute('aria-expanded') }));
+    ok(pc.closed && /Ata/.test(pc.btn) && pc.a === 'laghu,laghu,dhruta,dhruta' && /Ata/.test(pc.sum) && pc.expanded === 'false', T + 'picking Ata folds the list, shows the name, applies the tala', pc);
+    await page.click('#tselBtn'); await page.click('#talaTotal');
+    ok(await page.evaluate(() => $('#tselList').hidden), T + 'tapping outside closes the list');
+    await page.click('#tselBtn'); await page.keyboard.press('Escape');
+    ok(await page.evaluate(() => $('#tselList').hidden), T + 'Escape closes the list');
+    await page.click('#tselBtn'); await page.click('#tselList .tsel-row[data-v="mishraChapu"]');
+    pc = await page.evaluate(() => ({ type: talaType, btn: $('#tselBtnT').textContent, on: $('#tselList .tsel-row.on').dataset.v }));
+    ok(pc.type === 'chapu' && /Mishra Chapu/.test(pc.btn) && pc.on === 'mishraChapu', T + 'chapu pick via the picker', pc);
+    await page.click('#tselBtn'); await page.click('#tselList .tsel-row[data-v=""]');
+    ok(await page.evaluate(() => $('#tselBtnT').textContent) === 'Custom \u2014 your own pattern', T + 'Custom row shows its name on the button');
     const groups = await page.$$eval('#talaPresetSel optgroup', g => g.map(x => x.label + ': ' + [...x.querySelectorAll('option')].length));
     ok(groups.join('|') === 'Everyday talas: 2|Two kalai: 2|Nadai and jaati variations: 2|Chapu talas: 3|Suladi Sapta Talas: 7', T + 'preset dropdown has headed groups', groups);
     await page.selectOption('#talaPresetSel', 'o:ata');
@@ -43,7 +65,7 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     const order = await page.evaluate(() => { const q = ['#tbSum', '#tbJaati', '#tbKalai', '#tbNadai', '#tbSpecial', '#talaAddLaghu', '#talaSequence'].map(x => $(x)); return q.map((e, i) => i === 0 || !!(q[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok(order.every(Boolean), T + 'order: summary, Jaati, Kalai, Nadai, Special talas, Your cycle', order);
     ok(!/Shape/.test(await page.evaluate(() => $('#talaBuildFold').innerText)), T + 'no Shape heading');
-    ok((await page.$$('.tb-q')).length === 0 && (await page.$$('.tb-hint')).length === 5, T + 'no "?" buttons, five hint lines');
+    ok((await page.$$('.tb-q')).length === 0 && (await page.$$('.tb-hint')).length === 6, T + 'no "?" buttons, six hint lines (preset, jaati, kalai, nadai, mukhi, dwi)');
     // build: add laghu, dhruta, dhruta then change shape
     await page.click('#talaAddLaghu'); await page.click('#talaAddDhruta'); await page.click('#talaAddDhruta');
     // jaati chips
