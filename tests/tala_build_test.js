@@ -1,4 +1,4 @@
-// Build-your-own-tala (Layout A): summary + ribbon, Start-from list, chips and lock rules, help lines, Special talas.
+// Build-your-own-tala: summary + ribbon, chips and lock rules, hint lines, Special talas (Mukhi, Dwi Nadai), cycle editor last.
 // Run: python3 -m http.server 8765 &  then  node tests/tala_build_test.js [screenshotDir] [url]
 const { chromium, devices } = require('playwright');
 const URL = process.argv[3] || 'http://localhost:8765/index.html';
@@ -25,27 +25,25 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     await page.waitForTimeout(200);
     const sum0 = await page.evaluate(() => ({ t: $('#tbSumT').textContent, bars: $('#tbRib').children.length, logicHidden: getComputedStyle($('#tbLogic')).display }));
     ok(/Adi/.test(sum0.t) && /aksharas/.test(sum0.t) && sum0.bars === 3 && sum0.logicHidden === 'none', T + 'summary sentence + 3-bar ribbon; legacy selects hidden', sum0);
-    // Start from: collapsed line, then categories
-    ok(await page.isVisible('#tbStart .tb-startline'), T + 'start-from is one collapsed line');
-    await page.click('#tbStart [data-tb="change"]');
-    const cats = await page.$$eval('#tbStart .tb-chips .tb-chip', b => b.map(x => x.textContent));
-    ok(cats.join() === 'Saved,Suladi sapta,Chapu', T + 'category chips', cats);
-    await page.click('#tbStart [data-v="suladi"]');
-    const rows = await page.$$eval('#tbStart .tb-row', b => b.map(x => x.textContent));
-    ok(rows.length === 8 && /Dhruva/.test(rows[0]) && /Start empty/.test(rows[7]), T + 'seven suladi rows + Start empty', rows);
-    await page.screenshot({ path: `${out}/${vp}_start_open.png` });
-    await page.click('#tbStart [data-k="o:ata"]');
-    let st = await page.evaluate(() => ({ a: talaAngas.map(x => x.type).join(), line: $('#tbStart').textContent, sum: $('#tbSumT').textContent }));
-    ok(st.a === 'laghu,laghu,dhruta,dhruta' && /Start from/.test(st.line) && /Ata/.test(st.line) && /Ata/.test(st.sum), T + 'picking Ata applies it and collapses', st);
-    // chapu
-    await page.click('#tbStart [data-tb="change"]'); await page.click('#tbStart [data-v="chapu"]');
-    await page.click('#tbStart [data-k="mishraChapu"]');
-    st = await page.evaluate(() => ({ type: talaType, preset: talaChapuPreset, shapeShown: getComputedStyle($('#tbShape')).display, sum: $('#tbSumT').textContent }));
-    ok(st.type === 'chapu' && st.preset === 'mishra' && st.shapeShown === 'none' && /Mishra Chapu/.test(st.sum), T + 'chapu pick hides Shape/Speed/Special', st);
-    // start empty
-    await page.click('#tbStart [data-tb="change"]'); await page.click('#tbStart [data-k="empty"]');
+    // no duplicate Start-from block; the top dropdown is the only preset picker, in headed groups
+    ok(!(await page.$('#tbStart')), T + 'no second Start-from list');
+    const groups = await page.$$eval('#talaPresetSel optgroup', g => g.map(x => x.label + ': ' + [...x.querySelectorAll('option')].length));
+    ok(groups.join('|') === 'Everyday talas: 2|Two kalai: 2|Nadai and jaati variations: 2|Chapu talas: 3|Suladi Sapta Talas: 7', T + 'preset dropdown has headed groups', groups);
+    await page.selectOption('#talaPresetSel', 'o:ata');
+    let st = await page.evaluate(() => ({ a: talaAngas.map(x => x.type).join(), sum: $('#tbSumT').textContent }));
+    ok(st.a === 'laghu,laghu,dhruta,dhruta' && /Ata/.test(st.sum), T + 'picking Ata from the dropdown updates the summary', st);
+    await page.selectOption('#talaPresetSel', 'mishraChapu');
+    st = await page.evaluate(() => ({ type: talaType, preset: talaChapuPreset, basics: getComputedStyle($('#tbBasics')).display, special: getComputedStyle($('#tbSpecial')).display, sum: $('#tbSumT').textContent }));
+    ok(st.type === 'chapu' && st.preset === 'mishra' && st.basics === 'none' && st.special === 'none' && /Mishra Chapu/.test(st.sum), T + 'chapu hides the settings and Special talas', st);
+    await page.selectOption('#talaPresetSel', 'o:triputa');
+    await page.click('#talaClearAll');
     st = await page.evaluate(() => ({ n: talaAngas.length, sum: $('#tbSumT').textContent, type: talaType }));
-    ok(st.n === 0 && /Empty/.test(st.sum), T + 'Start empty clears', st);
+    ok(st.n === 0 && /Empty/.test(st.sum) && st.type === 'suladi', T + 'Clear all empties the cycle', st);
+    // order on the page: summary, jaati, kalai, nadai, special talas, then your cycle
+    const order = await page.evaluate(() => { const q = ['#tbSum', '#tbJaati', '#tbKalai', '#tbNadai', '#tbSpecial', '#talaAddLaghu', '#talaSequence'].map(x => $(x)); return q.map((e, i) => i === 0 || !!(q[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+    ok(order.every(Boolean), T + 'order: summary, Jaati, Kalai, Nadai, Special talas, Your cycle', order);
+    ok(!/Shape/.test(await page.evaluate(() => $('#talaBuildFold').innerText)), T + 'no Shape heading');
+    ok((await page.$$('.tb-q')).length === 0 && (await page.$$('.tb-hint')).length === 5, T + 'no "?" buttons, five hint lines');
     // build: add laghu, dhruta, dhruta then change shape
     await page.click('#talaAddLaghu'); await page.click('#talaAddDhruta'); await page.click('#talaAddDhruta');
     // jaati chips
@@ -71,6 +69,8 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     // special talas closed by default, mukhi locks nadai + dwi, kalai stays
     ok(!(await page.evaluate(() => $('#tbSpecial').open)), T + 'Special talas closed by default');
     await page.click('#tbSpecial > summary');
+    ok((await page.$$eval('#tbSpecial .tb-lab span', b => b.map(x => x.textContent))).join() === 'Mukhi,Dwi Nadai', T + 'Special talas has Mukhi and Dwi Nadai groups');
+    ok((await page.$$eval('#tbDwi .tb-chip', b => b.map(x => x.textContent))).join() === 'Off,On', T + 'Dwi Nadai chips are Off / On');
     await page.click('#tbMukhi [data-v="trimukhi"]');
     st = await page.evaluate(() => ({ m: talaMukhi, nadaiDis: [...document.querySelectorAll('#tbNadai .tb-chip')].every(b => b.disabled), dwiDis: [...document.querySelectorAll('#tbDwi .tb-chip')].every(b => b.disabled), kalaiDis: [...document.querySelectorAll('#tbKalai .tb-chip')].some(b => b.disabled), nn: $('#tbNadaiNote').textContent, dn: $('#tbDwiNote').textContent, sum: $('#tbSumT').textContent }));
     ok(st.m === 'trimukhi' && st.nadaiDis && st.dwiDis && !st.kalaiDis, T + 'Mukhi locks Nadai and Dwi Nadai; Kalai stays usable', st);
@@ -79,15 +79,9 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     await page.click('#tbMukhi [data-v="off"]');
     // dwi nadai locks kalai, nadai, mukhi
     await page.click('#tbDwi [data-v="yes"]');
-    st = await page.evaluate(() => ({ d: talaDwiNadai, k: [...document.querySelectorAll('#tbKalai .tb-chip')].every(b => b.disabled), n: [...document.querySelectorAll('#tbNadai .tb-chip')].every(b => b.disabled), m: [...document.querySelectorAll('#tbMukhi .tb-chip')].every(b => b.disabled), kn: $('#tbKalaiNote').textContent }));
-    ok(st.d && st.k && st.n && st.m && /per anga/.test(st.kn), T + 'Dwi Nadai locks Kalai, Nadai, Mukhi', st);
+    st = await page.evaluate(() => ({ d: talaDwiNadai, k: [...document.querySelectorAll('#tbKalai .tb-chip')].every(b => b.disabled), n: [...document.querySelectorAll('#tbNadai .tb-chip')].every(b => b.disabled), m: [...document.querySelectorAll('#tbMukhi .tb-chip')].every(b => b.disabled), sp: $('#tbSpecial').open, kn: $('#tbKalaiNote').textContent }));
+    ok(st.d && st.k && st.n && st.m && /per anga/.test(st.kn) && st.sp, T + 'Dwi Nadai locks Kalai, Nadai, Mukhi', st);
     await page.click('#tbDwi [data-v="no"]');
-    // help lines
-    await page.click('[data-help="kalai"]');
-    const help = await page.evaluate(() => ({ vis: !$('#tbHelp-kalai').hidden, t: $('#tbHelp-kalai').textContent }));
-    ok(help.vis && /Adi becomes 16 beats/.test(help.t), T + 'help line opens on tap', help);
-    await page.click('[data-help="kalai"]');
-    ok(await page.evaluate(() => $('#tbHelp-kalai').hidden), T + 'help line closes on second tap');
     // sticky summary stays visible while scrolling the builder
     await page.evaluate(() => { $('#talaBuildFold').open = true; });
     await page.locator('#tbMukhi').scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
@@ -102,10 +96,9 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     await page.screenshot({ path: `${out}/${vp}_long.png` });
     // loading a saved pattern shows under Saved and applies
     await page.evaluate(() => { S.talaPatterns = S.talaPatterns || []; S.talaPatterns.push({ id: 'TALx', name: 'My test tala', type: 'suladi', chapuPreset: 'khanda', jaati: 'chatushra', kalai: 1, nadai: 'normal', dwiNadai: false, mukhi: 'panchamukhi', angas: [{ type: 'laghu', kalai: 1, nadai: 'normal' }, { type: 'dhruta', kalai: 1, nadai: 'normal' }], updatedAt: Date.now() }); renderTalaSavedRow(); });
-    await page.click('#tbStart [data-tb="change"]'); await page.click('#tbStart [data-v="saved"]');
-    await page.click('#tbStart [data-k="saved:TALx"]');
-    st = await page.evaluate(() => ({ m: talaMukhi, special: $('#tbSpecial').open, line: $('#tbStart').textContent }));
-    ok(st.m === 'panchamukhi' && st.special && /My test tala/.test(st.line), T + 'saved Mukhi pattern loads and opens Special talas', st);
+    await page.evaluate(() => { talaLoadPattern(S.talaPatterns.find(x => x.id === 'TALx')); });
+    st = await page.evaluate(() => ({ m: talaMukhi, special: $('#tbSpecial').open, sum: $('#tbSumT').textContent }));
+    ok(st.m === 'panchamukhi' && st.special && /My test tala/.test(st.sum), T + 'saved Mukhi pattern loads, opens Special talas, summary shows its name', st);
     ok(errors.length === 0, T + 'no page errors', errors);
     await ctx.close();
   }
