@@ -469,6 +469,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .tpv-stage.v-hand .tala-circle-wrap{display:none}
 .tpv-stage.v-circle #talaHandPhoto{display:none}
 .tpv-vsw{flex:none;margin:8px 0 0}
+#talaPv .tpv-vsw button{min-height:38px;padding:6px 24px;font-size:.9rem}
 /* wide, short screens (laptops, tablets on their side): the hand or circle big on the left, the beat details on the right */
 @media (min-width:900px) and (min-aspect-ratio:5/4){
   #talaPv .tpv-main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);grid-template-rows:1fr auto auto auto auto 1fr;grid-template-areas:"stage ." "stage sw" "stage st" "stage strip" "stage mix" "stage .";align-content:stretch;justify-items:center;column-gap:36px;row-gap:16px;padding:12px 36px}
@@ -3236,6 +3237,7 @@ function talaPvClose(fromPop){
   talaPvMoved.slice().reverse().forEach(r=>{ r.parent.insertBefore(r.el, r.next && r.next.parentNode===r.parent ? r.next : null); });
   talaPvMoved = [];
   const cw = $('#talaCircleWrap'); if(cw) cw.style.width = '';
+  const hm = $('#talaHandPhoto .hand-med'); if(hm) hm.style.width = '';
   const pv = $('#talaPv'); pv.classList.remove('open'); pv.setAttribute('aria-hidden','true'); document.body.classList.remove('tpv-lock');
   if(!fromPop){ try{ if(history.state && history.state.t==='tpv') history.back(); }catch(e){} }
   try{ updateTalaFloatBar(); }catch(e){}
@@ -3254,7 +3256,8 @@ const talaPvWideMQ = window.matchMedia('(min-width:900px) and (min-aspect-ratio:
 function talaPvFit(){
   if(!talaPvIsOpen) return;
   const main = $('#talaPv .tpv-main'), cw = $('#talaCircleWrap'); if(!main || !cw) return;
-  if(talaView!=='circle'){ cw.style.width = ''; return; }
+  const hm = $('#talaHandPhoto .hand-med');
+  if(talaView!=='circle'){ cw.style.width = ''; if(hm && !talaPvWideMQ.matches) talaPvFitHand(main, hm); else if(hm) hm.style.width = ''; return; }
   const svg = $('#talaCircle'), nm = $('#tcName'), wide = talaPvWideMQ.matches, slot = $('#pvHandSlot');
   if(wide){   // two columns: the circle has the whole left column
     let u = (nm ? nm.offsetHeight + 4 : 0) + 40; slot.childNodes.forEach(ch=>{ if(ch!==cw && ch.nodeType===1) u += ch.offsetHeight; });
@@ -3265,6 +3268,16 @@ function talaPvFit(){
   used += (nm ? nm.offsetHeight + 4 : 0) + 8 * (main.children.length + 1);   // a little air between the parts
   const byH = main.clientHeight - used, byW = Math.min(main.clientWidth - 28, 600);
   cw.style.width = Math.max(200, Math.floor(Math.min(byH, byW))) + 'px';
+}
+// the hand, like the circle, takes the free height on narrow screens (no more than 420 px)
+function talaPvFitHand(main, hm){
+  const hp = $('#talaHandPhoto'), slot = $('#pvHandSlot');
+  hm.style.width = '';
+  let used = 0; [...main.children].forEach(ch=>{ if(ch.id!=='pvHandSlot') used += ch.offsetHeight; });
+  slot.childNodes.forEach(ch=>{ if(ch!==hp && ch.nodeType===1 && ch.offsetHeight) used += ch.offsetHeight; });
+  const extra = hp.offsetHeight - hm.offsetWidth;   // the frame around the picture
+  used += extra + 8 * (main.children.length + 1);
+  hm.style.width = Math.max(190, Math.floor(Math.min(main.clientHeight - used, main.clientWidth * 0.88, 420))) + 'px';
 }
 window.addEventListener('resize', ()=>{ try{ talaPvFit(); }catch(e){} });
 function talaPvSyncPlay(){ const b = $('#pvStop'); if(!b) return; b.innerHTML = talaPlaying ? '&#9632; Stop' : '&#9654; Play'; }

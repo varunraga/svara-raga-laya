@@ -21,6 +21,10 @@ async function run(name, ctxOpts, oldSize) {
   ok(await page.evaluate(() => talaPvIsOpen && $('#talaPv').classList.contains('open')), name + ': Play opens the full-screen view');
   const sw = await page.evaluate(() => ({ vis: $('#pvViewSw').getBoundingClientRect().height > 30, on: $$('#pvViewSw button.on').map(b => b.dataset.v), hand: $('#talaHandPhoto').getBoundingClientRect().height > 50, circ: $('#talaCircleWrap').getBoundingClientRect().height }));
   ok(sw.vis && sw.on.join() === 'hand' && sw.hand && sw.circ === 0, name + ': the Hand / Circle switch is in full screen, Hand chosen, only the hand shown', sw);
+  const hs = await page.evaluate(() => { const m = $('#talaPv .tpv-main'); return m.scrollHeight - m.clientHeight; });
+  ok(hs <= 2, name + ': hand view fits without scrolling', hs);
+  const hw = await page.evaluate(() => Math.round($('#talaHandPhoto .hand-med').getBoundingClientRect().width));
+  console.log('   hand picture', hw, 'px');
   await page.screenshot({ path: `${out}/${name}_hand.png` });
   await page.click('#pvViewSw button[data-v="circle"]'); await wait(500);
   const c = await page.evaluate(() => {
