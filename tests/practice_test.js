@@ -33,7 +33,7 @@ async function run(name, ctxOpts, shots) {
   ok(await page.isVisible('#tuViewSeg') && await page.isVisible('#tuView') && !(await page.isVisible('#prView')), name + ': Tuner | Practice switch shows, Tuner first');
   await page.click('#tuViewSeg button[data-view="practice"]'); await wait(150);
   ok(await page.isVisible('#prHome') && !(await page.isVisible('#tuView')), name + ': Practice shows its home');
-  const pick = await page.evaluate(() => ({ cards: $$('.pr-mode').filter(c => c.getBoundingClientRect().height >= 90).map(c => c.dataset.pmode), icons: $$('.pr-mode .pr-ic svg').length, settings: $('#prSetup').getBoundingClientRect().height, tp: $('#tuTp').getBoundingClientRect().height, start: $('#prStart').getBoundingClientRect().height, cur: $('.pr-mode[aria-current="true"]').dataset.pmode }));
+  const pick = await page.evaluate(() => ({ cards: $$('.pr-mode').filter(c => c.getBoundingClientRect().height >= 90).map(c => c.dataset.pmode), icons: $$('#prPick .pr-mode .pr-ic svg').length, settings: $('#prSetup').getBoundingClientRect().height, tp: $('#tuTp').getBoundingClientRect().height, start: $('#prStart').getBoundingClientRect().height, cur: $('.pr-mode[aria-current="true"]').dataset.pmode }));
   ok(pick.cards.join() === 'call,walk,hold' && pick.icons === 3 && pick.settings === 0 && pick.tp === 0 && pick.start === 0 && pick.cur === 'call', name + ': Practice first shows only the three types, as big cards with icons (no settings, no Tanpura, no Start yet)', pick);
   if (shots) await page.screenshot({ path: `${out}/${name}_pick.png` });
   await pickMode('call');
@@ -181,7 +181,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   const quiet = async () => { await page.evaluate(() => T.off()); await wait(350); };
   const chip = async (id, v) => { await page.click(`.pr-chipset[data-chipfor="${id}"] .pr-ch[data-v="${v}"]`); await wait(60); };
   const pickMode = async (m) => { if (await page.isVisible('#prBack')) { await page.click('#prBack'); await wait(80); } await page.click(`.pr-mode[data-pmode="${m}"]`); await wait(120); };
-  const rows = () => page.evaluate(() => $$('#prHome .pr-row').filter(r => r.getBoundingClientRect().height > 0).map(r => r.querySelector('span').textContent));   // what is really on screen
+  const rows = () => page.evaluate(() => $$('#prHome .pr-row').filter(r => r.getBoundingClientRect().height > 0).map(r => r.querySelector('span').firstChild.textContent));   // what is really on screen
 
   // ----- Scale walk: home -----
   await pickMode('walk');

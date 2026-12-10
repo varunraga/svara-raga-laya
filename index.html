@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-10g -->
+<!-- Build: 2026-12-11a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -63,7 +63,7 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .soon{color:var(--mut);font-size:14px;margin:0}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);
   padding-bottom:env(safe-area-inset-bottom)}
-.nav-in{max-width:var(--maxW);margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--navH)}
+.nav-in{max-width:var(--maxW);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--navH)}
 .tab{background:none;border:0;border-top:2px solid transparent;color:var(--barTx);opacity:.72;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
 .tab svg{width:22px;height:22px}
@@ -72,6 +72,8 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .tab{gap:0;border-top-width:3px}
 .tab[aria-selected="true"]{opacity:1;color:var(--navOn);border-top-color:var(--navOn)}
 .tab{opacity:.8}
+.tab .t1,.tab .t2{white-space:nowrap}
+@media (max-width:400px){.tab .t1{font-size:17px}.tab .t2{font-size:11px;letter-spacing:-.1px}}
 
 /* ---------- colour themes: three for light mode, three for dark (Settings) ---------- */
 :root[data-theme="light"]{ --pillOn:#FFF3D6; --pillBd:#0D3B2B; --tlGold:#F0A010; }
@@ -291,6 +293,9 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .pr-set{margin-top:6px}
 .pr-row.chipped{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0}
 .pr-row.chipped>select{display:none}
+.pr-chdesc{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:0 2px;line-height:1.4}
+.pr-chk .pr-chdesc{margin:2px 0 0}
+.pr-row.pr-chk{padding:8px 0}
 .pr-chipset{display:flex;flex-wrap:wrap;gap:6px}
 .pr-ch{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:14px;font-weight:600}
 .pr-ch[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onTx)}
@@ -339,6 +344,61 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .pr-step.c-ok{background:var(--tuOk);color:var(--tuOkTx);border-color:var(--tuOk)}
 .pr-step.c-near{background:var(--tuNear);color:var(--tuNearTx);border-color:var(--tuNear)}
 .pr-step.c-off{background:var(--tuOff);color:var(--tuOffTx);border-color:var(--tuOff)}
+/* ---------- Abhyasa (lessons) ---------- */
+.ab-h{font-size:20px;margin:0 0 2px}
+.ab-sub{font-size:14px;color:var(--mut);margin:0}
+.ab-listsub{margin:10px 2px 0}
+.ab-desc{font-size:13px;color:var(--mut);margin:2px 2px 0;line-height:1.4}
+.ab-lessons{display:grid;gap:10px;margin-top:12px}
+@media (min-width:600px){.ab-lessons{grid-template-columns:1fr 1fr}}
+.ab-les{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--bd);border-radius:14px;background:var(--prCard);color:var(--tx);padding:12px;font:inherit;min-width:0}
+.ab-les:hover{border-color:var(--acc)}
+.ab-les.last{border:2px solid var(--tuOk);padding:11px}
+.ab-num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--prIcBg);color:var(--prIcFg);display:grid;place-items:center;font-weight:700;font-size:16px}
+.ab-lt{flex:1;min-width:0}
+.ab-lt b{display:block;font-size:15px}
+.ab-lt small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.ab-sv{display:block;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;letter-spacing:.5px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-ragabtn{min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-weight:700;font-size:15px;padding:0 12px;display:flex;gap:8px;align-items:center;max-width:70%;text-align:left}
+.ab-scale{font-size:12px;color:var(--mut);margin:-4px 2px 8px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.ab-notes{margin-top:14px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);padding:10px 8px}
+.ab-notes-h span:last-child{white-space:nowrap}
+.ab-notes-h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin:0 4px 8px;font-weight:600}
+.ab-row{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 4px;border-radius:10px}
+.ab-row.now{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.ab-row + .ab-row{border-top:1px solid var(--trk)}
+.ab-rn{flex-basis:100%;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:-2px}
+.ab-anga{display:flex;gap:4px;flex-wrap:wrap;padding-left:8px;border-left:2px solid var(--bd)}
+.ab-rn + .ab-anga{padding-left:0;border-left:0}
+#abTypes .pr-mode{min-height:0;align-items:center}
+.ab-bt{display:flex;border-radius:7px;background:var(--card);border:1px solid var(--trk);overflow:hidden}
+.ab-a{min-width:24px;padding:4px 3px;text-align:center;font-weight:700;font-size:15px;line-height:1.15}
+.ab-a.h{color:var(--mut);font-weight:500}
+.ab-a.cur{background:var(--on);color:var(--onTx)}
+.ab-a.c-ok{background:var(--tuOk);color:var(--tuOkTx)} .ab-a.c-near{background:var(--tuNear);color:var(--tuNearTx)} .ab-a.c-off{background:var(--tuOff);color:var(--tuOffTx)}
+.ab-a.cur.c-ok,.ab-a.cur.c-near,.ab-a.cur.c-off{outline:2px solid var(--on);outline-offset:-2px}
+.ab-row.echo-app .ab-a{opacity:.55}
+.ab-status{margin-top:12px;border:2px solid var(--bd);border-radius:16px;background:var(--bg);text-align:center;padding:10px}
+.ab-st1{font-size:15px;font-weight:700}
+.ab-beat{font-size:40px;font-weight:700;line-height:1.15;margin:2px 0}
+.ab-gest{font-size:16px;font-weight:700;color:var(--mut);min-height:22px}
+.ab-st2{font-size:13px;color:var(--mut);min-height:18px}
+.ab-status.you{border-color:var(--tuOk)}
+.ab-res{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);padding:14px;text-align:center}
+.ab-resh{font-size:15px;color:var(--mut);font-weight:600}
+.ab-resbig{font-size:32px;font-weight:700;margin:4px 0 10px}
+.ab-resbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--trk)}
+.ab-resbar i{display:block;height:100%} .ab-resbar .g{background:var(--tuOk)} .ab-resbar .a{background:var(--tuNear)} .ab-resbar .r{background:var(--tuOff)}
+.ab-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;margin-top:10px}
+.ab-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ab-legend .g{background:var(--tuOk)} .ab-legend .a{background:var(--tuNear)} .ab-legend .r{background:var(--tuOff)}
+.ab-again{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);padding:12px 14px}
+.ab-again b{font-size:16px}
+.ab-ag{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--trk);padding:8px 0;font-size:14px}
+.ab-ag:first-child{margin-top:6px}
+.ab-ag span:first-child{white-space:nowrap;font-weight:700}
+.ab-ag span:last-child{color:var(--mut);text-align:right}
+#abTpSlot .tu-tp{margin:12px 0 0}
 .pr-step.turn{margin-left:10px}
 .pr-trace{display:block;width:100%;max-width:320px;margin:8px auto 0}
 .pr-trace .zn{fill:var(--tuNear);opacity:.22} .pr-trace .zo{fill:var(--tuOk);opacity:.3}
@@ -934,9 +994,9 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
       <div class="card tu" id="tuHost">
-        <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or practice">
+        <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
           <button type="button" data-view="tuner" aria-pressed="true">Tuner</button>
-          <button type="button" data-view="practice" aria-pressed="false">Practice</button>
+          <button type="button" data-view="practice" aria-pressed="false">Sadhana</button>
         </div>
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
           <span class="tu-seglab" aria-hidden="true">Listening to</span>
@@ -975,27 +1035,27 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
         <div id="prView" hidden>
           <div id="prHome">
             <div id="prPick">
-            <div class="pr-modes" aria-label="Practice types">
+            <div class="pr-modes" aria-label="Sadhana types">
               <button type="button" class="pr-mode" data-pmode="call"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Svara call</b><em class="pr-pvq" id="prPvCall" aria-hidden="true"></em></span><span class="pr-md">The app calls a svara, you play or sing it</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
               <button type="button" class="pr-mode" data-pmode="walk"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Scale walk</b></span><span class="pr-md">The raga's arohanam and avarohanam, note by note</span><span class="pr-pvw" id="prPvWalk" aria-hidden="true"></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
               <button type="button" class="pr-mode" data-pmode="hold"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-5.5 4.6-5.5 6.8 0s4.6 5.5 6.8 0 3.8-4.5 6.4-2"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Hold a note</b></span><span class="pr-md">Hold one svara steady and see how well</span><span class="pr-pvh" aria-hidden="true"><i></i><b></b></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
             </div>
             </div>
             <div id="prSetup" hidden>
-            <div class="pr-head"><button type="button" class="pr-back" id="prBack" aria-label="Back to the practice types">&#8592;</button><span class="pr-ic sm" id="prHeadIc"></span><b id="prHeadTitle">Svara call</b></div>
+            <div class="pr-head"><button type="button" class="pr-back" id="prBack" aria-label="Back to the Sadhana types">&#8592;</button><span class="pr-ic sm" id="prHeadIc"></span><b id="prHeadTitle">Svara call</b></div>
             <div class="pr-set">
-              <label class="pr-row" data-for="call walk hold"><span id="prCallLab">How it calls</span><select id="prCall"><option value="both">Show and play</option><option value="show">Show only</option><option value="play">Play only (ear training)</option></select></label>
+              <label class="pr-row" data-for="call walk hold"><span id="prCallLab">How it calls</span><select id="prCall"><option value="both" data-desc="The svara is shown on screen and played, so you see it and hear it.">Show and play</option><option value="show" data-desc="The svara is only shown. Nothing is played: find it yourself.">Show only</option><option value="play" data-desc="The svara is only played, not shown: find it by ear (ear training).">Play only (ear training)</option></select></label>
               <label class="pr-row" data-for="walk"><span>Direction</span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option></select></label>
               <label class="pr-row" data-for="hold"><span>Svara</span><select id="prHoldTok"></select></label>
               <label class="pr-row" data-for="hold"><span>Hold for</span><select id="prHoldLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
-              <label class="pr-row" data-for="call"><span>Notes</span><select id="prNotes"><option value="raga">This raga's notes</option><option value="all">All 12 notes</option></select></label>
+              <label class="pr-row" data-for="call"><span>Notes</span><select id="prNotes"><option value="raga" data-desc="Only the svaras of the raga you chose.">This raga's notes</option><option value="all" data-desc="Any of the 12 svaras, whatever the raga.">All 12 notes</option></select></label>
               <label class="pr-row" data-for="call"><span>Octaves</span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
               <label class="pr-row" data-for="call"><span>Round</span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
-              <label class="pr-row pr-chk"><span>Any octave counts</span><input type="checkbox" id="prAnyOct"></label>
+              <label class="pr-row pr-chk"><span>Any octave counts<small class="pr-chdesc">On: the right svara in any octave counts as right. Off: it must be in the octave asked.</small></span><input type="checkbox" id="prAnyOct"></label>
             </div>
             <p class="pr-note" id="prNoteLine"></p>
             <div id="prTpSlot"></div>
-            <button type="button" class="tu-start" id="prStart">Start practice</button>
+            <button type="button" class="tu-start" id="prStart">Start</button>
             </div>
           </div>
           <div id="prRun" hidden>
@@ -1041,7 +1101,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
         <input type="range" id="tuTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume">
       </div>
       <p class="tu-hint" id="tuEarHint" style="display:none">With the Tanpura playing aloud, earphones give the clearest reading. <button type="button" id="tuRecal">Measure the Tanpura again</button></p>
-      <p class="pane-foot">Tuner and practice · See which svara you are playing or singing, and how close it is.</p>
+      <p class="pane-foot">Tuner and Sadhana · See which svara you are playing or singing, and how close it is.</p>
     </div>
   </section>
   <section class="pane" id="paneLaya" data-pane="laya">
@@ -1321,15 +1381,78 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
       <p class="pane-foot">Tala · Tala presets, tempo plans and saved patterns.</p>
     </div>
   </section>
+  <section class="pane" id="paneAbhyasa" data-pane="abhyasa">
+    <div class="pad">
+      <div class="card ab" id="abHost">
+        <div id="abHome">
+          <h2 class="ab-h">Varisai and alankara</h2>
+          <p class="ab-sub">Listen, play along and practise the first lessons, in any of the 72 melakarta ragas.</p>
+          <div class="pr-modes" id="abTypes" aria-label="Lesson types"></div>
+        </div>
+        <div id="abList" hidden>
+          <div class="pr-head"><button type="button" class="pr-back" data-ab-back="home" aria-label="Back to the lesson types">&#8592;</button><span class="pr-ic sm" id="abListIc"></span><b id="abListTitle"></b></div>
+          <p class="ab-sub ab-listsub" id="abListSub"></p>
+          <div class="ab-lessons" id="abLessons"></div>
+        </div>
+        <div id="abLesson" hidden>
+          <div class="pr-head"><button type="button" class="pr-back" id="abBack" data-ab-back="list" aria-label="Back to the list of lessons">&#8592;</button><span class="pr-ic sm" id="abLessonIc"></span><b id="abLessonTitle"></b></div>
+          <div id="abSetup">
+            <div class="pr-set">
+              <div class="pr-row"><span>Raga</span><button type="button" class="ab-ragabtn" id="abRagaBtn" aria-haspopup="dialog"><span id="abRagaName"></span><span aria-hidden="true">&rsaquo;</span></button></div>
+              <p class="ab-scale" id="abScale"></p>
+              <div class="pr-row"><span>Sa</span><b id="abSa"></b></div>
+              <div class="pr-row"><span>Tala</span><b id="abTala"></b></div>
+              <div class="pr-row chipped"><span>Speed</span><div class="pr-chipset" id="abSpeed"></div><p class="ab-desc" id="abSpeedDesc"></p></div>
+              <div class="pr-row chipped pr-inline"><span>Beats a minute</span><span class="pr-step3"><button type="button" class="pr-ch" id="abBpmDown" aria-label="Slower">&minus;</button><b id="abBpm">60</b><button type="button" class="pr-ch" id="abBpmUp" aria-label="Faster">+</button></span></div>
+              <div class="pr-row chipped"><span>How to practise</span><div class="pr-chipset" id="abMode"></div><p class="ab-desc" id="abModeDesc"></p></div>
+              <div class="pr-row chipped"><span>You play or sing</span><div class="pr-chipset" id="abInst"></div><p class="ab-desc">Voice plays and listens one octave lower than violin.</p></div>
+              <div class="pr-row chipped" id="abSoundRow"><span>Sound of the app's notes</span><div class="pr-chipset" id="abSound"></div></div>
+            </div>
+          </div>
+          <div id="abRunTop" hidden>
+            <div class="ab-status" aria-live="polite">
+              <div class="ab-st1" id="abSt1"></div>
+              <div class="ab-beat" id="abBeat"></div>
+              <div class="ab-gest" id="abGest"></div>
+              <div class="ab-st2" id="abSt2"></div>
+            </div>
+          </div>
+          <div id="abResult" hidden>
+            <div class="ab-res">
+              <div class="ab-resh" id="abResH"></div>
+              <div class="ab-resbig" id="abResBig"></div>
+              <div class="ab-resbar" id="abResBar" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></div>
+              <div class="ab-legend"><span><i class="g"></i>Right and on time</span><span><i class="a"></i>Slightly off</span><span><i class="r"></i>Wrong or not heard</span></div>
+            </div>
+            <div class="ab-again" id="abAgainBox"><b>To practise again</b><div id="abAgainList"></div></div>
+          </div>
+          <div class="ab-notes" id="abNotes"></div>
+          <div id="abTpSlot"></div>
+          <div class="pr-btns" id="abBtns">
+            <button type="button" class="tu-start" id="abStart">Start</button>
+          </div>
+          <div class="pr-btns" id="abRunBtns" hidden><button type="button" class="tu-start" id="abStop">Stop</button></div>
+          <div class="pr-btns" id="abResBtns" hidden>
+            <button type="button" class="tu-btn gold" id="abAgain">Try again</button>
+            <button type="button" class="tu-btn" id="abSlower">Practise slower</button>
+            <button type="button" class="tu-btn pr-wide" id="abDone">Done</button>
+          </div>
+        </div>
+      </div>
+      <p class="pane-foot">Abhyasa · Varisais and alankaras from your lesson sheets, in any melakarta raga.</p>
+    </div>
+  </section>
 </main>
 
 <nav class="nav" aria-label="Sections"><div class="nav-in" role="tablist">
   <button class="tab" role="tab" data-tab="svara" aria-selected="true">
     <span class="t1">Svara</span><span class="t2">Tanpura</span></button>
   <button class="tab" role="tab" data-tab="raga" aria-selected="false">
-    <span class="t1">Raga</span><span class="t2">Tuner &amp; Practice</span></button>
+    <span class="t1">Raga</span><span class="t2">Tuner &amp; Sadhana</span></button>
   <button class="tab" role="tab" data-tab="laya" aria-selected="false">
     <span class="t1">Laya</span><span class="t2">Tala</span></button>
+  <button class="tab" role="tab" data-tab="abhyasa" aria-selected="false">
+    <span class="t1">Abhyasa</span><span class="t2">Lessons</span></button>
 </div></nav>
 
 <div class="modal-bg" id="mdSettings" role="dialog" aria-modal="true" aria-labelledby="mdSettingsTitle">
@@ -1377,6 +1500,15 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 <div class="float-bar" id="talaFloatBar" role="status">
   <span class="lab">Tala playing</span>
   <button type="button" id="talaFloatStop">Stop</button>
+</div>
+<div class="modal-bg" id="mdAbRaga" role="dialog" aria-modal="true" aria-labelledby="abRagaTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="abRagaTitle">Choose a raga</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="ab-desc" id="abRagaNote"></p>
+    <div class="tu-search"><input type="search" id="abRagaSearch" placeholder="Search by name or number" aria-label="Search ragas" autocomplete="off"></div>
+    <div id="abRagaList" role="radiogroup" aria-label="Ragas"></div>
+  </div>
 </div>
 <div class="modal-bg" id="mdRaga" role="dialog" aria-modal="true" aria-labelledby="tuRagaTitle">
   <div class="modal">
@@ -1441,7 +1573,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-10g';
+const BUILD = '2026-12-11a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1557,7 +1689,7 @@ $('#btnTheme').addEventListener('click', ()=>{
 applyTheme();
 
 /* ---------- tabs ---------- */
-const TABS = ['svara','raga','laya'];
+const TABS = ['svara','raga','laya','abhyasa'];
 function go(tab){
   if(!TABS.includes(tab)) tab = 'svara';
   $$('.pane').forEach(p=>p.classList.toggle('on', p.dataset.pane===tab));
@@ -4623,7 +4755,7 @@ async function tuStart(streamOverride){
     catch(e){ tuSetStatus(''); toast('Microphone permission is needed for the tuner'); tuRender(); return; }
     tuOwnStream = true;
   }else tuOwnStream = false;
-  if(!tuOnRagaTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
+  if(!tuOnRagaTab() && !abOnTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
   tuStream = stream; tuSrc = ctx.createMediaStreamSource(stream);
   tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N8; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
   tuBuf8 = new Float32Array(TU_N8); tuBuf = tuBuf8.subarray(TU_N8 - TU_N);
@@ -4637,7 +4769,7 @@ async function tuStart(streamOverride){
 }
 async function tuRestartMic(why){   // the phone took the microphone away: get it back without the player doing anything
   tuLastRestart = performance.now(); tuState.state = 'reconnecting'; tuPaint();
-  const own = tuOwnStream; tuStop(); if(own && tuOnRagaTab()) await tuStart();
+  const own = tuOwnStream; tuStop(); if(own && (tuOnRagaTab() || abOnTab())) await tuStart();
   debugLog('tuner: microphone reconnected ('+why+')');
 }
 audioUsers.add(()=>tuOn);   // the app's audio guard wakes the sound engine for the tuner too
@@ -5503,7 +5635,7 @@ function prHomeNote(){
   $('#prNotes').disabled = !tuRaga; if(!tuRaga) $('#prNotes').value = 'all';
   if(p.mode==='walk'){
     const seq = prWalkSeq();
-    $('#prNoteLine').textContent = !tuRaga ? 'Choose a raga first (Raga, above). Start practice opens the list.' : seq.list.length+' notes in '+tuRaga.name.replace(/ \(.*\)$/,'')+': '+seq.list.map(prShort).join(' ');
+    $('#prNoteLine').textContent = !tuRaga ? 'Choose a raga first (Raga, above). Start opens the list.' : seq.list.length+' notes in '+tuRaga.name.replace(/ \(.*\)$/,'')+': '+seq.list.map(prShort).join(' ');
   } else if(p.mode==='hold'){
     $('#prNoteLine').textContent = 'The timer starts when you settle on the svara. Green on the line is in tune.';
   } else $('#prNoteLine').textContent = pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
@@ -5531,6 +5663,8 @@ function prChipsFor(id){
     return;
   }
   box.innerHTML = opts.map(o=>'<button type="button" class="pr-ch" data-v="'+esc(o.value)+'" aria-pressed="'+(o.value===sel.value)+'"'+(sel.disabled?' disabled':'')+' title="'+esc(o.textContent)+'">'+esc(o.textContent.split(' \u00b7 ')[0])+'</button>').join('');
+  const cur = opts.find(o=>o.value===sel.value), dsc = cur && cur.dataset.desc; let dp = row.querySelector('.pr-chdesc');
+  if(dsc){ if(!dp){ dp = document.createElement('p'); dp.className = 'pr-chdesc'; row.append(dp); } dp.textContent = dsc; } else if(dp) dp.remove();
 }
 function prChipsAll(){ ['prCall','prDir','prHoldTok','prHoldLen','prNotes','prOct','prRound'].forEach(prChipsFor); }
 $('#prSetup').addEventListener('click', e=>{
@@ -5595,6 +5729,391 @@ $('#prDone').addEventListener('click', ()=>{ pr = null; prShow('home'); prRender
 document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && pr && pr.phase!=='done') prStopRound(); });
 tuSetView(tuView);
 window.prReady = true;
+
+/* =====================================================
+   ABHYASA (Lessons): varisais and alankaras
+   The varisais are written in Mayamalavagowla (Varun's lesson sheets); each svara is a step of the scale (sa ri ga ma
+   pa da ni), so any melakarta simply uses its own R, G, M, D, N. The alankaras are worked out from their pattern: each
+   line starts one raga note higher (then lower), so they also work in janya ragas with the same notes up and down.
+   ===================================================== */
+// From the lesson sheets. Four slips fixed: Sarali 4 (da Sa), Dhatu 1 and 2 (second line starts on madhya sa), Dhatu 2 (Sa ni).
+const AB_TEXT = {
+  "sarali":[["sa ri ga ma | pa da ni Sa","Sa ni da pa | ma ga ri sa"],["sa ri ga ma | sa ri sa ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | Sa ni Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri sa ri | sa ri ga ma || sa ri ga ma | pa da ni Sa","Sa ni Sa ni | Sa ni da pa || Sa ni da pa | ma ga ri sa"],["sa ri ga sa | ri ga sa ri || sa ri ga ma | pa da ni Sa","Sa ni da Sa | ni da Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | sa ri ga ma || sa ri ga ma | pa da ni Sa","Sa ni da pa | Sa ni da pa || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa - sa ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma - Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa da sa ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma ga Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa da ni - || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma ga ri - || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa ma ga ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma pa da ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa ma da pa || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma pa ga ma || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa - ga ma || pa - - - | pa - - -","ga ma pa da | ni da pa ma || ga ma pa ga | ma ga ri sa"],["Sa - ni da | ni - da pa || da - pa ma | pa - pa -","ga ma pa da | ni da pa ma || ga ma pa ga | ma ga ri sa"],["Sa Sa ni da | ni ni da pa || da da pa ma | pa - pa -","ga ma pa da | ni da pa ma || ga ma pa ga | ma ga ri sa"],["sa ri ga ri | ga - ga ma || pa ma pa - | da pa da -","ma pa da pa | da ni da pa || ma pa da pa | ma ga ri sa"],["sa ri ga ma | pa - pa - || da da pa - | ma ma pa -","da ni Sa - | Sa ni da pa || Sa ni da pa | ma ga ri sa"]],
+  "jhanti":[["sasa riri gaga mama | papa dada nini SaSa","SaSa nini dada papa | mama gaga riri sasa"],["sasa riri gaga mama | riri gaga | mama papa","gaga mama papa dada | mama papa | dada nini","papa dada nini SASA | SASA nini | dada papa","nini dada papa mama | dada papa | mama gaga","papa mama gaga riri | mama gaga | riri sasa"],["sasa riri gaga riri | sasa riri | gaga mama","riri gaga mama gaga | riri gaga | mama papa","gaga mama papa mama | gaga mama | papa dada","mama papa dada papa | mama papa | dada nini","papa dada nini dada | papa dada | nini SaSa","SaSa nini dada nini | SaSa nini | dada papa","nini dada papa dada | nini dada | papa mama","dada papa mama papa | dada papa | mama gaga","papa mama gaga mama | papa mama | gaga riri","mama gaga riri gaga | mama gaga | riri sasa"],["sasa risa sari sari | sasa riri | gaga mama","riri gari riga riga | riri gaga | mama papa","gaga maga gama gama | gaga mama | papa dada","mama pama mapa mapa | mama papa | dada nini","papa dapa pada pada | papa dada | nini SaSa","SaSa niSa Sani Sani | SaSa nini | dada papa","nini dani nida nida | nini dada | papa mama","dada pada dapa dapa | dada papa | mama gaga","papa mapa pama pama | papa mama | gaga riri","mama gama maga maga | mama gaga | riri sasa"],["sasa riri gasa riga | sasa riri | gaga mama","riri gaga mari gama | riri gaga | mama papa","gaga mama paga mapa | gaga mama | papa dada","mama papa dama pada | mama papa | dada nini","papa dada nipa dani | papa dada | nini SaSa","SaSa nini daSa nida | SaSa nini | dada papa","nini dada pani dapa | nini dada | papa mama","dada papa mada pama | dada papa | mama gaga","papa mama gapa maga | papa mama | gaga riri","mama gaga rima gari | mama gaga | riri sasa"],["sasa - ri ri - gaga | sasa riri | gaga mama","riri - ga ga - mama | riri gaga | mama papa","gaga - ma ma - papa | gaga mama | papa dada","mama - pa pa - dada | mama papa | dada nini","papa - da da - nini | papa dada | nini SaSa","SaSa - ni ni - dada | SaSa nini | dada papa","nini - da da - papa | nini dada | papa mama","dada - pa pa - mama | dada papa | mama gaga","papa - ma ma - gaga | papa mama | gaga riri","mama - ga ga - riri | mama gaga | riri sasa"],["sa - sari - ri gaga | sasa riri | gaga mama","ri - riga - ga mama | riri gaga | mama papa","ga - gama - ma papa | gaga mama | papa dada","ma - mapa - pa dada | mama papa | dada nini","pa - pada - da nini | papa dada | nini SaSa","Sa - Sani - ni dada | SaSa nini | dada papa","ni - nida - da papa | nini dada | papa mama","da - dapa - pa mama | dada papa | mama gaga","pa - pama - ma gaga | papa mama | gaga riri","ma - maga - ga riri | mama gaga | riri sasa"],["sasa sari riri gaga | sasa riri | gaga mama","riri riga gaga mama | riri gaga | mama papa","gaga gama mama papa | gaga mama | papa dada","mama mapa papa dada | mama papa | dada nini","papa pada dada nini | papa dada | nini SaSa","SaSa Sani nini dada | SaSa nini | dada papa","nini nida dada papa | nini dada | papa mama","dada dapa papa mama | dada papa | mama gaga","papa pama mama gaga | papa mama | gaga riri","mama maga gaga riri | mama gaga | riri sasa"],["sasa mama gaga riri | sasa riri | gaga mama","riri papa mama gaga | riri gaga | mama papa","gaga dada papa mama | gaga mama | papa dada","mama nini dada papa | mama papa | dada nini","papa SaSa nini dada | papa dada | nini SaSa","SaSa papa dada nini | SaSa nini | dada papa","nini mama papa dada | nini dada | papa mama","dada gaga mama papa | dada papa | mama gaga","papa riri gaga mama | papa mama | gaga riri","mama sasa riri gaga | mama gaga | riri sasa"]],
+  "dhatu":[["sa ri sa ga | sa ma | ga ri","sa ri ga ma | pa da | ni Sa","Sa ni Sa da | Sa pa | da ni","Sa ni da pa | ma ga | ri sa"],["sa ma ga ma | ri ga | sa ri","sa ri ga ma | pa da | ni Sa","Sa pa da pa | ni da | Sa ni","Sa ni da pa | ma ga | ri sa"],["sa ga ri ma | ga pa | ma da","sa ri ga ma | pa da | ni Sa","Sa da ni pa | da ma | pa ga","Sa ni da pa | ma ga | ri sa"],["sa ma ri pa | ga da | ma ni","sa ri ga ma | pa da | ni Sa","Sa pa ni ma | da ga | pa ri","Sa ni da pa | ma ga | ri sa"],["sa ma ga ma | ri ga | sa ri","sa ga ri ga | sa ri | ga ma","ri pa ma pa | ga ma | ri ga","ri ma ga ma | ri ga | ma pa","ga da pa da | ma pa | ga ma","ga pa ma pa | ga ma | pa da","ma ni da ni | pa da | ma pa","ma da pa da | ma pa | da ni","pa Sa ni Sa | da ni | pa da","pa ni da ni | pa da | ni Sa","Sa pa da pa | ni da | Sa ni","Sa da ni da | Sa ni | da pa","ni ma pa ma | da pa | ni da","ni pa da pa | ni da | pa ma","da ga ma ga | pa ma | da pa","da ma pa ma | da pa | ma ga","pa ri ga ri | ma ga | pa ma","pa ga ma ga | pa ma | ga ri","ma sa ri sa | ga ri | ma ga","ma ri ga ri | ma ga | ri sa"],["sa ri sa ga | ri ga | ri ma","sa ma ga ri | sa ri | ga ma","ri ga ri ma | ga ma | ga pa","ri pa ma ga | ri ga | ma pa","ga ma ga pa | ma pa | ma da","ga da pa ma | ga ma | pa da","ma pa ma da | pa da | pa ni","ma ni da pa | ma pa | da ni","pa da pa ni | da ni | da Sa","pa Sa ni da | pa da | ni Sa","Sa ni Sa da | ni da | ni pa","Sa pa da ni | Sa ni | da pa","ni da ni pa | da pa | da ma","ni ma pa da | ni da | pa ma","da pa da ma | pa ma | pa ga","da ga ma pa | da pa | ma ga","pa ma pa ga | ma ga | ma ri","pa ri ga ma | pa ma | ga ri","ma ga ma ri | ga ri | ga sa","ma sa ri ga | ma ga | ri sa"]],
+  "mandra":[["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"],["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| sa sa | ni.sa","sa ni. sa ri| ga ma | pa ma","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"],["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| da.ni.| sa ni.","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| sa sa | ni.sa","sa ni. sa ri| ga ma | pa ma","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"],["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| da.pa.| da.ni.","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| da.ni.| sa ni.","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| sa sa | ni.sa","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"]],
+  "tara":[["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ma | Ga Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"]]
+};
+const AB_TALAS = {
+  adi:{name:'Adi', angas:[['L',4],['D'],['D']]},
+  dhruva:{name:'Dhruva', angas:[['L',4],['D'],['L',4],['L',4]]},
+  matya:{name:'Matya', angas:[['L',4],['D'],['L',4]]},
+  rupaka:{name:'Rupaka', angas:[['D'],['L',4]]},
+  jhampa:{name:'Jhampa', angas:[['L',7],['U'],['D']]},
+  triputa:{name:'Triputa', angas:[['L',3],['D'],['D']]},
+  ata:{name:'Ata', angas:[['L',5],['L',5],['D'],['D']]},
+  eka:{name:'Eka', angas:[['L',4]]}
+};
+const AB_JATI = {3:'Tisra', 4:'Chatushra', 5:'Khanda', 7:'Mishra'};
+// alankara patterns: steps from the line's first note (null = the note before is held one more akshara)
+const AB_ALK = [
+  {tala:'dhruva', o:[0,1,2,3,2,1,0,1,2,1,0,1,2,3]},
+  {tala:'matya', o:[0,1,2,1,0,1,0,1,2,3]},
+  {tala:'rupaka', o:[0,1,0,1,2,3]},
+  {tala:'jhampa', o:[0,1,2,0,1,0,1,2,3,null]},
+  {tala:'triputa', o:[0,1,2,0,1,2,3]},
+  {tala:'ata', o:[0,1,null,2,null,0,null,1,2,null,3,null,3,null]},
+  {tala:'eka', o:[0,1,2,3]}
+];
+const AB_TYPES = [
+  {id:'sarali', title:'Sarali varisai', ic:'<path d="M4 19h4v-4h4v-4h4V7h4"/>'},
+  {id:'jhanti', title:'Jhanti varisai', ic:'<circle cx="6" cy="16" r="2"/><circle cx="11" cy="16" r="2"/><circle cx="13" cy="8" r="2"/><circle cx="18" cy="8" r="2"/>'},
+  {id:'dhatu', title:'Dhatu varisai', ic:'<path d="M3 16l4-8 4 8 4-8 4 8"/>'},
+  {id:'mandra', title:'Mandra sthayi varisai', ic:'<path d="M12 4v15M6 13l6 6 6-6"/>'},
+  {id:'tara', title:'Tara sthayi varisai', ic:'<path d="M12 20V5M6 11l6-6 6 6"/>'},
+  {id:'alankara', title:'Alankaras', ic:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'}
+];
+const AB_MODES = [
+  {id:'listen', label:'Listen', desc:'The app plays the lesson with the tala beat. You listen and follow the svaras on screen.'},
+  {id:'along', label:'Play along', desc:'The app plays the lesson and you play or sing together with it. Nothing is marked.'},
+  {id:'turn', label:'Your turn', desc:'The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'},
+  {id:'echo', label:'Echo', desc:'The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'}
+];
+const AB_SPEEDS = [{s:1, label:'1st speed', desc:'1 svara a beat.'}, {s:2, label:'2nd speed', desc:'2 svaras a beat. The lesson goes twice, so it takes as long as 1st speed.'}, {s:4, label:'3rd speed', desc:'4 svaras a beat. The lesson goes four times. Your turn and Echo are for 1st and 2nd speed only: at 4 svaras a beat the app cannot follow every note.'}];
+const AB_FINGERS = ['little','ring','middle','index','thumb','little'];
+const AB_DEG = {sa:0, ri:1, ga:2, ma:3, pa:4, da:5, ni:6};
+const AB_LETTER = 'SRGMPDN';
+
+function abPrefs(){ S.abhyasa = S.abhyasa || {}; const a = S.abhyasa; a.raga ||= {}; a.last ||= {}; if(!a.speed) a.speed = 1; if(!a.bpm) a.bpm = 60; if(!a.mode) a.mode = 'listen'; return a; }
+function abOnTab(){ const p = $('#paneAbhyasa'); return !!(p && p.classList.contains('on')); }
+function abCount(type){ return type==='alankara' ? AB_ALK.length : AB_TEXT[type].length; }
+function abTalaOf(type, n){ return type==='alankara' ? AB_ALK[n-1].tala : 'adi'; }
+function abTalaBeats(t){   // [{g:'clap'|'wave'|finger, a:anga index}]
+  const out = []; AB_TALAS[t].angas.forEach(([k, n], a)=>{
+    if(k==='L'){ out.push({g:'clap', a}); for(let i=1;i<n;i++) out.push({g:AB_FINGERS[i-1], a}); }
+    else if(k==='D'){ out.push({g:'clap', a}); out.push({g:'wave', a}); }
+    else out.push({g:'clap', a});
+  }); return out;
+}
+function abTalaText(t){ const T = AB_TALAS[t], L = T.angas.find(x=>x[0]==='L'); return T.name + (t!=='adi' && L ? ' ('+AB_JATI[L[1]]+' jati)' : '') + ' · ' + abTalaBeats(t).length + ' beats'; }
+function abLessonName(type, n){ const t = AB_TYPES.find(x=>x.id===type); return type==='alankara' ? 'Alankara '+n : t.title+' '+n; }
+
+/* ---------- ragas: which ragas each lesson can use ---------- */
+function abLadder(r){   // the raga's notes going up, without upper Sa, when it can carry these lessons; else null
+  if(!r || !r.aro || !r.avaro) return null;
+  const a = r.aro, v = r.avaro; if(a.length < 6 || a[0]!=='S' || a[a.length-1]!=="S'") return null;
+  const up = a.slice(0, -1); for(const t of up) if(tuOct(t)!==0) return null;
+  for(let i=1;i<up.length;i++) if(TU_TOKEN_POS[tuBase(up[i])] <= TU_TOKEN_POS[tuBase(up[i-1])]) return null;
+  if(v.length!==a.length || v.some((t,i)=>t!==a[a.length-1-i])) return null;   // the same notes coming down
+  return up;
+}
+function abFitsVarisai(r){ const L = abLadder(r); return !!L && L.length===7 && L.every((t,i)=>tuBase(t)[0]===AB_LETTER[i]); }
+function abRagaOk(type, r){ return type==='alankara' ? !!abLadder(r) : abFitsVarisai(r); }
+function abRagaList(type){ return tuAllRagas().filter(r=>abRagaOk(type, r)).sort((x,y)=>(x.mela||999)-(y.mela||999) || x.name.localeCompare(y.name)); }
+function abRaga(type){
+  const id = abPrefs().raga[type] || 'mela15', all = tuAllRagas();
+  const r = all.find(x=>x.id===id); if(r && abRagaOk(type, r)) return r;
+  return all.find(x=>x.id==='mela15');
+}
+
+/* ---------- the lesson as a list of aksharas: {tok} or null (the svara before is held) ---------- */
+function abParse(txt){
+  const out = [], re = /(sa|ri|ga|ma|pa|da|ni)(\.?)|-|,/gi; let m;
+  while((m = re.exec(txt))){ if(!m[1]){ out.push(null); continue; } const w = m[1]; out.push({d:AB_DEG[w.toLowerCase()], o: m[2] ? -1 : (w[0]===w[0].toUpperCase() ? 1 : 0)}); }
+  return out;
+}
+function abTok(base, o){ return base + (o>0 ? "'".repeat(o) : o<0 ? ','.repeat(-o) : ''); }
+function abSeq(type, n, r){
+  const L = abLadder(r);
+  if(type!=='alankara') return AB_TEXT[type][n-1].flatMap(abParse).map(x=>x ? {tok:abTok(L[x.d], x.o)} : null);
+  const k = L.length, P = AB_ALK[n-1].o, mx = Math.max(...P.filter(v=>v!==null)), at = i=>({tok:abTok(L[((i%k)+k)%k], Math.floor(i/k))}), out = [];
+  for(let s=0; s+mx<=k; s++) P.forEach(v=>out.push(v===null ? null : at(s+v)));
+  for(let s=k; s-mx>=0; s--) P.forEach(v=>out.push(v===null ? null : at(s-v)));
+  return out;
+}
+function abShow(tok){ const o = tuOct(tok); return tuBase(tok)[0] + (o>0 ? '̇'.repeat(o) : o<0 ? '̣'.repeat(-o) : ''); }
+function abPreviewLines(type, n){   // first line going up and first line coming down, in Mayamalavagowla letters
+  const seq = abSeq(type, n, tuAllRagas().find(x=>x.id==='mela15')), len = abTalaBeats(abTalaOf(type, n)).length, half = seq.length/2;
+  const bt = abTalaBeats(abTalaOf(type, n));
+  const line = from=>seq.slice(from, from+len).map((x,j)=>(j && bt[j].a!==bt[j-1].a ? '| ' : '') + (x ? abShow(x.tok) : ',')).join(' ');
+  return [line(0), line(half - half % len)];
+}
+
+/* ---------- screens ---------- */
+let abStage = 'home', abType = 'sarali', abN = 1, abRun = null, abResult = null;
+const AB_IC = t=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+AB_TYPES.find(x=>x.id===t).ic+'</svg>';
+function abRenderHome(){
+  $('#abTypes').innerHTML = AB_TYPES.map(t=>{
+    const c = abCount(t.id), sub = t.id==='alankara' ? c+' lessons · one in each tala' : c+' lessons · Adi tala';
+    const lp = abPrefs().last[t.id];
+    return '<button type="button" class="pr-mode" data-abtype="'+t.id+'"><span class="pr-ic">'+AB_IC(t.id)+'</span><span class="pr-mt"><span class="pr-mh"><b>'+esc(t.title)+'</b></span><span class="pr-md">'+esc(sub)+(lp ? ' · last practised: '+lp : '')+'</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>';
+  }).join('');
+}
+function abRenderList(){
+  const t = AB_TYPES.find(x=>x.id===abType), last = abPrefs().last[abType];
+  $('#abListIc').innerHTML = AB_IC(abType); $('#abListTitle').textContent = t.title;
+  $('#abListSub').textContent = abType==='alankara' ? 'Tap a lesson to choose the raga and practise. Shown in Mayamalavagowla: the first line going up and the first line coming down.' : 'Tap a lesson to choose the raga and practise. Shown in Mayamalavagowla: how it starts going up and coming down.';
+  let h = '';
+  for(let n=1;n<=abCount(abType);n++){
+    const [a, b] = abPreviewLines(abType, n), tl = abTalaOf(abType, n);
+    h += '<button type="button" class="ab-les'+(last===n?' last':'')+'" data-abn="'+n+'"><span class="ab-num">'+n+'</span><span class="ab-lt">'
+      + (abType==='alankara' ? '<b>'+esc(AB_TALAS[tl].name)+' tala</b>' : '')
+      + (last===n ? '<small>Last practised</small>' : '')
+      + '<span class="ab-sv">'+esc(a)+'</span><span class="ab-sv">'+esc(b)+'</span></span></button>';
+  }
+  $('#abLessons').innerHTML = h;
+}
+function abShowStage(st){
+  abStage = st; $('#abHome').hidden = st!=='home'; $('#abList').hidden = st!=='list'; $('#abLesson').hidden = st!=='lesson';
+  if(st==='home') abRenderHome(); else if(st==='list') abRenderList(); else abRenderLesson();
+  abPlaceTp();
+}
+function abIntoView(){ const r = $('#abHost').getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barH'))||56) + 8; if(r.top < top) window.scrollBy({top: r.top - top}); }
+function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" class="pr-ch" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
+function abModesFor(speed){ return speed===4 ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : AB_MODES; }
+function abMode(){ const p = abPrefs(); return abModesFor(p.speed).some(m=>m.id===p.mode) ? p.mode : 'along'; }
+function abRenderLesson(){
+  const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), mode = abMode();
+  $('#abLessonIc').innerHTML = AB_IC(abType); $('#abLessonTitle').textContent = abLessonName(abType, abN);
+  $('#abRagaName').textContent = r.name + (r.mela ? ' · '+r.mela : '');
+  $('#abScale').textContent = r.aro.map(tuShow).join(' ')+'  |  '+r.avaro.map(tuShow).join(' ');
+  const pitch = $('#tpPitch').value; $('#abSa').textContent = pitch + (TP_KATTAI[pitch] ? ' ('+TP_KATTAI[pitch]+' kattai)' : '') + ', from the Tanpura';
+  $('#abTala').textContent = abTalaText(tl);
+  abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})), p.speed);
+  $('#abSpeedDesc').textContent = AB_SPEEDS.find(x=>x.s===p.speed).desc;
+  $('#abBpm').textContent = p.bpm; $('#abBpmDown').disabled = p.bpm<=30; $('#abBpmUp').disabled = p.bpm>=160;
+  abChips($('#abMode'), abModesFor(p.speed).map(m=>({v:m.id, label:m.label})), mode);
+  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc;
+  abChips($('#abInst'), [{v:'violin', label:'Violin'}, {v:'voice', label:'Voice'}], tuMode);
+  abChips($('#abSound'), Object.keys(TU_SOUNDS).map(k=>({v:k, label:TU_SOUNDS[k].label})), tuEdVoice());
+  $('#abSoundRow').hidden = mode==='turn';
+  $('#abStart').textContent = mode==='listen' ? 'Listen' : mode==='along' ? 'Start playing along' : mode==='turn' ? 'Start your turn' : 'Start echo';
+  abRenderNotes();
+  abSyncRunUI();
+}
+function abBuild(){   // the lesson in the chosen raga and speed, split into lines (one tala cycle each) and beats
+  const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), beats = abTalaBeats(tl), sp = p.speed;
+  const seq = abSeq(abType, abN, r), per = beats.length*sp, lines = Math.ceil(seq.length/per);
+  return {raga:r, tala:tl, beats, sp, seq, per, lines};
+}
+function abRenderNotes(marks){
+  const B = abBuild(), box = $('#abNotes');
+  let h = '<div class="ab-notes-h"><span>'+esc(abLessonName(abType, abN))+' in '+esc(B.raga.name)+'</span><span>'+B.lines+' line'+(B.lines>1?'s':'')+'</span></div>';
+  for(let l=0;l<B.lines;l++){
+    h += '<div class="ab-row" data-line="'+l+'"><span class="ab-rn">Line '+(l+1)+'</span>';
+    let ang = -1;
+    for(let b=0;b<B.beats.length;b++){
+      const bt = B.beats[b]; if(l*B.per + b*B.sp >= B.seq.length) break;   // the last line can end part-way through the tala
+      if(bt.a!==ang){ if(ang>=0) h += '</span>'; h += '<span class="ab-anga">'; ang = bt.a; }
+      h += '<span class="ab-bt">';
+      for(let k=0;k<B.sp;k++){ const i = l*B.per + b*B.sp + k, x = B.seq[i]; if(i >= B.seq.length) break;
+        const mk = marks && marks[i] ? ' c-'+marks[i].c : '';
+        h += '<span class="ab-a'+(x ? '' : ' h')+mk+'" data-i="'+i+'">'+(x ? esc(abShow(x.tok)) : ',')+'</span>'; }
+      h += '</span>';
+    }
+    h += '</span></div>';
+  }
+  box.innerHTML = h;
+}
+const abTpHome = { parent: null, next: null };
+function abPlaceTp(){
+  const tp = $('#tuTp'); if(!tp) return;
+  if(abOnTab()){
+    if(!abTpHome.parent && tp.parentNode!==$('#abTpSlot')){ abTpHome.parent = tp.parentNode; abTpHome.next = tp.nextSibling; }
+    if(abStage==='lesson'){ if(tp.parentNode!==$('#abTpSlot')) $('#abTpSlot').append(tp); tp.hidden = false; }
+    else if(tp.parentNode===$('#abTpSlot')) tp.hidden = true;
+  } else if(tp.parentNode===$('#abTpSlot')){
+    tp.hidden = false; try{ prPlaceTp(); }catch(e){}
+    if(tp.parentNode===$('#abTpSlot') && abTpHome.parent) abTpHome.parent.insertBefore(tp, abTpHome.next);
+  }
+}
+
+/* ---------- raga picker ---------- */
+function abPickerRender(){
+  const q = ($('#abRagaSearch').value||'').trim().toLowerCase(), list = $('#abRagaList'), cur = abRaga(abType).id;
+  $('#abRagaNote').textContent = abType==='alankara' ? 'Alankaras work in all 72 melakarta ragas, and in janya ragas that use the same notes going up and coming down.' : 'Varisais are for the 72 melakarta ragas (all seven svaras, the same going up and coming down).';
+  list.innerHTML = ''; let lastGroup = '';
+  for(const r of abRagaList(abType).filter(r=>!q || r.search.includes(q) || String(r.mela||'')===q)){
+    const g = r.mela ? 'Melakarta ragas' : 'Janya ragas'; if(g!==lastGroup){ const hd = document.createElement('div'); hd.className = 'lbl'; hd.textContent = g; list.append(hd); lastGroup = g; }
+    const row = document.createElement('div'); row.className = 'tu-rrow'; row.setAttribute('role','radio'); row.setAttribute('aria-checked', r.id===cur ? 'true' : 'false'); row.tabIndex = 0;
+    const txt = document.createElement('div'); txt.className = 'tu-rtxt';
+    const nm = document.createElement('div'); nm.className = 'tu-rname'; nm.textContent = (r.mela ? r.mela+'  ' : '') + r.name;
+    const sub = document.createElement('div'); sub.className = 'tu-rsub'; sub.textContent = r.aro.map(tuShow).join(' ') + (r.mela ? '' : ' · '+(r.aro.length-1)+' notes');
+    txt.append(nm, sub); row.append(txt); const dot = document.createElement('span'); dot.className = 'tu-rdot'; row.append(dot);
+    const pick = ()=>{ abPrefs().raga[abType] = r.id; persistLazy(); closeModal('mdAbRaga'); abResult = null; abRenderLesson(); };
+    row.addEventListener('click', pick); row.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); pick(); } });
+    list.append(row);
+  }
+  if(!list.children.length){ const p = document.createElement('p'); p.className = 'tu-empty'; p.textContent = 'No raga with that name for this lesson.'; list.append(p); }
+}
+
+/* ---------- playing ---------- */
+const AB_COUNTIN = 4;
+function abClick(when, strong, dest){   // a short wooden knock made from noise (no pitch, so the tuner never hears it as a svara)
+  const ctx = getSharedAudioCtx(), len = Math.round(ctx.sampleRate*0.035), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 3);
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = b; f.type = 'bandpass'; f.frequency.value = strong ? 1100 : 2400; f.Q.value = 1.2;
+  g.gain.value = (strong ? 1.6 : 0.9) * Math.max(0.05, (+($('#talaVol')||{value:80}).value)/100);
+  src.connect(f); f.connect(g); g.connect(dest); src.start(when);
+}
+function abPlan(B, mode){   // every akshara with its time (in aksharas from the first beat), whether the app plays it and whether it is marked
+  const ev = [], A = B.per, rounds = mode==='echo' ? 1 : B.sp, N = B.seq.length;
+  if(mode==='echo'){
+    for(let l=0;l<B.lines;l++) for(const you of [false, true]) for(let j=0;j<A && l*A+j<N;j++) ev.push({i:l*A+j, round:0, at:(2*l + (you?1:0))*A + j, play:!you, score:you, line:l, echo:you?'you':'app'});
+  } else for(let r=0;r<rounds;r++) for(let i=0;i<N;i++) ev.push({i, round:r, at:r*N + i, play:mode!=='turn', score:mode==='turn', line:Math.floor(i/A)});
+  ev.forEach((e,k)=>{ if(!B.seq[e.i]) return; let n = 1; while(ev[k+n] && !B.seq[ev[k+n].i] && ev[k+n].at===e.at+n) n++; e.len = n; });
+  return {ev, total: mode==='echo' ? 2*B.lines*A : rounds*N, rounds};
+}
+async function abStart(){
+  if(abRun) return;
+  const p = abPrefs(), mode = abMode(), B = abBuild(), ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}
+  const needMic = mode==='turn' || mode==='echo';
+  if(mode!=='turn') tuLoadSound(tuEdVoice());
+  if(needMic && !tuOn){ await tuStart(window.abTestStream || undefined); if(!tuOn) return; abStartedMic = true; }
+  const plan = abPlan(B, mode), aks = 60/p.bpm/B.sp, gain = ctx.createGain(); gain.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.25 + AB_COUNTIN*60/p.bpm;
+  abResult = null;
+  abRun = {B, mode, plan, aks, gain, t0, next:0, nextBeat:-AB_COUNTIN, readings:[], marks:{}, scored:new Set(), done:false, cur:-1, raf:0, timer:0, lastHeard:ctx.currentTime};
+  window.abRunInfo = {t0, aks, bpm:p.bpm, sp:B.sp, mode, ev:plan.ev.map(e=>({i:e.i, at:e.at, len:e.len||0, tok:B.seq[e.i] ? B.seq[e.i].tok : null, score:e.score, play:e.play})), saHz:tuSaHz(), total:plan.total};
+  abPrefs().last[abType] = abN; persistLazy();
+  acquireWakeLock();
+  abRenderNotes(); abSyncRunUI();
+  abRun.timer = setInterval(abTick, 25); abTick();
+  const loop = ()=>{ if(!abRun) return; abPaint(); abRun.raf = requestAnimationFrame(loop); }; loop();
+  abIntoView();
+}
+let abStartedMic = false;
+function abTick(){
+  const R = abRun; if(!R) return;
+  const ctx = getSharedAudioCtx(), now = ctx.currentTime, ahead = now + 0.3, beatSec = R.aks*R.B.sp, nb = R.B.beats.length;
+  // tala clicks (count-in included), then the notes the app plays
+  while(R.t0 + R.nextBeat*beatSec < ahead && R.nextBeat*R.B.sp < R.plan.total){
+    const b = R.nextBeat, g = b<0 ? (b===-AB_COUNTIN ? 'clap' : 'x') : R.B.beats[((b%nb)+nb)%nb].g;
+    abClick(R.t0 + b*beatSec, g==='clap', R.gain); R.nextBeat++;
+  }
+  const ev = R.plan.ev;
+  while(R.next < ev.length && R.t0 + ev[R.next].at*R.aks < ahead){
+    const e = ev[R.next++]; if(e.play && R.B.seq[e.i]) tuNoteTo(R.B.seq[e.i].tok, R.t0 + e.at*R.aks, e.len*R.aks*0.96, R.gain);
+  }
+  // Echo: the app's own notes make the tuner wait until they have died away; never into the time you play back
+  if(R.mode==='echo'){ const A = R.B.per, L = Math.floor((now - R.t0)/(R.aks*A)/2 + 0.5); for(const l of [L-1, L]){ if(l<0) continue;
+    const ys = R.t0 + (2*l+1)*A*R.aks, ye = ys + A*R.aks; if(now > ys - 0.35 && now < ye) tuToneUntil = Math.min(tuToneUntil, performance.now() + Math.max(0, ys - now + 0.03)*1000); } }
+  // what the microphone hears (the tuner runs in the background); the time is when that sound was made
+  if(tuOn && (tuState.state==='note' || tuState.state==='sliding') && tuState.f>0){ R.readings.push({t: now - 0.07, c: tuState.cents}); R.lastHeard = now; }
+  if(R.readings.length > 400 && R.readings[0].t < now - 6) R.readings = R.readings.filter(x=>x.t > now - 4);
+  // mark each svara once its time is over
+  for(const e of ev){ if(!e.score || !e.len || R.scored.has(e)) continue; const end = R.t0 + (e.at + e.len)*R.aks; if(now < end + 0.12) break; R.scored.add(e); abMark(e); }
+  if(now > R.t0 + R.plan.total*R.aks + 0.35) abFinish();
+}
+function abTarget(tok){ return tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(tok)]]; }
+function abMark(e){
+  const R = abRun, tok = R.B.seq[e.i].tok, T = abTarget(tok), s = R.t0 + e.at*R.aks, d = e.len*R.aks, end = s + d;
+  let rd = R.readings.filter(x=>x.t >= s - 0.03 && x.t < end + 0.06); const M = TU_MODES[tuMode];
+  const hit = rd.filter(x=>Math.abs(x.c - T) < 50);
+  let m;
+  if(hit.length >= 2){
+    const devs = hit.map(x=>x.c - T).sort((a,b)=>a-b), dev = devs[devs.length>>1], late = hit[0].t - s > Math.max(0.2, 0.5*d);
+    if(late) m = {c:'near', why:'A little late'};
+    else if(Math.abs(dev) > M.bandNear) m = {c:'near', why: dev<0 ? 'A little flat' : 'A little sharp'};
+    else m = {c:'ok'};
+  } else if((rd = rd.filter(x=>x.t >= s + 0.25*d && x.t < end - 0.05)).length >= 2){   // judged on the middle of the svara: the edges hear its neighbours
+    const cnt = {}; rd.forEach(x=>{ const k = tuIdx(x.c); cnt[k] = (cnt[k]||0)+1; });
+    const k = +Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0], pos = ((k%12)+12)%12, o = Math.floor(k/12);
+    const heard = TU_DEFAULT_TOKEN[pos];
+    m = {c:'off', why:'Wrong svara', heard: TU_SHORT[heard] + (o>0 ? ' (upper)' : o<0 ? ' (lower)' : '')};
+  } else m = {c:'off', why:'Not heard'};
+  m.line = e.line; m.round = e.round; m.tok = tok;
+  const old = R.marks[e.i], rank = {ok:0, near:1, off:2};
+  if(!old || rank[m.c] >= rank[old.c]) R.marks[e.i] = m;
+  (R.all ||= []).push(m);
+  const el = $('#abNotes [data-i="'+e.i+'"]'); if(el){ el.classList.remove('c-ok','c-near','c-off'); el.classList.add('c-'+R.marks[e.i].c); }
+}
+function abPaint(){
+  const R = abRun; if(!R) return;
+  const ctx = getSharedAudioCtx(), now = ctx.currentTime, pos = (now - R.t0)/R.aks, beatF = pos/R.B.sp, nb = R.B.beats.length;
+  if(pos < 0){
+    const left = Math.ceil(-beatF);
+    $('#abSt1').textContent = R.mode==='turn' ? 'Your turn starts on beat 1' : R.mode==='echo' ? 'The app plays first, then you' : 'Get ready';
+    $('#abBeat').textContent = left>0 ? String(left) : '1'; $('#abGest').textContent = 'Count-in'; $('#abSt2').textContent = '';
+    $('.ab-status').classList.remove('you'); return;
+  }
+  const k = Math.floor(pos), e = R.plan.ev.find(x=>x.at===k) || null;
+  const b = Math.floor(beatF), bt = R.B.beats[((b%nb)+nb)%nb];
+  $('#abBeat').textContent = 'Beat '+((b%nb)+1); $('#abGest').textContent = TALA_GESTURE_WORD[bt.g]||bt.g;
+  if(e){
+    const lineTxt = 'Line '+(e.line+1)+' of '+R.B.lines + (R.plan.rounds>1 ? ' · time '+(e.round+1)+' of '+R.plan.rounds : '');
+    const you = R.mode==='turn' || (R.mode==='echo' && e.echo==='you');
+    $('#abSt1').textContent = R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : R.mode==='turn' ? 'Your turn: play or sing' : R.mode==='along' ? 'Play along' : 'Listen';
+    $('.ab-status').classList.toggle('you', you);
+    const quiet = you && tuOn && now - R.lastHeard > 2.5*R.aks*R.B.sp;
+    $('#abSt2').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : lineTxt;
+    if(e.i !== R.cur){
+      const old = $('#abNotes .ab-a.cur'); if(old) old.classList.remove('cur');
+      const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('cur');
+      const row = el && el.closest('.ab-row'), oldRow = $('#abNotes .ab-row.now');
+      if(row!==oldRow){ if(oldRow) oldRow.classList.remove('now','echo-app'); if(row){ row.classList.add('now'); const r = row.getBoundingClientRect(), nav = $('.nav').getBoundingClientRect().top; if(r.bottom > nav - 8 || r.top < 120) window.scrollBy({top: r.top - Math.max(140, (nav - r.height)/2), behavior:'smooth'}); } }
+      if(row) row.classList.toggle('echo-app', e.echo==='app');
+      R.cur = e.i;
+    }
+  }
+}
+function abStopRun(){
+  const R = abRun; if(!R) return; abRun = null;
+  clearInterval(R.timer); cancelAnimationFrame(R.raf);
+  const ctx = getSharedAudioCtx(); try{ R.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); setTimeout(()=>{ try{ R.gain.disconnect(); }catch(e){} }, 300); }catch(e){}
+  if(abStartedMic){ abStartedMic = false; tuStop(); }
+  releaseWakeLock();
+  return R;
+}
+function abFinish(){
+  const R = abStopRun(); if(!R) return;
+  if(R.mode==='turn' || R.mode==='echo'){ abResult = {marks:R.marks, all:R.all||[], mode:R.mode, B:R.B}; abRenderResult(); }
+  else { abRenderNotes(); }
+  abSyncRunUI(); window.abLastResult = abResult;
+}
+function abRenderResult(){
+  const r = abResult, all = r.all, n = all.length, ok = all.filter(m=>m.c==='ok').length, near = all.filter(m=>m.c==='near').length, off = n - ok - near;
+  $('#abResH').textContent = r.mode==='echo' ? 'Echo finished' : 'Your turn finished';
+  $('#abResBig').textContent = ok+' of '+n+' right';
+  const bar = $('#abResBar').children; bar[0].style.width = (n ? 100*ok/n : 0)+'%'; bar[1].style.width = (n ? 100*near/n : 0)+'%'; bar[2].style.width = (n ? 100*off/n : 0)+'%';
+  // the lines to practise again: most problems first
+  const byLine = {}; for(const m of all){ if(m.c==='ok') continue; const L = byLine[m.line] ||= {line:m.line, off:0, near:0, why:{}}; L[m.c==='off'?'off':'near']++; const w = m.why + (m.heard ? ' (heard '+m.heard+')' : ''); const o = tuOct(m.tok), key = TU_SHORT[tuBase(m.tok)] + (o>0 ? ' (upper)' : o<0 ? ' (lower)' : '')+': '+w; L.why[key] = (L.why[key]||0)+1; }
+  const rows = Object.values(byLine).sort((a,b)=>(b.off*2+b.near)-(a.off*2+a.near)).slice(0, 6);
+  $('#abAgainBox').hidden = !rows.length;
+  $('#abAgainList').innerHTML = rows.map(L=>'<div class="ab-ag"><span>Line '+(L.line+1)+'</span><span>'+Object.keys(L.why).sort((a,b)=>L.why[b]-L.why[a]).slice(0,3).map(esc).join('<br>')+'</span></div>').join('');
+  abRenderNotes(r.marks);
+}
+function abSyncRunUI(){
+  const running = !!abRun, res = !running && !!abResult;
+  $('#abSetup').hidden = running || res; $('#abRunTop').hidden = !running; $('#abResult').hidden = !res;
+  $('#abBtns').hidden = running || res; $('#abRunBtns').hidden = !running; $('#abResBtns').hidden = !res;
+  $('#abBack').hidden = running;
+}
+
+/* ---------- controls ---------- */
+$('#abTypes').addEventListener('click', e=>{ const b = e.target.closest('[data-abtype]'); if(!b) return; abType = b.dataset.abtype; abShowStage('list'); abIntoView(); });
+$('#abLessons').addEventListener('click', e=>{ const b = e.target.closest('[data-abn]'); if(!b) return; abN = +b.dataset.abn; abResult = null; abShowStage('lesson'); abIntoView(); });
+$$('#paneAbhyasa [data-ab-back]').forEach(b=>b.addEventListener('click', ()=>{ if(abRun) return; abResult = null; abShowStage(b.dataset.abBack); abIntoView(); }));
+$('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; abPrefs().speed = +b.dataset.v; persistLazy(); abRenderLesson(); });
+$('#abMode').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abRenderLesson(); });
+$('#abInst').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){} abRenderLesson(); });
+$('#abSound').addEventListener('click', async e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; const v = b.dataset.v; tuPrefs().edVoice = v; persistLazy(); abRenderLesson();
+  if(v!=='pianosyn') await tuLoadSound(v); const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(_){} tuNoteTo('S', ctx.currentTime+0.05, 0.8, ctx.destination); });
+[['#abBpmDown',-5],['#abBpmUp',5]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.bpm = Math.max(30, Math.min(160, p.bpm + d)); persistLazy(); abRenderLesson(); }));
+$('#abRagaBtn').addEventListener('click', ()=>{ $('#abRagaSearch').value = ''; abPickerRender(); openModal('mdAbRaga'); const sel = $('#abRagaList [aria-checked="true"]'); if(sel) sel.scrollIntoView({block:'center'}); });
+$('#abRagaSearch').addEventListener('input', abPickerRender);
+$('#abStart').addEventListener('click', abStart);
+$('#abStop').addEventListener('click', ()=>{ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); });
+$('#abAgain').addEventListener('click', ()=>{ abResult = null; abSyncRunUI(); abStart(); });
+$('#abSlower').addEventListener('click', ()=>{ const p = abPrefs(); if(p.speed>1) p.speed = p.speed===4 ? 2 : 1; else p.bpm = Math.max(30, p.bpm - 10); persistLazy(); abResult = null; abRenderLesson(); abStart(); });
+$('#abDone').addEventListener('click', ()=>{ abResult = null; abRenderLesson(); });
+document.addEventListener('srl:tab', e=>{ if(e.detail!=='abhyasa' && abRun){ abStopRun(); abResult = null; abSyncRunUI(); } if(e.detail==='abhyasa' && abStage==='lesson' && !abRun && !abResult) abRenderLesson(); abPlaceTp(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && abRun){ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); } });
+$('#tpPitch').addEventListener('change', ()=>{ if(abStage==='lesson' && !abRun) abRenderLesson(); });
+audioUsers.add(()=>!!abRun);
+abShowStage('home');
+window.abReady = true;
 
 /* ---------- keep saved data safe ---------- */
 keepStorage();

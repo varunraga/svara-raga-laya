@@ -53,7 +53,9 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
   await page.evaluate(() => go('svara'));
   await swipe(page, 300, 80, 262); ok(await tab(page) === 'raga', 'swipe left: Svara -> Raga');
   await swipe(page, 300, 80, 262); ok(await tab(page) === 'laya', 'swipe left: Raga -> Laya');
-  await swipe(page, 300, 80, 262); ok(await tab(page) === 'laya', 'swipe left on the last tab stays on Laya');
+  await swipe(page, 300, 80, 262); ok(await tab(page) === 'abhyasa', 'swipe left: Laya -> Abhyasa');
+  await swipe(page, 300, 80, 262); ok(await tab(page) === 'abhyasa', 'swipe left on the last tab stays on Abhyasa');
+  await swipe(page, 80, 300, 262); ok(await tab(page) === 'laya', 'swipe right: Abhyasa -> Laya');
   await swipe(page, 80, 300, 262); ok(await tab(page) === 'raga', 'swipe right: Laya -> Raga');
   await swipe(page, 120, 160, 262, 8, 600); ok(await tab(page) === 'raga', 'a short slow sideways drag does not switch');
   await swipe(page, 10, 300, 262); ok(await tab(page) === 'raga', 'a swipe starting at the screen edge is left to the phone (back gesture)');
