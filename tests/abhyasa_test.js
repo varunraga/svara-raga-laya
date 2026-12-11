@@ -106,7 +106,7 @@ async function run(name, vp, dark) {
   await shot('3-kannada');
   await page.click('#abWrite button[data-v="sa"]');
   // the sound switches, in view
-  ok(await page.isVisible('#abInst') && await page.$$eval('#abSound button', b => b.map(x => x.textContent).join('|')) === 'Violin|Piano|Piano (synth.)', 'Violin / Voice and the app\'s notes are visible switches');
+  ok(await page.isVisible('#abInst') && await page.$$eval('#abSound button', b => b.map(x => x.textContent).join('|')) === 'Piano|Piano (synth.)|Violin' && await page.$eval('#abSound button[aria-pressed="true"]', b => b.dataset.v) === 'piano' && /Lesson played on/.test(await page.textContent('#abSoundRow')), 'Violin / Voice and "Lesson played on" (Piano first and chosen) are visible switches');
   await page.click('#abInst button[data-v="voice"]'); await wait(60);
   ok(await page.evaluate(() => tuMode) === 'voice', 'Voice chosen');
   await page.click('#abInst button[data-v="violin"]'); await wait(60);
