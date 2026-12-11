@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11i -->
+<!-- Build: 2026-12-11j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1639,7 +1639,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11i';
+const BUILD = '2026-12-11j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2655,6 +2655,7 @@ function tpLoadPrefs(){
   const setSel = (id, v)=>{ const el = $(id); if(el && v!=null && [...el.options].some(o=>o.value===String(v))) el.value = String(v); };
   setSel('#tpPitch', p.pitch || 'C'); setSel('#tpTuning', p.tuning || 'pa'); setSel('#tpSource', p.source || 'studio');
   setSel('#tpCharacterSel', p.character); setSel('#tpPause', p.pause);
+  if($('#tpSource').value==='studio' && $('#tpTuning').value==='sa') $('#tpSource').value = 'synth';   // Sa is synth only (it already played the synth)
   if(p.tempo>=1 && p.tempo<=10) $('#tpTempo').value = p.tempo;
   if(p.vol>=0 && p.vol<=100) $('#tpVol').value = p.vol;
 }
@@ -2669,13 +2670,16 @@ function tpRenderControls(){
     chips.innerHTML = TP_SCALE_ORDER.map(p=>'<button type="button" class="tp-chip" data-tpscale="'+p+'" aria-pressed="false"><span class="n">'+p+'</span><span class="k">'+TP_KATTAI[p]+'</span></button>').join('');
   }
   $$('#tpScaleChips .tp-chip').forEach(b=>{ const on = b.dataset.tpscale===pitch; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $$('#tpStringSeg button').forEach(b=>{ const on = b.dataset.v===tuning; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('#tpStringSeg button').forEach(b=>{
+    const on = b.dataset.v===tuning; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    if(b.dataset.v==='sa'){ b.disabled = pref==='studio'; b.title = b.disabled ? 'Studio recordings are for Pa and Ma. Choose Synth to play Sa.' : ''; }   // Sa is synth only
+  });
   const avail = tpStudioAvailableFor(pitch, tuning) && !tpStudioFailed[tpStudioLoopKey(pitch,tuning)];
   const studio = tpShouldUseStudio();
   $$('#tpSourceSeg button').forEach(b=>{
     const on = b.dataset.v===(studio ? 'studio' : 'synth');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-    if(b.dataset.v==='studio') b.disabled = !avail;
+    if(b.dataset.v==='studio'){ const ts = tuning==='sa' ? 'pa' : tuning; b.disabled = !(tpStudioAvailableFor(pitch, ts) && !tpStudioFailed[tpStudioLoopKey(pitch, ts)]); }   // from Sa, Studio switches to Pa
   });
   let note = '';
   if(!avail && pref==='studio' && studioManifest){
@@ -2845,7 +2849,8 @@ $('#tpFloatBar').addEventListener('click', e=>{ if(e.target.closest('#tpFloatSto
   const segPick = (segId, selId)=>$(segId).addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled || b.dataset.v===$(selId).value) return; $(selId).value = b.dataset.v; $(selId).dispatchEvent(new Event('change')); });
   $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
   segPick('#tpStringSeg', '#tpTuning');
-  $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
+  $('#tpSourceSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled) return; if(b.dataset.v==='studio' && $('#tpTuning').value==='sa'){ $('#tpTuning').value = 'pa'; if(typeof tpMediaSessionUpdate==='function') setTimeout(tpMediaSessionUpdate, 0); }   // Studio has no Sa: go straight to Pa
+    $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
   segPick('#tpToneSeg', '#tpCharacterSel');
   segPick('#tpPauseSeg', '#tpPause');
   $('#tpFineDown').addEventListener('click', ()=>tpSetFine(tpFineCents()-5));

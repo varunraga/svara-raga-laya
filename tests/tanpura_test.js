@@ -60,12 +60,21 @@ async function run(name, ctxOpts, full) {
   ok(Math.abs(g - 0.09) < 0.01, name + ': volume 30% sets gain ' + g.toFixed(3));
   await page.evaluate(() => { $('#tpVol').value = 70; $('#tpVol').dispatchEvent(new Event('input')); });
 
-  // Sa tuning: synth only
+  // Sa tuning: synth only. With Studio chosen, Sa is blocked; Synth on Sa, then Studio -> Studio Pa at once
+  ok(await page.evaluate(() => $('#tpStringSeg [data-v="sa"]').disabled), name + ': Sa is blocked while Studio is chosen');
+  await page.click('#tpStringSeg [data-v="sa"]', { force: true });
+  ok(await page.evaluate(() => $('#tpTuning').value === 'pa'), name + ': tapping the blocked Sa does nothing');
+  await page.click('#tpSourceSeg [data-v="synth"]');
+  ok(await page.evaluate(() => !$('#tpStringSeg [data-v="sa"]').disabled), name + ': Sa can be chosen with Synth');
   await page.click('#tpStringSeg [data-v="sa"]');
-  ok(await page.evaluate(() => $('#tpSourceSeg [data-v="studio"]').disabled && /Pa and Ma/.test($('#tpSrcNote').textContent)), name + ': Sa tuning uses synth, with a note');
   await page.waitForFunction(() => tpVoice && tpVoice.cfg.kind === 'synth' && tpVoice.cfg.tuning === 'sa', null, { timeout: 10000 });
   ok(true, name + ': synth plays for Sa');
-  await page.click('#tpStringSeg [data-v="pa"]');
+  ok(await page.evaluate(() => !$('#tpSourceSeg [data-v="studio"]').disabled), name + ': Studio can still be tapped while on Sa');
+  await page.screenshot({ path: `${out}/${name}_sa_synth.png`, fullPage: true });
+  await page.click('#tpSourceSeg [data-v="studio"]');
+  await page.waitForFunction(() => tpVoice && tpVoice.cfg.kind === 'studio' && tpVoice.cfg.tuning === 'pa', null, { timeout: 20000 });
+  ok(await page.evaluate(() => $('#tpTuning').value === 'pa' && $('#tpStringSeg [data-v="pa"]').classList.contains('on') && $('#tpStringSeg [data-v="sa"]').disabled && $('#tpSrcNote').textContent === ''), name + ': Studio from Sa goes straight to Studio Pa, Sa blocked');
+  await page.screenshot({ path: `${out}/${name}_sa_to_studio.png`, fullPage: true });
 
   // Synth: live first, then seamless handover to a rendered loop
   await page.click('#tpSourceSeg [data-v="synth"]');
