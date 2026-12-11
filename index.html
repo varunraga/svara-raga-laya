@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11g -->
+<!-- Build: 2026-12-11h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1639,7 +1639,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11g';
+const BUILD = '2026-12-11h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1959,72 +1959,136 @@ function tpGapSeconds(tempo){
   const t = tempo!=null ? +tempo : +$('#tpTempo').value;  // 1 slow .. 10 fast
   return 2.6 - (t-1)*(2.0/9);                              // ~2.6 s down to ~0.6 s between strings
 }
-// One plucked string. Harmonic profile and the slow ~0.6 Hz "breathing" come from analysis of real
-// tanpura recordings; every pluck varies slightly (timing, detune, level, decay), has a short bridge
-// scrape at the attack, a two-stage decay, and the other strings hum faintly in sympathy.
-function tpPluck(freq, when, vol, opts, ctxArg, gainArg){
-  const ctx = ctxArg || tpCtx, destGain = gainArg;
-  opts = opts || {};
-  const sympathetic = !!opts.sympathetic;
-  const actualWhen = when + (sympathetic ? 0 : (Math.random()-0.5)*0.012);
-  const DECAY = 6.5 * (0.94 + Math.random()*0.12);
-  const levelJitter = 0.93 + Math.random()*0.14;
-  const PROFILES = {
-    classic: [1, 1.3, .9, 1.1, .25, .55],
-    bright:  [1, 1.3, .85, 1.55, .42, .85],
-    mellow:  [1.15, 1.25, .8, .5, .09, .25],
-  };
-  const ampProfile = PROFILES[opts.character || $('#tpCharacterSel').value] || PROFILES.classic;
-  const fullPartials = [[1,ampProfile[0],true],[2,ampProfile[1],true],[3,ampProfile[2],true],[4,ampProfile[3],false],[5,ampProfile[4],false],[6,ampProfile[5],false]];
-  const partials = sympathetic ? [[1,1,false],[2,.5,false]] : fullPartials;
-  let shimmerDone = false;
-  partials.forEach(([mult,amp,detuneFlag])=>{
-    const baseDetunes = detuneFlag ? [-4,4] : [0];
-    baseDetunes.forEach(baseCents=>{
-      const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
-      osc.type = 'sawtooth';
-      osc.frequency.value = freq*mult;
-      osc.detune.value = baseCents + (sympathetic ? 0 : (Math.random()-0.5)*3);
-      filt.type = 'lowpass'; filt.frequency.value = freq*mult*2.4; filt.Q.value = 0.8;
-      osc.connect(filt); filt.connect(g); g.connect(destGain);
-      const peak = vol*amp*0.17*levelJitter/baseDetunes.length;
-      const fastDropTime = Math.min(DECAY*0.3, Math.max(0.25, 0.55/mult));
-      g.gain.setValueAtTime(0.0001, actualWhen);
-      g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0001), actualWhen+0.006);
-      g.gain.exponentialRampToValueAtTime(Math.max(peak*0.4,0.0001), actualWhen+fastDropTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, actualWhen+DECAY);
-      if(mult===1 && !sympathetic && !shimmerDone){
-        shimmerDone = true;
-        const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
-        lfo.frequency.value = 0.55 + Math.random()*0.25;
-        lfoGain.gain.value = peak*0.4;
-        lfo.connect(lfoGain); lfoGain.connect(g.gain);
-        lfo.start(actualWhen); lfo.stop(actualWhen+DECAY+0.1);
-      }
-      osc.start(actualWhen); osc.stop(actualWhen+DECAY+0.1);
-    });
-  });
-  if(sympathetic) return;
-  const noiseSrc = ctx.createBufferSource(), noiseFilt = ctx.createBiquadFilter(), noiseGain = ctx.createGain();
-  noiseSrc.buffer = ensureTpNoiseBuffer();
-  noiseFilt.type = 'bandpass'; noiseFilt.frequency.value = freq*3.2; noiseFilt.Q.value = 0.6;
-  const noisePeak = vol*0.05*levelJitter;
-  noiseGain.gain.setValueAtTime(0.0001, actualWhen);
-  noiseGain.gain.exponentialRampToValueAtTime(Math.max(noisePeak,0.0001), actualWhen+0.004);
-  noiseGain.gain.exponentialRampToValueAtTime(0.0001, actualWhen+0.09);
-  noiseSrc.connect(noiseFilt); noiseFilt.connect(noiseGain); noiseGain.connect(destGain);
-  noiseSrc.start(actualWhen); noiseSrc.stop(actualWhen+0.15);
-  if(opts.allFreqs){
-    opts.allFreqs.forEach(other=>{
-      if(Math.abs(other-freq) < 0.5) return;
-      tpPluck(other, actualWhen+0.01+Math.random()*0.015, vol*0.03, {sympathetic:true, character:opts.character}, ctx, destGain);
-    });
-  }
+/* ---- Synth tanpura voice (2026-12): one plucked string built overtone by overtone ----
+   Tone colour matched to the studio tanpura recordings; played one octave lower than the app's Sa
+   (the studio tanpura's octave). Per pluck: soft finger attack, the jawari opening up the upper
+   overtones just after the pluck, higher overtones fading faster, a fixed wooden-body colour, and the
+   string damped when it is plucked again. Classic = soft (chosen by ear), Bright = studio-like,
+   Mellow = softer still. The lowest scales get a cleaner low Sa (fewer upper overtones, less rubbing
+   with the other strings). */
+const TPV_ENV = [-10.2,-13.4,-18.0,-14.3,0.7,-5.2,-3.6,10.5,-4.9,-6.8,3.5,-0.5,-0.8,4.1,1.8,-3.5,-1.7,9.3,7.4,-3.2,-5.4,-4.4,-4.6,-6.8,-7.6,-10.8,-19.4,-20.1,-16.8,-17.7,-25.2,-25.4,-22.2,-27.2,-22.2,-16.9]; // dB at 100 Hz x 2^(i/6)
+const TPV_TONE = {classic:{tilt:-5.5, from:700}, bright:{tilt:0, from:700}, mellow:{tilt:-8, from:600}};
+let tpvBody = null;
+function tpvLcg(seed){ let s = seed>>>0; return ()=>{ s = (Math.imul(s,1664525)+1013904223)>>>0; return (s>>>8)/16777216; }; }
+function tpvBodyDb(f){
+  if(!tpvBody){ const r = tpvLcg(12345); tpvBody = []; for(let i=0;i<40;i++){ const F=90*Math.pow(2,r()*5.6), G=r()-0.35, Q=0.02+0.05*r(); tpvBody.push([F,G,Q]); } }
+  let g = 0; for(const [F,G,Q] of tpvBody){ const x=(f-F)/(F*Q); g += G/(1+x*x); } return 5*g;
 }
-// Plays one string and moves on; shared by the live engine and the loop renderer so both keep the same rhythm.
+function tpvEnvDb(f){
+  const lf = Math.log2(f/100)*6, n = TPV_ENV.length;
+  if(lf<=0) return TPV_ENV[0];
+  if(lf>=n-1) return TPV_ENV[n-1] - 6*(lf-(n-1))/6;
+  const i = Math.floor(lf), a = lf-i; return TPV_ENV[i] + a*(TPV_ENV[i+1]-TPV_ENV[i]);
+}
+// low: 0..1, how much of the low-scale clean-up applies (1 for the lowest scales, 0 from D# up)
+function tpvLowAmount(allFreqs){ const lo = Math.min.apply(null, allFreqs)/2; return Math.max(0, Math.min(1, (77-lo)/7)); }
+// Renders one pluck: freq = the app's string frequency (played an octave lower), ring = seconds until the
+// same string is plucked again (it is damped there), returns a Float32Array at sr.
+function tpvRenderPluck(freq, ring, character, low, seed, sr){
+  const f0 = freq/2, r = tpvLcg(seed*2654435761+7), tone = TPV_TONE[character] || TPV_TONE.classic;
+  const len = Math.min(16, ring + 0.12), N = Math.ceil(len*sr), out = new Float32Array(N);
+  const sweepRate = 0.9+0.3*r(), fcStart = 380+120*r();
+  const K = Math.min(100, Math.floor(5500/f0)), STEP = 64, nBlk = Math.ceil(N/STEP)+1;
+  const lw = low * (f0<90 ? 1 : f0<125 ? (125-f0)/35 : 0);
+  const amp = new Float64Array(nBlk);
+  for(let k=1;k<=K;k++){
+    const fk = k*f0;
+    let dB = tpvEnvDb(fk) + (fk>tone.from ? tone.tilt*Math.log2(fk/tone.from) : 0) + tpvBodyDb(fk);
+    if(lw>0){
+      if(k>8) dB -= lw*3*Math.log2(k/8);
+      if(k>=2 && k<=4) dB += lw*3;
+      const bw = fk<300 ? 0 : fk<400 ? (fk-300)/100 : fk<1300 ? 1 : fk<1600 ? (1600-fk)/300 : 0;
+      dB -= bw*lw*4;
+    }
+    const base = Math.pow(10, dB/20) * (0.85+0.3*r());
+    const tau = 3.0/(1+Math.pow(fk/2200,1.3)), att = 0.05 + 0.7*Math.min(1, fk/3000);
+    const hm = Math.min(0.3, 0.3*Math.pow(fk/2000,1.2)), hr = 0.3+1.2*r(), hp = r()*6.283, hr2 = 0.17+0.5*r(), hp2 = r()*6.283;
+    const hs = fk>1100 ? Math.min(1,(fk-1100)/900) : 0, swAmt = 3*(f0<120?1:0.3)*hs;
+    let nb = nBlk;
+    for(let b=0;b<nBlk;b++){
+      const t = b*STEP/sr;
+      let fc = fcStart*Math.pow(2, sweepRate*t); if(fc>4500) fc = 4500;
+      const x = Math.log2(fk/fc)/1.2, form = 1 + 0.4*Math.exp(-0.5*x*x);
+      const sw = 1 + swAmt*(t/0.6)*Math.exp(1-t/0.6);
+      let a = base*(Math.exp(-t/tau)*0.9 + 0.1*Math.exp(-t/0.35))*form*sw;
+      a *= (t<att ? 0.5-0.5*Math.cos(Math.PI*t/att) : 1) * (1 + hm*Math.exp(-t/0.7)*(0.6*Math.sin(6.283*hr*t+hp)+0.4*Math.sin(6.283*hr2*t+hp2)));
+      if(t>ring) a *= Math.exp(-(t-ring)/0.025);
+      amp[b] = a*0.02;
+      if(t>att+0.3 && amp[b]<2e-7){ amp[b] = 0; nb = b; break; }   // this overtone has died away
+    }
+    const w = 2*Math.PI*fk/sr, c = Math.cos(w), s = Math.sin(w), ph = r()*2*Math.PI;
+    let x = Math.cos(ph), y = Math.sin(ph);
+    const iEnd = Math.min(N, nb*STEP);
+    for(let b=0, i=0; i<iEnd; b++){
+      const a0 = amp[b], da = (amp[b+1]-a0)/STEP, end = Math.min(iEnd, i+STEP);
+      let a = a0;
+      for(; i<end; i++){ out[i] += a*y; const nx = x*c - y*s; y = x*s + y*c; x = nx; a += da; }
+      const m = 1.5 - 0.5*(x*x+y*y); x *= m; y *= m;   // keep the oscillator from drifting
+    }
+  }
+  // a faint touch of the finger on the string
+  let x1=0,x2=0,y1=0,y2=0; const w0 = 2*Math.PI*2600/sr, al = Math.sin(w0)/2.4, a0 = 1+al, a1 = -2*Math.cos(w0), a2 = 1-al;
+  for(let j=0; j<Math.min(N, 0.05*sr); j++){
+    const xn = (r()*2-1)*Math.exp(-j/(0.012*sr)), yn = (al*xn - al*x2 - a1*y1 - a2*y2)/a0;
+    x2=x1; x1=xn; y2=y1; y1=yn; out[j] += yn*0.001;
+  }
+  return out;
+}
+// A soft room, made once per sample rate (a small amount is mixed in when a loop is prepared)
+function tpvRoomIR(ctx){
+  const sr = ctx.sampleRate, n = Math.round(1.65*sr), r = tpvLcg(5), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  let lp = 0; const k = 1-Math.exp(-2*Math.PI*4500/sr); let e = 0;
+  for(let i=0;i<n;i++){ const t=i/sr; lp += k*((r()*2-1)-lp); d[i] = lp*Math.exp(-6.9*t/1.1)*(i<0.012*sr ? i/(0.012*sr) : 1); e += d[i]*d[i]; }
+  const g = 1/Math.sqrt(e); for(let i=0;i<n;i++) d[i] *= g;
+  return buf;
+}
+// ---- one plucked string: the synth voice below renders each pluck overtone by overtone (see tpvRenderPluck) ----
+// The live engine plays these pluck sounds one by one; the loop renderer mixes the very same ones, so both sound alike.
+const TPV_SR = 22050;                                              // all the sound sits below 5.5 kHz, so this is plenty
+const TPV_DETUNE = [2.0, 1.6, -1.3, -1.0].map(c=>Math.pow(2, c*1.3/1200));   // strings a few cents apart, as on a real tanpura
+const TPV_VOL = [1, 0.9, 0.9, 1.05];
+const TPV_TARGET = 0.019;                                          // loudness the drone is levelled to (all tones, all scales)
+const tpvPluckCache = new Map(), tpvNormCache = new Map();
+function tpvPluckBuffer(ctx, freq, ring, character, low, variant, idx){
+  const key = [freq.toFixed(3), ring.toFixed(3), character, low.toFixed(2), variant, idx].join('|');
+  let b = tpvPluckCache.get(key);
+  if(b){ tpvPluckCache.delete(key); tpvPluckCache.set(key, b); return b; }
+  const d = tpvRenderPluck(freq, ring, character, low, 1000 + idx*101 + variant*7919, TPV_SR);
+  b = ctx.createBuffer(1, d.length, TPV_SR); b.getChannelData(0).set(d);
+  tpvPluckCache.set(key, b);
+  while(tpvPluckCache.size > 20) tpvPluckCache.delete(tpvPluckCache.keys().next().value);
+  return b;
+}
+// One gain per setting so every tone and scale comes out equally loud
+function tpvNorm(ctx, freqs, ring, character, low){
+  const key = [freqs.map(f=>f.toFixed(3)).join(','), ring.toFixed(3), character, low.toFixed(2)].join('|');
+  if(tpvNormCache.has(key)) return tpvNormCache.get(key);
+  let e = 0;
+  for(let i=0;i<4;i++){
+    const d = tpvPluckBuffer(ctx, freqs[i]*TPV_DETUNE[i], ring, character, low, 0, i).getChannelData(0), n = Math.min(d.length, Math.round(2.5*TPV_SR));
+    let s = 0; for(let j=0;j<n;j++) s += d[j]*d[j];
+    e += TPV_VOL[i]*TPV_VOL[i]*s/n;
+  }
+  const g = TPV_TARGET/Math.sqrt(e/4 + 1e-12);
+  tpvNormCache.set(key, g); if(tpvNormCache.size > 24) tpvNormCache.delete(tpvNormCache.keys().next().value);
+  return g;
+}
+function tpvCycle(gap, pause){ return 4*gap + ((pause==='first'||pause==='both') ? gap : 0) + ((pause==='last'||pause==='both') ? gap : 0); }
+function tpPluck(freq, when, vol, opts, ctxArg, gainArg){
+  const ctx = ctxArg || tpCtx; opts = opts || {};
+  const idx = opts.idx || 0, all = opts.allFreqs || [freq,freq,freq,freq], ring = opts.ring || 6;
+  const chIn = opts.character || ($('#tpCharacterSel') ? $('#tpCharacterSel').value : 'classic'), ch = TPV_TONE[chIn] ? chIn : 'classic', low = tpvLowAmount(all);
+  const buf = tpvPluckBuffer(ctx, freq*TPV_DETUNE[idx], ring, ch, low, 0, idx);
+  const g = ctx.createGain(), src = ctx.createBufferSource();
+  g.gain.value = (vol/TP_SYNTH_LEVEL) * TPV_VOL[idx] * tpvNorm(ctx, all, ring, ch, low) * (0.94 + 0.12*Math.random());
+  src.buffer = buf; src.connect(g); g.connect(gainArg);
+  src.start(Math.max(ctx.currentTime, when + (Math.random()-0.5)*0.008));
+  src.onended = ()=>{ try{ g.disconnect(); }catch(e){} };
+}
+// Plays one string and moves on; shared by the live engine (and the recording mix) so the rhythm, pause placement included, is the same everywhere.
 function tpScheduleOne(state, ctx, destGain, p){
   const idx = state.nextStringIdx, when = state.nextTime;
-  tpPluck(p.freqs[idx], when, p.vol, {allFreqs:p.freqs, character:p.character}, ctx, destGain);
+  tpPluck(p.freqs[idx], when, p.vol, {allFreqs:p.freqs, character:p.character, idx, ring:tpvCycle(p.gap, p.pause)}, ctx, destGain);
   let advance = p.gap;
   if((p.pause==='first' || p.pause==='both') && idx===0) advance += p.gap;   // the "breath"
   if((p.pause==='last' || p.pause==='both') && idx===3) advance += p.gap;
@@ -2234,7 +2298,7 @@ function tpShouldUseStudio(){
    Each sound (a "voice") has its own gain, so stopping or switching fades just that voice. */
 const TP_SYNTH_LEVEL = 0.35;
 const TP_STUDIO_LEVEL = 1.26;   // 70% on the slider matches the synth's loudness
-const TP_TAIL_SEC = 7.3;        // longest a pluck keeps ringing
+const TP_TAIL_SEC = 16.5;       // longest a pluck keeps ringing (at the slowest tempo)
 let tpSynthBus = null, tpStudioBus = null, tpGraphReady = false;
 let tpVoice = null, tpGen = 0, tpHeld = false, tpHeldTimer = null;
 let tpPreparing = false, tpStudioFailed = {};
@@ -2343,8 +2407,9 @@ function tpHandover(v, entry){
 }
 /* ---- rendering the synthesized drone into a seamless loop ---- */
 const tpSynthCache = new Map(), tpSynthPending = new Map();
-const TP_SYNTH_VER = 1, TP_LOOP_STORE = 'srl-tanpura-loops-v1';   // kept separate from the app cache (srl-<build>)
+const TP_SYNTH_VER = 2, TP_LOOP_STORE = 'srl-tanpura-loops-v2';   // kept separate from the app cache (srl-<build>)
 let tpRenderChain = Promise.resolve();
+try{ if(window.caches) caches.delete('srl-tanpura-loops-v1'); }catch(e){}   // loops made with the earlier synth voice
 // Finished loops are kept in the browser's cache storage so the scales you use are instant next time. Last 8 kept.
 function tpStoreKeyUrl(key){ return 'https://srl-tanpura-loops.invalid/v'+TP_SYNTH_VER+'/'+encodeURIComponent(key); }  // a key only, never fetched
 async function tpLoadStoredLoop(key){
@@ -2354,7 +2419,7 @@ async function tpLoadStoredLoop(key){
     if(!r) return null;
     const meta = JSON.parse(r.headers.get('x-tp-meta')||'null');
     tpCtx = tpCtx || getSharedAudioCtx();
-    if(!meta || meta.sr !== tpCtx.sampleRate) return null;
+    if(!meta || meta.sr !== TPV_SR) return null;
     const pcm = new Int16Array(await r.arrayBuffer());
     if(pcm.length !== meta.n) return null;
     const buffer = tpCtx.createBuffer(1, meta.n, meta.sr), d = buffer.getChannelData(0);
@@ -2405,29 +2470,37 @@ function tpRenderSynthLoop(cfg, force){
 }
 async function tpRenderSynthNow(cfg, OAC){
   tpCtx = tpCtx || getSharedAudioCtx();
-  const sr = tpCtx.sampleRate, gap = tpGapSeconds(cfg.tempo);
+  const sr = TPV_SR, gap = tpGapSeconds(cfg.tempo);
   const pFirst = cfg.pause==='first' || cfg.pause==='both', pLast = cfg.pause==='last' || cfg.pause==='both';
   const offs = [0]; offs[1] = gap + (pFirst ? gap : 0); offs[2] = offs[1]+gap; offs[3] = offs[2]+gap;
   const cycle = offs[3] + gap + (pLast ? gap : 0);
   const cycles = Math.max(2, Math.ceil(15/cycle));            // about 15-20 s before anything repeats
-  const periodS = Math.round(cycles*cycle*sr), period = periodS/sr, k = period/(cycles*cycle);
-  const tailS = Math.ceil(TP_TAIL_SEC*sr), totalS = tailS + periodS, total = totalS/sr, lead = 0.03;
+  const periodS = Math.round(cycles*cycle*sr), period = periodS/sr, k = period/(cycles*cycle), ring = cycle*k;
+  const tailS = Math.ceil((Math.min(16, ring+0.12) + 1.8)*sr), totalS = tailS + periodS, total = totalS/sr, lead = 0.03;
   // Buffer = [natural start ... tail | one full period]; playback repeats [tail, tail+period) for ever.
-  // Plucks at the same place in each period are identical (seeded variation), so the repeat is seamless.
-  const off = new OAC(1, totalS, sr);
-  const dest = off.createGain(); dest.connect(off.destination);
+  // Plucks at the same place in each period are identical (seeded variation), and the tail is longer than
+  // a pluck plus the room, so the repeat is seamless.
   const freqs = tpTuningFreqs(cfg.tuning, cfg.pitch), N = 4*cycles;
-  ensureTpNoiseBuffer();
+  const ch = TPV_TONE[cfg.character] ? cfg.character : 'classic', low = tpvLowAmount(freqs), norm = tpvNorm(tpCtx, freqs, ring, ch, low);
   const seedBase = 1000 + TP_ALL_SCALES.indexOf(cfg.pitch)*97 + (cfg.tuning==='ma'?13:cfg.tuning==='sa'?29:0);
-  const orig = Math.random;
-  try{
-    for(let j=0; ; j++){
-      const m = j % N, t = lead + Math.floor(j/N)*period + (Math.floor(m/4)*cycle + offs[m%4])*k;
-      if(t >= total) break;
-      Math.random = tpPrng(seedBase + m*7919);
-      tpPluck(freqs[m%4], t, TP_SYNTH_LEVEL, {allFreqs:freqs, character:cfg.character}, off, dest);
-    }
-  } finally { Math.random = orig; }
+  const dry = new Float32Array(totalS);
+  for(let j=0; ; j++){
+    const m = j % N, t = lead + Math.floor(j/N)*period + (Math.floor(m/4)*cycle + offs[m%4])*k;
+    if(t >= total) break;
+    const rnd = tpPrng(seedBase + m*7919), idx = m%4;
+    const d = tpvPluckBuffer(tpCtx, freqs[idx]*TPV_DETUNE[idx], ring, ch, low, Math.floor(m/4)%2, idx).getChannelData(0);
+    const g = TPV_VOL[idx]*norm*(0.94 + 0.12*rnd()), s0 = Math.max(0, Math.round((t + (rnd()-0.5)*0.008)*sr)), n = Math.min(d.length, totalS-s0);
+    for(let i=0;i<n;i++) dry[s0+i] += d[i]*g;
+    await new Promise(r=>setTimeout(r, 0));                   // let the page breathe between plucks
+  }
+  // a soft room around it
+  const off = new OAC(1, totalS, sr);
+  const db = off.createBuffer(1, totalS, sr); db.getChannelData(0).set(dry);
+  const src = off.createBufferSource(); src.buffer = db;
+  const conv = off.createConvolver(); conv.normalize = false; conv.buffer = tpvRoomIR(off);
+  const dg = off.createGain(), wg = off.createGain(); dg.gain.value = 0.92; wg.gain.value = 0.24;
+  src.connect(dg); dg.connect(off.destination); src.connect(conv); conv.connect(wg); wg.connect(off.destination);
+  src.start(0);
   const buffer = await new Promise((res, rej)=>{
     off.oncomplete = e=>res(e.renderedBuffer);
     const r = off.startRendering(); if(r && r.then) r.then(res, rej);
