@@ -417,6 +417,7 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .ab-nl.bx .ab-lno{width:auto;text-align:left}
 .ab-bxs{display:flex;flex-wrap:wrap;gap:6px 14px}
 .ab-anga{display:flex;flex-wrap:wrap;gap:4px 3px}
+.ab-brk{display:none} .ab-bxs.split .ab-brk{display:block;flex-basis:100%;height:0}
 .ab-kr{display:flex;gap:2px}
 .ab-bt{display:flex;align-items:center;justify-content:center;gap:1px;min-width:32px;min-height:38px;padding:2px 3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:16px;font-weight:700;line-height:1.1}
 .ab-bt.clap{border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent)}
@@ -5937,7 +5938,12 @@ function abShowStage(st){
   abBarSync();
 }
 function abOpenLesson(type, n){ abType = type; abN = n; abResult = null; abView = 'settings'; abSess = null; abShowStage('lesson'); window.scrollTo(0, 0); }
-function abLeaveLesson(){ abExitPractice(); abShowStage('home'); window.scrollTo(0, 0); }
+function abLeaveLesson(){ abExitPractice(); abShowStage('home'); abScrollToType(); }
+function abScrollToType(){   // back on the lesson numbers: land on the type you were practising
+  const b = $('.ab-n[data-t="'+abType+'"][data-n="'+abN+'"]'); if(!b) return;
+  const card = b.closest('.ab-tcard'), bar = $('.appbar'), off = (bar ? bar.getBoundingClientRect().height : 0) + 10;
+  window.scrollTo(0, Math.max(0, card.getBoundingClientRect().top + window.scrollY - off));
+}
 function abHeadBack(){ if(abView==='practice'){ abExitPractice(); abRenderLesson(); window.scrollTo(0, 0); } else abLeaveLesson(); }
 function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
 function abModesFor(speed){ return speed===4 ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : AB_MODES; }
@@ -5985,7 +5991,9 @@ function abRenderNotes(marks){
       h += '<div class="ab-bxs">'; let prevA = -1, prevK = -1;
       for(let b=0;b<B.beats.length;b++){
         const bt = B.beats[b], i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
-        if(bt.a!==prevA){ if(prevA>=0) h += '</span></span>'; h += '<span class="ab-anga"><span class="ab-kr">'; prevA = bt.a; prevK = bt.k; }
+        if(bt.a!==prevA){
+          if(prevA>=0){ h += '</span></span>'; const A = AB_TALAS[B.tala].angas; if(A[prevA][0]==='L' || A[bt.a][0]==='L') h += '<span class="ab-brk"></span>'; }
+          h += '<span class="ab-anga"><span class="ab-kr">'; prevA = bt.a; prevK = bt.k; }
         else if(bt.k!==prevK){ h += '</span><span class="ab-kr">'; prevK = bt.k; }
         h += '<span class="ab-bt sp'+B.sp+(bt.g==='clap' && bt.rep===0 ? ' clap' : '')+'" data-b="'+b+'">';
         for(let k=0;k<B.sp && i0+k<B.seq.length;k++) h += sv(i0+k);
@@ -6006,8 +6014,18 @@ function abRenderNotes(marks){
     h += parts.join(' ') + '</div></div>';
   }
   $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn'); $('#abNotes').classList.toggle('boxes', boxes);
+  if(boxes) abSplitRows();
   abMarkStart();
 }
+
+// a line of beat boxes that does not fit in one row: each laghu on its own row, the drutams (and anudrutams) together on theirs
+function abSplitRows(){
+  const first = $('#abNotes .ab-bxs'); if(!first) return;
+  $$('#abNotes .ab-bxs').forEach(x=>x.classList.remove('split'));
+  const ang = [...first.querySelectorAll('.ab-anga')], oneRow = ang.every(a=>a.offsetTop===ang[0].offsetTop);
+  if(!oneRow) $$('#abNotes .ab-bxs').forEach(x=>x.classList.add('split'));
+}
+window.addEventListener('resize', ()=>{ if(abView==='practice') abSplitRows(); });
 
 /* ---------- the bar at the bottom: Tanpura, its volume, and Open / Play-Pause + Stop ---------- */
 function abBarSync(){
