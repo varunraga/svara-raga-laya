@@ -36,7 +36,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   // old build installed, with a prepared synth loop saved
   await page.goto(SRL); await page.evaluate(() => navigator.serviceWorker.ready);
   await until(page, async () => (await caches.keys()).some(k => /^srl-2026-12-08g$/.test(k)) && (await (await caches.open('srl-2026-12-08g')).keys()).length >= 45, 60000);
-  await page.evaluate(async () => { const c = await caches.open('srl-tanpura-loops-v2'); await c.put('https://srl-tanpura-loops.invalid/v2/test', new Response('x')); });
+  await page.evaluate(async () => { const c = await caches.open('srl-tanpura-loops-v3'); await c.put('https://srl-tanpura-loops.invalid/v3/test', new Response('x')); });
   const before = audioHits();
   ok(before >= 24, 'old build downloaded the recordings once (' + before + ')');
 
@@ -47,7 +47,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   let m = await media();
   ok(audioHits() === before, 'update downloads no recordings again (' + (audioHits() - before) + ' new downloads)', m);
   ok(m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && !m['srl-2026-12-08g'], 'files moved to the long-lived media store; old single store removed', m);
-  ok(m['srl-tanpura-loops-v2'] === 1, 'prepared synth loops survive the update', m);
+  ok(m['srl-tanpura-loops-v3'] === 1, 'prepared synth loops survive the update', m);
   // a second release later: shell renewed, media untouched, still no downloads
   const shellNow = Object.keys(m).find(k => k.startsWith('srl-shell-'));
   sh(`sed -i "s/^const SHELL_NAME = .*/const SHELL_NAME = 'srl-shell-2099-01-01a';/" ${root}/svara-raga-laya/sw.js`);
@@ -65,7 +65,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await raga.goto('http://localhost:8790/RAGA_Music_Classes/t.html');
   await until(raga, async () => (await caches.keys()).includes('raga-v20260730') && !(await caches.keys()).includes(MEDIA_STORE), 30000);
   m = await media();
-  ok(!m[MEDIA_STORE] && !m['srl-tanpura-loops-v2'], "RAGA's current clean-up deletes this app's stores (the problem)", m);
+  ok(!m[MEDIA_STORE] && !m['srl-tanpura-loops-v3'], "RAGA's current clean-up deletes this app's stores (the problem)", m);
   // self-repair on the next online open
   const b2 = audioHits();
   await page.goto('about:blank'); await page.goto(SRL);
@@ -76,14 +76,14 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await ctx.setOffline(false);
 
   // 4: RAGA's new clean-up keeps other apps' stores and its own tanpura loops
-  await raga.evaluate(async () => { const c = await caches.open('raga-tanpura-loops-v2'); await c.put('https://x.invalid/a', new Response('x')); });
+  await raga.evaluate(async () => { const c = await caches.open('raga-tanpura-loops-v3'); await c.put('https://x.invalid/a', new Response('x')); });
   fs.writeFileSync(root + '/RAGA_Music_Classes/sw.js', fs.readFileSync(ragaRepo + '/sw.js', 'utf8'));
   await raga.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
   await until(raga, async () => { const r = await navigator.serviceWorker.getRegistration(); return r.active && !r.installing && !r.waiting; }, 30000);
   await raga.waitForTimeout(1500);
   const swText = await raga.evaluate(async () => (await (await fetch('sw.js', { cache: 'no-store' })).text()).includes("k.startsWith('raga-')"));
   m = await media();
-  ok(swText && m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v2'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
+  ok(swText && m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v3'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
 
   await browser.close(); srv.kill();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

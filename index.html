@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11h -->
+<!-- Build: 2026-12-11i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1639,7 +1639,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11h';
+const BUILD = '2026-12-11i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1957,7 +1957,8 @@ function tpTuningFreqs(tuning, pitchOverride){
 }
 function tpGapSeconds(tempo){
   const t = tempo!=null ? +tempo : +$('#tpTempo').value;  // 1 slow .. 10 fast
-  return 2.6 - (t-1)*(2.0/9);                              // ~2.6 s down to ~0.6 s between strings
+  // Medium (the default) = 0.85 s between strings, the speed chosen by ear; slower to 1.6 s, faster to 0.55 s
+  return t<=5 ? 1.6 - (t-1)*(0.75/4) : 0.85 - (t-5)*(0.3/5);
 }
 /* ---- Synth tanpura voice (2026-12): one plucked string built overtone by overtone ----
    Tone colour matched to the studio tanpura recordings; played one octave lower than the app's Sa
@@ -2407,9 +2408,9 @@ function tpHandover(v, entry){
 }
 /* ---- rendering the synthesized drone into a seamless loop ---- */
 const tpSynthCache = new Map(), tpSynthPending = new Map();
-const TP_SYNTH_VER = 2, TP_LOOP_STORE = 'srl-tanpura-loops-v2';   // kept separate from the app cache (srl-<build>)
+const TP_SYNTH_VER = 3, TP_LOOP_STORE = 'srl-tanpura-loops-v3';   // kept separate from the app cache (srl-<build>)
 let tpRenderChain = Promise.resolve();
-try{ if(window.caches) caches.delete('srl-tanpura-loops-v1'); }catch(e){}   // loops made with the earlier synth voice
+try{ if(window.caches){ caches.delete('srl-tanpura-loops-v1'); caches.delete('srl-tanpura-loops-v2'); } }catch(e){}   // loops made with the earlier voice / speeds
 // Finished loops are kept in the browser's cache storage so the scales you use are instant next time. Last 8 kept.
 function tpStoreKeyUrl(key){ return 'https://srl-tanpura-loops.invalid/v'+TP_SYNTH_VER+'/'+encodeURIComponent(key); }  // a key only, never fetched
 async function tpLoadStoredLoop(key){
