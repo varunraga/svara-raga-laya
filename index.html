@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11f -->
+<!-- Build: 2026-12-11g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1638,7 +1638,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11f';
+const BUILD = '2026-12-11g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6190,7 +6190,7 @@ function abPaint(){
       R.line = e.line; const old2 = $('#abNotes .ab-nl.now'); if(old2) old2.classList.remove('now','echo-app');
       const row = $('#abNotes .ab-nl[data-line="'+e.line+'"]');
       if(row){ row.classList.add('now');
-        const r = row.getBoundingClientRect(), top = 4 + pin.offsetHeight + 10, bottom = $('#abBar').getBoundingClientRect().top - 8;
+        const r = row.getBoundingClientRect(), top = (parseFloat(pin.style.top)||4) + pin.offsetHeight + 10, bottom = $('#abBar').getBoundingClientRect().top - 8;
         if(r.top < top || r.bottom > bottom) window.scrollBy({top: r.top - top - 4, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
     }
     const row = $('#abNotes .ab-nl.now'); if(row) row.classList.toggle('echo-app', e.echo==='app');
@@ -6216,7 +6216,7 @@ function abRenderResult(){
 }
 function abSyncRunUI(){
   const prac = abView==='practice', res = prac && !abRun && !!abResult;
-  $('#abSetup').hidden = prac; $('#abPin').hidden = !prac; $('#abResult').hidden = !res;
+  $('#abSetup').hidden = prac; $('#abPin').hidden = !prac; $('#abResult').hidden = !res; abPinTop();
   $('#abWrite').hidden = prac && !!abRun;
   $('#abLesson').classList.toggle('prac', prac);
   abBarSync();
@@ -6258,6 +6258,9 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden && abRun)
 $('#tpPitch').addEventListener('change', ()=>{ if(abStage==='lesson'){ abSaSync(); abBarSync(); } });
 $('#tpVol').addEventListener('input', ()=>{ const v = $('#abTpVol'); if(v) v.value = $('#tpVol').value; });
 { const prev = tpSyncUI; tpSyncUI = function(){ const r = prev.apply(this, arguments); try{ abBarSync(); }catch(e){} return r; }; }
+// keep the tala panel just below the app's top bar (which stays on screen on phones), never under it
+function abPinTop(){ const pin = $('#abPin'); if(!pin || pin.hidden) return; const bar = $('.appbar'), b = bar ? bar.getBoundingClientRect().bottom : 0; pin.style.top = (Math.max(0, b) + 4)+'px'; }
+window.addEventListener('scroll', abPinTop, {passive:true}); window.addEventListener('resize', abPinTop);
 audioUsers.add(()=>!!abRun);
 abShowStage('home');
 window.abReady = true;
