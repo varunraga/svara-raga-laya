@@ -43,7 +43,7 @@ async function run(name, vp, dark) {
   await page.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(200);
   ok(await page.textContent('#abLessonTitle') === 'Sarali varisai 4', name + ': lesson opens straight from its number');
   const ln = await page.$$eval('#abNotes .ab-nt', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-  ok(ln.length === 4 && ln[0] === 'sa ri ga sa | ri ga | sa ri ||' && ln[2] === 'Sa ni da Sa | ni da | Sa ni ||', name + ': lines written like the lesson sheet', ln);
+  ok(ln.length === 4 && ln[0] === '|| sa ri ga sa | ri ga | sa ri ||' && ln[2] === '|| Sa ni da Sa | ni da | Sa ni ||', name + ': lines written like the lesson sheet', ln);
   ok(await page.isVisible('#abBar') && await page.isVisible('#abTpBtn') && await page.isVisible('#abTpVol'), name + ': floating bar with Tanpura, volume and Play');
   await shot('2-lesson');
   await page.evaluate(() => window.scrollTo(0, 99999)); await wait(100);
@@ -100,9 +100,9 @@ async function run(name, vp, dark) {
   ok(await page.evaluate(() => !tpPlaying), 'and stops');
   // writing styles
   await page.click('#abWrite button[data-v="SRG"]'); await wait(60);
-  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === 'S R G M | P D | N S ||' && await page.$$eval('#abNotes .ab-s.up', a => a.length) === 2, 'S R G style with dots for upper Sa');
+  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === '|| S R G M | P D | N S ||' && await page.$$eval('#abNotes .ab-s.up', a => a.length) === 2, 'S R G style with dots for upper Sa');
   await page.click('#abWrite button[data-v="kn"]'); await wait(60);
-  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === 'ಸ ರಿ ಗ ಮ | ಪ ದ | ನಿ ಸ ||', 'Kannada style');
+  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === '|| ಸ ರಿ ಗ ಮ | ಪ ದ | ನಿ ಸ ||', 'Kannada style');
   await shot('3-kannada');
   await page.click('#abWrite button[data-v="sa"]');
   // sound popup
@@ -124,6 +124,8 @@ async function run(name, vp, dark) {
   await page.click('#abPlay'); await wait(2400);
   ok(await page.textContent('#abPlay') === 'Stop' && await page.$$eval('#abNotes .ab-s.cur', a => a.length) === 1, 'Listen: playing with the current svara lit');
   ok(await page.isVisible('#abPin') && /^Beat \d of 8 · /.test(await page.textContent('#abPinBeat')), 'tala panel with the beat', await page.textContent('#abPinBeat'));
+  ok(await page.$$eval('#abNotes .ab-nl.bx', r => r.length) === 2 && await page.$$eval('#abNotes .ab-nl[data-line="0"] .ab-bt', b => b.length) === 8, 'while playing: one box per beat, 8 a line');
+  ok(await page.$$eval('#abNotes .ab-bt.beat', b => b.length) === 1, 'the current beat box is outlined');
   ok(await page.$eval('#abHandCanvas', c => c.querySelectorAll('img').length > 3 && !!c.querySelector('.pose.on')), 'the Tala tab hand pictures');
   await shot('4-listen');
   await until(page, () => !abRun, 15000);
@@ -172,7 +174,7 @@ async function run(name, vp, dark) {
   await page.click('.ab-n[data-t="jhanti"][data-n="2"]'); await wait(200);
   ok(await page.textContent('#abLessonSub') === 'Adi tala, 2 kalai · 16 beats', 'Jhanti in Adi tala, 2 kalai', await page.textContent('#abLessonSub'));
   const jl = await page.$$eval('#abNotes .ab-nt', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-  ok(jl.length === 5 && jl[0] === 'sasa riri gaga mama | riri gaga | mama papa ||', 'each Jhanti line is one cycle, as on the sheet', jl[0]);
+  ok(jl.length === 5 && jl[0] === '|| sasa riri gaga mama | riri gaga | mama papa ||', 'each Jhanti line is one cycle, as on the sheet', jl[0]);
   await page.click('#abMode button[data-v="listen"]'); await page.click('#abPlay'); await wait(1500);
   const g = await page.evaluate(async () => { const seen = []; for (let i = 0; i < 10; i++) { seen.push($('#abPinBeat').textContent); await new Promise(r => setTimeout(r, 190)); } return seen; });
   await page.evaluate(() => window.scrollTo(0, 99999)); await wait(150);

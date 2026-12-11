@@ -406,6 +406,19 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .ab-s.c-ok{background:var(--tuOk);color:var(--tuOkTx)} .ab-s.c-near{background:var(--tuNear);color:var(--tuNearTx)} .ab-s.c-off{background:var(--tuOff);color:var(--tuOffTx)}
 .ab-s.c-ok,.ab-s.c-near,.ab-s.c-off{box-shadow:0 0 0 1px var(--card)}
 .ab-s.cur.c-ok,.ab-s.cur.c-near,.ab-s.cur.c-off{outline:2px solid var(--on)}
+/* while playing and in the result: one box per beat; a tala part (laghu, drutam) never breaks across rows unless it is wider than the screen */
+.ab-nl.bx{flex-direction:column;align-items:stretch;gap:4px;padding:8px 6px}
+.ab-nl.bx .ab-lno{width:auto;text-align:left}
+.ab-bxs{display:flex;flex-wrap:wrap;gap:6px 14px}
+.ab-anga{display:flex;flex-wrap:wrap;gap:4px 3px}
+.ab-kr{display:flex;gap:2px}
+.ab-bt{display:flex;align-items:center;justify-content:center;gap:1px;min-width:32px;min-height:38px;padding:2px 3px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:16px;font-weight:700;line-height:1.1}
+.ab-bt.clap{border:1.5px solid color-mix(in srgb,var(--tx) 55%,transparent)}
+.ab-bt.sp2 .ab-s{min-width:17px;text-align:center} .ab-bt.sp4{font-size:14px;padding:2px 2px} .ab-bt.sp4 .ab-s{min-width:0;text-align:center}
+.ab-notes.boxes .ab-s{padding:1px 1px}
+.ab-notes.boxes .ab-s.up::after{top:-1px} .ab-notes.boxes .ab-s.dn::after{bottom:-1px}
+.ab-bt.beat{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg))}
+.ab-notes.kn .ab-bt{font-family:"Noto Sans Kannada","Tunga",var(--font,inherit);font-weight:600}
 /* the pinned tala panel while playing */
 .ab-pin{position:sticky;top:var(--barH);z-index:12;display:flex;align-items:center;gap:12px;margin:10px -2px 0;padding:8px 12px;background:var(--card);border:2px solid var(--bd);border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
 .ab-pin.you{border-color:var(--tuOk)}
@@ -5950,26 +5963,41 @@ function abBuild(sp){   // the lesson in the chosen raga and speed, split into l
   return {raga:r, tala:tl, beats, sp, seq, per, lines};
 }
 function abRenderNotes(marks){
-  const B = abRun ? abRun.B : abResult ? abResult.B : abBuild(), style = abPrefs().write || 'sa';
+  // before playing: written like the lesson book; while playing and in the result: one box per beat, so the beat is easy to follow
+  const B = abRun ? abRun.B : abResult ? abResult.B : abBuild(), style = abPrefs().write || 'sa', boxes = !!(abRun || abResult);
   abChips($('#abWrite'), AB_WRITE, style);
   $('#abNotesSub').textContent = B.lines+' line'+(B.lines>1?'s':'')+' · '+AB_SPEEDS.find(x=>x.s===B.sp).label;
+  const sv = i=>{ const x = B.seq[i], m = marks && marks[i] ? ' c-'+marks[i].c : '';
+    if(!x) return '<span class="ab-s h'+m+'" data-i="'+i+'">,</span>';
+    const t = abSvara(x.tok, style); return '<span class="ab-s'+t.c+m+'" data-i="'+i+'">'+esc(t.t)+'</span>'; };
   let h = '';
   for(let l=0;l<B.lines;l++){
-    h += '<div class="ab-nl" data-line="'+l+'"><span class="ab-lno">'+(l+1)+'</span><div class="ab-nt">';
-    let word = '', prevK = -1, prevA = -1, parts = [];
+    h += '<div class="ab-nl'+(boxes ? ' bx' : '')+'" data-line="'+l+'"><span class="ab-lno">'+(boxes ? 'Line ' : '')+(l+1)+'</span>';
+    if(boxes){
+      h += '<div class="ab-bxs">'; let prevA = -1, prevK = -1;
+      for(let b=0;b<B.beats.length;b++){
+        const bt = B.beats[b], i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
+        if(bt.a!==prevA){ if(prevA>=0) h += '</span></span>'; h += '<span class="ab-anga" title="'+(AB_TALAS[B.tala].angas[bt.a][0]==='L' ? 'Laghu' : AB_TALAS[B.tala].angas[bt.a][0]==='D' ? 'Drutam' : 'Anudrutam')+'"><span class="ab-kr">'; prevA = bt.a; prevK = bt.k; }
+        else if(bt.k!==prevK){ h += '</span><span class="ab-kr">'; prevK = bt.k; }
+        h += '<span class="ab-bt sp'+B.sp+(bt.g==='clap' && bt.rep===0 ? ' clap' : '')+'" data-b="'+b+'">';
+        for(let k=0;k<B.sp && i0+k<B.seq.length;k++) h += sv(i0+k);
+        h += '</span>';
+      }
+      h += '</span></span></div></div>';
+      continue;
+    }
+    h += '<div class="ab-nt">';
+    let word = '', prevK = -1, prevA = -1; const parts = ['<span class="ab-sep">||</span>'];
     const flush = ()=>{ if(word){ parts.push('<span class="ab-w">'+word+'</span>'); word = ''; } };
     for(let b=0;b<B.beats.length;b++){
       const bt = B.beats[b], i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
       if(bt.k!==prevK){ flush(); if(prevA>=0 && bt.a!==prevA) parts.push('<span class="ab-sep">|</span>'); prevK = bt.k; prevA = bt.a; }
-      for(let k=0;k<B.sp;k++){ const i = i0+k, x = B.seq[i]; if(i >= B.seq.length) break;
-        const m = marks && marks[i] ? ' c-'+marks[i].c : '';
-        if(!x){ word += '<span class="ab-s h'+m+'" data-i="'+i+'">,</span>'; continue; }
-        const s = abSvara(x.tok, style); word += '<span class="ab-s'+s.c+m+'" data-i="'+i+'">'+esc(s.t)+'</span>'; }
+      for(let k=0;k<B.sp && i0+k<B.seq.length;k++) word += sv(i0+k);
     }
     flush(); parts.push('<span class="ab-sep">||</span>');
     h += parts.join(' ') + '</div></div>';
   }
-  $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn');
+  $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn'); $('#abNotes').classList.toggle('boxes', boxes);
 }
 
 /* ---------- the bar at the bottom: Tanpura, its volume, Play ---------- */
@@ -6115,6 +6143,7 @@ function abPaint(){
   if(e.i !== R.cur){
     const old = $('#abNotes .ab-s.cur'); if(old) old.classList.remove('cur');
     const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('cur');
+    const ob = $('#abNotes .ab-bt.beat'), nb2 = el && el.closest('.ab-bt'); if(ob && ob!==nb2) ob.classList.remove('beat'); if(nb2) nb2.classList.add('beat');
     R.cur = e.i;
     if(e.line !== R.line){
       R.line = e.line; const old2 = $('#abNotes .ab-nl.now'); if(old2) old2.classList.remove('now','echo-app');
