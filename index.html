@@ -6225,10 +6225,11 @@ window.abReady = true;
 
 /* =====================================================
    BACK BUTTON: steps back through what you opened (a popup, a lesson or a Sadhana page, the tab you came from),
-   ending on the Tanpura tab; one more Back there leaves the app. History entries carry {srl: depth}.
+   ending on the Tanpura tab; one more Back there asks "Press Back again to close the app". History entries carry {srl: depth}.
    ===================================================== */
 function navTop(){ return NAV.stack[NAV.stack.length-1]; }
-function navPush(e){ if(NAV.skip){ NAV.queue.push(e); return; } NAV.stack.push(e); try{ history.pushState({srl:NAV.stack.length}, ''); }catch(_){} }
+function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){} } }   // the entry that catches the last Back
+function navPush(e){ if(NAV.skip){ NAV.queue.push(e); return; } navGuard(); NAV.stack.push(e); try{ history.pushState({srl:NAV.stack.length}, ''); }catch(_){} }
 function navUndo(e){
   if(e.k==='tab') go(e.from, true);
   else if(e.k==='modal') closeModal(e.id, true);
@@ -6243,6 +6244,12 @@ window.addEventListener('popstate', ev=>{
   if(st && st.t==='tpv') return;   // the Tala full view keeps its own entry
   if(NAV.skip){ NAV.skip--; if(!NAV.skip){ const q = NAV.queue.splice(0); q.forEach(navPush); } return; }
   const depth = st && typeof st.srl==='number' ? st.srl : 0;
+  if(depth < 0){   // Back on the Tanpura tab with nothing behind: warn first; a second Back within 2.5 s leaves the app
+    while(NAV.stack.length){ const e = NAV.stack.pop(); navUndo(e); }
+    NAV.guard = false; toast(tpPlaying ? 'Press Back again to close the app. The Tanpura will stop.' : 'Press Back again to close the app');
+    clearTimeout(NAV.exitT); NAV.exitT = setTimeout(navGuard, 2500);
+    return;
+  }
   while(NAV.stack.length > depth){ const e = NAV.stack.pop(); if(navUndo(e)==='stay'){ navPush(e); break; } }
 });
 { const open0 = openModal, close0 = closeModal;
@@ -6254,7 +6261,8 @@ window.addEventListener('popstate', ev=>{
 $$('#prPick .pr-mode, #prHome .pr-mode').forEach(b=>b.addEventListener('click', ()=>{ const t = navTop(); if(!t || t.k!=='pr') navPush({k:'pr'}); }));
 $('#prBack').addEventListener('click', e=>{ const t = navTop(); if(t && t.k==='pr'){ NAV.stack.pop(); NAV.skip++; history.back(); } }, true);
 // start: the Tanpura tab is always the last stop before leaving
-try{ history.replaceState({srl:0}, ''); }catch(_){}
+try{ history.replaceState({srl:-1}, ''); }catch(_){}
+navGuard();
 { const cur = $('.pane.on'), tab = cur ? cur.dataset.pane : 'svara'; if(tab!=='svara') navPush({k:'tab', from:'svara'}); }
 NAV.ready = true;
 
