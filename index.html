@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11b -->
+<!-- Build: 2026-12-11c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -345,46 +345,80 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .pr-step.c-near{background:var(--tuNear);color:var(--tuNearTx);border-color:var(--tuNear)}
 .pr-step.c-off{background:var(--tuOff);color:var(--tuOffTx);border-color:var(--tuOff)}
 /* ---------- Abhyasa (lessons) ---------- */
-.ab-h{font-size:20px;margin:0 0 2px}
-.ab-sub{font-size:14px;color:var(--mut);margin:0}
-.ab-listsub{margin:10px 2px 0}
 .ab-desc{font-size:13px;color:var(--mut);margin:2px 2px 0;line-height:1.4}
-.ab-lessons{display:grid;gap:10px;margin-top:12px}
-@media (min-width:600px){.ab-lessons{grid-template-columns:1fr 1fr}}
-.ab-les{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--bd);border-radius:14px;background:var(--prCard);color:var(--tx);padding:12px;font:inherit;min-width:0}
-.ab-les:hover{border-color:var(--acc)}
-.ab-les.last{border:2px solid var(--tuOk);padding:11px}
-.ab-num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--prIcBg);color:var(--prIcFg);display:grid;place-items:center;font-weight:700;font-size:16px}
-.ab-lt{flex:1;min-width:0}
-.ab-lt b{display:block;font-size:15px}
-.ab-lt small{display:block;font-size:12px;color:var(--mut);font-weight:600}
-.ab-sv{display:block;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;letter-spacing:.5px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ab-ragabtn{min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-weight:700;font-size:15px;padding:0 12px;display:flex;gap:8px;align-items:center;max-width:70%;text-align:left}
-.ab-scale{font-size:12px;color:var(--mut);margin:-4px 2px 8px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-.ab-notes{margin-top:14px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);padding:10px 8px}
-.ab-notes-h span:last-child{white-space:nowrap}
-.ab-notes-h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin:0 4px 8px;font-weight:600}
-.ab-row{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 4px;border-radius:10px}
-.ab-row.now{background:color-mix(in srgb,var(--acc) 16%,transparent)}
-.ab-row + .ab-row{border-top:1px solid var(--trk)}
-.ab-rn{flex-basis:100%;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:-2px}
-.ab-anga{display:flex;gap:4px;flex-wrap:wrap;padding-left:8px;border-left:2px solid var(--bd)}
-.ab-rn + .ab-anga{padding-left:0;border-left:0}
-#abTypes .pr-mode{min-height:0;align-items:center}
-.ab-bt{display:flex;border-radius:7px;background:var(--card);border:1px solid var(--trk);overflow:hidden}
-.ab-a{min-width:24px;padding:4px 3px;text-align:center;font-weight:700;font-size:15px;line-height:1.15}
-.ab-a.h{color:var(--mut);font-weight:500}
-.ab-a.cur{background:var(--on);color:var(--onTx)}
-.ab-a.c-ok{background:var(--tuOk);color:var(--tuOkTx)} .ab-a.c-near{background:var(--tuNear);color:var(--tuNearTx)} .ab-a.c-off{background:var(--tuOff);color:var(--tuOffTx)}
-.ab-a.cur.c-ok,.ab-a.cur.c-near,.ab-a.cur.c-off{outline:2px solid var(--on);outline-offset:-2px}
-.ab-row.echo-app .ab-a{opacity:.55}
-.ab-status{margin-top:12px;border:2px solid var(--bd);border-radius:16px;background:var(--bg);text-align:center;padding:10px}
-.ab-st1{font-size:15px;font-weight:700}
-.ab-beat{font-size:40px;font-weight:700;line-height:1.15;margin:2px 0}
-.ab-gest{font-size:16px;font-weight:700;color:var(--mut);min-height:22px}
-.ab-st2{font-size:13px;color:var(--mut);min-height:18px}
-.ab-status.you{border-color:var(--tuOk)}
-.ab-res{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);padding:14px;text-align:center}
+/* home: every lesson as a number */
+.ab-tcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:0 0 12px}
+.ab-th{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ab-th b{font-size:17px;flex:1;min-width:0}
+.ab-th small{font-size:12px;color:var(--mut);font-weight:600;text-align:right}
+.ab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.ab-grid.alk{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.ab-n{min-height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:17px;font-weight:700;padding:4px 2px;line-height:1.1}
+.ab-n small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+.ab-n.ok{border:2px solid var(--tuOk)} .ab-n.am{border:2px solid var(--tuNear)}
+.ab-n.last{background:var(--on);color:var(--onTx)} .ab-n.last small{color:inherit;opacity:.85}
+.ab-key{font-size:12px;color:var(--mut);margin:2px 4px 0;line-height:1.4}
+/* lesson page */
+.ab-lhead .ab-lt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.ab-lhead .ab-lt b{font-size:17px} .ab-lhead .ab-lt small{font-size:12px;opacity:.85;font-weight:600}
+.ab-set{margin-top:10px;padding:12px}
+.ab-chips{display:flex;gap:8px}
+.ab-chip{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;padding:4px 10px;text-align:left;min-width:0}
+.ab-chip small{font-size:11px;color:var(--mut);font-weight:700}
+.ab-chip b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ab-chip-raga{flex:1}
+.ab-chip select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
+.ab-scale{font-size:12px;color:var(--mut);margin:6px 2px 10px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.ab-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.ab-seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+.ab-seg button{flex:1;min-height:40px;border:0;background:none;color:var(--tx);font:inherit;font-size:14px;font-weight:600;padding:4px 6px;white-space:nowrap}
+.ab-seg button+button{border-left:1px solid var(--bd)}
+.ab-seg button[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
+.ab-row .ab-seg{flex:1}
+#abSpeed small{font-size:11px;font-weight:600}
+@media (max-width:400px){#abSpeed small{display:none}}
+.ab-modes button{font-size:13px;padding:4px 2px}
+.ab-bpm{display:flex;align-items:center;border:1px solid var(--bd);border-radius:10px;background:var(--bg);overflow:hidden}
+.ab-bpm button{width:36px;align-self:stretch;border:0;background:none;color:var(--tx);font-size:20px}
+.ab-bpm span{display:flex;flex-direction:column;align-items:center;line-height:1.05;padding:0 2px}
+.ab-bpm b{font-size:16px} .ab-bpm small{font-size:10px;color:var(--mut);font-weight:600;white-space:nowrap}
+.ab-soundbtn{display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:10px;border:0;border-top:1px solid var(--trk);background:none;color:var(--mut);font:inherit;font-size:13px;padding:10px 2px 0;text-align:left}
+.ab-soundbtn b{color:var(--tx);text-decoration:underline}
+/* the lines, written like the lesson book */
+.ab-book{margin-top:12px;padding:12px 12px 6px}
+.ab-bookh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.ab-bookh>span{font-size:13px;color:var(--mut);font-weight:600}
+.ab-write button{min-height:32px;font-size:12.5px;padding:2px 8px}
+.ab-nl{display:flex;gap:10px;align-items:baseline;padding:9px 4px 9px 0;border-bottom:1px dashed var(--bd);border-radius:6px}
+.ab-nl:last-child{border-bottom:0}
+.ab-nl.now{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.ab-nl.echo-app .ab-nt{opacity:.6}
+.ab-lno{flex:none;width:22px;text-align:right;font-size:12px;color:var(--mut);font-weight:700}
+.ab-nt{flex:1;min-width:0;font-family:Georgia,"Noto Serif","Times New Roman",serif;font-size:19px;line-height:1.9;word-spacing:4px}
+.ab-notes.kn .ab-nt{font-family:"Noto Sans Kannada","Tunga",var(--font,inherit);font-size:19px}
+.ab-w{white-space:nowrap}
+.ab-s{position:relative;display:inline-block;padding:0;border-radius:4px}
+.ab-s.h{color:var(--mut)}
+.ab-s.up::after,.ab-s.dn::after{content:"";position:absolute;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.ab-s.up::after{top:3px} .ab-s.dn::after{bottom:3px}
+.ab-sep{color:var(--mut);font-weight:400;font-family:var(--font,inherit)}
+.ab-s.cur{background:var(--acc);color:#2a1c00;box-shadow:0 0 0 2px var(--acc)}
+.ab-s.c-ok{background:var(--tuOk);color:var(--tuOkTx)} .ab-s.c-near{background:var(--tuNear);color:var(--tuNearTx)} .ab-s.c-off{background:var(--tuOff);color:var(--tuOffTx)}
+.ab-s.c-ok,.ab-s.c-near,.ab-s.c-off{box-shadow:0 0 0 1px var(--card)}
+.ab-s.cur.c-ok,.ab-s.cur.c-near,.ab-s.cur.c-off{outline:2px solid var(--on)}
+/* the pinned tala panel while playing */
+.ab-pin{position:sticky;top:var(--barH);z-index:12;display:flex;align-items:center;gap:12px;margin:10px -2px 0;padding:8px 12px;background:var(--card);border:2px solid var(--bd);border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.ab-pin.you{border-color:var(--tuOk)}
+.ab-pin .ab-hand{flex:none;width:84px;border-width:4px;box-shadow:none}
+.ab-pint{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ab-pint b{font-size:17px}
+.ab-pint span{font-size:13px;color:var(--mut);font-weight:600;line-height:1.3}
+.ab-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ab-dots i{width:9px;height:9px;border-radius:50%;background:var(--trk)}
+.ab-dots i.cl{border-radius:2px}
+.ab-dots i.done{background:color-mix(in srgb,var(--on) 55%,transparent)} .ab-dots i.on{background:var(--acc);transform:scale(1.25)}
+/* result */
+.ab-res{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--card);padding:14px;text-align:center}
 .ab-resh{font-size:15px;color:var(--mut);font-weight:600}
 .ab-resbig{font-size:32px;font-weight:700;margin:4px 0 10px}
 .ab-resbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--trk)}
@@ -392,13 +426,26 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
 .ab-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;margin-top:10px}
 .ab-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .ab-legend .g{background:var(--tuOk)} .ab-legend .a{background:var(--tuNear)} .ab-legend .r{background:var(--tuOff)}
-.ab-again{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);padding:12px 14px}
+.ab-resbtns{display:flex;gap:8px;margin-top:12px} .ab-resbtns .tu-btn{flex:1;min-width:0;padding-left:6px;padding-right:6px}
+.ab-again{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--card);padding:12px 14px}
 .ab-again b{font-size:16px}
 .ab-ag{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--trk);padding:8px 0;font-size:14px}
 .ab-ag:first-child{margin-top:6px}
 .ab-ag span:first-child{white-space:nowrap;font-weight:700}
 .ab-ag span:last-child{color:var(--mut);text-align:right}
-#abTpSlot .tu-tp{margin:12px 0 0}
+/* the bar at the bottom of a lesson: Tanpura, volume, Play */
+.ab-fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:31;display:none;align-items:center;gap:10px;
+  width:min(calc(var(--maxW) - 24px),calc(100vw - 16px));background:var(--bar);color:var(--barTx);border-radius:18px;padding:8px 8px 8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+body.ab-lesson .ab-fbar{display:flex}
+body.ab-lesson #tpFloatBar{display:none!important}
+body.ab-lesson #paneAbhyasa .pad{padding-bottom:84px}
+.ab-tp{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;border:1px solid color-mix(in srgb,var(--barTx) 45%,transparent);border-radius:999px;background:none;color:var(--barTx);font:inherit;font-size:13px;font-weight:700;padding:0 12px 0 8px}
+.ab-tp .tala-ic{width:18px;height:18px}
+.ab-tp span{display:flex;flex-direction:column;line-height:1.05;text-align:left} .ab-tp small{font-size:11px;opacity:.85}
+.ab-tp[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onTx)}
+#abTpVol{flex:1;min-width:50px;accent-color:var(--acc)}
+.ab-play{flex:none;min-width:112px;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#2a1c00;font:inherit;font-size:16px;font-weight:700;padding:0 14px}
+.ab-play.stop{background:#E6E1D6;color:#1f1d1a}
 .pr-step.turn{margin-left:10px}
 .pr-trace{display:block;width:100%;max-width:320px;margin:8px auto 0}
 .pr-trace .zn{fill:var(--tuNear);opacity:.22} .pr-trace .zo{fill:var(--tuOk);opacity:.3}
@@ -1385,60 +1432,40 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
     <img class="banner" src="img/banner-abhyasa-1280.webp" srcset="img/banner-abhyasa-720.webp 720w, img/banner-abhyasa-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Harmonium, lesson book and violin; a guru teaching a singer and a violinist" width="1280" height="427">
     <div class="pad">
-      <div class="card ab" id="abHost">
-        <div id="abHome">
-          <h2 class="ab-h">Varisai and alankara</h2>
-          <p class="ab-sub">Listen, play along and practise the first lessons, in any of the 72 melakarta ragas.</p>
-          <div class="pr-modes" id="abTypes" aria-label="Lesson types"></div>
+      <div id="abHome" aria-label="Lessons"></div>
+      <div id="abLesson" hidden>
+        <div class="pr-head ab-lhead"><button type="button" class="pr-back" id="abBack" aria-label="Back to the lessons">&#8592;</button><div class="ab-lt"><b id="abLessonTitle"></b><small id="abLessonSub"></small></div></div>
+        <div class="ab-pin" id="abPin" hidden aria-live="polite">
+          <div class="hand-med ab-hand" aria-hidden="true"><div class="hand-canvas" id="abHandCanvas"></div></div>
+          <div class="ab-pint"><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div></div>
         </div>
-        <div id="abList" hidden>
-          <div class="pr-head"><button type="button" class="pr-back" data-ab-back="home" aria-label="Back to the lesson types">&#8592;</button><span class="pr-ic sm" id="abListIc"></span><b id="abListTitle"></b></div>
-          <p class="ab-sub ab-listsub" id="abListSub"></p>
-          <div class="ab-lessons" id="abLessons"></div>
+        <div class="card ab-set" id="abSetup">
+          <div class="ab-chips">
+            <button type="button" class="ab-chip ab-chip-raga" id="abRagaBtn" aria-haspopup="dialog"><small>Raga</small><b id="abRagaName"></b><span aria-hidden="true">&#9662;</span></button>
+            <label class="ab-chip"><small>Sa</small><b id="abSaTxt"></b><span aria-hidden="true">&#9662;</span><select id="abSaSel" aria-label="Sa (the Tanpura scale)"></select></label>
+          </div>
+          <p class="ab-scale" id="abScale"></p>
+          <div class="ab-row">
+            <div class="ab-seg" id="abSpeed" role="group" aria-label="Speed"></div>
+            <div class="ab-bpm" role="group" aria-label="Beats a minute"><button type="button" id="abBpmDown" aria-label="Slower">&minus;</button><span><b id="abBpm">60</b><small>beats a min</small></span><button type="button" id="abBpmUp" aria-label="Faster">+</button></div>
+          </div>
+          <div class="ab-seg ab-modes" id="abMode" role="group" aria-label="How to practise"></div>
+          <p class="ab-desc" id="abModeDesc"></p>
+          <button type="button" class="ab-soundbtn" id="abSoundBtn"><span id="abSoundTxt"></span><b>Change</b></button>
         </div>
-        <div id="abLesson" hidden>
-          <div class="pr-head"><button type="button" class="pr-back" id="abBack" data-ab-back="list" aria-label="Back to the list of lessons">&#8592;</button><span class="pr-ic sm" id="abLessonIc"></span><b id="abLessonTitle"></b></div>
-          <div id="abSetup">
-            <div class="pr-set">
-              <div class="pr-row"><span>Raga</span><button type="button" class="ab-ragabtn" id="abRagaBtn" aria-haspopup="dialog"><span id="abRagaName"></span><span aria-hidden="true">&rsaquo;</span></button></div>
-              <p class="ab-scale" id="abScale"></p>
-              <div class="pr-row"><span>Sa</span><b id="abSa"></b></div>
-              <div class="pr-row"><span>Tala</span><b id="abTala"></b></div>
-              <div class="pr-row chipped"><span>Speed</span><div class="pr-chipset" id="abSpeed"></div><p class="ab-desc" id="abSpeedDesc"></p></div>
-              <div class="pr-row chipped pr-inline"><span>Beats a minute</span><span class="pr-step3"><button type="button" class="pr-ch" id="abBpmDown" aria-label="Slower">&minus;</button><b id="abBpm">60</b><button type="button" class="pr-ch" id="abBpmUp" aria-label="Faster">+</button></span></div>
-              <div class="pr-row chipped"><span>How to practise</span><div class="pr-chipset" id="abMode"></div><p class="ab-desc" id="abModeDesc"></p></div>
-              <div class="pr-row chipped"><span>You play or sing</span><div class="pr-chipset" id="abInst"></div><p class="ab-desc">Voice plays and listens one octave lower than violin.</p></div>
-              <div class="pr-row chipped" id="abSoundRow"><span>Sound of the app's notes</span><div class="pr-chipset" id="abSound"></div></div>
-            </div>
+        <div id="abResult" hidden>
+          <div class="ab-res">
+            <div class="ab-resh" id="abResH"></div>
+            <div class="ab-resbig" id="abResBig"></div>
+            <div class="ab-resbar" id="abResBar" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></div>
+            <div class="ab-legend"><span><i class="g"></i>Right and on time</span><span><i class="a"></i>Slightly off</span><span><i class="r"></i>Wrong or not heard</span></div>
+            <div class="ab-resbtns"><button type="button" class="tu-btn gold" id="abAgain">Try again</button><button type="button" class="tu-btn" id="abSlower">Practise slower</button><button type="button" class="tu-btn" id="abDone">Done</button></div>
           </div>
-          <div id="abRunTop" hidden>
-            <div class="ab-status" aria-live="polite">
-              <div class="ab-st1" id="abSt1"></div>
-              <div class="ab-beat" id="abBeat"></div>
-              <div class="ab-gest" id="abGest"></div>
-              <div class="ab-st2" id="abSt2"></div>
-            </div>
-          </div>
-          <div id="abResult" hidden>
-            <div class="ab-res">
-              <div class="ab-resh" id="abResH"></div>
-              <div class="ab-resbig" id="abResBig"></div>
-              <div class="ab-resbar" id="abResBar" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></div>
-              <div class="ab-legend"><span><i class="g"></i>Right and on time</span><span><i class="a"></i>Slightly off</span><span><i class="r"></i>Wrong or not heard</span></div>
-            </div>
-            <div class="ab-again" id="abAgainBox"><b>To practise again</b><div id="abAgainList"></div></div>
-          </div>
+          <div class="ab-again" id="abAgainBox"><b>To practise again</b><div id="abAgainList"></div></div>
+        </div>
+        <div class="card ab-book">
+          <div class="ab-bookh"><span id="abNotesSub"></span><div class="ab-seg ab-write" id="abWrite" role="group" aria-label="How svaras are written"></div></div>
           <div class="ab-notes" id="abNotes"></div>
-          <div id="abTpSlot"></div>
-          <div class="pr-btns" id="abBtns">
-            <button type="button" class="tu-start" id="abStart">Start</button>
-          </div>
-          <div class="pr-btns" id="abRunBtns" hidden><button type="button" class="tu-start" id="abStop">Stop</button></div>
-          <div class="pr-btns" id="abResBtns" hidden>
-            <button type="button" class="tu-btn gold" id="abAgain">Try again</button>
-            <button type="button" class="tu-btn" id="abSlower">Practise slower</button>
-            <button type="button" class="tu-btn pr-wide" id="abDone">Done</button>
-          </div>
         </div>
       </div>
       <p class="pane-foot">Abhyasa · Varisais and alankaras from your lesson sheets, in any melakarta raga.</p>
@@ -1502,6 +1529,20 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 <div class="float-bar" id="talaFloatBar" role="status">
   <span class="lab">Tala playing</span>
   <button type="button" id="talaFloatStop">Stop</button>
+</div>
+<div class="modal-bg" id="mdAbSound" role="dialog" aria-modal="true" aria-labelledby="abSoundTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="abSoundTitle">Sound</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lbl">You play or sing</div><div class="pr-chipset" id="abInst"></div>
+    <p class="ab-desc">Voice plays and listens one octave lower than violin.</p>
+    <div class="lbl">Sound of the app's notes</div><div class="pr-chipset" id="abSound"></div>
+  </div>
+</div>
+<div class="ab-fbar" id="abBar" role="group" aria-label="Tanpura and play">
+  <button type="button" class="ab-tp" id="abTpBtn" aria-pressed="false"></button>
+  <input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume">
+  <button type="button" class="ab-play" id="abPlay">Play</button>
 </div>
 <div class="modal-bg" id="mdAbRaga" role="dialog" aria-modal="true" aria-labelledby="abRagaTitle">
   <div class="modal">
@@ -1575,7 +1616,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11b';
+const BUILD = '2026-12-11c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1692,13 +1733,16 @@ applyTheme();
 
 /* ---------- tabs ---------- */
 const TABS = ['svara','raga','laya','abhyasa'];
-function go(tab){
+const NAV = {stack:[], skip:0, queue:[], ready:false};   // the Back button's trail (see BACK BUTTON)
+function go(tab, fromNav){
   if(!TABS.includes(tab)) tab = 'svara';
+  const prevPane = $('.pane.on'), prev = prevPane ? prevPane.dataset.pane : null;
   $$('.pane').forEach(p=>p.classList.toggle('on', p.dataset.pane===tab));
   $$('.tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===tab)));
   lsSet('tab', tab);
   window.scrollTo(0,0);
   document.dispatchEvent(new CustomEvent('srl:tab', {detail:tab}));
+  if(NAV.ready && !fromNav && prev && prev!==tab) navPush({k:'tab', from:prev});
 }
 $$('.tab').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.tab)));
 go(lsGet('tab','svara'));
@@ -3316,8 +3360,8 @@ const TALA_LAYER = {
   thumb:{t:[14.844,37.174,24.609], m:[14.844,37.174,24.609]}
 };
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
-function talaHandBuild(){
-  const c = $('#talaHandCanvas'); if(!c || c.dataset.built) return; c.dataset.built = '1';
+function talaHandBuild(cv){
+  const c = cv || $('#talaHandCanvas'); if(!c || c.dataset.built) return; c.dataset.built = '1';
   let h = '';
   ['open','clap','wave'].forEach(k=>{ h += '<img class="pose'+(k==='clap'?' on':'')+'" data-pose="'+k+'" src="'+TALA_IMG[k]+'" alt="" draggable="false">'; });
   TALA_FINGER_CYCLE.forEach(f=>{
@@ -3330,21 +3374,21 @@ function talaHandBuild(){
 // show one beat on the hand: the pose, the finger's tint + marking, and the quick press
 // how long the hand takes to glide to its next pose: about a third of a beat, never faster than 110 ms or slower than 430 ms
 function talaHandGlide(beatMs){ return Math.max(110, Math.min(430, beatMs*0.36)); }
-function talaHandStrike(gesture, beatMs){
-  const c = $('#talaHandCanvas'); if(!c) return;
+function talaHandStrike(gesture, beatMs, cv){
+  const c = cv || $('#talaHandCanvas'); if(!c) return;
   c.classList.remove('strike','clap'); void c.offsetWidth;
   c.style.animationDuration = Math.round(Math.max(170, Math.min(380, (beatMs||talaTempoMs())*0.3)))+'ms';
   c.classList.add(gesture==='clap' ? 'clap' : 'strike');
 }
-function talaHandShow(gesture, count, strike, beatMs){
-  const c = $('#talaHandCanvas'); if(!c) return;
+function talaHandShow(gesture, count, strike, beatMs, cv){
+  const c = cv || $('#talaHandCanvas'); if(!c) return;
   { const d = talaHandGlide(beatMs||talaTempoMs());
     c.style.setProperty('--pms', Math.round(d)+'ms'); c.style.setProperty('--pease', 'cubic-bezier(.4,0,.2,1)');
     c.style.setProperty('--oms', Math.round(d*0.55)+'ms'); c.style.setProperty('--odel', Math.round(d*0.45)+'ms'); c.style.setProperty('--ooff', Math.round(d*0.35)+'ms'); }
   const pose = gesture==='clap' ? 'clap' : (gesture==='wave' ? 'wave' : 'open');
   c.querySelectorAll('.pose').forEach(p=>p.classList.toggle('on', p.dataset.pose===pose));
   c.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on', pose==='open' && o.dataset.f===gesture));
-  if(strike) talaHandStrike(gesture, beatMs);
+  if(strike) talaHandStrike(gesture, beatMs, c);
 }
 function talaHandReset(){ talaHandShow('clap', null, false); const c = $('#talaHandCanvas'); if(c) c.classList.remove('strike','clap'); }
 function talaAngaWord(beat){
@@ -5732,6 +5776,8 @@ document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && pr && pr.phase
 tuSetView(tuView);
 window.prReady = true;
 
+window.prReady = true;
+
 /* =====================================================
    ABHYASA (Lessons): varisais and alankaras
    The varisais are written in Mayamalavagowla (Varun's lesson sheets); each svara is a step of the scale (sa ri ga ma
@@ -5748,6 +5794,7 @@ const AB_TEXT = {
 };
 const AB_TALAS = {
   adi:{name:'Adi', angas:[['L',4],['D'],['D']]},
+  adi2:{name:'Adi', kalai:2, angas:[['L',4],['D'],['D']]},
   dhruva:{name:'Dhruva', angas:[['L',4],['D'],['L',4],['L',4]]},
   matya:{name:'Matya', angas:[['L',4],['D'],['L',4]]},
   rupaka:{name:'Rupaka', angas:[['D'],['L',4]]},
@@ -5781,7 +5828,7 @@ const AB_MODES = [
   {id:'turn', label:'Your turn', desc:'The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'},
   {id:'echo', label:'Echo', desc:'The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'}
 ];
-const AB_SPEEDS = [{s:1, label:'1st speed', desc:'1 svara a beat.'}, {s:2, label:'2nd speed', desc:'2 svaras a beat. The lesson goes twice, so it takes as long as 1st speed.'}, {s:4, label:'3rd speed', desc:'4 svaras a beat. The lesson goes four times. Your turn and Echo are for 1st and 2nd speed only: at 4 svaras a beat the app cannot follow every note.'}];
+const AB_SPEEDS = [{s:1, label:'1st speed', short:'1st'}, {s:2, label:'2nd speed', short:'2nd'}, {s:4, label:'3rd speed', short:'3rd'}];
 const AB_FINGERS = ['little','ring','middle','index','thumb','little'];
 const AB_DEG = {sa:0, ri:1, ga:2, ma:3, pa:4, da:5, ni:6};
 const AB_LETTER = 'SRGMPDN';
@@ -5789,15 +5836,17 @@ const AB_LETTER = 'SRGMPDN';
 function abPrefs(){ S.abhyasa = S.abhyasa || {}; const a = S.abhyasa; a.raga ||= {}; a.last ||= {}; if(!a.speed) a.speed = 1; if(!a.bpm) a.bpm = 60; if(!a.mode) a.mode = 'listen'; return a; }
 function abOnTab(){ const p = $('#paneAbhyasa'); return !!(p && p.classList.contains('on')); }
 function abCount(type){ return type==='alankara' ? AB_ALK.length : AB_TEXT[type].length; }
-function abTalaOf(type, n){ return type==='alankara' ? AB_ALK[n-1].tala : 'adi'; }
-function abTalaBeats(t){   // [{g:'clap'|'wave'|finger, a:anga index}]
-  const out = []; AB_TALAS[t].angas.forEach(([k, n], a)=>{
-    if(k==='L'){ out.push({g:'clap', a}); for(let i=1;i<n;i++) out.push({g:AB_FINGERS[i-1], a}); }
-    else if(k==='D'){ out.push({g:'clap', a}); out.push({g:'wave', a}); }
-    else out.push({g:'clap', a});
+function abTalaOf(type, n){ return type==='alankara' ? AB_ALK[n-1].tala : type==='jhanti' ? 'adi2' : 'adi'; }   // Jhanti varisai is sung in Adi tala, 2 kalai
+function abTalaBeats(t){   // [{g:'clap'|'wave'|finger, a:anga, k:action number, rep:0|1}]; in 2 kalai every action comes twice, as on the Tala tab
+  const out = [], T = AB_TALAS[t], reps = T.kalai===2 ? 2 : 1; let k = 0;
+  const add = (g, a)=>{ for(let r=0;r<reps;r++) out.push({g, a, k, rep:r}); k++; };
+  T.angas.forEach(([x, n], a)=>{
+    if(x==='L'){ add('clap', a); for(let i=1;i<n;i++) add(AB_FINGERS[i-1], a); }
+    else if(x==='D'){ add('clap', a); add('wave', a); }
+    else add('clap', a);
   }); return out;
 }
-function abTalaText(t){ const T = AB_TALAS[t], L = T.angas.find(x=>x[0]==='L'); return T.name + (t!=='adi' && L ? ' ('+AB_JATI[L[1]]+' jati)' : '') + ' · ' + abTalaBeats(t).length + ' beats'; }
+function abTalaText(t){ const T = AB_TALAS[t], L = T.angas.find(x=>x[0]==='L'); return T.name + ' tala' + (T.kalai===2 ? ', 2 kalai' : '') + (!t.startsWith('adi') && L ? ' ('+AB_JATI[L[1]]+' jati)' : '') + ' · ' + abTalaBeats(t).length + ' beats'; }
 function abLessonName(type, n){ const t = AB_TYPES.find(x=>x.id===type); return type==='alankara' ? 'Alankara '+n : t.title+' '+n; }
 
 /* ---------- ragas: which ragas each lesson can use ---------- */
@@ -5834,101 +5883,107 @@ function abSeq(type, n, r){
   return out;
 }
 function abShow(tok){ const o = tuOct(tok); return tuBase(tok)[0] + (o>0 ? '̇'.repeat(o) : o<0 ? '̣'.repeat(-o) : ''); }
-function abPreviewLines(type, n){   // first line going up and first line coming down, in Mayamalavagowla letters
-  const seq = abSeq(type, n, tuAllRagas().find(x=>x.id==='mela15')), len = abTalaBeats(abTalaOf(type, n)).length, half = seq.length/2;
-  const bt = abTalaBeats(abTalaOf(type, n));
-  const line = from=>seq.slice(from, from+len).map((x,j)=>(j && bt[j].a!==bt[j-1].a ? '| ' : '') + (x ? abShow(x.tok) : ',')).join(' ');
-  return [line(0), line(half - half % len)];
+const AB_NAME = {S:'sa', R:'ri', G:'ga', M:'ma', P:'pa', D:'da', N:'ni'};
+const AB_KN = {S:'ಸ', R:'ರಿ', G:'ಗ', M:'ಮ', P:'ಪ', D:'ದ', N:'ನಿ'};
+const AB_WRITE = [{v:'sa', label:'sa ri ga'}, {v:'SRG', label:'S R G'}, {v:'kn', label:'ಸ ರಿ ಗ'}];
+// one svara as text plus how its octave is marked: 'sa ri' as on the lesson sheets (Sa = upper, ni. = lower); letters and Kannada get a dot above / below
+function abSvara(tok, style){
+  const L = tuBase(tok)[0], o = tuOct(tok);
+  if(style==='sa'){ const n = AB_NAME[L]; return {t: o>0 ? n[0].toUpperCase()+n.slice(1) : o<0 ? n+'.' : n, c:''}; }
+  return {t: style==='kn' ? AB_KN[L] : L, c: o>0 ? ' up' : o<0 ? ' dn' : ''};
 }
+function abBestKey(type, n){ return type+n; }
 
 /* ---------- screens ---------- */
 let abStage = 'home', abType = 'sarali', abN = 1, abRun = null, abResult = null;
 const AB_IC = t=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+AB_TYPES.find(x=>x.id===t).ic+'</svg>';
 function abRenderHome(){
-  $('#abTypes').innerHTML = AB_TYPES.map(t=>{
-    const c = abCount(t.id), sub = t.id==='alankara' ? c+' lessons · one in each tala' : c+' lessons · Adi tala';
-    const lp = abPrefs().last[t.id];
-    return '<button type="button" class="pr-mode" data-abtype="'+t.id+'"><span class="pr-ic">'+AB_IC(t.id)+'</span><span class="pr-mt"><span class="pr-mh"><b>'+esc(t.title)+'</b></span><span class="pr-md">'+esc(sub)+(lp ? ' · last practised: '+lp : '')+'</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>';
-  }).join('');
-}
-function abRenderList(){
-  const t = AB_TYPES.find(x=>x.id===abType), last = abPrefs().last[abType];
-  $('#abListIc').innerHTML = AB_IC(abType); $('#abListTitle').textContent = t.title;
-  $('#abListSub').textContent = abType==='alankara' ? 'Tap a lesson to choose the raga and practise. Shown in Mayamalavagowla: the first line going up and the first line coming down.' : 'Tap a lesson to choose the raga and practise. Shown in Mayamalavagowla: how it starts going up and coming down.';
-  let h = '';
-  for(let n=1;n<=abCount(abType);n++){
-    const [a, b] = abPreviewLines(abType, n), tl = abTalaOf(abType, n);
-    h += '<button type="button" class="ab-les'+(last===n?' last':'')+'" data-abn="'+n+'"><span class="ab-num">'+n+'</span><span class="ab-lt">'
-      + (abType==='alankara' ? '<b>'+esc(AB_TALAS[tl].name)+' tala</b>' : '')
-      + (last===n ? '<small>Last practised</small>' : '')
-      + '<span class="ab-sv">'+esc(a)+'</span><span class="ab-sv">'+esc(b)+'</span></span></button>';
+  const p = abPrefs(); let h = '', any = false;
+  for(const t of AB_TYPES){
+    const tl = t.id==='alankara' ? 'One in each tala' : abTalaText(abTalaOf(t.id, 1)).split(' · ')[0];
+    h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+esc(tl)+'</small></div><div class="ab-grid'+(t.id==='alankara'?' alk':'')+'">';
+    for(let n=1;n<=abCount(t.id);n++){
+      const best = (p.best||{})[abBestKey(t.id, n)], last = p.lastAny && p.lastAny.t===t.id && p.lastAny.n===n;
+      if(best) any = true;
+      const cls = (best ? (best.r===best.n ? ' ok' : ' am') : '') + (last ? ' last' : '');
+      const lab = 'Open '+abLessonName(t.id, n)+(best ? ', best mark '+best.r+' of '+best.n : '')+(last ? ', last practised' : '');
+      h += '<button type="button" class="ab-n'+cls+'" data-t="'+t.id+'" data-n="'+n+'" aria-label="'+esc(lab)+'">'+n+(t.id==='alankara' ? '<small>'+esc(AB_TALAS[AB_ALK[n-1].tala].name)+'</small>' : '')+'</button>';
+    }
+    h += '</div></div>';
   }
-  $('#abLessons').innerHTML = h;
+  h += '<p class="ab-key">Filled: the lesson you practised last.'+(any ? ' Green border: all right in Your turn or Echo. Amber border: some mistakes.' : ' After Your turn or Echo, a green or amber border shows how it went.')+'</p>';
+  $('#abHome').innerHTML = h;
 }
 function abShowStage(st){
-  abStage = st; $('#abHome').hidden = st!=='home'; $('#abList').hidden = st!=='list'; $('#abLesson').hidden = st!=='lesson';
-  if(st==='home') abRenderHome(); else if(st==='list') abRenderList(); else abRenderLesson();
-  abPlaceTp();
+  abStage = st; $('#abHome').hidden = st!=='home'; $('#abLesson').hidden = st!=='lesson';
+  if(st==='home') abRenderHome(); else abRenderLesson();
+  abBarSync();
 }
-function abIntoView(){ const r = $('#abHost').getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barH'))||56) + 8; if(r.top < top) window.scrollBy({top: r.top - top}); }
-function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" class="pr-ch" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
+function abOpenLesson(type, n){ abType = type; abN = n; abResult = null; abShowStage('lesson'); navPush({k:'ab'}); window.scrollTo(0, 0); }
+function abLeaveLesson(){ const t = NAV.stack[NAV.stack.length-1]; if(t && t.k==='ab') history.back(); else { abStopRun(); abResult = null; abShowStage('home'); } }
+function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
 function abModesFor(speed){ return speed===4 ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : AB_MODES; }
 function abMode(){ const p = abPrefs(); return abModesFor(p.speed).some(m=>m.id===p.mode) ? p.mode : 'along'; }
+function abSoundText(){ return (tuMode==='voice' ? 'You sing' : 'You play violin') + ' · the app plays ' + TU_SOUNDS[tuEdVoice()].label.toLowerCase(); }
 function abRenderLesson(){
   const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), mode = abMode();
-  $('#abLessonIc').innerHTML = AB_IC(abType); $('#abLessonTitle').textContent = abLessonName(abType, abN);
+  $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(tl);
   $('#abRagaName').textContent = r.name + (r.mela ? ' · '+r.mela : '');
   $('#abScale').textContent = r.aro.map(tuShow).join(' ')+'  |  '+r.avaro.map(tuShow).join(' ');
-  const pitch = $('#tpPitch').value; $('#abSa').textContent = pitch + (TP_KATTAI[pitch] ? ' ('+TP_KATTAI[pitch]+' kattai)' : '') + ', from the Tanpura';
-  $('#abTala').textContent = abTalaText(tl);
-  abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})), p.speed);
-  $('#abSpeedDesc').textContent = AB_SPEEDS.find(x=>x.s===p.speed).desc;
+  abSaSync();
+  abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})), p.speed); $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = AB_SPEEDS[i].short+'<small> speed</small>'; });
   $('#abBpm').textContent = p.bpm; $('#abBpmDown').disabled = p.bpm<=30; $('#abBpmUp').disabled = p.bpm>=160;
   abChips($('#abMode'), abModesFor(p.speed).map(m=>({v:m.id, label:m.label})), mode);
-  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc;
-  abChips($('#abInst'), [{v:'violin', label:'Violin'}, {v:'voice', label:'Voice'}], tuMode);
-  abChips($('#abSound'), Object.keys(TU_SOUNDS).map(k=>({v:k, label:TU_SOUNDS[k].label})), tuEdVoice());
-  $('#abSoundRow').hidden = mode==='turn';
-  $('#abStart').textContent = mode==='listen' ? 'Listen' : mode==='along' ? 'Start playing along' : mode==='turn' ? 'Start your turn' : 'Start echo';
+  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (p.speed===4 ? ' (Your turn and Echo are for 1st and 2nd speed: at 4 svaras a beat the app cannot follow every note.)' : '');
+  $('#abSoundTxt').textContent = abSoundText();
   abRenderNotes();
   abSyncRunUI();
 }
-function abBuild(){   // the lesson in the chosen raga and speed, split into lines (one tala cycle each) and beats
-  const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), beats = abTalaBeats(tl), sp = p.speed;
+function abSaSync(){
+  const sel = $('#abSaSel'), tp = $('#tpPitch');
+  if(sel.options.length !== tp.options.length) sel.innerHTML = [...tp.options].map(o=>'<option value="'+esc(o.value)+'">'+esc(o.value)+(TP_KATTAI[o.value] ? ' ('+TP_KATTAI[o.value]+' kattai)' : '')+'</option>').join('');
+  sel.value = tp.value; $('#abSaTxt').textContent = tp.value;
+}
+function abBuild(sp){   // the lesson in the chosen raga and speed, split into lines (one tala cycle each)
+  const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), beats = abTalaBeats(tl); sp = sp || p.speed;
   const seq = abSeq(abType, abN, r), per = beats.length*sp, lines = Math.ceil(seq.length/per);
   return {raga:r, tala:tl, beats, sp, seq, per, lines};
 }
 function abRenderNotes(marks){
-  const B = abBuild(), box = $('#abNotes');
-  let h = '<div class="ab-notes-h"><span>'+esc(abLessonName(abType, abN))+' in '+esc(B.raga.name)+'</span><span>'+B.lines+' line'+(B.lines>1?'s':'')+'</span></div>';
+  const B = abRun ? abRun.B : abResult ? abResult.B : abBuild(), style = abPrefs().write || 'sa';
+  abChips($('#abWrite'), AB_WRITE, style);
+  $('#abNotesSub').textContent = B.lines+' line'+(B.lines>1?'s':'')+' · '+AB_SPEEDS.find(x=>x.s===B.sp).label;
+  let h = '';
   for(let l=0;l<B.lines;l++){
-    h += '<div class="ab-row" data-line="'+l+'"><span class="ab-rn">Line '+(l+1)+'</span>';
-    let ang = -1;
+    h += '<div class="ab-nl" data-line="'+l+'"><span class="ab-lno">'+(l+1)+'</span><div class="ab-nt">';
+    let word = '', prevK = -1, prevA = -1, parts = [];
+    const flush = ()=>{ if(word){ parts.push('<span class="ab-w">'+word+'</span>'); word = ''; } };
     for(let b=0;b<B.beats.length;b++){
-      const bt = B.beats[b]; if(l*B.per + b*B.sp >= B.seq.length) break;   // the last line can end part-way through the tala
-      if(bt.a!==ang){ if(ang>=0) h += '</span>'; h += '<span class="ab-anga">'; ang = bt.a; }
-      h += '<span class="ab-bt">';
-      for(let k=0;k<B.sp;k++){ const i = l*B.per + b*B.sp + k, x = B.seq[i]; if(i >= B.seq.length) break;
-        const mk = marks && marks[i] ? ' c-'+marks[i].c : '';
-        h += '<span class="ab-a'+(x ? '' : ' h')+mk+'" data-i="'+i+'">'+(x ? esc(abShow(x.tok)) : ',')+'</span>'; }
-      h += '</span>';
+      const bt = B.beats[b], i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
+      if(bt.k!==prevK){ flush(); if(prevA>=0 && bt.a!==prevA) parts.push('<span class="ab-sep">|</span>'); prevK = bt.k; prevA = bt.a; }
+      for(let k=0;k<B.sp;k++){ const i = i0+k, x = B.seq[i]; if(i >= B.seq.length) break;
+        const m = marks && marks[i] ? ' c-'+marks[i].c : '';
+        if(!x){ word += '<span class="ab-s h'+m+'" data-i="'+i+'">,</span>'; continue; }
+        const s = abSvara(x.tok, style); word += '<span class="ab-s'+s.c+m+'" data-i="'+i+'">'+esc(s.t)+'</span>'; }
     }
-    h += '</span></div>';
+    flush(); parts.push('<span class="ab-sep">||</span>');
+    h += parts.join(' ') + '</div></div>';
   }
-  box.innerHTML = h;
+  $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn');
 }
-const abTpHome = { parent: null, next: null };
-function abPlaceTp(){
-  const tp = $('#tuTp'); if(!tp) return;
-  if(abOnTab()){
-    if(!abTpHome.parent && tp.parentNode!==$('#abTpSlot')){ abTpHome.parent = tp.parentNode; abTpHome.next = tp.nextSibling; }
-    if(abStage==='lesson'){ if(tp.parentNode!==$('#abTpSlot')) $('#abTpSlot').append(tp); tp.hidden = false; }
-    else if(tp.parentNode===$('#abTpSlot')) tp.hidden = true;
-  } else if(tp.parentNode===$('#abTpSlot')){
-    tp.hidden = false; try{ prPlaceTp(); }catch(e){}
-    if(tp.parentNode===$('#abTpSlot') && abTpHome.parent) abTpHome.parent.insertBefore(tp, abTpHome.next);
-  }
+
+/* ---------- the bar at the bottom: Tanpura, its volume, Play ---------- */
+function abBarSync(){
+  const on = abOnTab() && abStage==='lesson';
+  document.body.classList.toggle('ab-lesson', on);
+  if(!on) return;
+  const tp = $('#abTpBtn'), playing = tpPlaying;
+  tp.innerHTML = (playing ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG)+'<span>Tanpura<small>'+esc($('#tpPitch').value)+'</small></span>';
+  tp.setAttribute('aria-pressed', String(playing)); tp.setAttribute('aria-label', playing ? 'Stop the Tanpura' : 'Play the Tanpura');
+  $('#abTpVol').value = $('#tpVol').value;
+  const pb = $('#abPlay'); pb.textContent = abRun ? 'Stop' : abPlayLabel(); pb.classList.toggle('stop', !!abRun);
 }
+function abPlayLabel(){ const m = abMode(); return m==='listen' ? 'Listen' : m==='along' ? 'Play along' : m==='turn' ? 'Start your turn' : 'Start echo'; }
 
 /* ---------- raga picker ---------- */
 function abPickerRender(){
@@ -5967,6 +6022,7 @@ function abPlan(B, mode){   // every akshara with its time (in aksharas from the
   ev.forEach((e,k)=>{ if(!B.seq[e.i]) return; let n = 1; while(ev[k+n] && !B.seq[ev[k+n].i] && ev[k+n].at===e.at+n) n++; e.len = n; });
   return {ev, total: mode==='echo' ? 2*B.lines*A : rounds*N, rounds};
 }
+let abStartedMic = false;
 async function abStart(){
   if(abRun) return;
   const p = abPrefs(), mode = abMode(), B = abBuild(), ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}
@@ -5976,20 +6032,18 @@ async function abStart(){
   const plan = abPlan(B, mode), aks = 60/p.bpm/B.sp, gain = ctx.createGain(); gain.connect(ctx.destination);
   const t0 = ctx.currentTime + 0.25 + AB_COUNTIN*60/p.bpm;
   abResult = null;
-  abRun = {B, mode, plan, aks, gain, t0, next:0, nextBeat:-AB_COUNTIN, readings:[], marks:{}, scored:new Set(), done:false, cur:-1, raf:0, timer:0, lastHeard:ctx.currentTime};
-  window.abRunInfo = {t0, aks, bpm:p.bpm, sp:B.sp, mode, ev:plan.ev.map(e=>({i:e.i, at:e.at, len:e.len||0, tok:B.seq[e.i] ? B.seq[e.i].tok : null, score:e.score, play:e.play})), saHz:tuSaHz(), total:plan.total};
-  abPrefs().last[abType] = abN; persistLazy();
+  abRun = {B, mode, plan, aks, gain, t0, next:0, nextBeat:-AB_COUNTIN, readings:[], marks:{}, scored:new Set(), cur:-1, beat:null, line:-1, raf:0, timer:0, lastHeard:ctx.currentTime, bpm:p.bpm};
+  window.abRunInfo = {t0, aks, bpm:p.bpm, sp:B.sp, mode, ev:plan.ev.map(e=>({i:e.i, at:e.at, len:e.len||0, tok:B.seq[e.i] ? B.seq[e.i].tok : null, score:e.score, play:e.play})), saHz:tuSaHz(), total:plan.total, beats:B.beats.length};
+  p.last[abType] = abN; p.lastAny = {t:abType, n:abN}; persistLazy();
   acquireWakeLock();
-  abRenderNotes(); abSyncRunUI();
+  abBuildPin(); abRenderNotes(); abSyncRunUI();
   abRun.timer = setInterval(abTick, 25); abTick();
   const loop = ()=>{ if(!abRun) return; abPaint(); abRun.raf = requestAnimationFrame(loop); }; loop();
-  abIntoView();
+  window.scrollTo(0, 0);
 }
-let abStartedMic = false;
 function abTick(){
   const R = abRun; if(!R) return;
   const ctx = getSharedAudioCtx(), now = ctx.currentTime, ahead = now + 0.3, beatSec = R.aks*R.B.sp, nb = R.B.beats.length;
-  // tala clicks (count-in included), then the notes the app plays
   while(R.t0 + R.nextBeat*beatSec < ahead && R.nextBeat*R.B.sp < R.plan.total){
     const b = R.nextBeat, g = b<0 ? (b===-AB_COUNTIN ? 'clap' : 'x') : R.B.beats[((b%nb)+nb)%nb].g;
     abClick(R.t0 + b*beatSec, g==='clap', R.gain); R.nextBeat++;
@@ -6004,7 +6058,6 @@ function abTick(){
   // what the microphone hears (the tuner runs in the background); the time is when that sound was made
   if(tuOn && (tuState.state==='note' || tuState.state==='sliding') && tuState.f>0){ R.readings.push({t: now - 0.07, c: tuState.cents}); R.lastHeard = now; }
   if(R.readings.length > 400 && R.readings[0].t < now - 6) R.readings = R.readings.filter(x=>x.t > now - 4);
-  // mark each svara once its time is over
   for(const e of ev){ if(!e.score || !e.len || R.scored.has(e)) continue; const end = R.t0 + (e.at + e.len)*R.aks; if(now < end + 0.12) break; R.scored.add(e); abMark(e); }
   if(now > R.t0 + R.plan.total*R.aks + 0.35) abFinish();
 }
@@ -6031,33 +6084,46 @@ function abMark(e){
   (R.all ||= []).push(m);
   const el = $('#abNotes [data-i="'+e.i+'"]'); if(el){ el.classList.remove('c-ok','c-near','c-off'); el.classList.add('c-'+R.marks[e.i].c); }
 }
+// the pinned tala panel: the Tala tab's own hand, the beat, the line
+function abBuildPin(){
+  const c = $('#abHandCanvas'); talaHandBuild(c); talaHandShow('clap', null, false, 400, c);
+  const B = abRun.B; $('#abDots').innerHTML = B.beats.map(bt=>'<i class="'+(bt.g==='clap' ? 'cl' : '')+'"></i>').join('');
+}
 function abPaint(){
   const R = abRun; if(!R) return;
-  const ctx = getSharedAudioCtx(), now = ctx.currentTime, pos = (now - R.t0)/R.aks, beatF = pos/R.B.sp, nb = R.B.beats.length;
+  const ctx = getSharedAudioCtx(), now = ctx.currentTime, pos = (now - R.t0)/R.aks, beatF = pos/R.B.sp, nb = R.B.beats.length, beatMs = R.aks*R.B.sp*1000;
+  const pin = $('#abPin'), hc = $('#abHandCanvas');
   if(pos < 0){
-    const left = Math.ceil(-beatF);
-    $('#abSt1').textContent = R.mode==='turn' ? 'Your turn starts on beat 1' : R.mode==='echo' ? 'The app plays first, then you' : 'Get ready';
-    $('#abBeat').textContent = left>0 ? String(left) : '1'; $('#abGest').textContent = 'Count-in'; $('#abSt2').textContent = '';
-    $('.ab-status').classList.remove('you'); return;
+    const left = Math.max(1, Math.ceil(-beatF));
+    $('#abPinBeat').textContent = 'Starts in '+left;
+    $('#abPinSub').textContent = R.mode==='turn' ? 'Your turn starts on beat 1' : R.mode==='echo' ? 'The app plays a line first, then you' : 'Get ready';
+    pin.classList.remove('you'); return;
+  }
+  const b = Math.floor(beatF), bi = ((b%nb)+nb)%nb, bt = R.B.beats[bi];
+  if(b !== R.beat){
+    R.beat = b; talaHandShow(bt.g, null, true, beatMs, hc);
+    $('#abPinBeat').textContent = 'Beat '+(bi+1)+' of '+nb+' · '+(TALA_GESTURE_WORD[bt.g]||bt.g);
+    $$('#abDots i').forEach((d,j)=>{ d.classList.toggle('on', j===bi); d.classList.toggle('done', j<bi); });
   }
   const k = Math.floor(pos), e = R.plan.ev.find(x=>x.at===k) || null;
-  const b = Math.floor(beatF), bt = R.B.beats[((b%nb)+nb)%nb];
-  $('#abBeat').textContent = 'Beat '+((b%nb)+1); $('#abGest').textContent = TALA_GESTURE_WORD[bt.g]||bt.g;
-  if(e){
-    const lineTxt = 'Line '+(e.line+1)+' of '+R.B.lines + (R.plan.rounds>1 ? ' · time '+(e.round+1)+' of '+R.plan.rounds : '');
-    const you = R.mode==='turn' || (R.mode==='echo' && e.echo==='you');
-    $('#abSt1').textContent = R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : R.mode==='turn' ? 'Your turn: play or sing' : R.mode==='along' ? 'Play along' : 'Listen';
-    $('.ab-status').classList.toggle('you', you);
-    const quiet = you && tuOn && now - R.lastHeard > 2.5*R.aks*R.B.sp;
-    $('#abSt2').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : lineTxt;
-    if(e.i !== R.cur){
-      const old = $('#abNotes .ab-a.cur'); if(old) old.classList.remove('cur');
-      const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('cur');
-      const row = el && el.closest('.ab-row'), oldRow = $('#abNotes .ab-row.now');
-      if(row!==oldRow){ if(oldRow) oldRow.classList.remove('now','echo-app'); if(row){ row.classList.add('now'); const r = row.getBoundingClientRect(), nav = $('.nav').getBoundingClientRect().top; if(r.bottom > nav - 8 || r.top < 120) window.scrollBy({top: r.top - Math.max(140, (nav - r.height)/2), behavior:'smooth'}); } }
-      if(row) row.classList.toggle('echo-app', e.echo==='app');
-      R.cur = e.i;
+  if(!e) return;
+  const you = R.mode==='turn' || (R.mode==='echo' && e.echo==='you');
+  const what = R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : R.mode==='turn' ? 'Your turn: play or sing' : R.mode==='along' ? 'Play along' : 'Listen';
+  const quiet = you && tuOn && now - R.lastHeard > 2.5*R.aks*R.B.sp;
+  $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : 'Line '+(e.line+1)+' of '+R.B.lines + (R.plan.rounds>1 ? ' · time '+(e.round+1)+' of '+R.plan.rounds : '') + ' · ' + what;
+  pin.classList.toggle('you', you);
+  if(e.i !== R.cur){
+    const old = $('#abNotes .ab-s.cur'); if(old) old.classList.remove('cur');
+    const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('cur');
+    R.cur = e.i;
+    if(e.line !== R.line){
+      R.line = e.line; const old2 = $('#abNotes .ab-nl.now'); if(old2) old2.classList.remove('now','echo-app');
+      const row = $('#abNotes .ab-nl[data-line="'+e.line+'"]');
+      if(row){ row.classList.add('now');
+        const r = row.getBoundingClientRect(), top = pin.getBoundingClientRect().bottom + 8, bottom = $('#abBar').getBoundingClientRect().top - 8;
+        if(r.top < top || r.bottom > bottom) window.scrollBy({top: r.top - top - 4, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
     }
+    const row = $('#abNotes .ab-nl.now'); if(row) row.classList.toggle('echo-app', e.echo==='app');
   }
 }
 function abStopRun(){
@@ -6065,13 +6131,18 @@ function abStopRun(){
   clearInterval(R.timer); cancelAnimationFrame(R.raf);
   const ctx = getSharedAudioCtx(); try{ R.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); setTimeout(()=>{ try{ R.gain.disconnect(); }catch(e){} }, 300); }catch(e){}
   if(abStartedMic){ abStartedMic = false; tuStop(); }
-  releaseWakeLock();
+  releaseWakeLock(); abBarSync();
   return R;
 }
 function abFinish(){
   const R = abStopRun(); if(!R) return;
-  if(R.mode==='turn' || R.mode==='echo'){ abResult = {marks:R.marks, all:R.all||[], mode:R.mode, B:R.B}; abRenderResult(); }
-  else { abRenderNotes(); }
+  if(R.mode==='turn' || R.mode==='echo'){
+    abResult = {marks:R.marks, all:R.all||[], mode:R.mode, B:R.B};
+    const all = abResult.all, ok = all.filter(m=>m.c==='ok').length, p = abPrefs(), key = abBestKey(abType, abN);
+    p.best ||= {}; const old = p.best[key];
+    if(all.length && (!old || ok/all.length > old.r/old.n)) p.best[key] = {r:ok, n:all.length};
+    persistLazy(); abRenderResult();
+  } else abRenderNotes();
   abSyncRunUI(); window.abLastResult = abResult;
 }
 function abRenderResult(){
@@ -6079,7 +6150,6 @@ function abRenderResult(){
   $('#abResH').textContent = r.mode==='echo' ? 'Echo finished' : 'Your turn finished';
   $('#abResBig').textContent = ok+' of '+n+' right';
   const bar = $('#abResBar').children; bar[0].style.width = (n ? 100*ok/n : 0)+'%'; bar[1].style.width = (n ? 100*near/n : 0)+'%'; bar[2].style.width = (n ? 100*off/n : 0)+'%';
-  // the lines to practise again: most problems first
   const byLine = {}; for(const m of all){ if(m.c==='ok') continue; const L = byLine[m.line] ||= {line:m.line, off:0, near:0, why:{}}; L[m.c==='off'?'off':'near']++; const w = m.why + (m.heard ? ' (heard '+m.heard+')' : ''); const o = tuOct(m.tok), key = TU_SHORT[tuBase(m.tok)] + (o>0 ? ' (upper)' : o<0 ? ' (lower)' : '')+': '+w; L.why[key] = (L.why[key]||0)+1; }
   const rows = Object.values(byLine).sort((a,b)=>(b.off*2+b.near)-(a.off*2+a.near)).slice(0, 6);
   $('#abAgainBox').hidden = !rows.length;
@@ -6088,34 +6158,76 @@ function abRenderResult(){
 }
 function abSyncRunUI(){
   const running = !!abRun, res = !running && !!abResult;
-  $('#abSetup').hidden = running || res; $('#abRunTop').hidden = !running; $('#abResult').hidden = !res;
-  $('#abBtns').hidden = running || res; $('#abRunBtns').hidden = !running; $('#abResBtns').hidden = !res;
-  $('#abBack').hidden = running;
+  $('#abSetup').hidden = running || res; $('#abPin').hidden = !running; $('#abResult').hidden = !res;
+  $('#abWrite').hidden = running;
+  abBarSync();
 }
 
 /* ---------- controls ---------- */
-$('#abTypes').addEventListener('click', e=>{ const b = e.target.closest('[data-abtype]'); if(!b) return; abType = b.dataset.abtype; abShowStage('list'); abIntoView(); });
-$('#abLessons').addEventListener('click', e=>{ const b = e.target.closest('[data-abn]'); if(!b) return; abN = +b.dataset.abn; abResult = null; abShowStage('lesson'); abIntoView(); });
-$$('#paneAbhyasa [data-ab-back]').forEach(b=>b.addEventListener('click', ()=>{ if(abRun) return; abResult = null; abShowStage(b.dataset.abBack); abIntoView(); }));
-$('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; abPrefs().speed = +b.dataset.v; persistLazy(); abRenderLesson(); });
-$('#abMode').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abRenderLesson(); });
-$('#abInst').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){} abRenderLesson(); });
-$('#abSound').addEventListener('click', async e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; const v = b.dataset.v; tuPrefs().edVoice = v; persistLazy(); abRenderLesson();
+$('#abHome').addEventListener('click', e=>{ const b = e.target.closest('.ab-n'); if(b) abOpenLesson(b.dataset.t, +b.dataset.n); });
+$('#abBack').addEventListener('click', abLeaveLesson);
+$('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().speed = +b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
+$('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
+$('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
+$('#abInst').addEventListener('click', e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){} abSoundSheet(); abRenderLesson(); });
+$('#abSound').addEventListener('click', async e=>{ const b = e.target.closest('.pr-ch'); if(!b) return; const v = b.dataset.v; tuPrefs().edVoice = v; persistLazy(); abSoundSheet(); abRenderLesson();
   if(v!=='pianosyn') await tuLoadSound(v); const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(_){} tuNoteTo('S', ctx.currentTime+0.05, 0.8, ctx.destination); });
+function abSoundSheet(){ const c = (box, items, cur)=>{ box.innerHTML = items.map(x=>'<button type="button" class="pr-ch" data-v="'+x.v+'" aria-pressed="'+(x.v===cur)+'">'+esc(x.label)+'</button>').join(''); };
+  c($('#abInst'), [{v:'violin', label:'Violin'}, {v:'voice', label:'Voice'}], tuMode); c($('#abSound'), Object.keys(TU_SOUNDS).map(k=>({v:k, label:TU_SOUNDS[k].label})), tuEdVoice()); }
+$('#abSoundBtn').addEventListener('click', ()=>{ abSoundSheet(); openModal('mdAbSound'); });
 [['#abBpmDown',-5],['#abBpmUp',5]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.bpm = Math.max(30, Math.min(160, p.bpm + d)); persistLazy(); abRenderLesson(); }));
 $('#abRagaBtn').addEventListener('click', ()=>{ $('#abRagaSearch').value = ''; abPickerRender(); openModal('mdAbRaga'); const sel = $('#abRagaList [aria-checked="true"]'); if(sel) sel.scrollIntoView({block:'center'}); });
 $('#abRagaSearch').addEventListener('input', abPickerRender);
-$('#abStart').addEventListener('click', abStart);
-$('#abStop').addEventListener('click', ()=>{ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); });
+$('#abSaSel').addEventListener('change', ()=>{ const tp = $('#tpPitch'); tp.value = $('#abSaSel').value; tp.dispatchEvent(new Event('change')); try{ tuRender(); }catch(e){} abSaSync(); abBarSync(); });
+$('#abPlay').addEventListener('click', ()=>{ if(abRun){ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); } else { abResult = null; abSyncRunUI(); abStart(); } });
+$('#abTpBtn').addEventListener('click', ()=>{ if(tpPlaying && tpHeld){ tpResumeNow(); } else if(tpPlaying) tpStop(); else tpStart(); setTimeout(abBarSync, 30); });
+$('#abTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#abTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); });
 $('#abAgain').addEventListener('click', ()=>{ abResult = null; abSyncRunUI(); abStart(); });
 $('#abSlower').addEventListener('click', ()=>{ const p = abPrefs(); if(p.speed>1) p.speed = p.speed===4 ? 2 : 1; else p.bpm = Math.max(30, p.bpm - 10); persistLazy(); abResult = null; abRenderLesson(); abStart(); });
-$('#abDone').addEventListener('click', ()=>{ abResult = null; abRenderLesson(); });
-document.addEventListener('srl:tab', e=>{ if(e.detail!=='abhyasa' && abRun){ abStopRun(); abResult = null; abSyncRunUI(); } if(e.detail==='abhyasa' && abStage==='lesson' && !abRun && !abResult) abRenderLesson(); abPlaceTp(); });
+$('#abDone').addEventListener('click', ()=>{ abResult = null; abRenderLesson(); window.scrollTo(0, 0); });
+document.addEventListener('srl:tab', e=>{ if(e.detail!=='abhyasa' && abRun){ abStopRun(); abResult = null; abSyncRunUI(); } if(e.detail==='abhyasa' && abStage==='lesson' && !abRun && !abResult) abRenderLesson(); abBarSync(); });
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden && abRun){ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); } });
-$('#tpPitch').addEventListener('change', ()=>{ if(abStage==='lesson' && !abRun) abRenderLesson(); });
+$('#tpPitch').addEventListener('change', ()=>{ if(abStage==='lesson' && !abRun){ abSaSync(); abBarSync(); } });
+$('#tpVol').addEventListener('input', ()=>{ const v = $('#abTpVol'); if(v) v.value = $('#tpVol').value; });
+{ const prev = tpSyncUI; tpSyncUI = function(){ const r = prev.apply(this, arguments); try{ abBarSync(); }catch(e){} return r; }; }
 audioUsers.add(()=>!!abRun);
 abShowStage('home');
 window.abReady = true;
+
+/* =====================================================
+   BACK BUTTON: steps back through what you opened (a popup, a lesson or a Sadhana page, the tab you came from),
+   ending on the Tanpura tab; one more Back there leaves the app. History entries carry {srl: depth}.
+   ===================================================== */
+function navTop(){ return NAV.stack[NAV.stack.length-1]; }
+function navPush(e){ if(NAV.skip){ NAV.queue.push(e); return; } NAV.stack.push(e); try{ history.pushState({srl:NAV.stack.length}, ''); }catch(_){} }
+function navUndo(e){
+  if(e.k==='tab') go(e.from, true);
+  else if(e.k==='modal') closeModal(e.id, true);
+  else if(e.k==='ab'){
+    if(abRun){ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); return 'stay'; }   // the first Back only stops a lesson that is playing
+    abResult = null; abShowStage('home');
+  }
+  else if(e.k==='pr'){ if(pr && pr.phase && pr.phase!=='done') try{ prStopRound(); }catch(_){} prStage = 'pick'; prRenderHome(); }
+}
+window.addEventListener('popstate', ev=>{
+  const st = ev.state;
+  if(st && st.t==='tpv') return;   // the Tala full view keeps its own entry
+  if(NAV.skip){ NAV.skip--; if(!NAV.skip){ const q = NAV.queue.splice(0); q.forEach(navPush); } return; }
+  const depth = st && typeof st.srl==='number' ? st.srl : 0;
+  while(NAV.stack.length > depth){ const e = NAV.stack.pop(); if(navUndo(e)==='stay'){ navPush(e); break; } }
+});
+{ const open0 = openModal, close0 = closeModal;
+  openModal = function(id){ const m = $('#'+id), was = m && m.classList.contains('show'); open0(id); if(m && !was) navPush({k:'modal', id}); };
+  closeModal = function(id, fromNav){ const m = $('#'+id), was = m && m.classList.contains('show'); close0(id);
+    if(!fromNav && was){ const t = navTop(); if(t && t.k==='modal' && t.id===id){ NAV.stack.pop(); NAV.skip++; history.back(); } } };
+}
+// Sadhana pages
+$$('#prPick .pr-mode, #prHome .pr-mode').forEach(b=>b.addEventListener('click', ()=>{ const t = navTop(); if(!t || t.k!=='pr') navPush({k:'pr'}); }));
+$('#prBack').addEventListener('click', e=>{ const t = navTop(); if(t && t.k==='pr'){ NAV.stack.pop(); NAV.skip++; history.back(); } }, true);
+// start: the Tanpura tab is always the last stop before leaving
+try{ history.replaceState({srl:0}, ''); }catch(_){}
+{ const cur = $('.pane.on'), tab = cur ? cur.dataset.pane : 'svara'; if(tab!=='svara') navPush({k:'tab', from:'svara'}); }
+NAV.ready = true;
 
 /* ---------- keep saved data safe ---------- */
 keepStorage();

@@ -35,13 +35,20 @@ async function run(name, vp, dark) {
   ok(await page.textContent('.tab[data-tab="raga"] .t2') === 'Tuner & Sadhana', name + ': nav says Tuner & Sadhana');
   ok(await page.textContent('.tab[data-tab="abhyasa"]').then(t => /Abhyasa\s*Lessons/.test(t)), name + ': Abhyasa / Lessons tab');
   await page.click('.tab[data-tab="abhyasa"]'); await wait(200);
-  ok(await page.$$eval('#abTypes .pr-mode', b => b.map(x => x.querySelector('b').textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras', name + ': six lesson types');
+  ok(await page.$$eval('#abHome .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras', name + ': six lesson types on one page');
+  ok(await page.$$eval('#abHome .ab-n', b => b.length) === 45, name + ': 45 lesson numbers');
+  ok(await page.$$eval('#abHome .ab-grid.alk .ab-n small', b => b.map(x => x.textContent).join('|')) === 'Dhruva|Matya|Rupaka|Jhampa|Triputa|Ata|Eka', name + ': alankaras show their talas');
+  ok(await page.$$eval('#paneAbhyasa h2, #paneAbhyasa .ab-sub', b => b.length) === 0, name + ': no heading or description on top');
   await shot('1-home');
-  await page.click('[data-abtype="sarali"]'); await wait(150);
-  const cards = await page.$$eval('#abLessons .ab-les', b => b.map(x => [...x.querySelectorAll('.ab-sv')].map(s => s.textContent)));
-  ok(cards.length === 15, name + ': 15 Sarali lessons listed', cards.length);
-  ok(cards[3][0] === 'S R G S | R G | S R' && cards[3][1].normalize('NFC') === 'Ṡ N D Ṡ | N D | Ṡ N'.normalize('NFC'), name + ': Sarali 4 shows its svaras (fixed Ṡ)', cards[3]);
-  await shot('2-list');
+  await page.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(200);
+  ok(await page.textContent('#abLessonTitle') === 'Sarali varisai 4', name + ': lesson opens straight from its number');
+  const ln = await page.$$eval('#abNotes .ab-nt', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  ok(ln.length === 4 && ln[0] === 'sa ri ga sa | ri ga | sa ri ||' && ln[2] === 'Sa ni da Sa | ni da | Sa ni ||', name + ': lines written like the lesson sheet', ln);
+  ok(await page.isVisible('#abBar') && await page.isVisible('#abTpBtn') && await page.isVisible('#abTpVol'), name + ': floating bar with Tanpura, volume and Play');
+  await shot('2-lesson');
+  await page.evaluate(() => window.scrollTo(0, 99999)); await wait(100);
+  const barTop = await page.$eval('#abBar', b => b.getBoundingClientRect().top), navTop = await page.$eval('.nav', b => b.getBoundingClientRect().top);
+  ok(barTop < navTop && await page.isVisible('#abPlay'), name + ': Play stays on screen above the tabs when scrolled down');
   if (name !== 'phone') { await browser.close(); return errors; }
 
   // ---- data checks inside the page ----
@@ -67,45 +74,67 @@ async function run(name, vp, dark) {
   ok(d.varisai.length === 72 && d.varisai.every(x => /^mela\d+$/.test(x)), 'Varisai ragas: the 72 melakartas only', d.varisai.length);
   ok(['Mohanam', 'Hindolam', 'Sriranjani', 'Abhogi', 'Hamsadhwani', 'Madhyamavati'].every(n => d.alk.includes(n)) && !d.alk.includes('Bilahari') && !d.alk.includes('Arabhi') && !d.alk.includes('Begada') && d.alk.length > 72, 'Alankara ragas: melakartas plus same-up-and-down janyas', d.alk.length);
 
-  // ---- a lesson page ----
-  await page.click('[data-abn="1"]'); await wait(200);
+  // ---- a lesson page (Sarali 1) ----
+  await page.click('#abBack'); await wait(200);
+  ok(await page.isVisible('#abHome') && await page.isHidden('#abLesson'), 'on-screen back returns to the numbers');
+  await page.click('.ab-n[data-t="sarali"][data-n="1"]'); await wait(200);
   ok(/Mayamalavagowla · 15/.test(await page.textContent('#abRagaName')), 'default raga Mayamalavagowla');
-  ok(await page.textContent('#abTala') === 'Adi · 8 beats', 'tala Adi · 8 beats');
-  ok(/C .*from the Tanpura/.test(await page.textContent('#abSa')), 'Sa from the Tanpura', await page.textContent('#abSa'));
-  ok(await page.$$eval('#abMode .pr-ch', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Your turn|Echo', 'four ways to practise');
-  await page.click('#abMode .pr-ch[data-v="turn"]'); await wait(60);
+  ok(await page.textContent('#abLessonSub') === 'Adi tala · 8 beats', 'tala under the title', await page.textContent('#abLessonSub'));
+  ok(await page.textContent('#abSaTxt') === 'C', 'Sa from the Tanpura');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Your turn|Echo', 'four ways to practise');
+  await page.click('#abMode button[data-v="turn"]'); await wait(60);
   ok(/only the tala beat/.test(await page.textContent('#abModeDesc')), 'Your turn explained');
-  ok(await page.isHidden('#abSoundRow'), 'no note-sound row for Your turn');
-  await page.click('#abSpeed .pr-ch[data-v="4"]'); await wait(60);
-  ok(await page.$$eval('#abMode .pr-ch', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along', '3rd speed: only Listen and Play along');
-  await page.click('#abSpeed .pr-ch[data-v="1"]'); await wait(60);
-  ok(await page.$eval('#abMode .pr-ch[aria-pressed="true"]', x => x.dataset.v) === 'turn', 'back to 1st speed keeps Your turn');
-  ok(await page.$eval('#abTpSlot', x => !!x.querySelector('#tuTp')), 'Tanpura strip on the lesson page');
-  await shot('3-lesson');
+  await page.click('#abSpeed button[data-v="4"]'); await wait(60);
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along', '3rd speed: only Listen and Play along');
+  await page.click('#abSpeed button[data-v="1"]'); await wait(60);
+  ok(await page.$eval('#abMode button[aria-pressed="true"]', x => x.dataset.v) === 'turn', 'back to 1st speed keeps Your turn');
+  // Sa chip changes the Tanpura
+  await page.selectOption('#abSaSel', 'D'); await wait(100);
+  ok(await page.evaluate(() => $('#tpPitch').value) === 'D' && await page.textContent('#abTpBtn').then(t => /D/.test(t)), 'Sa chip sets the Tanpura scale');
+  await page.selectOption('#abSaSel', 'C'); await wait(100);
+  // Tanpura from the bar
+  await page.click('#abTpBtn'); await wait(500);
+  ok(await page.evaluate(() => tpPlaying) && await page.getAttribute('#abTpBtn', 'aria-pressed') === 'true', 'Tanpura plays from the bar');
+  ok(await page.isHidden('#tpFloatBar'), 'no second Tanpura bar on top of it');
+  await page.click('#abTpBtn'); await wait(300);
+  ok(await page.evaluate(() => !tpPlaying), 'and stops');
+  // writing styles
+  await page.click('#abWrite button[data-v="SRG"]'); await wait(60);
+  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === 'S R G M | P D | N S ||' && await page.$$eval('#abNotes .ab-s.up', a => a.length) === 2, 'S R G style with dots for upper Sa');
+  await page.click('#abWrite button[data-v="kn"]'); await wait(60);
+  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === 'ಸ ರಿ ಗ ಮ | ಪ ದ | ನಿ ಸ ||', 'Kannada style');
+  await shot('3-kannada');
+  await page.click('#abWrite button[data-v="sa"]');
+  // sound popup
+  await page.click('#abSoundBtn'); await wait(150);
+  ok(await page.isVisible('#mdAbSound') && await page.$$eval('#abSound .pr-ch', b => b.length) === 3, 'Sound popup');
+  await page.click('#abInst .pr-ch[data-v="voice"]'); await wait(60);
+  ok(/You sing/.test(await page.textContent('#abSoundTxt')), 'Voice chosen');
+  await page.click('#abInst .pr-ch[data-v="violin"]'); await page.click('#mdAbSound [data-close]'); await wait(150);
   // raga picker
   await page.click('#abRagaBtn'); await wait(150);
   ok(await page.$$eval('#abRagaList .tu-rrow', r => r.length) === 72, 'picker shows 72 ragas for a varisai');
   await page.fill('#abRagaSearch', '29'); await wait(100);
   await page.click('#abRagaList .tu-rrow'); await wait(150);
   ok(/Dheerasankarabharanam/.test(await page.textContent('#abRagaName')), 'picked Shankarabharanam');
-  ok(await page.$$eval('#abNotes .ab-a', a => a.slice(0, 8).map(x => x.textContent.normalize('NFC')).join(' ')) === 'S R G M P D N Ṡ'.normalize('NFC'), 'notation shown');
   // ---- Listen at a fast tempo ----
-  await page.click('#abMode .pr-ch[data-v="listen"]');
+  await page.click('#abMode button[data-v="listen"]');
   for (let i = 0; i < 20; i++) await page.click('#abBpmUp');
   ok(await page.textContent('#abBpm') === '160', 'tempo up to 160');
-  await page.click('#abStart'); await wait(2200);
-  ok(await page.isVisible('#abStop') && await page.$$eval('#abNotes .ab-a.cur', a => a.length) === 1, 'Listen: playing with the current svara lit');
-  ok(await page.evaluate(() => window.tuLastNote && !!window.tuLastNote.voice), 'Listen: the app plays notes');
+  await page.click('#abPlay'); await wait(2400);
+  ok(await page.textContent('#abPlay') === 'Stop' && await page.$$eval('#abNotes .ab-s.cur', a => a.length) === 1, 'Listen: playing with the current svara lit');
+  ok(await page.isVisible('#abPin') && /^Beat \d of 8 · /.test(await page.textContent('#abPinBeat')), 'tala panel with the beat', await page.textContent('#abPinBeat'));
+  ok(await page.$eval('#abHandCanvas', c => c.querySelectorAll('img').length > 3 && !!c.querySelector('.pose.on')), 'the Tala tab hand pictures');
   await shot('4-listen');
   await until(page, () => !abRun, 15000);
-  ok(await page.isVisible('#abStart') && await page.isHidden('#abResult'), 'Listen ends back on the lesson page');
+  ok(await page.textContent('#abPlay') === 'Listen' && await page.isHidden('#abResult') && await page.isVisible('#abSetup'), 'Listen ends back on the lesson page');
 
   // ---- Your turn, marked through the tuner ----
   await page.evaluate(MIC);
-  await page.click('#abMode .pr-ch[data-v="turn"]');
+  await page.click('#abMode button[data-v="turn"]');
   for (let i = 0; i < 12; i++) await page.click('#abBpmDown');
   ok(await page.textContent('#abBpm') === '100', 'tempo 100');
-  await page.click('#abStart'); await until(page, () => !!window.abRunInfo && tuOn, 5000);
+  await page.click('#abPlay'); await until(page, () => !!window.abRunInfo && tuOn, 5000);
   // student: index 2 wrong (plays Ma instead of Ga), index 5 flat by 30 cents, index 9 not played
   await page.evaluate(() => M.playRun({ 2: 112 + 6, 5: -30 }, [9]));
   await wait(1500); await shot('5-turn');
@@ -124,9 +153,9 @@ async function run(name, vp, dark) {
 
   // ---- Echo ----
   await page.click('#abDone'); await wait(100);
-  await page.click('#abMode .pr-ch[data-v="echo"]');
+  await page.click('#abMode button[data-v="echo"]');
   for (let i = 0; i < 8; i++) await page.click('#abBpmUp');
-  await page.click('#abStart'); await until(page, () => !!window.abRunInfo && tuOn, 5000);
+  await page.click('#abPlay'); await until(page, () => !!window.abRunInfo && tuOn, 5000);
   const plan = await page.evaluate(() => ({ app: abRunInfo.ev.filter(e => e.play).length, you: abRunInfo.ev.filter(e => e.score).length }));
   ok(plan.app === 16 && plan.you === 16, 'Echo: the app plays each line, then you', plan);
   await page.evaluate(() => M.playRun());
@@ -135,18 +164,47 @@ async function run(name, vp, dark) {
   ok(await page.isHidden('#abAgainBox'), 'nothing to practise again');
   await page.click('#abDone');
 
-  // ---- leaving the tab stops a run ----
-  await page.click('#abMode .pr-ch[data-v="listen"]'); await page.click('#abStart'); await wait(600);
-  await page.click('.tab[data-tab="raga"]'); await wait(200);
-  ok(await page.evaluate(() => !abRun), 'switching tab stops the lesson');
-  ok(await page.evaluate(() => !!$('#tuTp').closest('#paneRaga')), 'Tanpura strip back on the Raga tab');
-  // alankara list
-  await page.click('.tab[data-tab="abhyasa"]'); await page.click('[data-ab-back="list"]'); await page.click('[data-ab-back="home"]'); await page.click('[data-abtype="alankara"]'); await wait(150);
-  ok(await page.$$eval('#abLessons .ab-lt b', b => b.map(x => x.textContent).join('|')) === 'Dhruva tala|Matya tala|Rupaka tala|Jhampa tala|Triputa tala|Ata tala|Eka tala', 'alankaras with their talas');
-  await page.click('[data-abn="4"]'); await wait(150);
-  ok(await page.textContent('#abTala') === 'Jhampa (Mishra jati) · 10 beats', 'Jhampa 10 beats', await page.textContent('#abTala'));
+  // ---- best mark on the number ----
+  await page.click('#abBack'); await wait(200);
+  ok(await page.$eval('.ab-n[data-t="sarali"][data-n="1"]', b => b.classList.contains('ok') && b.classList.contains('last')), 'Sarali 1 shows its best mark and last practised');
+  ok(await page.$eval('.ab-n[data-t="sarali"][data-n="4"]', b => !b.classList.contains('ok')), 'others unmarked');
+  // ---- Jhanti in 2 kalai ----
+  await page.click('.ab-n[data-t="jhanti"][data-n="2"]'); await wait(200);
+  ok(await page.textContent('#abLessonSub') === 'Adi tala, 2 kalai · 16 beats', 'Jhanti in Adi tala, 2 kalai', await page.textContent('#abLessonSub'));
+  const jl = await page.$$eval('#abNotes .ab-nt', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  ok(jl.length === 5 && jl[0] === 'sasa riri gaga mama | riri gaga | mama papa ||', 'each Jhanti line is one cycle, as on the sheet', jl[0]);
+  await page.click('#abMode button[data-v="listen"]'); await page.click('#abPlay'); await wait(1500);
+  const g = await page.evaluate(async () => { const seen = []; for (let i = 0; i < 10; i++) { seen.push($('#abPinBeat').textContent); await new Promise(r => setTimeout(r, 190)); } return seen; });
+  await page.evaluate(() => window.scrollTo(0, 99999)); await wait(150);
+  ok(await page.evaluate(() => window.scrollY) > 200 && await page.$eval('#abPin', p => p.getBoundingClientRect().top) < 80, 'tala panel stays pinned at the top when scrolled down');
+  await shot('5-jhanti');
+  ok(g.some(t => /^Beat 2 of 16 · Clap/.test(t)) && g.some(t => /^Beat 3 of 16 · Little finger/.test(t)), 'every action twice: beat 2 is the second clap', g);
+  // ---- the Back button ----
+  await page.goBack(); await wait(250);
+  ok(await page.evaluate(() => !abRun) && await page.isVisible('#abLesson'), 'Back first stops the lesson and stays');
+  await page.goBack(); await wait(250);
+  ok(await page.isVisible('#abHome'), 'Back again: the lesson numbers');
+  await page.click('.tab[data-tab="laya"]'); await wait(150); await page.click('.tab[data-tab="raga"]'); await wait(150);
+  await page.click('#abRagaBtn').catch(()=>{});
+  await page.goBack(); await wait(250);
+  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'laya', 'Back: the tab you came from (Laya)');
+  await page.goBack(); await wait(250);
+  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'abhyasa', 'Back: then Abhyasa');
+  await page.click('.ab-n[data-t="alankara"][data-n="4"]'); await wait(150);
+  await page.click('#abRagaBtn'); await wait(150);
+  await page.goBack(); await wait(250);
+  ok(await page.isHidden('#mdAbRaga') && await page.isVisible('#abLesson'), 'Back closes a popup first');
+  await page.click('#abRagaBtn'); await wait(150); await page.click('#mdAbRaga [data-close]'); await wait(300);
+  await page.goBack(); await wait(250);
+  ok(await page.isVisible('#abHome'), 'a popup closed by its X needs no extra Back');
+  await page.goBack(); await wait(250);
+  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'svara', 'Back ends on the Tanpura tab');
+  ok(await page.evaluate(() => NAV.stack.length) === 0 && await page.evaluate(() => history.state && history.state.srl) === 0, 'nothing left: one more Back leaves the app');
+  // ---- alankara in Mohana ----
+  await page.click('.tab[data-tab="abhyasa"]'); await page.click('.ab-n[data-t="alankara"][data-n="4"]'); await wait(150);
+  ok(await page.textContent('#abLessonSub') === 'Jhampa tala (Mishra jati) · 10 beats', 'Jhampa 10 beats', await page.textContent('#abLessonSub'));
   await page.click('#abRagaBtn'); await page.fill('#abRagaSearch', 'moha'); await page.click('#abRagaList .tu-rrow'); await wait(150);
-  ok(await page.$$eval('#abNotes .ab-row', r => r.length) === 6, 'Jhampa alankara in Mohana: 6 lines');
+  ok(await page.$$eval('#abNotes .ab-nl', r => r.length) === 6, 'Jhampa alankara in Mohana: 6 lines');
   await shot('7-alankara');
   await browser.close();
   return errors;
