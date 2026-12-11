@@ -180,10 +180,10 @@ async function run(name, ctxOpts) {
   await page.click('.tu-edplay[data-line="aro"]');
   ok(await page.evaluate(() => !tuEdPlay && !$('#tuEdSeqAro .tu-tok.now')), name + ': tapping again stops it');
   // sound of the notes: Violin (default), Piano, Piano (synthesized); the flutes are gone
-  await page.waitForFunction(() => !!tuSndBuf.violin, null, { timeout: 15000 });
+  // (the violin is synthesized: nothing to load)
   ok(await page.evaluate(() => $('#tuEdVoice button[data-voice="violin"]').getAttribute('aria-pressed') === 'true' && $$('#tuEdVoice button').map(b => b.textContent).join('|') === 'Violin|Piano|Piano (synthesized)' && !/flute/i.test(document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, ''))), name + ': Violin is the default sound; Violin, Piano, Piano (synthesized); no flute anywhere');
   await pal(10);
-  ok(await page.evaluate(() => tuLastNote.voice === 'violin' && Math.abs(tuLastNote.rate - tuNoteHz('P') / tuLastNote.hz) < 1e-6 && tuSndBuf.violin.length === 12), name + ': tapping Pa plays the nearest of the 12 violin notes shifted to Pa', await page.evaluate(() => tuLastNote));
+  ok(await page.evaluate(() => tuLastNote.voice === 'violin' && Math.abs(tuLastNote.hz - tuNoteHz('P')) < 1e-6 && !tuSndBuf.violin), name + ': tapping Pa plays the synthesized violin at Pa (no recordings needed)', await page.evaluate(() => tuLastNote));
   await page.click('#tuEdUndo');
   await page.click('#tuEdVoice button[data-voice="piano"]');
   await page.waitForFunction(() => !!tuSndBuf.piano, null, { timeout: 15000 });
@@ -195,14 +195,15 @@ async function run(name, ctxOpts) {
   await page.click('#tuEdUndo');
   ok(await page.evaluate(() => { const p = tuPrefs(), keep = p.edVoice; const r = []; for (const [old, want] of [['clean','violin'],['fresh','violin'],['soft','pianosyn']]) { p.edVoice = old; r.push(tuEdVoice() === want); } p.edVoice = keep; return r.every(Boolean); }), name + ': an older choice of flute becomes Violin, the old soft tone becomes Piano (synthesized)');
   await page.click('#tuEdVoice button[data-voice="violin"]');
-  await page.waitForFunction(() => !!tuSndBuf.piano && !!tuSndBuf.violin, null, { timeout: 15000 });
+  await page.waitForFunction(() => !!tuSndBuf.piano, null, { timeout: 15000 });
   // the notes come out at the right pitch: render offline and measure with the tuner's own detector
   const pitchErr = await page.evaluate(async () => {
     const res = [];
     for (const v of ['violin', 'piano']) for (const sc of ['C', 'G#']) for (const mode of ['violin', 'voice']) for (const tok of ["S,", "P,", 'S', 'G3', 'M2', 'N3', "S'", "G3'", "S''"]) {
       $('#tpPitch').value = sc; tuMode = mode;
-      const want = tuNoteHz(tok), n = tuNotePick(tuSndBuf[v], want), sr = 48000, oc = new OfflineAudioContext(1, Math.round(sr * 0.9), sr), src = oc.createBufferSource();
-      src.buffer = n.buf; src.playbackRate.value = want / n.hz; src.connect(oc.destination); src.start(0, TU_SOUNDS[v].skip);
+      const want = tuNoteHz(tok), sr = 48000, oc = new OfflineAudioContext(1, Math.round(sr * 0.9), sr);
+      if (v === 'violin') { const real = window.getSharedAudioCtx; window.getSharedAudioCtx = () => oc; try { tuNoteTo(tok, 0, 0.85, oc.destination, 'violin'); } finally { window.getSharedAudioCtx = real; } }
+      else { const n = tuNotePick(tuSndBuf[v], want), src = oc.createBufferSource(); src.buffer = n.buf; src.playbackRate.value = want / n.hz; src.connect(oc.destination); src.start(0, TU_SOUNDS[v].skip); }
       const out = (await oc.startRendering()).getChannelData(0); const cs = [];
       for (let i = 4800; i + 4096 <= 40000; i += 2400) { const d = tuDetect(out.slice(i, i + 4096), sr, 45, 2400); if (d) cs.push(1200 * Math.log2(d.f / want)); }
       cs.sort((a, b) => a - b);
