@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11d -->
+<!-- Build: 2026-12-11e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1637,7 +1637,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11d';
+const BUILD = '2026-12-11e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6045,7 +6045,7 @@ function abPickerRender(){
 
 /* ---------- practising: open (ready), Play, Pause (holds the exact point), Stop (back to the settings) ---------- */
 const AB_COUNTIN = 4;
-function abClick(when, gesture, soft, dest){   // the Tala tab's classic tick: lower for the clap, higher for finger counts and the wave
+function abClick(when, gesture, soft, dest){   // the Tala tab's classic tick: 'clap' = the lower tick, anything else = the higher tick
   const vol = Math.max(0, (+($('#talaVol')||{value:80}).value)/100) * (soft ? 0.4 : 1); if(vol<=0) return;
   const ctx = getSharedAudioCtx(), osc = ctx.createOscillator(), g = ctx.createGain();
   osc.type = 'triangle'; osc.frequency.value = gesture==='clap' ? 950 : 1650;
@@ -6116,8 +6116,8 @@ function abTick(){
   const R = abRun; if(!R) return;
   const ctx = getSharedAudioCtx(), now = ctx.currentTime, ahead = now + 0.3, beatSec = R.aks*R.B.sp, nb = R.B.beats.length;
   while(R.t0 + R.nextBeat*beatSec < ahead && R.nextBeat*R.B.sp < R.plan.total){
-    const b = R.nextBeat, cin = b < R.firstBeat, g = R.B.beats[((b%nb)+nb)%nb].g, w = R.t0 + b*beatSec;
-    abClick(w, cin ? (b===R.firstBeat-1 ? 'clap' : 'x') : g, cin, R.gain); R.ticks.push(w); R.nextBeat++;
+    const b = R.nextBeat, cin = b < R.firstBeat, w = R.t0 + b*beatSec;
+    abClick(w, !cin && ((b%nb)+nb)%nb===0 ? 'clap' : 'x', cin, R.gain); R.ticks.push(w); R.nextBeat++;   // the low tick only on beat 1 of each cycle, the high tick on every other beat
   }
   const ev = R.plan.ev;
   while(R.next < ev.length && R.t0 + ev[R.next].at*R.aks < ahead){
