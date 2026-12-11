@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11m -->
+<!-- Build: 2026-12-12a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -452,6 +452,19 @@ button.ab-s{border:0;background:none;color:inherit;font:inherit;cursor:pointer;-
 .ab-again{margin-top:12px;border:1px solid var(--bd);border-radius:16px;background:var(--card);padding:12px 14px}
 #abLesson.resv #abSetup,#abLesson.resv #abPin,#abLesson.resv .ab-book,body.ab-lesson.ab-resv .ab-fbar{display:none}
 .ab-rp{padding:2px 0 90px}
+.ab-tri{margin:10px 0 0;border:1px solid var(--bd);border-radius:12px;padding:6px 10px}
+.ab-tri button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:7px 0;font:inherit;color:var(--tx);cursor:pointer}
+.ab-tri button+button{border-top:1px solid var(--bd)}
+.ab-tri .rd{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);margin-top:2px;box-sizing:border-box}
+.ab-tri button[aria-checked="true"] .rd{border:6px solid var(--on)}
+.ab-tri b{display:block;font-size:14.5px} .ab-tri small{display:block;font-size:12.5px;color:var(--mut);margin-top:1px}
+.ab-tri p{margin:4px 0;font-size:13px;color:var(--mut)}
+.ab-fast{margin-top:12px}
+.ab-fastto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;font-size:14px;color:var(--tx)}
+.ab-fastto .ab-bpm{margin-left:auto} .ab-fastto small{flex-basis:100%;font-size:12.5px;color:var(--mut)}
+.ab-next{width:100%;margin:12px 0 0;font-size:15px}
+.ab-rprounds{border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:8px 12px;margin:0 0 12px;font-size:14px}
+.ab-rprounds div{display:flex;gap:10px;padding:3px 0} .ab-rprounds div span:last-child{margin-left:auto;font-weight:700}
 .ab-rpbig{font-size:26px;font-weight:800;color:var(--tx);margin:4px 2px 0}
 .ab-rpsub{font-size:13px;color:var(--mut);margin:2px 2px 12px}
 .ab-rpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1498,12 +1511,16 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
             <div class="ab-seg" id="abSpeed" role="group" aria-label="Speed"></div>
             <div class="ab-bpm" role="group" aria-label="Beats a minute"><button type="button" id="abBpmDown" aria-label="Slower">&minus;</button><span><b id="abBpm">60</b><small>beats a min</small></span><button type="button" id="abBpmUp" aria-label="Faster">+</button></div>
           </div>
+          <div class="ab-tri" id="abTri" role="radiogroup" aria-label="Trikalam" hidden></div>
+          <div class="ab-lrow ab-fast"><span>Get faster each time</span><div class="ab-seg" id="abFast" role="group" aria-label="Get faster each time"></div></div>
+          <div class="ab-fastto" id="abFastTo" hidden><span>+5 each time, up to</span><div class="ab-bpm" role="group" aria-label="Up to beats a minute"><button type="button" id="abToDown" aria-label="Lower">&minus;</button><span><b id="abTo">90</b><small>beats a min</small></span><button type="button" id="abToUp" aria-label="Higher">+</button></div><small id="abFastSum"></small></div>
           <div class="ab-seg ab-modes" id="abMode" role="group" aria-label="How to practise"></div>
           <p class="ab-desc" id="abModeDesc"></p>
           <div class="ab-lrow"><span>You play or sing</span><div class="ab-seg" id="abInst" role="group" aria-label="You play or sing"></div></div>
           <div class="ab-lrow" id="abSoundRow"><span>Lesson played on</span><div class="ab-seg" id="abSound" role="group" aria-label="The instrument the app plays the lesson on"></div></div>
         </div>
         <div id="abResPage" hidden aria-live="polite"></div>
+        <button type="button" class="tu-btn ab-next" id="abNext" hidden></button>
         <div class="card ab-book">
           <div class="ab-bookh"><span id="abNotesSub"></span><div class="ab-seg ab-write" id="abWrite" role="group" aria-label="How svaras are written"></div></div>
           <div class="ab-notes" id="abNotes"></div>
@@ -1649,7 +1666,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11m';
+const BUILD = '2026-12-12a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6135,18 +6152,38 @@ function abScrollToType(){   // back on the lesson numbers: land on the type you
 }
 function abHeadBack(){ if(abView==='result'){ abResBack(); return; } if(abView==='practice'){ abExitPractice(); abRenderLesson(); window.scrollTo(0, 0); } else abLeaveLesson(); }
 function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
-function abModesFor(speed){ return speed===4 ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : AB_MODES; }
-function abMode(){ const p = abPrefs(); return abModesFor(p.speed).some(m=>m.id===p.mode) ? p.mode : 'along'; }
+function abModesFor(speed, tri){ return speed===4 ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : tri ? AB_MODES.filter(m=>m.id!=='echo') : AB_MODES; }
+function abMode(){ const p = abPrefs(); return abModesFor(p.speed, !!p.tri).some(m=>m.id===p.mode) ? p.mode : 'along'; }
+// Trikalam, short: lessons of 10 lines (sa ri | ga ma pa Sa | ni da pa ma): lines 1-2 in 1st speed, 3-6 in 2nd, 7-10 in 3rd = 5 whole tala cycles
+function abTriShortOk(type, n){ return (type==='jhanti' && n>=3) || type==='alankara'; }
+function abTriKind(){ const p = abPrefs(); return !p.tri ? '' : (p.tri==='short' && abTriShortOk(abType, abN)) ? 'short' : 'every'; }
+function abFasterTo(){ const p = abPrefs(); return p.faster ? Math.max(p.bpm, Math.min(160, p.fastTo || p.bpm + 30)) : p.bpm; }
+function abNums(type){ return [...document.querySelectorAll('.ab-n[data-t="'+type+'"]')].map(b=>+b.dataset.n); }
+function abNextN(){ const ns = abNums(abType), k = ns.indexOf(abN); return k>=0 && k<ns.length-1 ? ns[k+1] : null; }
 function abRenderLesson(){
   const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), mode = abMode();
   $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(tl);
   $('#abRagaName').textContent = r.name + (r.mela ? ' · '+r.mela : '');
   $('#abScale').textContent = r.aro.map(tuShow).join(' ')+'  |  '+r.avaro.map(tuShow).join(' ');
   abSaSync();
-  abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})), p.speed); $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = AB_SPEEDS[i].short+'<small> speed</small>'; });
+  const tri = abTriKind();
+  abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})).concat([{v:'tri', label:'Trikalam'}]), tri ? 'tri' : p.speed);
+  $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = i<AB_SPEEDS.length ? AB_SPEEDS[i].short+'<small> speed</small>' : 'Trikalam<small> 1st, 2nd, 3rd</small>'; });
+  const tb = $('#abTri'); tb.hidden = !tri;
+  if(tri){ const shortOk = abTriShortOk(abType, abN), B1 = abBuild(1);
+    const opt = (v, t, d)=>'<button type="button" role="radio" data-v="'+v+'" aria-checked="'+(tri===v)+'"><span class="rd" aria-hidden="true"></span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
+    const cyc = B1.lines*(1 + 1/2 + 1/4);
+    tb.innerHTML = shortOk ? opt('short', 'Lines 1 to 2 in 1st, 3 to 6 in 2nd, 7 to 10 in 3rd', '5 tala cycles, ending on samam') + opt('every', 'Every line in 1st, then 2nd, then 3rd speed', (Math.round(cyc*100)/100)+' tala cycles')
+                           : '<p>Every line in 1st, then 2nd, then 3rd speed · '+(Math.round(cyc*100)/100)+' tala cycles</p>'; }
   $('#abBpm').textContent = p.bpm; $('#abBpmDown').disabled = p.bpm<=30; $('#abBpmUp').disabled = p.bpm>=160;
-  abChips($('#abMode'), abModesFor(p.speed).map(m=>({v:m.id, label:m.label})), mode);
-  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (p.speed===4 ? ' (Your turn and Echo are for 1st and 2nd speed: at 4 svaras a beat the app cannot follow every note.)' : '');
+  abChips($('#abFast'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.faster ? 'on' : 'off');
+  $('#abFastTo').hidden = !p.faster;
+  if(p.faster){ const to = abFasterTo(); if(p.fastTo !== to) p.fastTo = to; $('#abTo').textContent = to; $('#abToDown').disabled = to<=p.bpm; $('#abToUp').disabled = to>=160;
+    const n = Math.floor((to - p.bpm)/5) + 1, list = []; for(let b=p.bpm; b<=to; b+=5) list.push(b);
+    $('#abFastSum').textContent = n<=1 ? 'Set a speed above '+p.bpm+' to get faster' : (n<=5 ? list.join(', ') : list.slice(0,3).join(', ')+' … '+list[list.length-1])+': '+n+' times through, then it stops'; }
+  abChips($('#abMode'), abModesFor(p.speed, !!tri).map(m=>({v:m.id, label:m.label})), mode);
+  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && p.speed===4 ? ' (Your turn and Echo are for 1st and 2nd speed: at 4 svaras a beat the app cannot follow every note.)' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked.' : '');
+  const nx = abNextN(); $('#abNext').hidden = nx===null; if(nx!==null) $('#abNext').innerHTML = 'Next: '+esc(abLessonName(abType, nx))+' &#8594;';
   abChips($('#abInst'), [{v:'violin', label:'Violin'}, {v:'voice', label:'Voice'}], tuMode);
   abChips($('#abSound'), [{v:'piano', label:'Piano'}, {v:'pianosyn', label:'Piano (synth.)'}, {v:'violin', label:'Violin'}], abVoice());
   $('#abSoundRow').hidden = mode==='turn';
@@ -6159,8 +6196,8 @@ function abSaSync(){
   sel.value = tp.value; $('#abSaTxt').textContent = tp.value;
 }
 function abVoice(){ const v = abPrefs().sound; return v==='violin' || v==='pianosyn' ? v : 'piano'; }   // the instrument the lesson is played on; Piano unless chosen
-function abBuild(sp){   // the lesson in the chosen raga and speed, split into lines (one tala cycle each)
-  const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), beats = abTalaBeats(tl); sp = sp || p.speed;
+function abBuild(sp){   // the lesson in the chosen raga and speed, split into lines (one tala cycle each); Trikalam is written in 1st speed
+  const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), beats = abTalaBeats(tl); sp = sp || (abTriKind() ? 1 : p.speed);
   const seq = abSeq(abType, abN, r), per = beats.length*sp, lines = Math.ceil(seq.length/per);
   return {raga:r, tala:tl, beats, sp, seq, per, lines};
 }
@@ -6169,7 +6206,7 @@ function abRenderNotes(marks){
   const B = abSess ? abSess.B : abBuild(), style = abPrefs().write || 'sa', boxes = abView==='practice';
   marks = marks || (abSess && abSess.marks);
   abChips($('#abWrite'), AB_WRITE, style);
-  $('#abNotesSub').textContent = B.lines+' line'+(B.lines>1?'s':'')+' · '+AB_SPEEDS.find(x=>x.s===B.sp).label;
+  $('#abNotesSub').textContent = B.lines+' line'+(B.lines>1?'s':'')+' · '+(abTriKind() ? 'Trikalam' : AB_SPEEDS.find(x=>x.s===B.sp).label);
   const sv = i=>{ const x = B.seq[i], m = marks && marks[i] ? ' c-'+marks[i].c : '', tag = boxes ? 'button type="button"' : 'span', end = boxes ? 'button' : 'span';
     if(!x) return '<'+tag+' class="ab-s h'+m+'" data-i="'+i+'" aria-label="held">\u2013</'+end+'>';   // a held svara: a dash, with a small gap from the svara next to it
     return '<'+tag+' class="ab-s'+m+'" data-i="'+i+'">'+abSvara(x.tok, style)+'</'+end+'>'; };
@@ -6260,18 +6297,42 @@ function abClick(when, gesture, soft, dest){   // the Tala tab's classic tick: '
   g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(Math.max(vol*0.5,0.0001), when+0.004); g.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
   osc.connect(g); g.connect(dest); osc.start(when); osc.stop(when+0.06);
 }
-function abPlan(B, mode){   // every akshara with its time (in aksharas from the first beat), whether the app plays it and whether it is marked
-  const ev = [], A = B.per, rounds = mode==='echo' ? 1 : B.sp, N = B.seq.length;
-  if(mode==='echo'){
-    for(let l=0;l<B.lines;l++) for(const you of [false, true]) for(let j=0;j<A && l*A+j<N;j++) ev.push({i:l*A+j, round:0, at:(2*l + (you?1:0))*A + j, play:!you, score:you, line:l, echo:you?'you':'app'});
-  } else for(let r=0;r<rounds;r++) for(let i=0;i<N;i++) ev.push({i, round:r, at:r*N + i, play:mode!=='turn', score:mode==='turn', line:Math.floor(i/A)});
-  ev.forEach((e,k)=>{ if(!B.seq[e.i]) return; let n = 1; while(ev[k+n] && !B.seq[ev[k+n].i] && ev[k+n].at===e.at+n) n++; e.len = n; });
-  return {ev, total: mode==='echo' ? 2*B.lines*A : rounds*N, rounds};
+const AB_SPEED_NAME = {1:'1st speed', 2:'2nd speed', 4:'3rd speed'};
+/* The run, as a list of every akshara with its own time (seconds from the start), and the tala beats. Parts of a run can be
+   at different speeds (Trikalam) and rounds at different tempos (Get faster); the tala never stops between them.
+   e: {i (svara in the lesson), at (its place in the run), ts, td (start, length incl. held aksharas), play, score, line, time, part, round, bpm, sp} */
+function abPlan(B, mode, o){
+  o = o || {}; const N = B.seq.length, A = B.per, nb = B.beats.length, ev = [], beats = [], you = [];
+  const chunks = [];   // one pass of the lesson: [{i0, i1, sp, time, part, echo}]
+  if(o.tri==='short') [[0,2,1],[2,6,2],[6,10,4]].forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
+  else if(o.tri) [1,2,4].forEach((sp,k)=>chunks.push({i0:0, i1:N, sp, time:0, part:k}));
+  else if(mode==='echo') for(let l=0;l<B.lines;l++){ chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, time:0, part:null, echo:'app'}); chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, time:0, part:null, echo:'you'}); }
+  else for(let r=0;r<B.sp;r++) chunks.push({i0:0, i1:N, sp:B.sp, time:r, part:null});   // as before: at 2nd speed the lesson goes round twice
+  const tempos = []; for(let bpm=o.bpm; bpm<=(o.to||o.bpm); bpm+=5) tempos.push(bpm);
+  let t = 0, at = 0, nbeat = 0;
+  tempos.forEach((bpm, round)=>{
+    const t0r = t, beat = 60/bpm;
+    for(const c of chunks){
+      const dd = beat/c.sp, cs = t;   // one akshara at this part's speed
+      for(let i=c.i0;i<c.i1;i++){
+        const play = mode!=='turn' && c.echo!=='you', score = (mode==='turn' && (!o.tri || c.sp<=2)) || c.echo==='you';
+        ev.push({i, at:at++, ts:t, dur:dd, td:dd, play, score, line:Math.floor(i/A), time:c.time, part:c.part, round, bpm, sp:c.sp, echo:c.echo});
+        t += dd;
+      }
+      if(c.echo==='you') you.push({ys:cs, ye:t});
+    }
+    const n = Math.round((t - t0r)/beat); for(let k=0;k<n;k++){ beats.push({ts:t0r + k*beat, n:(nbeat % nb), bpm}); nbeat++; }
+  });
+  // a svara's length includes the held aksharas (–) after it
+  for(let k=0;k<ev.length;k++){ const e = ev[k]; if(!B.seq[e.i]) continue;
+    for(let j=k+1; ev[j] && !B.seq[ev[j].i] && ev[j].i===ev[j-1].i+1 && ev[j].round===e.round && ev[j].part===e.part && ev[j].time===e.time && ev[j].echo===e.echo; j++) e.td += ev[j].dur; }
+  return {ev, beats, you, end:t, rounds:tempos.length, times:B.sp && !o.tri && mode!=='echo' ? B.sp : 1, tri:o.tri||'', tempos};
 }
 function abOpenPractice(){   // the practice view, ready: nothing plays until Play
   const p = abPrefs(), mode = abMode(), B = abBuild();
-  abSess = {B, mode, plan:abPlan(B, mode), aks:60/p.bpm/B.sp, bpm:p.bpm, marks:{}, all:[], scored:new Set(), scoredList:[], startAt:0, readings:[], done:false};
-  { let prev = null; for(const e of abSess.plan.ev){ if(!e.score || !B.seq[e.i]) continue; e.prevE = prev && prev.at + prev.len === e.at ? prev : null; e.rep = !!(e.prevE && abTarget(B.seq[prev.i].tok) === abTarget(B.seq[e.i].tok)); prev = e; } }
+  const tri = abTriKind(), plan = abPlan(B, mode, {tri, bpm:p.bpm, to:abFasterTo()});
+  abSess = {B, mode, tri, plan, bpm:p.bpm, marks:{}, all:[], scored:new Set(), scoredList:[], startAt:0, readings:[], done:false};
+  { let prev = null; for(const e of plan.ev){ if(!e.score || !B.seq[e.i]) continue; e.prevE = prev && Math.abs(prev.ts + prev.td - e.ts) < 1e-6 ? prev : null; e.rep = !!(e.prevE && abTarget(B.seq[prev.i].tok) === abTarget(B.seq[e.i].tok)); prev = e; } }
   abResult = null; abView = 'practice';
   $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(abTalaOf(abType, abN));
   if(mode!=='turn' && abVoice()!=='pianosyn') tuLoadSound(abVoice());
@@ -6301,15 +6362,17 @@ async function abPlay(fromAt, countBeats){
   const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}
   if((S.mode==='turn' || S.mode==='echo') && !tuOn){ await tuStart(window.abTestStream || undefined); if(!tuOn) return; S.mic = true; }
   if(abSess!==S || abRun) return;
-  const at = fromAt==null ? S.startAt : fromAt, cb = countBeats==null ? (at>0 ? 1 : AB_COUNTIN) : countBeats, beatSec = S.aks*S.B.sp;
-  const t0 = ctx.currentTime + 0.25 + cb*beatSec - at*S.aks, b0 = Math.ceil(at/S.B.sp - 1e-9);
+  const at = fromAt==null ? S.startAt : fromAt, cb = countBeats==null ? (at>0 ? 1 : AB_COUNTIN) : countBeats;
+  const P = S.plan, e0 = P.ev.find(e=>e.at>=at) || P.ev[0], beatSec = 60/e0.bpm;
+  const t0 = ctx.currentTime + 0.25 + cb*beatSec - e0.ts, b0 = P.beats.findIndex(b=>b.ts >= e0.ts - 1e-6);
+  const cin = []; for(let k=cb;k>=1;k--) cin.push(t0 + e0.ts - k*beatSec);
   const gain = ctx.createGain(); gain.connect(ctx.destination);
   S.startAt = at; abResult = null;
   // the phone's own delay (speaker + microphone), before it is measured from the playing itself
   const est = (ctx.outputLatency||0) + (ctx.baseLatency||0);
-  abRun = S; Object.assign(S, {t0, gain, next:S.plan.ev.findIndex(e=>e.at>=at), nextBeat:b0-cb, firstBeat:b0, cur:-1, beat:null, line:-1, ticks:[], lastHeard:ctx.currentTime, off0:Math.max(0.05, Math.min(0.35, est + 0.05))});
+  abRun = S; Object.assign(S, {t0, gain, next:S.plan.ev.findIndex(e=>e.at>=at), nextBeat:b0<0 ? P.beats.length : b0, cin, ci:0, startTs:e0.ts, pe:Math.max(0, S.plan.ev.indexOf(e0)), pb:b0<0 ? P.beats.length : b0, cur:-1, beat:null, line:-1, ticks:[], lastHeard:ctx.currentTime, off0:Math.max(0.05, Math.min(0.35, est + 0.05))});
   if(S.next<0) S.next = S.plan.ev.length;
-  window.abRunInfo = {t0, aks:S.aks, bpm:S.bpm, sp:S.B.sp, mode:S.mode, startAt:at, ev:S.plan.ev.map(e=>({i:e.i, at:e.at, len:e.len||0, tok:S.B.seq[e.i] ? S.B.seq[e.i].tok : null, score:e.score, play:e.play})), saHz:tuSaHz(), total:S.plan.total, beats:S.B.beats.length};
+  window.abRunInfo = {t0, bpm:S.bpm, sp:S.B.sp, mode:S.mode, startAt:at, ev:S.plan.ev.map(e=>({i:e.i, at:e.at, ts:e.ts, td:e.td, sp:e.sp, round:e.round, part:e.part, tok:S.B.seq[e.i] ? S.B.seq[e.i].tok : null, score:e.score, play:e.play})), saHz:tuSaHz(), end:S.plan.end, beats:S.B.beats.length};
   acquireWakeLock(); abMarkStart(); abSyncRunUI();
   S.timer = setInterval(abTick, 25); abTick();
   const loop = ()=>{ if(abRun!==S) return; abPaint(); S.raf = requestAnimationFrame(loop); }; loop();
@@ -6318,35 +6381,35 @@ function abPause(silent){   // stop the sound and hold the point: the next Play 
   const R = abRun; if(!R) return; abRun = null;
   clearInterval(R.timer); cancelAnimationFrame(R.raf);
   const ctx = getSharedAudioCtx(); try{ R.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); const g = R.gain; setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 300); }catch(e){}
-  const pos = Math.floor((ctx.currentTime - R.t0)/R.aks), e = R.plan.ev.find(x=>x.at>=Math.max(pos, R.startAt));
-  R.startAt = e ? e.at : 0;
+  const el = ctx.currentTime - R.t0; let e = null; for(const x of R.plan.ev){ if(x.ts > el + 1e-6) break; e = x; }
+  R.startAt = e && e.at >= R.startAt ? e.at : R.startAt;
   const c = $('#abNotes .ab-s.cur'); if(c) c.classList.remove('cur'); const bb = $('#abNotes .ab-bt.beat'); if(bb) bb.classList.remove('beat');
   releaseWakeLock();
   if(!silent){ abPinIdle(); abMarkStart(); abSyncRunUI(); }
 }
 function abTick(){
   const R = abRun; if(!R) return;
-  const ctx = getSharedAudioCtx(), now = ctx.currentTime, ahead = now + 0.3, beatSec = R.aks*R.B.sp, nb = R.B.beats.length;
-  while(R.t0 + R.nextBeat*beatSec < ahead && R.nextBeat*R.B.sp < R.plan.total){
-    const b = R.nextBeat, cin = b < R.firstBeat, w = R.t0 + b*beatSec;
-    abClick(w, !cin && ((b%nb)+nb)%nb===0 ? 'clap' : 'x', cin, R.gain); R.ticks.push(w); R.nextBeat++;   // the low tick only on beat 1 of each cycle, the high tick on every other beat
+  const ctx = getSharedAudioCtx(), now = ctx.currentTime, ahead = now + 0.3, P = R.plan;
+  while(R.ci < R.cin.length && R.cin[R.ci] < ahead){ const w = R.cin[R.ci++]; abClick(w, 'x', true, R.gain); R.ticks.push(w); }   // the count-in: soft ticks
+  while(R.nextBeat < P.beats.length && R.t0 + P.beats[R.nextBeat].ts < ahead){
+    const bt = P.beats[R.nextBeat++], w = R.t0 + bt.ts;
+    abClick(w, bt.n===0 ? 'clap' : 'x', false, R.gain); R.ticks.push(w);   // the low tick only on beat 1 of each cycle, the high tick on every other beat
   }
   const ev = R.plan.ev;
   const aheadN = now + (abVoice()==='violin' ? 1.0 : 0.3);   // the violin is made note by note, so prepare its notes a little earlier
-  while(R.next < ev.length && R.t0 + ev[R.next].at*R.aks < aheadN){
-    const e = ev[R.next++]; if(e.play && R.B.seq[e.i]) tuNoteTo(R.B.seq[e.i].tok, R.t0 + e.at*R.aks, e.len*R.aks*0.96, R.gain, abVoice());
+  while(R.next < ev.length && R.t0 + ev[R.next].ts < aheadN){
+    const e = ev[R.next++]; if(e.play && R.B.seq[e.i]) tuNoteTo(R.B.seq[e.i].tok, R.t0 + e.ts, e.td*0.96, R.gain, abVoice());
   }
   // Echo: the app's own notes make the tuner wait until they have died away; never into the time you play back
-  if(R.mode==='echo'){ const A = R.B.per, L = Math.floor((now - R.t0)/(R.aks*A)/2 + 0.5); for(const l of [L-1, L]){ if(l<0) continue;
-    const ys = R.t0 + (2*l+1)*A*R.aks, ye = ys + A*R.aks; if(now > ys - 0.35 && now < ye) tuToneUntil = Math.min(tuToneUntil, performance.now() + Math.max(0, ys - now + 0.03)*1000); } }
+  if(R.mode==='echo') for(const y of P.you){ const ys = R.t0 + y.ys, ye = R.t0 + y.ye; if(now > ys - 0.35 && now < ye) tuToneUntil = Math.min(tuToneUntil, performance.now() + Math.max(0, ys - now + 0.03)*1000); }
   // what the microphone hears (the tuner runs in the background); the time is when that sound was made; the tala ticks themselves are left out
   if(tuOn && (tuState.state==='note' || tuState.state==='sliding') && tuState.f>0){
     const t = now - 0.07; if(!R.ticks.some(w=>t > w - 0.02 && t < w + 0.11)){ R.readings.push({t, c: tuState.cents}); R.lastHeard = now; } }
   if(R.readings.length > 30000) R.readings = R.readings.slice(-20000);
   if(R.ticks.length > 40) R.ticks = R.ticks.slice(-20);
   const off = abDelay(R);
-  for(const e of ev){ if(!e.score || !e.len || e.at < R.startAt || R.scored.has(e)) continue; const end = R.t0 + (e.at + e.len)*R.aks + off; if(now < end + 0.15) break; R.scored.add(e); R.scoredList.push(e); abMark(e, off); }
-  if(now > R.t0 + R.plan.total*R.aks + Math.max(0.35, off + 0.3)) abFinish();
+  for(const e of ev){ if(!e.score || !R.B.seq[e.i] || e.at < R.startAt || R.scored.has(e)) continue; const end = R.t0 + e.ts + e.td + off; if(now < end + 0.15) break; R.scored.add(e); R.scoredList.push(e); abMark(e, off); }
+  if(now > R.t0 + P.end + Math.max(0.35, off + 0.3)) abFinish();
 }
 function abTarget(tok){ return tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(tok)]]; }
 /* How Your turn and Echo are marked. Each svara is checked for shruti (its pitch, from the tuner) and laya (when it
@@ -6356,7 +6419,7 @@ function abTarget(tok){ return tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBas
 function abDelay(R){
   const lags = [];
   for(const e of R.scoredList){ if(e.rep) continue;
-    const T = abTarget(R.B.seq[e.i].tok), s = R.t0 + e.at*R.aks, d = e.len*R.aks;
+    const T = abTarget(R.B.seq[e.i].tok), s = R.t0 + e.ts, d = e.td;
     const h = R.readings.find(x=>x.t >= s - 0.1 && x.t < s + d + 0.45 && Math.abs(x.c - T) < 50);
     if(h) lags.push(abOnset(R, T, h) - s); }
   if(lags.length < 4) return R.off0;
@@ -6371,18 +6434,23 @@ function abOnset(R, T, h){
 }
 function abSecs(x){ return (Math.round(Math.abs(x)*100)/100)+' s'; }
 function abJudge(R, e, off){
-  const tok = R.B.seq[e.i].tok, T = abTarget(tok), s = R.t0 + e.at*R.aks + off, d = e.len*R.aks, end = s + d, tol = Math.max(0.15, 0.25*d), M = TU_MODES[tuMode];
+  const tok = R.B.seq[e.i].tok, T = abTarget(tok), s = R.t0 + e.ts + off, d = e.td, end = s + d, tol = Math.max(0.15, 0.25*d), tolE = Math.max(0.2, 0.35*d), M = TU_MODES[tuMode];
   // early is looked for only when the svara before was really played as itself (not already at this pitch)
   let early = !e.rep;
-  if(early && e.prevE){ const ps = R.t0 + e.prevE.at*R.aks + off, pd = e.prevE.len*R.aks, mid = R.readings.filter(x=>x.t >= ps + 0.25*pd && x.t < ps + pd - 0.05);
+  if(early && e.prevE){ const ps = R.t0 + e.prevE.ts + off, pd = e.prevE.td, mid = R.readings.filter(x=>x.t >= ps + 0.1*pd && x.t < ps + 0.5*pd);   // the first half of the svara before
     if(mid.length && mid.filter(x=>Math.abs(x.c - T) < 50).length >= mid.length/2) early = false; }
-  let rd = R.readings.filter(x=>x.t >= (early ? s - Math.max(0.35, 2*tol) : s - 0.03) && x.t < end + 0.06);
-  const hit = rd.filter(x=>Math.abs(x.c - T) < 50);
-  const m = {i:e.i, line:e.line, round:e.round, tok, why:[]};
+  let rd = R.readings.filter(x=>x.t >= (early ? s - tolE : s - 0.03) && x.t < end + 0.06);
+  let hit = rd.filter(x=>Math.abs(x.c - T) < 50);
+  if(early && hit.length){   // started early: follow the same unbroken sound back from the svara's own time
+    const w0 = s - Math.max(0.45, 2*tolE); let k = R.readings.indexOf(hit[0]); const back = [];
+    while(k > 0 && R.readings[k-1].t >= w0 && Math.abs(R.readings[k-1].c - T) < 50 && hit[0].t - R.readings[k-1].t < 1) back.unshift(R.readings[--k]);
+    hit = back.concat(hit);
+  }
+  const m = {i:e.i, line:e.line, round:e.round, time:e.time, part:e.part, sp:e.sp, bpm:e.bpm, tok, why:[]};
   if(hit.length >= 2){
     const devs = hit.map(x=>x.c - T).sort((a,b)=>a-b), dev = devs[devs.length>>1], lag = abOnset(R, T, hit[0]) - s;
     m.lag = lag; m.dev = dev;
-    m.timeOk = !(lag > tol || (early && lag < -tol));
+    m.timeOk = !(lag > tol || (early && lag < -tolE));   // starting a little early is judged more gently than starting late
     if(lag > tol) m.why.push('late by '+abSecs(lag)); else if(!m.timeOk) m.why.push('early by '+abSecs(lag));
     m.pitchOk = Math.abs(dev) <= M.bandNear;
     if(!m.pitchOk) m.why.push((dev<0 ? 'flat' : 'sharp')+' by '+Math.round(Math.abs(dev))+' cents');
@@ -6410,26 +6478,29 @@ function abMark(e, off){
 }
 function abPaint(){
   const R = abRun; if(!R) return;
-  const ctx = getSharedAudioCtx(), now = ctx.currentTime, pos = (now - R.t0)/R.aks, beatF = pos/R.B.sp, nb = R.B.beats.length, beatMs = R.aks*R.B.sp*1000;
+  const ctx = getSharedAudioCtx(), now = ctx.currentTime, el = now - R.t0, P = R.plan, nb = R.B.beats.length;
   const pin = $('#abPin'), hc = $('#abHandCanvas');
-  if(pos < R.startAt){
-    const left = Math.max(1, Math.ceil(R.startAt/R.B.sp - beatF));
+  if(el < R.startTs - 1e-3){
+    const left = Math.max(1, R.cin.filter(w=>w - R.t0 >= el - 1e-3).length);
     $('#abPinBeat').textContent = 'Starts in '+left;
     $('#abPinSub').textContent = R.mode==='turn' ? 'Your turn: get ready' : R.mode==='echo' ? 'The app plays a line first, then you' : 'Get ready';
     pin.classList.remove('you'); return;
   }
-  const b = Math.floor(beatF), bi = ((b%nb)+nb)%nb, bt = R.B.beats[bi];
-  if(b !== R.beat){
-    R.beat = b; talaHandShow(bt.g, null, true, beatMs, hc);
+  while(R.pb+1 < P.beats.length && P.beats[R.pb+1].ts <= el + 1e-6) R.pb++;
+  const bt0 = P.beats[R.pb];
+  if(bt0 && R.pb !== R.beat){
+    R.beat = R.pb; const bi = bt0.n, bt = R.B.beats[bi]; talaHandShow(bt.g, null, true, 60000/bt0.bpm, hc);
     $('#abPinBeat').textContent = 'Beat '+(bi+1)+' of '+nb+' · '+(TALA_GESTURE_WORD[bt.g]||bt.g);
     $$('#abDots i').forEach((d,j)=>{ d.classList.toggle('on', j===bi); d.classList.toggle('done', j<bi); });
   }
-  const k = Math.floor(pos), e = R.plan.ev.find(x=>x.at===k) || null;
+  while(R.pe+1 < P.ev.length && P.ev[R.pe+1].ts <= el + 1e-6) R.pe++;
+  const e = P.ev[R.pe] || null;
   if(!e) return;
   const you = R.mode==='turn' || (R.mode==='echo' && e.echo==='you');
   const what = R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : R.mode==='turn' ? 'Your turn: play or sing' : R.mode==='along' ? 'Play along' : 'Listen';
-  const quiet = you && tuOn && now - R.lastHeard > 2.5*R.aks*R.B.sp;
-  $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : 'Line '+(e.line+1)+' of '+R.B.lines + (R.plan.rounds>1 ? ' · time '+(e.round+1)+' of '+R.plan.rounds : '') + ' · ' + what;
+  const quiet = you && tuOn && now - R.lastHeard > 2.5*60/e.bpm;
+  const where = 'Line '+(e.line+1)+' of '+R.B.lines + (e.part!=null ? ' · '+AB_SPEED_NAME[e.sp] : '') + (P.times>1 ? ' · time '+(e.time+1)+' of '+P.times : '') + (P.rounds>1 ? ' · round '+(e.round+1)+' of '+P.rounds+' · '+e.bpm+' a min' : '');
+  $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : where + ' · ' + what + (R.tri && R.mode==='turn' && e.sp===4 ? ' (not marked)' : '');
   pin.classList.toggle('you', you);
   if(e.i !== R.cur){
     const old = $('#abNotes .ab-s.cur'); if(old) old.classList.remove('cur');
@@ -6449,10 +6520,10 @@ function abPaint(){
 function abFinish(){
   const R = abRun; if(!R) return; abPause(true); R.startAt = 0;
   if(R.mode==='turn' || R.mode==='echo'){
-    for(const e of R.plan.ev){ if(e.score && e.len && e.at >= R.startAt && !R.scored.has(e)){ R.scored.add(e); R.scoredList.push(e); } }
+    for(const e of R.plan.ev){ if(e.score && R.B.seq[e.i] && e.at >= R.startAt && !R.scored.has(e)){ R.scored.add(e); R.scoredList.push(e); } }
     R.done = true; const off = abDelay(R); R.off = off; R.marks = {}; R.all = [];
     for(const e of R.scoredList) abKeep(R, abJudge(R, e, off));
-    abResult = {marks:R.marks, all:R.all, mode:R.mode, B:R.B, off, bpm:R.bpm};
+    abResult = {marks:R.marks, all:R.all, mode:R.mode, B:R.B, off, bpm:R.bpm, tri:R.tri, plan:R.plan};
     if(R.all.length){ abView = 'result'; abRenderResult(); window.scrollTo(0, 0); }
   }
   else { abRenderNotes(); }
@@ -6463,9 +6534,11 @@ function abRenderResult(){   // the results page: the whole turn, then line by l
   const r = abResult, all = r.all, n = all.length, ok = all.filter(m=>m.c==='ok').length, style = abPrefs().write || 'sa';
   const shr = all.filter(m=>m.pitchOk).length, lay = all.filter(m=>m.timeOk).length, tl = abTalaOf(abType, abN);
   $('#abLessonTitle').textContent = 'Your result';
-  $('#abLessonSub').textContent = abLessonName(abType, abN)+' · '+AB_MODES.find(x=>x.id===r.mode).label+' · '+AB_SPEEDS.find(x=>x.s===r.B.sp).label;
-  const groups = []; for(const m of all){ const k = m.round*1000 + m.line; let g = groups.find(x=>x.k===k); if(!g){ g = {k, line:m.line, round:m.round, ms:[]}; groups.push(g); } g.ms.push(m); }
-  const rounds = new Set(all.map(m=>m.round)).size > 1, name = g=>'Line '+(g.line+1)+(rounds ? ' (round '+(g.round+1)+')' : '');
+  const P = r.plan, bpms = P.tempos;
+  $('#abLessonSub').textContent = abLessonName(abType, abN)+' · '+AB_MODES.find(x=>x.id===r.mode).label+' · '+(r.tri ? 'Trikalam' : AB_SPEEDS.find(x=>x.s===r.B.sp).label);
+  const groups = []; for(const m of all){ const k = [m.round, m.part, m.time, m.line].join('|'); let g = groups.find(x=>x.k===k); if(!g){ g = {k, line:m.line, round:m.round, part:m.part, time:m.time, sp:m.sp, bpm:m.bpm, ms:[]}; groups.push(g); } g.ms.push(m); }
+  const rounds = P.rounds > 1, times = P.times > 1;
+  const name = g=>'Line '+(g.line+1)+(g.part!=null ? ' · '+AB_SPEED_NAME[g.sp] : '')+(times ? ' · time '+(g.time+1) : '')+(rounds ? ' · round '+(g.round+1)+' ('+g.bpm+')' : '');
   const bad = groups.filter(g=>g.ms.some(m=>m.c!=='ok')), good = groups.filter(g=>g.ms.every(m=>m.c==='ok'));
   const sv = (m, extra)=>'<span class="sv c-'+m.c+'">'+abSvara(m.tok, style)+'</span>';
   const card = g=>{
@@ -6475,18 +6548,20 @@ function abRenderResult(){   // the results page: the whole turn, then line by l
     return '<div class="ab-rpl"><div class="ab-rplh"><b>'+esc(name(g))+'</b><span>'+okN+' of '+g.ms.length+' right</span></div><div class="ab-rpsv">'+row+'</div>'+
       '<div class="ab-rpw">'+g.ms.filter(m=>m.c!=='ok').map(m=>'<div>'+sv(m)+esc(m.text)+'</div>').join('')+'</div></div>';
   };
-  const list = (arr)=>{ const nums = arr.map(g=>g.line+1); if(rounds) return arr.map(name).join(', ');
+  const list = (arr)=>{ const nums = arr.map(g=>g.line+1); if(rounds || times || r.tri) return arr.map(name).join(', ');
     const out = []; for(let i=0;i<nums.length;i++){ let j = i; while(j+1<nums.length && nums[j+1]===nums[j]+1) j++; out.push(j-i>=2 ? nums[i]+' to '+nums[j] : j>i ? nums[i]+', '+nums[j] : String(nums[i])); i = j; } return out.join(', '); };
   const pct = x=>(n ? Math.round(100*x/n) : 0)+'%';
   $('#abResPage').innerHTML = '<div class="ab-rp">'+
     '<div class="ab-rpbig">'+ok+' of '+n+' right</div>'+
-    '<div class="ab-rpsub">'+esc(r.B.raga.name)+' · Sa = '+esc($('#tpPitch').value)+' · '+esc(abTalaText(tl))+' · '+r.bpm+' beats a minute</div>'+
+    '<div class="ab-rpsub">'+esc(r.B.raga.name)+' · Sa = '+esc($('#tpPitch').value)+' · '+esc(abTalaText(tl))+' · '+(bpms.length>1 ? bpms[0]+' to '+bpms[bpms.length-1] : bpms[0])+' beats a minute</div>'+
     '<div class="ab-rpgrid"><div class="ab-rpk"><small>Shruti (pitch)</small><b>'+shr+' / '+n+'</b><i><u style="width:'+pct(shr)+'"></u></i></div>'+
     '<div class="ab-rpk"><small>Laya (timing)</small><b>'+lay+' / '+n+'</b><i><u style="width:'+pct(lay)+'"></u></i></div></div>'+
+    (rounds ? '<div class="ab-rph">Round by round</div><div class="ab-rprounds">'+bpms.map((b,k)=>{ const ms = all.filter(m=>m.round===k), o2 = ms.filter(m=>m.c==='ok').length; return '<div><span>Round '+(k+1)+'</span><span>'+b+' beats a minute</span><span>'+o2+' / '+ms.length+'</span></div>'; }).join('')+'</div>' : '')+
+    (r.tri && r.mode==='turn' ? '<div class="ab-rpall">3rd speed is not marked: at 4 svaras a beat the app cannot follow every note.</div>' : '')+
     '<div class="ab-rpdel">'+(r.off >= 0.02 ? 'Timing allows for this phone\'s '+abSecs(r.off)+' delay (speaker and microphone).' : 'Timing checked against the tala beat.')+'</div>'+
     (bad.length ? '<div class="ab-rph">Line by line</div>'+bad.map(card).join('')+(good.length ? '<div class="ab-rpall">'+(good.length===1 ? 'Line ' : 'Lines ')+list(good)+': all right</div>' : '')
                 : '<div class="ab-rph">Every svara right</div><div class="ab-rpall">Shruti and laya both right in every line.</div>')+
-    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abAgain">Try again</button><button type="button" class="tu-btn" id="abSlower">Practise slower</button><button type="button" class="tu-btn wide" id="abDone">Back to the lesson</button></div></div>';
+    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abAgain">Try again</button><button type="button" class="tu-btn" id="abSlower">Practise slower</button><button type="button" class="tu-btn wide" id="abDone">Back to the lesson</button>'+(abNextN()!==null ? '<button type="button" class="tu-btn wide" id="abResNext">Next: '+esc(abLessonName(abType, abNextN()))+' &#8594;</button>' : '')+'</div></div>';
   abRenderNotes(r.marks); abSyncRunUI();
 }
 function abResBack(){   // from the results page back to the lesson (its svaras keep their colours)
@@ -6499,16 +6574,17 @@ function abSyncRunUI(){
   $('#abSetup').hidden = prac; $('#abPin').hidden = !prac || resv; $('#abResPage').hidden = !resv; abPinTop();
   $('#abLesson').classList.toggle('resv', resv); document.body.classList.toggle('ab-resv', resv && abStage==='lesson');
   $('#abWrite').hidden = prac && !!abRun;
+  $('#abNext').hidden = prac || abNextN()===null;
   $('#abLesson').classList.toggle('prac', prac);
   abBarSync();
 }
 function abTapSvara(i){   // start (or continue) from this svara
   const S = abSess; if(!S) return;
   if(S.done){ abOpenPractice(); }
-  const T = abSess, A = T.B.per;
-  let at;
-  if(T.mode==='echo') at = 2*Math.floor(i/A)*A + (i % A);
-  else { const round = abRun ? Math.max(0, Math.floor((getSharedAudioCtx().currentTime - abRun.t0)/abRun.aks / T.B.seq.length)) : 0; at = Math.min(round, T.plan.rounds-1)*T.B.seq.length + i; }
+  const T = abSess, ev = T.plan.ev, cur = abRun ? ev[abRun.pe] : abEvAt(T.startAt);
+  const c = ev.filter(x=>x.i===i && (T.mode!=='echo' || x.echo==='app'));
+  const pick = (cur && c.find(x=>x.round===cur.round && x.part===cur.part && x.time===cur.time)) || (cur && c.find(x=>x.round===cur.round)) || c[0];
+  if(!pick) return; const at = pick.at;
   if(abRun){ abPause(true); T.startAt = at; abPlay(at, 1); }
   else { T.startAt = at; abPinIdle(); abMarkStart(); }
 }
@@ -6516,7 +6592,13 @@ function abTapSvara(i){   // start (or continue) from this svara
 /* ---------- controls ---------- */
 $('#abHome').addEventListener('click', e=>{ const b = e.target.closest('.ab-n'); if(b) abOpenLesson(b.dataset.t, +b.dataset.n); });
 $('#abHead').addEventListener('click', abHeadBack);
-$('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().speed = +b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
+$('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const p = abPrefs();
+  if(b.dataset.v==='tri'){ if(!p.tri) p.tri = 'short'; } else { p.tri = ''; p.speed = +b.dataset.v; }
+  persistLazy(); abResult = null; abRenderLesson(); });
+$('#abTri').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; abPrefs().tri = b.dataset.v; persistLazy(); abRenderLesson(); });
+$('#abFast').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const p = abPrefs(); p.faster = b.dataset.v==='on'; if(p.faster && !(p.fastTo > p.bpm)) p.fastTo = Math.min(160, p.bpm + 30); persistLazy(); abRenderLesson(); });
+[['#abToDown',-5],['#abToUp',5]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.fastTo = Math.max(p.bpm, Math.min(160, abFasterTo() + d)); persistLazy(); abRenderLesson(); }));
+$('#abNext').addEventListener('click', ()=>{ const n = abNextN(); if(n!==null) abOpenLesson(abType, n); });
 $('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
 $('#abInst').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){} abRenderLesson(); });
@@ -6534,6 +6616,7 @@ $('#abTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $
 $('#abResPage').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
   if(b.id==='abAgain'){ abOpenPractice(); abPlay(0, AB_COUNTIN); }
   else if(b.id==='abDone') abResBack();
+  else if(b.id==='abResNext'){ const n = abNextN(); abExitPractice(); abOpenLesson(abType, n); }
   else if(b.id==='abSlower') (()=>{ const p = abPrefs(); if(p.speed>1) p.speed = p.speed===4 ? 2 : 1; else p.bpm = Math.max(30, p.bpm - 10); persistLazy(); abOpenPractice(); abPlay(0, AB_COUNTIN); })(); });
 document.addEventListener('srl:tab', e=>{ if(e.detail!=='abhyasa' && abRun) abPause(); if(e.detail==='abhyasa' && abStage==='lesson' && abView==='settings') abRenderLesson(); abBarSync(); });
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden && abRun) abPause(); });

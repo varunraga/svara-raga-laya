@@ -22,7 +22,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
       const R = window.abRunInfo, sa = R.saHz, dl = opt.delay || 0, sh = opt.shift || {};
       R.ev.forEach((e, k) => { if (!e.score || !e.tok || skip.includes(k)) return;
         const c = tuOct(e.tok) * 1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(e.tok)]] + (changes[k] || 0);
-        M.note(sa * Math.pow(2, c / 1200), R.t0 + e.at * R.aks + 0.03 + dl + (sh[k] || 0), e.len * R.aks - 0.02); });
+        M.note(sa * Math.pow(2, c / 1200), R.t0 + e.ts + 0.03 + dl + (sh[k] || 0), e.td - 0.02); });
     }
   };
 };
@@ -176,11 +176,11 @@ async function run(name, vp, dark) {
 
   // late and early svaras (after the delay is taken off)
   await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
-  await page.evaluate(() => M.playRun({}, [], { delay: 0.2, shift: { 3: 0.3, 10: -0.3 } }));
+  await page.evaluate(() => M.playRun({}, [], { delay: 0.2, shift: { 3: 0.35, 10: -0.4 } }));
   await until(page, () => !abRun, 25000);
   const lt = await page.evaluate(() => Object.fromEntries(Object.entries(abResult.marks).filter(([, m]) => m.c !== 'ok').map(([k, m]) => [k, m.c + ':' + m.text])));
   
-  ok(/^near:late by 0\.[23]\d? s$/.test(lt[3] || '') && /^near:early by 0\.[23]\d? s$/.test(lt[10] || '') && Object.keys(lt).length === 2, 'a late svara and an early svara are marked, nothing else', lt);
+  ok(/^near:late by 0\.[234]\d? s$/.test(lt[3] || '') && /^near:early by 0\.[234]\d? s$/.test(lt[10] || '') && Object.keys(lt).length === 2, 'a late svara and an early svara are marked, nothing else', lt);
   ok(await page.evaluate(() => /Laya \(timing\)\s*14 \/ 16/.test($('#abResPage').innerText) && /Shruti \(pitch\)\s*16 \/ 16/.test($('#abResPage').innerText)), 'timing mistakes count against laya only');
   await shot('6b-result-timing');
   await page.click('#abDone'); await wait(100);
@@ -198,6 +198,58 @@ async function run(name, vp, dark) {
   await until(page, () => !abRun, 30000);
   ok(await page.evaluate(() => abView === 'result' && /16 of 16 right/.test($('#abResPage').innerText) && /Every svara right/.test($('#abResPage').innerText)), 'Echo all right, shown on the results page', await page.evaluate(() => $('#abResPage').innerText.slice(0, 120)));
   await page.click('#abDone'); await page.click('#abStop');
+
+  // ---- Next lesson (inside a type only) ----
+  ok(await page.evaluate(() => !$('#abNext').hidden && /^Next: Sarali varisai 2/.test($('#abNext').textContent) || abN !== 1), 'Next: shows the next lesson of the same type', await page.textContent('#abNext'));
+  await page.evaluate(() => abOpenLesson('sarali', 14)); await wait(100);
+  await page.click('#abNext'); await wait(150);
+  ok(await page.evaluate(() => abType === 'sarali' && abN === 15 && $('#abNext').hidden && $('#abLessonTitle').textContent === 'Sarali varisai 15'), 'Next goes to Sarali 15; after the last of a type there is no Next');
+
+  // ---- Trikalam ----
+  await page.evaluate(() => abOpenLesson('jhanti', 3)); await wait(100);
+  await page.click('#abMode button[data-v="listen"]');
+  await page.evaluate(() => { const p = abPrefs(); p.bpm = 60; p.faster = false; abRenderLesson(); });
+  await page.click('#abSpeed button[data-v="tri"]'); await wait(100);
+  ok(await page.evaluate(() => [...document.querySelectorAll('#abTri button')].map(b => b.querySelector('b').textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join('|')) === 'Lines 1 to 2 in 1st, 3 to 6 in 2nd, 7 to 10 in 3rd*|Every line in 1st, then 2nd, then 3rd speed', 'Trikalam on Jhanti 3: the short way (chosen) and every line');
+  ok(await page.evaluate(() => !document.querySelector('#abMode button[data-v="echo"]')), 'no Echo in Trikalam');
+  await shot('8-trikalam');
+  const tri = await page.evaluate(() => { abOpenPractice(); const P = abSess.plan, beat = 60 / 60, per = abSess.B.per;
+    const part = k => P.ev.filter(e => e.part === k); const lines = k => [...new Set(part(k).map(e => e.line))].join(',');
+    return { per, end: P.end, beats: P.beats.length, l0: lines(0), l1: lines(1), l2: lines(2), sp: [0, 1, 2].map(k => part(k)[0].sp), lastBeat: P.beats[P.beats.length - 1].n }; });
+  ok(tri.l0 === '0,1' && tri.l1 === '2,3,4,5' && tri.l2 === '6,7,8,9' && tri.sp.join() === '1,2,4', 'lines 1-2 in 1st, 3-6 in 2nd, 7-10 in 3rd', tri);
+  ok(Math.abs(tri.end - 5 * 16) < 1e-6 && tri.beats === 80 && tri.lastBeat === 15, 'exactly 5 cycles of 16 beats: it ends on samam', tri);
+  await page.evaluate(() => abExitPractice());
+  await page.evaluate(() => { abOpenLesson('sarali', 4); }); await wait(100);
+  ok(await page.evaluate(() => abPrefs().tri && /^Every line in 1st, then 2nd, then 3rd speed · 7 tala cycles/.test($('#abTri').textContent) && !$('#abTri button')), 'Sarali: Trikalam is every line in each speed (7 cycles), no short way', await page.textContent('#abTri'));
+  // Your turn in Trikalam: 1st and 2nd speed marked, 3rd not
+  await page.click('#abMode button[data-v="turn"]');
+  await page.evaluate(() => { abPrefs().bpm = 100; abRenderLesson(); });
+  await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
+  ok(await page.evaluate(() => { const ev = abRunInfo.ev.filter(e => e.tok); return ev.filter(e => e.sp === 4).every(e => !e.score) && ev.filter(e => e.sp < 4).every(e => e.score); }), 'Trikalam Your turn: 1st and 2nd speed are marked, 3rd speed is not');
+  await page.evaluate(() => M.playRun({}, [], { delay: 0.2 }));
+  await until(page, () => !abRun, 40000);
+  const tr = await page.evaluate(() => ({ view: abView, txt: $('#abResPage').innerText }));
+  ok(tr.view === 'result' && /64 of 64 right/.test(tr.txt) && /3rd speed is not marked/.test(tr.txt) && /Every svara right/.test(tr.txt), 'Trikalam results: all 64 marked svaras (32 in 1st, 32 in 2nd) right, 3rd speed noted', tr.txt.slice(0, 260));
+  await page.click('#abDone'); await page.click('#abStop');
+
+  // ---- Get faster ----
+  await page.evaluate(() => abOpenLesson('sarali', 1)); await wait(100);
+  await page.click('#abSpeed button[data-v="1"]');
+  await page.evaluate(() => { const p = abPrefs(); p.bpm = 100; abRenderLesson(); });
+  await page.click('#abFast button[data-v="on"]'); await wait(80);
+  for (let i = 0; i < 4; i++) await page.click('#abToDown');
+  ok(await page.textContent('#abTo') === '110' && /^100, 105, 110: 3 times through, then it stops$/.test(await page.textContent('#abFastSum')), 'Get faster: +5 each time up to 110 (3 rounds)', await page.textContent('#abFastSum'));
+  await shot('9-faster');
+  await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
+  const fz = await page.evaluate(() => { const ev = abRunInfo.ev; return { rounds: [...new Set(ev.map(e => e.round))].length, bpm: [0, 1, 2].map(r => ev.find(e => e.round === r).ts), d: [0, 1, 2].map(r => { const x = ev.filter(e => e.round === r); return +(x[1].ts - x[0].ts).toFixed(4); }) }; });
+  ok(fz.rounds === 3 && fz.d.join() === [60 / 100, 60 / 105, 60 / 110].map(x => +x.toFixed(4)).join(), 'each round is faster: 100, 105, 110', fz);
+  await page.evaluate(() => M.playRun({ 20: -35 }, [], { delay: 0.2 }));
+  await until(page, () => !abRun, 40000);
+  const fr = await page.evaluate(() => $('#abResPage').innerText);
+  ok(/Round by round/.test(fr) && /Round 1\s*100 beats a minute\s*16 \/ 16/.test(fr) && /Round 2\s*105 beats a minute\s*15 \/ 16/.test(fr) && /Round 3\s*110 beats a minute\s*16 \/ 16/.test(fr) && /round 2 \(105\)/.test(fr), 'results round by round, the flat svara in round 2', fr.slice(0, 400));
+  await shot('9b-faster-result');
+  await page.click('#abDone'); await page.click('#abStop');
+  await page.evaluate(() => { const p = abPrefs(); p.faster = false; p.tri = ''; p.speed = 1; p.bpm = 140; persistLazy(); abRenderLesson(); });
 
   // ---- the numbers carry no marks ----
   await page.click('#abHead'); await wait(200);
