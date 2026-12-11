@@ -189,6 +189,14 @@ async function run(name, vp, dark) {
   ok(await page.textContent('#abLessonSub') === 'Adi tala, 2 kalai · 16 beats', 'Jhanti in Adi tala, 2 kalai', await page.textContent('#abLessonSub'));
   const jl = await page.$$eval('#abNotes .ab-nt', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
   ok(jl.length === 5 && jl[0] === '|| sasa riri gaga mama | riri gaga | mama papa ||', 'each Jhanti line is one cycle, as on the sheet', jl[0]);
+  await page.click('#abHead'); await page.click('.ab-n[data-t="jhanti"][data-n="7"]'); await wait(150);
+  const j7 = await page.$eval('#abNotes .ab-nt', x => [...x.querySelectorAll('.ab-w')].slice(0, 4).map(w => w.textContent));
+  ok(j7.join('|') === 'sa\u2013|sari|\u2013ri|gaga', 'Jhanti 7 grouped |sa –| |sari| |– ri| |gaga| with a dash for the held svara', j7);
+  ok(await page.$eval('#abNotes .ab-s.h', h => parseFloat(getComputedStyle(h).marginLeft) > 3), 'a small gap between a svara and its dash');
+  await page.click('#abSpeed button[data-v="2"]'); await wait(100);
+  const j7b = await page.$eval('#abNotes .ab-nt', x => [...x.querySelectorAll('.ab-w')].slice(0, 2).map(w => w.textContent));
+  ok(j7b.join('|') === 'sa\u2013sari|\u2013rigaga', '2nd speed: "sa – sari" in one beat, "– ri gaga" in the next', j7b);
+  await page.click('#abSpeed button[data-v="1"]'); await page.click('#abHead'); await page.click('.ab-n[data-t="jhanti"][data-n="2"]'); await wait(150);
   await page.click('#abMode button[data-v="listen"]'); await page.click('#abPlay'); await page.click('#abPlay'); await wait(1500);
   const g = await page.evaluate(async () => { const seen = []; for (let i = 0; i < 10; i++) { seen.push($('#abPinBeat').textContent); await new Promise(r => setTimeout(r, 190)); } return seen; });
   await page.evaluate(() => window.scrollTo(0, 99999)); await wait(150);

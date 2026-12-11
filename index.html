@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11e -->
+<!-- Build: 2026-12-11f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -403,6 +403,7 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .ab-w{white-space:nowrap}
 .ab-s{position:relative;display:inline-block;padding:0;border-radius:4px}
 .ab-s.h{color:var(--mut)}
+.ab-nt .ab-s+.ab-s.h,.ab-nt .ab-s.h+.ab-s,.ab-bt .ab-s+.ab-s.h,.ab-bt .ab-s.h+.ab-s{margin-left:.28em}
 .dl{position:relative;display:inline-block}
 .dl.up::after,.dl.dn::after{content:"";position:absolute;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
 .dl.up::after{top:-1px} .dl.dn::after{bottom:-2px}
@@ -1637,7 +1638,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11e';
+const BUILD = '2026-12-11f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5975,7 +5976,7 @@ function abRenderNotes(marks){
   abChips($('#abWrite'), AB_WRITE, style);
   $('#abNotesSub').textContent = B.lines+' line'+(B.lines>1?'s':'')+' · '+AB_SPEEDS.find(x=>x.s===B.sp).label;
   const sv = i=>{ const x = B.seq[i], m = marks && marks[i] ? ' c-'+marks[i].c : '', tag = boxes ? 'button type="button"' : 'span', end = boxes ? 'button' : 'span';
-    if(!x) return '<'+tag+' class="ab-s h'+m+'" data-i="'+i+'">,</'+end+'>';
+    if(!x) return '<'+tag+' class="ab-s h'+m+'" data-i="'+i+'" aria-label="held">\u2013</'+end+'>';   // a held svara: a dash, with a small gap from the svara next to it
     return '<'+tag+' class="ab-s'+m+'" data-i="'+i+'">'+abSvara(x.tok, style)+'</'+end+'>'; };
   let h = '';
   for(let l=0;l<B.lines;l++){
