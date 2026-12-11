@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-11c -->
+<!-- Build: 2026-12-11d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1629,7 +1629,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-11c';
+const BUILD = '2026-12-11d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -1746,7 +1746,7 @@ applyTheme();
 
 /* ---------- tabs ---------- */
 const TABS = ['svara','raga','laya','abhyasa'];
-const NAV = {stack:[], skip:0, queue:[], ready:false};   // the Back button's trail (see BACK BUTTON)
+const NAV = {guard:false, exitT:0, ready:false};   // the Back button (see BACK BUTTON)
 function go(tab, fromNav){
   if(!TABS.includes(tab)) tab = 'svara';
   const prevPane = $('.pane.on'), prev = prevPane ? prevPane.dataset.pane : null;
@@ -1755,7 +1755,6 @@ function go(tab, fromNav){
   lsSet('tab', tab);
   window.scrollTo(0,0);
   document.dispatchEvent(new CustomEvent('srl:tab', {detail:tab}));
-  if(NAV.ready && !fromNav && prev && prev!==tab) navPush({k:'tab', from:prev});
 }
 $$('.tab').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.tab)));
 go(lsGet('tab','svara'));
@@ -5932,8 +5931,8 @@ function abShowStage(st){
   if(st==='home') abRenderHome(); else abRenderLesson();
   abBarSync();
 }
-function abOpenLesson(type, n){ abType = type; abN = n; abResult = null; abShowStage('lesson'); navPush({k:'ab'}); window.scrollTo(0, 0); }
-function abLeaveLesson(){ const t = NAV.stack[NAV.stack.length-1]; if(t && t.k==='ab') history.back(); else { abStopRun(); abResult = null; abShowStage('home'); } }
+function abOpenLesson(type, n){ abType = type; abN = n; abResult = null; abShowStage('lesson'); window.scrollTo(0, 0); }
+function abLeaveLesson(){ abStopRun(); abResult = null; abShowStage('home'); window.scrollTo(0, 0); }
 function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
 function abModesFor(speed){ return speed===4 ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : AB_MODES; }
 function abMode(){ const p = abPrefs(); return abModesFor(p.speed).some(m=>m.id===p.mode) ? p.mode : 'along'; }
@@ -6224,46 +6223,45 @@ abShowStage('home');
 window.abReady = true;
 
 /* =====================================================
-   BACK BUTTON: steps back through what you opened (a popup, a lesson or a Sadhana page, the tab you came from),
-   ending on the Tanpura tab; one more Back there asks "Press Back again to close the app". History entries carry {srl: depth}.
+   BACK BUTTON, as in most Android apps with tabs at the bottom:
+   1) a popup open: close it; 2) inside a tab's inner page (a lesson, a Sadhana page): go up one level (a playing lesson
+   stops first); 3) on another tab's main page: go to the Tanpura tab; 4) on the Tanpura tab: "Press Back again to close
+   the app", and a second Back within 2.5 s closes it. Tab changes add no steps. One "catch" entry sits on top of the
+   app's history entry: every Back lands on the app's entry, the app does one of the above and puts the catch back.
    ===================================================== */
-function navTop(){ return NAV.stack[NAV.stack.length-1]; }
-function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){} } }   // the entry that catches the last Back
-function navPush(e){ if(NAV.skip){ NAV.queue.push(e); return; } navGuard(); NAV.stack.push(e); try{ history.pushState({srl:NAV.stack.length}, ''); }catch(_){} }
-function navUndo(e){
-  if(e.k==='tab') go(e.from, true);
-  else if(e.k==='modal') closeModal(e.id, true);
-  else if(e.k==='ab'){
-    if(abRun){ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); return 'stay'; }   // the first Back only stops a lesson that is playing
-    abResult = null; abShowStage('home');
+function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){} } }
+function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
+  const m = [...$$('.modal-bg.show')].pop(); if(m){ closeModal(m.id); return true; }
+  const tab = ($('.pane.on')||{dataset:{}}).dataset.pane;
+  if(tab==='abhyasa' && abStage==='lesson'){
+    if(abRun){ abStopRun(); abResult = null; abRenderNotes(); abSyncRunUI(); return true; }
+    abResult = null; abShowStage('home'); window.scrollTo(0, 0); return true;
   }
-  else if(e.k==='pr'){ if(pr && pr.phase && pr.phase!=='done') try{ prStopRound(); }catch(_){} prStage = 'pick'; prRenderHome(); }
+  if(tab==='raga' && tuView==='practice' && prStage!=='pick'){
+    try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){}
+    prStage = 'pick'; prRenderHome(); return true;
+  }
+  if(tab!=='svara'){ go('svara'); return true; }
+  return false;
 }
 window.addEventListener('popstate', ev=>{
   const st = ev.state;
-  if(st && st.t==='tpv') return;   // the Tala full view keeps its own entry
-  if(NAV.skip){ NAV.skip--; if(!NAV.skip){ const q = NAV.queue.splice(0); q.forEach(navPush); } return; }
-  const depth = st && typeof st.srl==='number' ? st.srl : 0;
-  if(depth < 0){   // Back on the Tanpura tab with nothing behind: warn first; a second Back within 2.5 s leaves the app
-    while(NAV.stack.length){ const e = NAV.stack.pop(); navUndo(e); }
-    NAV.guard = false; toast(tpPlaying ? 'Press Back again to close the app. The Tanpura will stop.' : 'Press Back again to close the app');
-    clearTimeout(NAV.exitT); NAV.exitT = setTimeout(navGuard, 2500);
-    return;
-  }
-  while(NAV.stack.length > depth){ const e = NAV.stack.pop(); if(navUndo(e)==='stay'){ navPush(e); break; } }
+  if(st && st.t==='tpv') return;            // the Tala full view keeps its own entry
+  if(st && st.srl===0){ NAV.guard = true; return; }   // came back to the catch from the Tala full view's entry
+  NAV.guard = false;
+  if(navBackStep()){ navGuard(); return; }
+  toast(tpPlaying ? 'Press Back again to close the app. The Tanpura will stop.' : 'Press Back again to close the app');
+  clearTimeout(NAV.exitT); NAV.exitT = setTimeout(navGuard, 2500);
 });
-{ const open0 = openModal, close0 = closeModal;
-  openModal = function(id){ const m = $('#'+id), was = m && m.classList.contains('show'); open0(id); if(m && !was) navPush({k:'modal', id}); };
-  closeModal = function(id, fromNav){ const m = $('#'+id), was = m && m.classList.contains('show'); close0(id);
-    if(!fromNav && was){ const t = navTop(); if(t && t.k==='modal' && t.id===id){ NAV.stack.pop(); NAV.skip++; history.back(); } } };
-}
-// Sadhana pages
-$$('#prPick .pr-mode, #prHome .pr-mode').forEach(b=>b.addEventListener('click', ()=>{ const t = navTop(); if(!t || t.k!=='pr') navPush({k:'pr'}); }));
-$('#prBack').addEventListener('click', e=>{ const t = navTop(); if(t && t.k==='pr'){ NAV.stack.pop(); NAV.skip++; history.back(); } }, true);
-// start: the Tanpura tab is always the last stop before leaving
+// tapping the tab you are on takes you to its main page
+$$('.tab').forEach(b=>b.addEventListener('click', ()=>{
+  if(!b.classList.contains('was-on')) return;
+  if(b.dataset.tab==='abhyasa' && abStage==='lesson' && !abRun){ abResult = null; abShowStage('home'); window.scrollTo(0, 0); }
+  if(b.dataset.tab==='raga' && tuView==='practice' && prStage!=='pick'){ try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){} prStage = 'pick'; prRenderHome(); }
+}));
+$$('.tab').forEach(b=>b.addEventListener('pointerdown', ()=>b.classList.toggle('was-on', b.getAttribute('aria-selected')==='true')));
 try{ history.replaceState({srl:-1}, ''); }catch(_){}
 navGuard();
-{ const cur = $('.pane.on'), tab = cur ? cur.dataset.pane : 'svara'; if(tab!=='svara') navPush({k:'tab', from:'svara'}); }
 NAV.ready = true;
 
 /* ---------- keep saved data safe ---------- */

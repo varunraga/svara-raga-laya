@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-11c';
+const SHELL_NAME = 'srl-shell-2026-12-11d';
 const MEDIA_NAME = 'srl-media-v6';   // v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
