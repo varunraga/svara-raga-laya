@@ -16,6 +16,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
   window.abTestStream = dest.stream;
   window.M = {
     note(f, t, d) { oscs.forEach(x => { x.o.frequency.setValueAtTime(f * x.h, t); x.g.gain.setTargetAtTime(0.25 * x.a / 2, t, 0.006); x.g.gain.setTargetAtTime(0, t + d - 0.03, 0.006); }); },
+    hush() { const t = ctx.currentTime; oscs.forEach(x => { x.o.frequency.cancelScheduledValues(t); x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(0, t); }); },
     // play the run's marked svaras; changes: {index in the run's events: cents to add}
     // opt.delay: the phone's own delay (every svara reaches the app that much later); opt.shift: {index: seconds late (+) or early (-)}
     playRun(changes = {}, skip = [], opt = {}) {
@@ -36,7 +37,7 @@ async function run(name, vp, dark) {
   ok(await page.textContent('.tab[data-tab="raga"] .t2') === 'Tuner & Sadhana', name + ': nav says Tuner & Sadhana');
   ok(await page.textContent('.tab[data-tab="abhyasa"]').then(t => /Abhyasa\s*Lessons/.test(t)), name + ': Abhyasa / Lessons tab');
   await page.click('.tab[data-tab="abhyasa"]'); await wait(200);
-  ok(await page.$$eval('#abHome .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras', name + ': six lesson types on one page');
+  ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras', name + ': six lesson types on one page');
   ok(await page.$$eval('#abHome .ab-n', b => b.length) === 45, name + ': 45 lesson numbers');
   ok(await page.$$eval('#abHome .ab-grid.alk .ab-n small', b => b.map(x => x.textContent).join('|')) === 'Dhruva|Matya|Rupaka|Jhampa|Triputa|Ata|Eka', name + ': alankaras show their talas');
   ok(await page.$$eval('#paneAbhyasa h2, #paneAbhyasa .ab-sub', b => b.length) === 0, name + ': no heading or description on top');
@@ -82,7 +83,7 @@ async function run(name, vp, dark) {
   ok(/Mayamalavagowla · 15/.test(await page.textContent('#abRagaName')), 'default raga Mayamalavagowla');
   ok(await page.textContent('#abLessonSub') === 'Adi tala · 8 beats', 'tala under the title', await page.textContent('#abLessonSub'));
   ok(await page.textContent('#abSaTxt') === 'C', 'Sa from the Tanpura');
-  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Your turn|Echo', 'four ways to practise');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Your turn|Echo|Step by step', 'five ways to practise');
   await page.click('#abMode button[data-v="turn"]'); await wait(60);
   ok(/only the tala beat/.test(await page.textContent('#abModeDesc')), 'Your turn explained');
   await page.click('#abSpeed button[data-v="4"]'); await wait(60);
@@ -250,6 +251,115 @@ async function run(name, vp, dark) {
   await shot('9b-faster-result');
   await page.click('#abDone'); await page.click('#abStop');
   await page.evaluate(() => { const p = abPrefs(); p.faster = false; p.tri = ''; p.speed = 1; p.bpm = 140; persistLazy(); abRenderLesson(); });
+
+  // ---- Bigger svaras ----
+  await page.evaluate(() => abOpenLesson('sarali', 2)); await wait(100);
+  const fs0 = await page.$eval('#abNotes .ab-nt', e => parseFloat(getComputedStyle(e).fontSize));
+  await page.click('#abSize button[data-v="2"]'); await wait(80);
+  const fs2 = await page.$eval('#abNotes .ab-nt', e => parseFloat(getComputedStyle(e).fontSize));
+  ok(fs0 === 19 && fs2 === 28 && await page.evaluate(() => abPrefs().size === 2), 'A++ makes the svaras bigger (19 to 28 px) and is remembered', [fs0, fs2]);
+  await shot('10-size');
+  await page.click('#abSize button[data-v="0"]');
+
+  // ---- Step by step ----
+  await page.evaluate(() => abOpenLesson('sarali', 1)); await wait(100);
+  await page.evaluate(() => { const p = abPrefs(); p.bpm = 140; p.tri = ''; p.speed = 1; p.faster = false; p.tisra = false; abRenderLesson(); });
+  await page.click('#abMode button[data-v="steps"]');
+  await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
+  const stp = await page.evaluate(() => { const ev = abRunInfo.ev.filter(e => e.tok), P = abSess.plan; return { stages: [...new Set(P.ev.map(e => e.stage))].join(), play: P.ev.filter(e => e.stage !== 'turn').every(e => e.play && !e.score), turn: P.ev.filter(e => e.stage === 'turn' && abSess.B.seq[e.i]).every(e => e.score && !e.play), beats: P.beats.length, n: abSess.B.seq.length }; });
+  ok(stp.stages === 'listen,along,turn' && stp.play && stp.turn && stp.beats === 3 * 16 && stp.n === 16, 'Step by step: Listen, Play along, then Your turn (only that part marked), tala continuous', stp);
+  await page.evaluate(() => M.playRun({}, [], { delay: 0.15 }));
+  await until(page, () => !abRun, 40000);
+  ok(await page.evaluate(() => abView === 'result' && /16 of 16 right/.test($('#abResPage').innerText)), 'Step by step: the Your turn part is marked', await page.evaluate(() => $('#abResPage').innerText.slice(0, 80)));
+  // ---- Hear yourself ----
+  const hr = await page.evaluate(() => { const ms = abResult.all, [a, z] = abHearSpan(ms), r = abRec;
+    let e = 0, n = 0; for (const c of r.chunks) if (c.t >= a && c.t < z) for (const v of c.d) { e += v * v; n++; }
+    return { rec: r.chunks.length, secs: Math.round(r.len / r.sr), rms: Math.sqrt(e / Math.max(1, n)) / 32767, all: !!$('#abHearAll'), per: document.querySelectorAll('#abResPage .ab-hear').length }; });
+  ok(hr.rec > 0 && hr.rms > 0.01 && hr.all, 'Hear yourself: the turn is recorded in memory and can be played', hr);
+  await page.click('#abHearAll'); await wait(150);
+  ok(await page.evaluate(() => !!abHear && $('#abHearAll').classList.contains('on') && /Stop/.test($('#abHearAll').textContent)), 'Hear yourself plays; the button turns into Stop');
+  await shot('14-hear');
+  await page.click('#abHearAll'); await wait(80);
+  ok(await page.evaluate(() => !abHear && /Hear yourself/.test($('#abHearAll').textContent)), 'tapping again stops it');
+  await page.click('#abDone'); await wait(80);
+  ok(await page.evaluate(() => abRec === null), 'leaving the results page drops the recording');
+  await page.click('#abStop');
+
+  // ---- Practise one line ----
+  await page.click('#abMode button[data-v="turn"]');
+  await page.click('#abPlay'); await wait(150);
+  await page.click('#abNotes .ab-nl[data-line="1"] .ab-lnb'); await wait(80);
+  ok(await page.isVisible('#abNotes .ab-nl[data-line="1"] .ab-lact'), 'tapping "Line 2" offers Practise this line / Start from here');
+  await shot('11-line-menu');
+  await page.click('#abNotes .ab-nl[data-line="1"] .ab-lact [data-act="line"]'); await until(page, () => !!abRun && tuOn, 5000);
+  const lp = await page.evaluate(() => { const ev = abRunInfo.ev.filter(e => e.tok); return { lines: [...new Set(ev.map(e => e.i >= 8 && e.i < 16))].join(), reps: Math.max(...abSess.plan.ev.map(e => e.time)) + 1, sub: $('#abLessonSub').textContent }; });
+  ok(lp.lines === 'true' && lp.reps === 12 && lp.sub === 'Practising line 2', 'only line 2, again and again (up to 12 times)', lp);
+  await page.evaluate(() => M.playRun({ 9: -35 }, [], { delay: 0.15 }));
+  await wait(9000);
+  await page.click('#abStop'); await page.evaluate(() => M.hush()); await wait(300);
+  const lr = await page.evaluate(() => ({ view: abView, txt: $('#abResPage').innerText }));
+  ok(lr.view === 'result' && /Line 2 · time 2/.test(lr.txt), 'Stop during a marked line practice shows the results so far', lr.txt.slice(0, 300));
+  await shot('12-line-result');
+  await page.click('#abDone'); await page.click('#abStop'); await wait(80);
+  ok(await page.evaluate(() => abView === 'practice' && abSess.only === null), 'Stop leaves the line first (whole lesson again)');
+  await page.click('#abStop');
+  // results page: Practise this line where 2 or more svaras went wrong
+  await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
+  await page.evaluate(() => M.playRun({ 9: -40, 11: 40 }, [], { delay: 0.15 }));
+  await until(page, () => !abRun, 30000);
+  await page.click('#abResPage .ab-rpl .ab-hear'); await wait(100);
+  ok(await page.evaluate(() => !!abHear && abHear.btn.classList.contains('ab-hear')), 'each line card can play that line back');
+  await shot('15-hear-line'); await page.click('#abResPage .ab-rpl .ab-hear');
+  ok(await page.evaluate(() => document.querySelectorAll('#abResPage .ab-rpline').length === 1 && document.querySelector('#abResPage .ab-rpline').dataset.line === '1'), 'results: "Practise this line" on the line with 2 mistakes');
+  await page.click('#abResPage .ab-rpline'); await until(page, () => !!abRun, 5000);
+  ok(await page.evaluate(() => abSess.only === 1 && abView === 'practice'), 'it starts practising that line');
+  await page.click('#abPlay'); await page.click('#abStop'); await page.click('#abStop'); await wait(100);
+
+  // ---- Tisra nadai (Advanced) ----
+  await page.click('#abMode button[data-v="listen"]');
+  ok(await page.evaluate(() => !$('#abAdv').open), 'Advanced is folded');
+  await page.click('#abAdv summary'); await page.click('#abTisra button[data-v="on"]'); await wait(100);
+  const ts = await page.evaluate(() => { abOpenPractice(); const P = abSess.plan; return { sp: abSess.B.sp, times: P.times, beats: P.beats.length, endsOnSamam: P.beats.length % abSess.B.beats.length === 0, n: P.ev.length, sub: $('#abNotesSub').textContent }; });
+  ok(ts.sp === 3 && ts.times === 3 && ts.endsOnSamam && ts.n === 16 * 3, 'Tisra nadai: 3 svaras a beat, three times through, ends on samam', ts);
+  await page.evaluate(() => abExitPractice()); await page.evaluate(() => abRenderLesson());
+  await shot('13-tisra');
+  await page.click('#abTisra button[data-v="off"]');
+
+  // ---- Daily routine ----
+  const before = await page.evaluate(() => [abType, abN, abView, JSON.stringify(abPrefs())]);
+  await page.evaluate(() => { abExitPractice(); if (tuOn) tuStop(); abShowStage('home'); window.scrollTo(0, 0); }); await wait(100);
+  ok(await page.isVisible('#abRtSet'), 'home: Daily routine card with Set up routine');
+  await page.click('#abRtSet'); await wait(150);
+  await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="b"]', '2');
+  await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="mode"]', 'listen');
+  await page.click('#abRtAdd');
+  await page.selectOption('#abRtList .ab-rtrow[data-k="1"] select[data-f="a"]', '3');
+  await page.selectOption('#abRtList .ab-rtrow[data-k="1"] select[data-f="mode"]', 'turn');
+  await shot('16-routine-edit');
+  await page.click('#abRtSave'); await wait(150);
+  const rt = await page.evaluate(() => ({ r: JSON.stringify(abPrefs().routine), li: [...document.querySelectorAll('#abRt li')].map(x => x.textContent) }));
+  ok(rt.r === '[{"t":"sarali","a":1,"b":2,"sp":1,"mode":"listen"},{"t":"sarali","a":3,"b":3,"sp":1,"mode":"turn"}]' && rt.li.length === 2, 'routine saved on the phone and listed on the card', rt);
+  await shot('17-routine-card');
+  await page.evaluate(() => { const p = abPrefs(); p.bpm = 160; p.speed = 2; p.mode = 'along'; persistLazy(); });
+  await page.click('#abRtStart'); await until(page, () => !!abRun, 5000);
+  ok(await page.evaluate(() => abSess.mode === 'listen' && abN === 1 && abSess.B.sp === 1 && $('#abLessonSub').textContent === 'Daily routine · 1 of 3' && tpPlaying), 'Start routine: lesson 1, Listen, 1st speed, with the Tanpura');
+  await shot('18-routine-run');
+  await until(page, () => abRoutine && abRoutine.k === 1 && !!abRun, 30000);
+  ok(await page.evaluate(() => abN === 2 && abSess.mode === 'listen'), 'goes on to the next lesson by itself');
+  await until(page, () => abRoutine && abRoutine.k === 2 && !!abRun && tuOn, 30000);
+  await page.evaluate(() => M.playRun({ 4: 45 }, [], { delay: 0.15 }));
+  await until(page, () => !abRoutine, 30000);
+  const fin = await page.evaluate(() => ({ title: $('#abLessonTitle').textContent, txt: $('#abResPage').innerText, prefs: [abPrefs().speed, abPrefs().mode, abPrefs().bpm], mic: tuOn }));
+  ok(fin.title === 'Routine finished' && /31 of 32 right/.test(fin.txt) && /Sarali varisai 3[\s\S]*31 of 32 right/.test(fin.txt) && /Sarali varisai 1[\s\S]*Played/.test(fin.txt), 'routine results: every lesson listed, the marked one with its score', fin.txt);
+  ok(fin.prefs.join() === '2,along,160' && !fin.mic, 'own settings back afterwards; microphone off', fin);
+  await shot('19-routine-done');
+  await page.click('#abRtHome'); await wait(100);
+  ok(await page.evaluate(() => abStage === 'home' && !$('#abHome').hidden), 'Back to lessons');
+  // Stop in the middle ends the routine and puts the settings back
+  await page.click('#abRtStart'); await until(page, () => !!abRun, 5000);
+  await page.click('#abStop'); await wait(100);
+  ok(await page.evaluate(() => !abRoutine && !abRun && abStage === 'home' && abPrefs().speed === 2 && abPrefs().mode === 'along'), 'Stop ends the routine; settings back');
+  await page.evaluate(b => { if (tpPlaying) tpStop(); Object.assign(abPrefs(), JSON.parse(b[3])); abOpenLesson(b[0], b[1]); if (b[2] !== 'settings') abOpenPractice(); }, before); await wait(100);
 
   // ---- the numbers carry no marks ----
   await page.click('#abHead'); await wait(200);
