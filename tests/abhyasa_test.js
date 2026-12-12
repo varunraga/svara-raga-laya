@@ -210,7 +210,7 @@ async function run(name, vp, dark) {
   await page.click('#abMode button[data-v="listen"]');
   await page.evaluate(() => { const p = abPrefs(); p.bpm = 60; p.faster = false; abRenderLesson(); });
   await page.click('#abSpeed button[data-v="tri"]'); await wait(100);
-  ok(await page.evaluate(() => [...document.querySelectorAll('#abTri button')].map(b => b.querySelector('b').textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join('|')) === 'Lines 1 to 2 in 1st, 3 to 6 in 2nd, 7 to 10 in 3rd*|Every line in 1st, then 2nd, then 3rd speed', 'Trikalam on Jhanti 3: the short way (chosen) and every line');
+  ok(await page.evaluate(() => [...document.querySelectorAll('#abTri button')].map(b => b.querySelector('b').textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join('|')) === 'Lines 1 to 2 in 1st speed, 3 to 6 in 2nd speed, 7 to 10 in 3rd speed*|Every line in 1st, then 2nd, then 3rd speed', 'Trikalam on Jhanti 3: the short way (chosen) and every line');
   ok(await page.evaluate(() => !document.querySelector('#abMode button[data-v="echo"]')), 'no Echo in Trikalam');
   await shot('8-trikalam');
   const tri = await page.evaluate(() => { abOpenPractice(); const P = abSess.plan, beat = 60 / 60, per = abSess.B.per;

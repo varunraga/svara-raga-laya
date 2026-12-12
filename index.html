@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-12a -->
+<!-- Build: 2026-12-12b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -380,6 +380,7 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 #abSpeed small{font-size:11px;font-weight:600}
 @media (max-width:400px){#abSpeed small{display:none}}
 .ab-modes button{font-size:13px;padding:4px 2px}
+.ab-set .ab-modes{margin-top:12px}
 .ab-bpm{display:flex;align-items:center;border:1px solid var(--bd);border-radius:10px;background:var(--bg);overflow:hidden}
 .ab-bpm button{width:36px;align-self:stretch;border:0;background:none;color:var(--tx);font-size:20px}
 .ab-bpm span{display:flex;flex-direction:column;align-items:center;line-height:1.05;padding:0 2px}
@@ -496,7 +497,7 @@ body.ab-lesson #paneAbhyasa .pad{padding-bottom:84px}
 .ab-tp{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;border:1px solid color-mix(in srgb,var(--barTx) 45%,transparent);border-radius:999px;background:none;color:var(--barTx);font:inherit;font-size:13px;font-weight:700;padding:0 12px 0 8px}
 .ab-tp .tala-ic{width:18px;height:18px}
 .ab-tp span{display:flex;flex-direction:column;line-height:1.05;text-align:left} .ab-tp small{font-size:11px;opacity:.85}
-.ab-tp[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--onTx)}
+.ab-tp[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#2a1c00}
 #abTpVol{flex:1;min-width:50px;accent-color:var(--acc)}
 .ab-play{flex:none;min-width:112px;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#2a1c00;font:inherit;font-size:16px;font-weight:700;padding:0 14px}
 .ab-play{border:1.5px solid #111}
@@ -1666,7 +1667,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 
 <script>
 'use strict';
-const BUILD = '2026-12-12a';
+const BUILD = '2026-12-12b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2377,11 +2378,31 @@ function tpFadeOutGain(g, fade, keepSec){
   tpFadeParam(g.gain, 0, fade);
   setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, (fade + 0.3 + (keepSec||0))*1000);
 }
-function tpRetireVoice(v, fade){
+function tpFadeOutAt(g, fade, at, keepSec){   // fade a voice out starting at a moment still to come (its plucks after that are silenced)
+  if(!g) return; const p = g.gain, now = tpCtx.currentTime;
+  try{ p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.setValueAtTime(p.value, at); p.linearRampToValueAtTime(0.0001, at + fade); }catch(e){ p.value = 0; }
+  setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, (at - now + fade + 0.3 + (keepSec||0))*1000);
+}
+function tpRetireSoft(v, T){   // hand over at T: the old drone dips under the new string and its ringing dies away, so there is no hole
+  if(!v || v.dead) return; v.dead = true; if(v.timer){ clearInterval(v.timer); v.timer = null; }
+  const now = tpCtx.currentTime;
+  for(const x of [v, v.prev]){ if(!x || !x.gain) continue; const p = x.gain.gain;
+    try{ p.cancelScheduledValues(now); const c = p.value; p.setValueAtTime(c, now); p.setValueAtTime(c, Math.max(now, T - 0.12)); p.linearRampToValueAtTime(c*0.3, T); p.linearRampToValueAtTime(0.0001, T + 0.8); }catch(e){ p.value = 0; }
+    const g = x.gain; setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, (T - now + 1.2 + (x.kind==='live' ? TP_LOOKAHEAD : 0))*1000); }
+  if(v.src){ try{ v.src.stop(T + 0.9); }catch(e){} }
+  v.prev = null;
+}
+function tpRetireVoice(v, fade, at){
   if(!v || v.dead) return;
   v.dead = true;
   if(v.timer){ clearInterval(v.timer); v.timer = null; }
   const f = Math.max(0.03, fade||0.3);
+  if(at && at > tpCtx.currentTime + 0.01){
+    tpFadeOutAt(v.gain, f, at, v.kind==='live' ? TP_LOOKAHEAD : 0);
+    if(v.src){ try{ v.src.stop(at + f + 0.1); }catch(e){} }
+    if(v.prev){ tpFadeOutAt(v.prev.gain, f, at, TP_LOOKAHEAD); v.prev = null; }
+    return;
+  }
   tpFadeOutGain(v.gain, f, v.kind==='live' ? TP_LOOKAHEAD+TP_TAIL_SEC : 0);
   if(v.src){ try{ v.src.stop(tpCtx.currentTime + f + 0.1); }catch(e){} }
   if(v.prev){ tpFadeOutGain(v.prev.gain, f, TP_LOOKAHEAD+TP_TAIL_SEC+14); v.prev = null; }
@@ -2395,19 +2416,19 @@ function tpCurrentCfg(){
   if(tpShouldUseStudio()) return {kind:'studio', pitch, tuning, key:'studio|'+tpStudioLoopKey(pitch,tuning)};
   return tpSynthCfg(pitch, tuning);
 }
-function tpStartLiveVoice(cfg){
+function tpStartLiveVoice(cfg, startAt, startIdx){
   const v = {kind:'live', key:cfg.key, cfg, gain:tpVoiceGain(tpSynthBus),
-    state:{nextTime: tpCtx.currentTime+0.05, nextStringIdx:0}, params: tpSchedParams(cfg)};
+    sched:[], state:{nextTime: startAt || tpCtx.currentTime+0.05, nextStringIdx: startIdx||0}, params: tpSchedParams(cfg)};
   const tick = ()=>{
     if(v.dead) return;
     const now = tpCtx.currentTime;
     if(v.state.nextTime < now-0.05) v.state.nextTime = now+0.05;   // the page was frozen: carry on, don't burst
-    while(v.state.nextTime < now + TP_LOOKAHEAD) tpScheduleOne(v.state, tpCtx, v.gain, v.params);
+    while(v.state.nextTime < now + TP_LOOKAHEAD){ v.sched.push([v.state.nextTime, v.state.nextStringIdx]); if(v.sched.length > 12) v.sched.shift(); tpScheduleOne(v.state, tpCtx, v.gain, v.params); }
   };
   tick(); v.timer = setInterval(tick, TP_SCHED_INTERVAL);
   return v;
 }
-function tpStartLoopVoice(entry, cfg, bus, at, fadeIn){
+function tpStartLoopVoice(entry, cfg, bus, at, fadeIn, offset){
   const src = tpCtx.createBufferSource();
   src.buffer = entry.buffer; src.loop = true;
   if(entry.loopEnd){ src.loopStart = entry.loopStart; src.loopEnd = entry.loopEnd; }
@@ -2416,9 +2437,9 @@ function tpStartLoopVoice(entry, cfg, bus, at, fadeIn){
   const g = tpVoiceGain(bus, fadeIn ? 0 : 1);
   src.connect(g);
   const t = Math.max(at||0, tpCtx.currentTime+0.03);
-  src.start(t);
+  src.start(t, offset||0);
   if(fadeIn) g.gain.setValueCurveAtTime(tpEqCurve(0,1), t, fadeIn);
-  return {kind:'loop', key:cfg.key, cfg, src, gain:g};
+  return {kind:'loop', key:cfg.key, cfg, src, gain:g, entry, tStart:t, off:offset||0, rate:Math.pow(2, (fine||0)/1200)};
 }
 // Live engine -> loop with no audible join: finish the round, start the loop where its first string is due.
 function tpHandover(v, entry){
@@ -2536,16 +2557,40 @@ async function tpRenderSynthNow(cfg, OAC){
   return {buffer, loopStart: tailS/sr, loopEnd: totalS/sr, firstPluck: lead, period};
 }
 /* ---- choosing / switching what plays ---- */
-function tpStartSynthVoice(cfg, isStart, gen){
+function tpStartSynthVoice(cfg, isStart, gen, nx){
   const entry = tpSynthCache.get(cfg.key);
+  if(entry && nx && entry.loopEnd){   // start inside the loop, at the string that is due next
+    const P = tpPattern(cfg, entry), rate = Math.pow(2, (tpFineCents(cfg.pitch)||0)/1200);
+    let q = P.lead + Math.ceil((entry.loopStart - P.lead - P.offs[nx.idx])/P.cyc)*P.cyc + P.offs[nx.idx];
+    while(q >= entry.loopEnd) q -= P.period;
+    const pre = Math.min(0.1, q - entry.loopStart >= 0.1 ? 0.1 : 0);
+    tpVoice = tpStartLoopVoice(entry, cfg, tpSynthBus, nx.t - pre/rate, pre || 0.02, q - pre); return;
+  }
   if(entry){ tpVoice = tpStartLoopVoice(entry, cfg, tpSynthBus, 0, isStart ? 0 : 0.04); return; }
-  tpVoice = tpStartLiveVoice(cfg);
+  tpVoice = nx ? tpStartLiveVoice(cfg, nx.t, nx.idx) : tpStartLiveVoice(cfg);
   if(gen===tpGen && tpCurrentCfg().kind==='synth') tpSetPreparing(true);
   tpRenderSynthLoop(cfg).then(e=>{
     if(gen!==tpGen) return;
     if(e && tpPlaying && tpVoice && tpVoice.kind==='live' && tpVoice.key===cfg.key && !tpVoice.dead) tpVoice = tpHandover(tpVoice, e);
     if(tpCurrentCfg().kind==='synth') tpSetPreparing(false);
   });
+}
+function tpPattern(cfg, entry){   // the synth loop's pluck times (as tpRenderSynthNow lays them out)
+  const gap = tpGapSeconds(cfg.tempo), pF = cfg.pause==='first' || cfg.pause==='both', pL = cfg.pause==='last' || cfg.pause==='both';
+  const offs = [0]; offs[1] = gap + (pF ? gap : 0); offs[2] = offs[1]+gap; offs[3] = offs[2]+gap;
+  const cycle = offs[3] + gap + (pL ? gap : 0), cycles = Math.max(2, Math.ceil(15/cycle));
+  const period = entry.period || (entry.loopEnd - entry.loopStart), k = period/(cycles*cycle);
+  return {lead:entry.firstPluck||0, cyc:cycle*k, offs:offs.map(o=>o*k), period};
+}
+function tpNextPluck(v, after){
+  if(!v || v.dead || !v.cfg || v.cfg.kind!=='synth') return null;
+  if(v.kind==='live'){ const x = v.sched.find(p=>p[0] > after); return x ? {t:x[0], idx:x[1]} : {t:Math.max(after, v.state.nextTime), idx:v.state.nextStringIdx}; }
+  if(v.kind!=='loop' || !v.entry || !v.entry.loopEnd) return null;
+  const e = v.entry, P = tpPattern(v.cfg, e), pos = v.off + (after - v.tStart)*v.rate;
+  const p = pos < e.loopEnd ? pos : e.loopStart + ((pos - e.loopStart) % P.period);
+  let best = null; const n0 = Math.floor((p - P.lead)/P.cyc);
+  for(let n=n0-1;n<=n0+2;n++) for(let i=0;i<4;i++){ const q = P.lead + n*P.cyc + P.offs[i]; if(q > p && (!best || q < best.q)) best = {q, idx:i}; }
+  return best ? {t: after + (best.q - p)/v.rate, idx: best.idx} : null;
 }
 function tpPlayCurrent(isStart){
   if(!tpPlaying) return;
@@ -2554,8 +2599,11 @@ function tpPlayCurrent(isStart){
   const gen = ++tpGen;
   tpSetPreparing(false);
   if(cfg.kind==='synth'){
-    tpRetireVoice(old, isStart ? 0.05 : 0.35);
-    tpStartSynthVoice(cfg, isStart, gen);
+    // a change while the synth plays (scale, Pa/Ma/Sa, speed, pause, tone): no restart. The old drone hands over exactly
+    // where its next string was due, and the new one carries on from that string, in the same rhythm.
+    const nx = !isStart ? tpNextPluck(old, tpCtx.currentTime + 0.15) : null;
+    if(nx){ tpRetireSoft(old, nx.t); tpStartSynthVoice(cfg, false, gen, nx); }
+    else { tpRetireVoice(old, isStart ? 0.05 : 0.35); tpStartSynthVoice(cfg, isStart, gen); }
     return;
   }
   const buf = tpStudioBufferFor(cfg.pitch, cfg.tuning);
@@ -6173,7 +6221,7 @@ function abRenderLesson(){
   if(tri){ const shortOk = abTriShortOk(abType, abN), B1 = abBuild(1);
     const opt = (v, t, d)=>'<button type="button" role="radio" data-v="'+v+'" aria-checked="'+(tri===v)+'"><span class="rd" aria-hidden="true"></span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
     const cyc = B1.lines*(1 + 1/2 + 1/4);
-    tb.innerHTML = shortOk ? opt('short', 'Lines 1 to 2 in 1st, 3 to 6 in 2nd, 7 to 10 in 3rd', '5 tala cycles, ending on samam') + opt('every', 'Every line in 1st, then 2nd, then 3rd speed', (Math.round(cyc*100)/100)+' tala cycles')
+    tb.innerHTML = shortOk ? opt('short', 'Lines 1 to 2 in 1st speed, 3 to 6 in 2nd speed, 7 to 10 in 3rd speed', '5 tala cycles, ending on samam') + opt('every', 'Every line in 1st, then 2nd, then 3rd speed', (Math.round(cyc*100)/100)+' tala cycles')
                            : '<p>Every line in 1st, then 2nd, then 3rd speed · '+(Math.round(cyc*100)/100)+' tala cycles</p>'; }
   $('#abBpm').textContent = p.bpm; $('#abBpmDown').disabled = p.bpm<=30; $('#abBpmUp').disabled = p.bpm>=160;
   abChips($('#abFast'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.faster ? 'on' : 'off');
@@ -6182,7 +6230,7 @@ function abRenderLesson(){
     const n = Math.floor((to - p.bpm)/5) + 1, list = []; for(let b=p.bpm; b<=to; b+=5) list.push(b);
     $('#abFastSum').textContent = n<=1 ? 'Set a speed above '+p.bpm+' to get faster' : (n<=5 ? list.join(', ') : list.slice(0,3).join(', ')+' … '+list[list.length-1])+': '+n+' times through, then it stops'; }
   abChips($('#abMode'), abModesFor(p.speed, !!tri).map(m=>({v:m.id, label:m.label})), mode);
-  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && p.speed===4 ? ' (Your turn and Echo are for 1st and 2nd speed: at 4 svaras a beat the app cannot follow every note.)' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked.' : '');
+  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && p.speed===4 ? ' (Your turn and Echo are for 1st and 2nd speed: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.)' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked (in 3rd speed, at 4 svaras a beat, the app cannot follow every note).' : '');
   const nx = abNextN(); $('#abNext').hidden = nx===null; if(nx!==null) $('#abNext').innerHTML = 'Next: '+esc(abLessonName(abType, nx))+' &#8594;';
   abChips($('#abInst'), [{v:'violin', label:'Violin'}, {v:'voice', label:'Voice'}], tuMode);
   abChips($('#abSound'), [{v:'piano', label:'Piano'}, {v:'pianosyn', label:'Piano (synth.)'}, {v:'violin', label:'Violin'}], abVoice());
@@ -6557,7 +6605,7 @@ function abRenderResult(){   // the results page: the whole turn, then line by l
     '<div class="ab-rpgrid"><div class="ab-rpk"><small>Shruti (pitch)</small><b>'+shr+' / '+n+'</b><i><u style="width:'+pct(shr)+'"></u></i></div>'+
     '<div class="ab-rpk"><small>Laya (timing)</small><b>'+lay+' / '+n+'</b><i><u style="width:'+pct(lay)+'"></u></i></div></div>'+
     (rounds ? '<div class="ab-rph">Round by round</div><div class="ab-rprounds">'+bpms.map((b,k)=>{ const ms = all.filter(m=>m.round===k), o2 = ms.filter(m=>m.c==='ok').length; return '<div><span>Round '+(k+1)+'</span><span>'+b+' beats a minute</span><span>'+o2+' / '+ms.length+'</span></div>'; }).join('')+'</div>' : '')+
-    (r.tri && r.mode==='turn' ? '<div class="ab-rpall">3rd speed is not marked: at 4 svaras a beat the app cannot follow every note.</div>' : '')+
+    (r.tri && r.mode==='turn' ? '<div class="ab-rpall">3rd speed is not marked: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.</div>' : '')+
     '<div class="ab-rpdel">'+(r.off >= 0.02 ? 'Timing allows for this phone\'s '+abSecs(r.off)+' delay (speaker and microphone).' : 'Timing checked against the tala beat.')+'</div>'+
     (bad.length ? '<div class="ab-rph">Line by line</div>'+bad.map(card).join('')+(good.length ? '<div class="ab-rpall">'+(good.length===1 ? 'Line ' : 'Lines ')+list(good)+': all right</div>' : '')
                 : '<div class="ab-rph">Every svara right</div><div class="ab-rpall">Shruti and laya both right in every line.</div>')+
