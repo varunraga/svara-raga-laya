@@ -493,12 +493,16 @@ button.ab-s{border:0;background:none;color:inherit;font:inherit;cursor:pointer;-
   width:min(calc(var(--maxW) - 24px),calc(100vw - 16px));background:var(--bar);color:var(--barTx);border:2px solid #111;border-radius:18px;padding:8px 8px 8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 body.ab-lesson .ab-fbar{display:flex}
 body.ab-lesson #tpFloatBar{display:none!important}
-body.ab-lesson #paneAbhyasa .pad{padding-bottom:84px}
+body.ab-lesson #paneAbhyasa .pad{padding-bottom:124px}
 .ab-tp{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;border:1px solid color-mix(in srgb,var(--barTx) 45%,transparent);border-radius:999px;background:none;color:var(--barTx);font:inherit;font-size:13px;font-weight:700;padding:0 12px 0 8px}
 .ab-tp .tala-ic{width:18px;height:18px}
 .ab-tp span{display:flex;flex-direction:column;line-height:1.05;text-align:left} .ab-tp small{font-size:11px;opacity:.85}
 .ab-tp[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#2a1c00}
-#abTpVol{flex:1;min-width:50px;accent-color:var(--acc)}
+body.ab-lesson .ab-fbar{flex-wrap:wrap;row-gap:6px}
+.ab-fbar .ab-tp{margin-right:auto}
+.ab-vols{order:5;flex-basis:100%;display:flex;gap:14px;padding:0 4px}
+.ab-vols label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--barTx)} .ab-vols span{flex:none}
+.ab-vols input{flex:1;min-width:40px;margin:2px 0;accent-color:var(--acc)}
 .ab-play{flex:none;min-width:112px;min-height:48px;border:0;border-radius:14px;background:var(--acc);color:#2a1c00;font:inherit;font-size:16px;font-weight:700;padding:0 14px}
 .ab-play{border:1.5px solid #111}
 .ab-tp{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
@@ -1591,7 +1595,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 </div>
 <div class="ab-fbar" id="abBar" role="group" aria-label="Tanpura and play">
   <button type="button" class="ab-tp" id="abTpBtn" aria-pressed="false"></button>
-  <input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume">
+  <div class="ab-vols"><label><span>Tanpura</span><input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label><label><span>Lesson</span><input type="range" id="abLsVol" min="0" max="100" value="80" step="1" aria-label="Lesson volume"></label></div>
   <button type="button" class="ab-play" id="abPlay">Play</button>
   <button type="button" class="ab-stop" id="abStop" hidden><svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg> Stop</button>
 </div>
@@ -2343,10 +2347,21 @@ function tpEnsureGraph(){
   for(let i=0;i<n;i++){ const x=(i/(n-1))*2-1, ax=Math.abs(x); curve[i] = ax<=ceiling ? x : Math.sign(x)*(ceiling+(1-ceiling)*Math.tanh((ax-ceiling)/(1-ceiling))); }
   safety.curve = curve; safety.oversample = '2x';
   tpSynthBus = ctx.createGain(); tpStudioBus = ctx.createGain();
-  tpSynthBus.connect(lim); lim.connect(safety); tpStudioBus.connect(safety); safety.connect(ctx.destination);
+  // making room for the lesson: while a lesson plays svaras the drone steps back a little, most in the middle range where
+  // the svaras sit; its low Sa and the jawari stay clear (tpDuck)
+  tpDuckEq = ctx.createBiquadFilter(); tpDuckEq.type = 'peaking'; tpDuckEq.frequency.value = 700; tpDuckEq.Q.value = 0.7; tpDuckEq.gain.value = 0;
+  tpDuckGain = ctx.createGain();
+  tpSynthBus.connect(lim); lim.connect(safety); tpStudioBus.connect(safety); safety.connect(tpDuckEq); tpDuckEq.connect(tpDuckGain); tpDuckGain.connect(ctx.destination);
   ctx.addEventListener('statechange', tpCtxStateChanged);
   tpGraphReady = true;
   tpApplyVolume(true);
+}
+let tpDuckEq = null, tpDuckGain = null, tpDucked = false;
+function tpDuck(on){
+  if(!tpDuckGain || tpDucked===!!on) return; tpDucked = !!on;
+  const now = tpCtx.currentTime, tc = on ? 0.12 : 0.3;
+  tpDuckGain.gain.cancelScheduledValues(now); tpDuckGain.gain.setTargetAtTime(on ? 0.63 : 1, now, tc);   // about 4 dB
+  tpDuckEq.gain.cancelScheduledValues(now); tpDuckEq.gain.setTargetAtTime(on ? -6 : 0, now, tc);       // and 6 dB more around the svaras
 }
 function tpApplyVolume(instant){
   if(!tpGraphReady) return;
@@ -6309,7 +6324,7 @@ function abBarSync(){
   const tp = $('#abTpBtn'), playing = tpPlaying;
   tp.innerHTML = (playing ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG)+'<span>Tanpura<small>'+esc($('#tpPitch').value)+'</small></span>';
   tp.setAttribute('aria-pressed', String(playing)); tp.setAttribute('aria-label', playing ? 'Stop the Tanpura' : 'Play the Tanpura');
-  $('#abTpVol').value = $('#tpVol').value;
+  $('#abTpVol').value = $('#tpVol').value; $('#abLsVol').value = abPrefs().lvol==null ? 80 : abPrefs().lvol;
   const pb = $('#abPlay'), prac = abView==='practice';
   pb.innerHTML = !prac ? esc(AB_MODES.find(m=>m.id===abMode()).label)+' <span aria-hidden="true">&rsaquo;</span>' : abRun ? '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1" fill="currentColor"/></svg> Pause' : '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg> Play';
   pb.setAttribute('aria-label', !prac ? 'Open '+AB_MODES.find(m=>m.id===abMode()).label : abRun ? 'Pause' : 'Play');
@@ -6404,6 +6419,14 @@ function abMarkStart(){
   const e = abEvAt(abSess.startAt); if(!e) return;
   const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('start');
 }
+let abBus = null;
+function abLessonGain(){ const v = (abPrefs().lvol==null ? 80 : abPrefs().lvol)/80; return v*v; }   // 80 = as before; up to about 1.6x
+function abLessonBus(ctx){
+  if(abBus && abBus.ctx===ctx){ return abBus.g; }
+  const g = ctx.createGain(), c = ctx.createDynamicsCompressor();
+  c.threshold.value = -12; c.knee.value = 8; c.ratio.value = 3; c.attack.value = 0.005; c.release.value = 0.2;
+  g.gain.value = abLessonGain(); g.connect(c); c.connect(ctx.destination); abBus = {ctx, g}; return g;
+}
 async function abPlay(fromAt, countBeats){
   const S = abSess; if(!S || abRun) return;
   if(S.done){ abOpenPractice(); return abPlay(0, AB_COUNTIN); }
@@ -6414,7 +6437,7 @@ async function abPlay(fromAt, countBeats){
   const P = S.plan, e0 = P.ev.find(e=>e.at>=at) || P.ev[0], beatSec = 60/e0.bpm;
   const t0 = ctx.currentTime + 0.25 + cb*beatSec - e0.ts, b0 = P.beats.findIndex(b=>b.ts >= e0.ts - 1e-6);
   const cin = []; for(let k=cb;k>=1;k--) cin.push(t0 + e0.ts - k*beatSec);
-  const gain = ctx.createGain(); gain.connect(ctx.destination);
+  const gain = ctx.createGain(); gain.connect(abLessonBus(ctx));
   S.startAt = at; abResult = null;
   // the phone's own delay (speaker + microphone), before it is measured from the playing itself
   const est = (ctx.outputLatency||0) + (ctx.baseLatency||0);
@@ -6426,7 +6449,7 @@ async function abPlay(fromAt, countBeats){
   const loop = ()=>{ if(abRun!==S) return; abPaint(); S.raf = requestAnimationFrame(loop); }; loop();
 }
 function abPause(silent){   // stop the sound and hold the point: the next Play continues from the svara that was playing
-  const R = abRun; if(!R) return; abRun = null;
+  const R = abRun; if(!R) return; abRun = null; tpDuck(false);
   clearInterval(R.timer); cancelAnimationFrame(R.raf);
   const ctx = getSharedAudioCtx(); try{ R.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); const g = R.gain; setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 300); }catch(e){}
   const el = ctx.currentTime - R.t0; let e = null; for(const x of R.plan.ev){ if(x.ts > el + 1e-6) break; e = x; }
@@ -6457,6 +6480,7 @@ function abTick(){
   if(R.ticks.length > 40) R.ticks = R.ticks.slice(-20);
   const off = abDelay(R);
   for(const e of ev){ if(!e.score || !R.B.seq[e.i] || e.at < R.startAt || R.scored.has(e)) continue; const end = R.t0 + e.ts + e.td + off; if(now < end + 0.15) break; R.scored.add(e); R.scoredList.push(e); abMark(e, off); }
+  { const cur = P.ev[R.pe]; tpDuck(now >= R.t0 + R.startTs - 0.3 && (R.mode==='listen' || R.mode==='along' || (R.mode==='echo' && cur && cur.echo==='app'))); }
   if(now > R.t0 + P.end + Math.max(0.35, off + 0.3)) abFinish();
 }
 function abTarget(tok){ return tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(tok)]]; }
@@ -6660,6 +6684,7 @@ $('#abPlay').addEventListener('click', ()=>{ if(abView!=='practice') abOpenPract
 $('#abStop').addEventListener('click', ()=>{ abExitPractice(); abRenderLesson(); window.scrollTo(0, 0); });
 $('#abNotes').addEventListener('click', e=>{ const b = e.target.closest('button.ab-s'); if(b && abView==='practice') abTapSvara(+b.dataset.i); });
 $('#abTpBtn').addEventListener('click', ()=>{ if(tpPlaying && tpHeld){ tpResumeNow(); } else if(tpPlaying) tpStop(); else tpStart(); setTimeout(abBarSync, 30); });
+$('#abLsVol').addEventListener('input', ()=>{ abPrefs().lvol = +$('#abLsVol').value; persistLazy(); if(abBus){ const p = abBus.g.gain; p.setTargetAtTime(abLessonGain(), abBus.ctx.currentTime, 0.04); } });
 $('#abTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#abTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); });
 $('#abResPage').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
   if(b.id==='abAgain'){ abOpenPractice(); abPlay(0, AB_COUNTIN); }
