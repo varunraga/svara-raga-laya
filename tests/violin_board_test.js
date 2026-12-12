@@ -1,0 +1,105 @@
+// Violin board (Tuner, Sadhana, Abhyasa): the gold dot follows the note, taps play, show/hide is remembered,
+// Voice mode hides it. Run: python3 -m http.server 8765 &  then  node tests/violin_board_test.js [screenshotDir]
+const { chromium } = require('playwright');
+const URL = 'http://localhost:8765/index.html';
+const out = process.argv[2] || '/tmp/srl_vb';
+require('fs').mkdirSync(out, { recursive: true });
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) fails++; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the page
+  const ctx = getSharedAudioCtx(), dest = ctx.createMediaStreamDestination(), g = ctx.createGain(); g.gain.value = 0.25; g.connect(dest);
+  const harm = [1, 0.55, 0.4, 0.25, 0.15], oscs = harm.map((a, i) => { const o = ctx.createOscillator(), gg = ctx.createGain(); gg.gain.value = a / 2; o.connect(gg); gg.connect(g); o.frequency.value = 200 * (i + 1); o.start(); return { o, i }; });
+  window.abTestStream = dest.stream; window.setHz = f => oscs.forEach(x => x.o.frequency.setValueAtTime(f * (x.i + 1), ctx.currentTime)); window.micOff = () => { g.gain.value = 0; }; window.micOn = () => { g.gain.value = 0.25; };
+};
+(async () => {
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(URL); await page.waitForLoadState('networkidle');
+  const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
+  await page.click('.tab[data-tab="raga"]'); await wait(300);
+  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); });
+
+  // ---- Tuner ----
+  const sz = await page.evaluate(() => { const h = document.querySelector('#vbTuHost'); return { hidden: h.hidden, h: Math.round(h.getBoundingClientRect().height), dots: h.querySelectorAll('.vb-hit').length }; });
+  ok(!sz.hidden && sz.h > 300, 'board shown in Violin mode on the Tuner', sz);
+  ok(sz.dots === 24, 'one dot for every position of the first position (24)', sz.dots);
+  await page.click('#vbTuHost .vb-hit[data-s="4"]'); await wait(150);
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /Ga3/.test(e.innerText) && /Sa string · 4 semitones up/.test(e.innerText)), 'tapping Ga3 lights it and says Sa string, 4 semitones up');
+  await page.click('#vbTuHost .vb-hit[data-s="-5"]'); await wait(100);
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa/.test(e.innerText) && /Low Pa string · open string/.test(e.innerText)), 'the lowest open string is the Low Pa string');
+  await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /High Sa string · open/.test(e.innerText)), 'upper Sa is the High Sa open string');
+  const mapOk = await page.evaluate(() => { const bad = []; for(let s=-5;s<=18;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || p.n > 6) bad.push(s); } return bad; });
+  ok(mapOk.length === 0, 'every semitone from -5 to 18 maps to one string and 0..6 semitones', mapOk);
+
+  // live: a violin playing Ga3 slightly flat then sharp
+  await page.evaluate(MICSETUP);
+  await page.evaluate(async () => { setHz(tuSaHz() * Math.pow(2, 4 / 12) * Math.pow(2, -25 / 1200)); await tuStart(window.abTestStream); });
+  await wait(1800);
+  const live1 = await page.evaluate(() => ({ cur: vbTu.cur, dev: Math.round(vbTu.dev), cap: document.querySelector('#vbTuHost .vb-cap').innerText.replace(/\n/g, ' | ') }));
+  ok(live1.cur === 4, 'Tuner: the gold dot follows the note played (Ga3 = 4)', live1);
+  ok(/flat/.test(live1.cap) && /toward the bridge/.test(live1.cap), 'flat note: slide toward the bridge', live1.cap);
+  await shot('tuner_live_flat');
+  await page.evaluate(() => setHz(tuSaHz() * Math.pow(2, 7 / 12) * Math.pow(2, 28 / 1200))); await wait(1800);
+  const live2 = await page.evaluate(() => ({ cur: vbTu.cur, cap: document.querySelector('#vbTuHost .vb-cap').innerText.replace(/\n/g, ' | ') }));
+  ok(live2.cur === 7 && /Pa string · open/.test(live2.cap) && /sharp/.test(live2.cap) && /loosen/.test(live2.cap), 'sharp open Pa: loosen the string', live2);
+  await page.evaluate(() => setHz(tuSaHz() * Math.pow(2, TU_POS_CENTS[4] / 1200))); await wait(1800);
+  ok(await page.$eval('#vbTuHost .tip', e => e.classList.contains('ok')), 'in tune is shown as In tune');
+  await page.evaluate(() => micOff()); await wait(300);
+
+  // ---- Sadhana ----
+  await page.evaluate(() => tuSetView('practice', true)); await wait(200);
+  await page.click('.pr-mode[data-pmode="hold"]'); await wait(150);
+  await page.evaluate(() => { prPrefs().call = 'both'; });
+  await page.click('#prStart'); await wait(1500);
+  const prSt = await page.evaluate(() => ({ cur: vbPr.cur, idx: pr.cur.c.idx, host: document.querySelector('#vbPrHost').getBoundingClientRect().height }));
+  ok(prSt.cur === prSt.idx && prSt.host > 300, 'Sadhana: the target svara is lit on the board', prSt);
+  await shot('sadhana');
+  await page.evaluate(() => { prPrefs().call = 'play'; prRenderRun(); });
+  ok(await page.evaluate(() => vbPr.cur === null), 'Sadhana, play only (ear training): the target is not shown');
+  await page.evaluate(() => { prPrefs().call = 'both'; });
+  await page.click('#prStop'); await wait(300);
+
+  // ---- Abhyasa ----
+  await page.click('.tab[data-tab="abhyasa"]'); await wait(300);
+  await page.click('.ab-n[data-t="sarali"][data-n="1"]'); await wait(400);
+  await page.click('#abPlay'); await wait(400);   // first Play opens the practice view, ready
+  ok(await page.$eval('#abVbBtn', e => getComputedStyle(e).display !== 'none'), 'Abhyasa: a Violin button is on the Play bar');
+  ok(await page.$eval('#vbAbSheet', e => !e.classList.contains('on')), 'Abhyasa: the board starts closed');
+  await page.click('#abVbBtn'); await wait(300);
+  ok(await page.$eval('#vbAbSheet', e => e.classList.contains('on') && e.getBoundingClientRect().height > 250), 'Abhyasa: the Violin button opens the board');
+  await shot('abhyasa_open');
+  await page.click('#abPlay'); await wait(7000);
+  const ab = await page.evaluate(() => ({ cur: vbAb.cur, next: vbAb.next, cap: document.querySelector('#vbAbSheet .vb-cap').innerText.replace(/\n/g, ' | ') }));
+  ok(ab.cur !== null && ab.next !== null, 'Abhyasa: the lesson lights the svara playing and rings the next', ab);
+  await shot('abhyasa_play');
+  await page.click('#abStop'); await wait(300);
+  ok(await page.evaluate(() => vbAb.cur === null), 'Abhyasa: the dot clears when the lesson stops');
+
+  // ---- show/hide remembered, Voice hides it ----
+  await page.click('#abVbBtn'); await wait(200);
+  await page.click('.tab[data-tab="raga"]'); await wait(200); await page.evaluate(() => tuSetView('tuner', true)); await wait(200);
+  await page.click('#vbTuHost .vb-tg'); await wait(200);
+  ok(await page.evaluate(() => !!(S.vb && S.vb.shut)) && await page.$eval('#vbTuHost .vb', e => e.classList.contains('shut')), 'Hide on the Tuner closes the board and remembers it');
+  await page.click('#vbTuHost .vb-tg'); await wait(200);
+  await page.evaluate(() => { document.querySelector('#tuModeSeg button[data-mode="voice"]').click(); }); await wait(200);
+  ok(await page.$eval('#vbTuHost', e => e.hidden), 'Voice mode hides the board');
+  await page.evaluate(() => { document.querySelector('#tuModeSeg button[data-mode="violin"]').click(); }); await wait(200);
+  ok(await page.$eval('#vbTuHost', e => !e.hidden), 'Violin mode shows it again');
+
+  // ---- dark theme and a wide screen ----
+  await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); }); await wait(200);
+  await page.evaluate(() => document.querySelector('#vbTuHost').scrollIntoView({ block: 'center' })); await wait(200);
+  await shot('tuner_dark');
+  await page.setViewportSize({ width: 1100, height: 900 }); await wait(400);
+  await page.evaluate(() => document.querySelector('#vbTuHost').scrollIntoView({ block: 'center' })); await wait(200);
+  const wide = await page.evaluate(() => { const s = document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect(); return Math.round(s.width); });
+  ok(wide <= 380, 'wide screen: the board stays 380 px wide at most', wide);
+  await shot('tuner_wide');
+  ok(errors.length === 0, 'no page errors', errors);
+  console.log(fails ? 'FAILURES: ' + fails : 'ALL PASSED');
+  await browser.close(); process.exit(fails ? 1 : 0);
+})();
