@@ -1099,7 +1099,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 .vb-cap{text-align:center;margin-top:8px;min-height:50px}
 .vb-cap .now{font-size:22px;font-weight:800;letter-spacing:.2px}
 .vb-cap .where{display:block;color:var(--mut);font-size:14px;margin-top:1px}
-.vb-act{display:flex;justify-content:center;margin-top:10px}.vb-play{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:9px 18px;font:inherit;font-size:14px;font-weight:700;min-height:40px}.vb-play[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.vb-act{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}.vb-play:disabled{opacity:.45}.vb-play{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:9px 18px;font:inherit;font-size:14px;font-weight:700;min-height:40px}.vb-play[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .vb-cap .key{display:block;color:var(--mut);font-size:11.5px;margin-top:4px;min-height:14px}
 .vb-cap .tip{display:block;font-size:14px;font-weight:700;margin-top:4px;min-height:20px}
 .vb-cap .tip.ok{color:#2E7D32}.vb-cap .tip.near,.vb-cap .tip.off{color:#B26A00}
@@ -1785,7 +1785,7 @@ body.ab-lesson.vb-violin .ab-vbbtn{display:inline-flex}
 
 <script>
 'use strict';
-const BUILD = '2026-12-13e';
+const BUILD = '2026-12-13f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5428,7 +5428,7 @@ tuApplyStrings();
 const VB_V = {w:724, h:2172, nut:358, K:3.44, cx:364, hwN:43.6, bridgeY:1487, offB:[-52,-18,18,52], tailY:1665, tailX:[316,349,384,416]};
 // close-up fingerboard picture 400 x 2172: nut at y 118, centre x 200, 7.37 px per mm, strings at these fractions of the half width
 const VB_F = {w:400, h:2172, nut:118, K:7.37, cx:200, hw0:97, taper:.0315, fr:[-.8,-.27,.27,.8]};
-const VB_REACH = 14, vbUrls = {};   // highest fingered semitone above the thinnest string (upper Da on a Pa string)
+const VB_REACH = 17, vbUrls = {};   // highest fingered semitone above the thinnest string (the Ati tara Sa when it is a Pa string)
 function vbHw(y){ return VB_F.hw0 + VB_F.taper*(y - 130); }
 function vbPos(s){ if(s===null || s===undefined || s<VB_OPEN[0]) return null; let i = 0; for(let k=0;k<4;k++) if(VB_OPEN[k] <= s) i = k; let n = s - VB_OPEN[i]; if(n>6 && i<3){ i = 3; n = s - VB_OPEN[3]; } return n<=VB_REACH ? {i, n} : null; }
 function vbD(n){ return VB_L*(1 - Math.pow(2, -n/12)); }
@@ -5439,32 +5439,36 @@ const vbAll = [];
 let vbUid = 0;
 function vbCreate(host, o){
   const I = {uid:++vbUid, host, o:o||{}, cur:null, next:null, you:null, dev:null, key:'', manual:null, w:0};
-  host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span>Violin board <small>where each svara falls</small></span><svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-body"><svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played; the close-up glides up the neck for higher notes"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div>'+(o && o.scale ? '<div class="vb-act"><button type="button" class="vb-play" aria-pressed="false">Play the scale</button></div>' : '')+'</div></div>';
+  host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span>Violin board <small>where each svara falls</small></span><svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-body"><svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played; the close-up glides up the neck for higher notes"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div>'+(o && o.scale ? '<div class="vb-act"><button type="button" class="vb-play" aria-pressed="false">Play the scale</button><button type="button" class="vb-play vb-play-up" aria-pressed="false">Play into the upper octave</button></div>' : '')+'</div></div>';
   I.el = host.firstChild; I.svg = I.el.querySelector('.vb-svg');
   I.el.querySelector('.vb-tg').addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.shut = vbShown(); persistLazy(); vbAll.forEach(x=>{ x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); }); });
   I.el.classList.toggle('shut', !vbShown());
   try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){}
-  const pb = I.el.querySelector('.vb-play'); if(pb) pb.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I); });
+  const pb = I.el.querySelector('.vb-play:not(.vb-play-up)'), pu = I.el.querySelector('.vb-play-up'); if(pb) pb.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, false); }); if(pu) pu.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, true); });
   vbAll.push(I); vbDraw(I); return I;
 }
 /* Play the scale: sounds the raga up and down (violin tone), lighting each dot and ringing the next */
-function vbScaleSeq(I){
+function vbScaleSeq(I, upper){
   const r = I.o.raga ? I.o.raga() : tuRaga;
-  if(!r){ const up = []; for(let k=0;k<=12;k++) up.push(k); return up.concat(up.slice(0,-1).reverse()); }
-  const out = []; r.aro.concat(r.avaro.slice(1)).forEach(t=>{ const s = vbIdx(t); if(vbPos(s)!==null) out.push(s); });
+  const lift = upper ? 12 : 0;   // the upper-octave scale runs from the Tara Sa up to the Ati tara Sa and back down to the Tara Sa
+  if(!r){ const up = []; for(let k=0;k<=12;k++) up.push(k + lift); return up.concat(up.slice(0,-1).reverse()); }
+  const out = []; r.aro.concat(r.avaro.slice(1)).forEach(t=>{ const s = vbIdx(t) + lift; if(vbPos(s)!==null) out.push(s); });
   return out;
 }
 function vbScaleStop(I){
   if(!I) return; I.playing = false; clearTimeout(I.scT); I.scId = (I.scId||0)+1;
-  const b = I.el.querySelector('.vb-play'); if(b){ b.textContent = 'Play the scale'; b.setAttribute('aria-pressed', 'false'); }
+  const b = I.el.querySelector('.vb-play:not(.vb-play-up)'), u = I.el.querySelector('.vb-play-up');
+  if(b){ b.textContent = 'Play the scale'; b.setAttribute('aria-pressed', 'false'); b.disabled = false; }
+  if(u){ u.textContent = 'Play into the upper octave'; u.setAttribute('aria-pressed', 'false'); u.disabled = false; }
   I.fk = ''; vbSet(I, null, null, null, null);
 }
-function vbScaleStart(I){
+function vbScaleStart(I, upper){
   vbAll.forEach(x=>{ if(x.playing) vbScaleStop(x); });
-  const seq = vbScaleSeq(I); if(!seq.length) return;
+  const seq = vbScaleSeq(I, upper); if(!seq.length) return;
   const r = I.o.raga ? I.o.raga() : tuRaga, id = (I.scId||0)+1; I.scId = id; I.playing = true;
   try{ if(tuOn) tuStop(); }catch(_){}
-  const b = I.el.querySelector('.vb-play'); if(b){ b.textContent = 'Stop'; b.setAttribute('aria-pressed', 'true'); }
+  const b = I.el.querySelector('.vb-play:not(.vb-play-up)'), u = I.el.querySelector('.vb-play-up'), on = upper ? u : b, off = upper ? b : u;
+  if(on){ on.textContent = 'Stop'; on.setAttribute('aria-pressed', 'true'); } if(off) off.disabled = true;
   let i = 0;
   const step = ()=>{
     if(I.scId !== id || !I.playing) return;
@@ -5503,7 +5507,7 @@ function vbPlace(I){   // the board picture slides under a fixed frame; only thi
   const top = st - I.padV/VB_F.K;
   if(I.vwin){ I.vwin.setAttribute('y', VB_V.nut + top*VB_V.K); I.vwin.setAttribute('height', I.winMM*VB_V.K); }
   if(I.fadeR) I.fadeR.setAttribute('opacity', Math.min(1, st/10));   // while slid, dots fade out softly under the string names
-  if(I.tag){ const on = st > 2; I.tag.setAttribute('opacity', on ? 1 : 0); I.tagt.textContent = on ? 'Showing '+Math.round(vbSemi(st))+'–'+Math.min(15, Math.round(vbSemi(st + I.winMM)))+' semitones' : ''; }
+  if(I.tag){ const on = st > 2; I.tag.setAttribute('opacity', on ? 1 : 0); I.tagt.textContent = on ? 'Showing '+Math.round(vbSemi(st))+'–'+Math.min(VB_REACH + 1, Math.round(vbSemi(st + I.winMM)))+' semitones' : ''; }
 }
 function vbSlideTo(I, m){
   I.tgt = m; cancelAnimationFrame(I.raf);
@@ -5589,7 +5593,7 @@ function vbDraw(I){
   for(let s=VB_OPEN[0]; s<=VB_OPEN[3]+VB_REACH; s++){
     const p = vbPos(s); if(!p) continue; const pos = ((s%12)+12)%12, nm = names[pos], inR = !!nm, f = fv(p.i, p.n), isCur = s===I.cur, isNext = s===I.next, isYou = s===I.you && s!==I.cur;
     const up = s >= 12, lo = s < 0, g = E('g', {class:'vb-hit', 'data-s':s}, undefined, sl);
-    const mark = (yy, c)=>{ if(up) E('circle', {cx:f.x, cy:yy - Fs*.95, r:Q(2.4), fill:c, 'pointer-events':'none'}, undefined, g); else if(lo) E('circle', {cx:f.x, cy:yy + Fs*.75, r:Q(2.4), fill:c, 'pointer-events':'none'}, undefined, g); };
+    const mark = (yy, c)=>{ if(up){ const two = s >= 24; for(let k=0;k<(two ? 2 : 1);k++) E('circle', {cx:f.x + (two ? (k ? Q(3.4) : -Q(3.4)) : 0), cy:yy - Fs*.95, r:Q(2.4), fill:c, 'pointer-events':'none'}, undefined, g); } else if(lo) E('circle', {cx:f.x, cy:yy + Fs*.75, r:Q(2.4), fill:c, 'pointer-events':'none'}, undefined, g); };
     E('circle', {cx:f.x, cy:f.y, r:Rr + Q(6), fill:'transparent'}, undefined, g);
     if(isNext) E('circle', {cx:f.x, cy:f.y, r:Rg + Q(5), fill:'none', stroke:'#F5A623', 'stroke-width':Q(3), 'stroke-dasharray':Q(4)+' '+Q(3), class:'vb-ring'}, undefined, g);
     if(isCur){

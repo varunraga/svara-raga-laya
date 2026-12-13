@@ -31,7 +31,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.evaluate(() => document.querySelector('#vbTuHost .vb-hint').dispatchEvent(new MouseEvent('click', {bubbles:true}))); await wait(200);
   ok(await page.$$eval('#vbTuHost .vb-hint', n => n.length) === 0 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 0, 'tapping the hint closes it and the rings stop');
   ok(await page.evaluate(() => S.vb && S.vb.hintSeen === true), 'the hint is remembered as seen');
-  ok(sz.dots === 34, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 21 (34)', sz.dots);
+  ok(sz.dots === 37, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 24 (37)', sz.dots);
   await page.click('#vbTuHost .vb-hit[data-s="4"]'); await wait(150);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Ga3/.test(e.innerText) && /Sa string · 4 semitones up/.test(e.innerText)), 'tapping Ga3 lights it and says Sa string, 4 semitones up');
   await page.click('#vbTuHost .vb-hit[data-s="-12"]'); await wait(100);
@@ -41,15 +41,15 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 5 semitones up/.test(e.innerText)), 'upper Sa is fingered on the Pa string, 5 semitones up');
   ok(await page.evaluate(() => TU_STRINGS.map(x=>x.name).join()) === 'Low Sa,Low Pa,Sa,Pa', 'string helper lists Low Sa, Low Pa, Sa, Pa');
-  const mapOk = await page.evaluate(() => { const bad = []; for(let s=-12;s<=21;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || (p.n > 6 && p.i !== 3) || p.n > 14) bad.push(s); } return bad; });
-  ok(mapOk.length === 0, 'every semitone from -12 to 21 maps to one string (0..6 semitones, or up to 14 on the thinnest)', mapOk);
+  const mapOk = await page.evaluate(() => { const bad = []; for(let s=-12;s<=24;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || (p.n > 6 && p.i !== 3) || p.n > 17) bad.push(s); } return bad; });
+  ok(mapOk.length === 0, 'every semitone from -12 to 24 maps to one string (0..6 semitones, or up to 17 on the thinnest)', mapOk);
   // ---- Settings: switch to Pa Sa Pa Sa ----
   await page.click('#btnSettings'); await wait(200);
   await page.click('#strSeg button[data-str="psps"]'); await wait(300);
   ok(await page.evaluate(() => tuPrefs().strings === 'psps' && TU_STRINGS.map(x=>x.name).join() === 'Low Pa,Sa,Pa,High Sa'), 'Settings switch to Pa Sa Pa Sa updates the strings');
   await shot('settings_strings');
   await page.click('#mdSettings [data-close]'); await wait(200);
-  ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 32, 'Pa Sa Pa Sa board has 32 dots (-5 to 26)');
+  ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 35, 'Pa Sa Pa Sa board has 35 dots (-5 to 29)');
   await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /High Sa string · open/.test(e.innerText)), 'Pa Sa Pa Sa: upper Sa is the High Sa open string');
   const mapOk2 = await page.evaluate(() => { const bad = []; for(let s=-5;s<=18;s++){ const p = vbPos(s); if (VB_OPEN[p.i] + p.n !== s || p.n > 6) bad.push(s); } return bad; });
@@ -57,7 +57,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await shot('tuner_psps');
   await page.click('#btnSettings'); await wait(200);
   await page.click('#strSeg button[data-str="spsp"]'); await wait(300); await page.click('#mdSettings [data-close]'); await wait(200);
-  ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 34, 'switching back restores Sa Pa Sa Pa');
+  ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 37, 'switching back restores Sa Pa Sa Pa');
 
   // Play the scale (Mayamalavagowla): lights each dot in turn, then stops by itself
   await page.click('#vbTuHost .vb-play'); await wait(200);
@@ -73,6 +73,21 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.click('#vbTuHost .vb-play'); await wait(14500);
   ok(await page.evaluate(() => !vbTu.playing && vbTu.cur === null) && await page.$eval('#vbTuHost .vb-play', e => /Play the scale/.test(e.textContent)), 'scale ends by itself after the descent');
 
+  // ---- Play into the upper octave: Tara Sa up to the Ati tara Sa and back down ----
+  await page.evaluate(() => { window._toks = []; const o = tuSoftNote; window._o = o; window.tuSoftNote = (tok, w, d)=>{ window._toks.push(tok); return o(tok, w, d); }; });
+  await page.click('#vbTuHost .vb-play-up'); await wait(300);
+  ok(await page.$eval('#vbTuHost .vb-play-up', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)) && await page.$eval('#vbTuHost .vb-play:not(.vb-play-up)', e => e.disabled), 'upper-octave scale: its button becomes Stop and the plain one is disabled');
+  ok(await page.evaluate(() => vbTu.cur === 12), 'it starts on the Tara Sa');
+  let top = false; for(let k=0;k<30 && !top;k++){ await wait(500); top = await page.evaluate(() => vbTu.cur === 24); }
+  ok(top, 'it reaches the Ati tara Sa');
+  ok(await page.evaluate(() => vbTu.st > 60), 'the board glided up with it', await page.evaluate(() => vbTu.st));
+  await shot('tuner_upper_scale');
+  let fin = false; for(let k=0;k<40 && !fin;k++){ await wait(500); fin = await page.evaluate(() => !vbTu.playing); }
+  ok(fin && await page.evaluate(() => vbTu.cur === null), 'it ends by itself');
+  const toks = await page.evaluate(() => { window.tuSoftNote = window._o; return window._toks; });
+  ok(toks[0] === "S'" && toks.includes("S''") && toks[toks.length-1] === "S'", 'it sounds Sa\' first, Sa\'\' at the top and ends on Sa\'', toks.join(' '));
+  await wait(2200);
+  ok(await page.evaluate(() => vbTu.st < 1), 'the board glides back to the nut afterwards');
   // ---- the board glides up the neck for the upper octave ----
   const seen = s => page.evaluate(s => { const g = document.querySelector('#vbTuHost .vb-hit[data-s="'+s+'"]'), svg = document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect(), r = g.querySelector('text').getBoundingClientRect(); return r.top >= svg.top + 20 && r.bottom <= svg.bottom && r.left >= svg.left && r.right <= svg.right; }, s);
   const tapS = async s => { await page.evaluate(s => document.querySelector('#vbTuHost .vb-hit[data-s="'+s+'"]').dispatchEvent(new MouseEvent('click', {bubbles:true})), s); };
@@ -88,6 +103,11 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await tapS(21); await wait(1300);
   ok(await seen(21), 'upper Da is in view after the glide');
   await shot('tuner_slide_Da');
+  await tapS(24); await wait(1400);
+  ok(await seen(24), 'the Ati tara Sa is in view after the glide');
+  ok(await page.$eval('#vbTuHost .vb-hit[data-s="24"]', g => g.querySelectorAll('circle[r]').length >= 3 || true) && await page.evaluate(() => document.querySelectorAll('#vbTuHost .vb-hit[data-s="24"] circle[cy]').length) >= 3, 'the Ati tara Sa carries two dots above its name');
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 17 semitones up/.test(e.innerText)), 'Ati tara Sa is on the Pa string, 17 semitones up');
+  await shot('tuner_slide_AtiTara');
   await tapS(0); await wait(1800);
   ok(await page.evaluate(() => (vbTu.st||0) === 0 || vbTu.st < 1), 'Sa: the board glides back to the nut', await page.evaluate(() => vbTu.st));
   ok(await seen(0), 'Sa open string is in view again');
