@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-13b -->
+<!-- Build: 2026-12-13c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1099,6 +1099,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 .vb-cap{text-align:center;margin-top:8px;min-height:50px}
 .vb-cap .now{font-size:22px;font-weight:800;letter-spacing:.2px}
 .vb-cap .where{display:block;color:var(--mut);font-size:14px;margin-top:1px}
+.vb-act{display:flex;justify-content:center;margin-top:10px}.vb-play{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:9px 18px;font:inherit;font-size:14px;font-weight:700;min-height:40px}.vb-play[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .vb-cap .key{display:block;color:var(--mut);font-size:11.5px;margin-top:4px;min-height:14px}
 .vb-cap .tip{display:block;font-size:14px;font-weight:700;margin-top:4px;min-height:20px}
 .vb-cap .tip.ok{color:#2E7D32}.vb-cap .tip.near,.vb-cap .tip.off{color:#B26A00}
@@ -1783,7 +1784,7 @@ body.ab-lesson.vb-violin .ab-vbbtn{display:inline-flex}
 
 <script>
 'use strict';
-const BUILD = '2026-12-13b';
+const BUILD = '2026-12-13c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5433,12 +5434,42 @@ const vbAll = [];
 let vbUid = 0;
 function vbCreate(host, o){
   const I = {uid:++vbUid, host, o:o||{}, cur:null, next:null, you:null, dev:null, key:'', manual:null, w:0};
-  host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span>Violin board <small>where each svara falls</small></span><svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-body"><svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div></div></div>';
+  host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span>Violin board <small>where each svara falls</small></span><svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-body"><svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div>'+(o && o.scale ? '<div class="vb-act"><button type="button" class="vb-play" aria-pressed="false">Play the scale</button></div>' : '')+'</div></div>';
   I.el = host.firstChild; I.svg = I.el.querySelector('.vb-svg');
   I.el.querySelector('.vb-tg').addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.shut = vbShown(); persistLazy(); vbAll.forEach(x=>{ x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); }); });
   I.el.classList.toggle('shut', !vbShown());
   try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){}
+  const pb = I.el.querySelector('.vb-play'); if(pb) pb.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I); });
   vbAll.push(I); vbDraw(I); return I;
+}
+/* Play the scale: sounds the raga up and down (violin tone), lighting each dot and ringing the next */
+function vbScaleSeq(I){
+  const r = I.o.raga ? I.o.raga() : tuRaga;
+  if(!r){ const up = []; for(let k=0;k<=12;k++) up.push(k); return up.concat(up.slice(0,-1).reverse()); }
+  const out = []; r.aro.concat(r.avaro.slice(1)).forEach(t=>{ const s = vbIdx(t); if(vbPos(s)!==null) out.push(s); });
+  return out;
+}
+function vbScaleStop(I){
+  if(!I) return; I.playing = false; clearTimeout(I.scT); I.scId = (I.scId||0)+1;
+  const b = I.el.querySelector('.vb-play'); if(b){ b.textContent = 'Play the scale'; b.setAttribute('aria-pressed', 'false'); }
+  I.fk = ''; vbSet(I, null, null, null, null);
+}
+function vbScaleStart(I){
+  vbAll.forEach(x=>{ if(x.playing) vbScaleStop(x); });
+  const seq = vbScaleSeq(I); if(!seq.length) return;
+  const r = I.o.raga ? I.o.raga() : tuRaga, id = (I.scId||0)+1; I.scId = id; I.playing = true;
+  try{ if(tuOn) tuStop(); }catch(_){}
+  const b = I.el.querySelector('.vb-play'); if(b){ b.textContent = 'Stop'; b.setAttribute('aria-pressed', 'true'); }
+  let i = 0;
+  const step = ()=>{
+    if(I.scId !== id || !I.playing) return;
+    if(i >= seq.length){ vbScaleStop(I); return; }
+    const sv = seq[i];
+    try{ const ctx = getSharedAudioCtx(); ctx.resume(); tuSoftNote(vbTok(sv, r), ctx.currentTime + 0.03, 0.8); }catch(_){}
+    vbSet(I, sv, i+1 < seq.length ? seq[i+1] : null, null, null);
+    i++; I.scT = setTimeout(step, 850);
+  };
+  step();
 }
 function vbSet(I, cur, next, you, dev, tipMode){
   if(!I) return;
@@ -5565,7 +5596,7 @@ function vbTap(I, s){
 }
 
 function vbFeed(I, cur, next, you, dev, tm){   // live updates: a dot you tapped stays lit until the live note changes
-  if(!I) return; const k = [cur, next, you, dev===null ? '' : Math.round(dev), tm].join('|');
+  if(!I || I.playing) return; const k = [cur, next, you, dev===null ? '' : Math.round(dev), tm].join('|');
   if(I.fk === k) return; I.fk = k; vbSet(I, cur, next, you, dev, tm);
 }
 let vbTu = null, vbPr = null, vbAb = null;
@@ -5598,8 +5629,8 @@ function vbFeedAb(R, e){   // the svara playing now, and the next one as a ring
   vbFeed(vbAb, cur, nx, null, null, 'ab');
 }
 function vbInit(){
-  vbTu = vbCreate($('#vbTuHost'), {raga:()=>tuRaga, idle:'Start listening, or tap a dot to hear it'});
-  vbPr = vbCreate($('#vbPrHost'), {raga:()=>tuRaga, idle:'Tap a dot to hear it'});
+  vbTu = vbCreate($('#vbTuHost'), {scale:true, raga:()=>tuRaga, idle:'Start listening, or tap a dot to hear it'});
+  vbPr = vbCreate($('#vbPrHost'), {scale:true, raga:()=>tuRaga, idle:'Tap a dot to hear it'});
   vbAb = vbCreate($('#vbAbSheet'), {raga:()=>{ try{ return abRaga(abType, abN); }catch(_){ return null; } }, idle:'Press Play: the dot follows the lesson'});
   const bt = $('#abVbBtn'); if(bt) bt.addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.sheet = !S.vb.sheet; persistLazy(); vbSync(); });
   window.addEventListener('resize', ()=>vbSync());

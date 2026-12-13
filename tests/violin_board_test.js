@@ -53,6 +53,19 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.click('#strSeg button[data-str="spsp"]'); await wait(300); await page.click('#mdSettings [data-close]'); await wait(200);
   ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 26, 'switching back restores Sa Pa Sa Pa');
 
+  // Play the scale (Mayamalavagowla): lights each dot in turn, then stops by itself
+  await page.click('#vbTuHost .vb-play'); await wait(200);
+  ok(await page.$eval('#vbTuHost .vb-play', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)), 'Play the scale: button becomes Stop');
+  const sc1 = await page.evaluate(() => ({ cur: vbTu.cur, next: vbTu.next }));
+  ok(sc1.cur === 0 && sc1.next === 1, 'scale starts on Sa with Ri1 next', sc1);
+  await wait(1800);
+  const sc2 = await page.evaluate(() => vbTu.cur);
+  ok(sc2 === 4 || sc2 === 5, 'scale moves on (Ga3 or Ma1 by about 2 seconds)', sc2);
+  await shot('tuner_scale');
+  await page.click('#vbTuHost .vb-play'); await wait(150);
+  ok(await page.evaluate(() => vbTu.cur === null && !vbTu.playing), 'Stop clears the dot');
+  await page.click('#vbTuHost .vb-play'); await wait(14500);
+  ok(await page.evaluate(() => !vbTu.playing && vbTu.cur === null) && await page.$eval('#vbTuHost .vb-play', e => /Play the scale/.test(e.textContent)), 'scale ends by itself after the descent');
   // live: a violin playing Ga3 slightly flat then sharp
   await page.evaluate(MICSETUP);
   await page.evaluate(async () => { setHz(tuSaHz() * Math.pow(2, 4 / 12) * Math.pow(2, -25 / 1200)); await tuStart(window.abTestStream); });
