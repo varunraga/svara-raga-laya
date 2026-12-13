@@ -149,7 +149,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.click('.tab[data-tab="abhyasa"]'); await wait(300);
   await page.click('.ab-n[data-t="sarali"][data-n="1"]'); await wait(400);
   await page.click('#abPlay'); await wait(400);   // first Play opens the practice view, ready
-  ok(await page.$eval('#abVbBtn', e => getComputedStyle(e).display !== 'none'), 'Abhyasa: a Violin button is on the Play bar');
+  ok(await page.$eval('#abVbBtn', e => getComputedStyle(e).display !== 'none'), 'Abhyasa: a Violin button is on the Play bar of the practice page');
   ok(await page.$eval('#vbAbSheet', e => !e.classList.contains('on')), 'Abhyasa: the board starts closed');
   await page.click('#abVbBtn'); await wait(300);
   ok(await page.$eval('#vbAbSheet', e => e.classList.contains('on') && e.getBoundingClientRect().height > 250), 'Abhyasa: the Violin button opens the board');
@@ -162,7 +162,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(await page.evaluate(() => vbAb.cur === null), 'Abhyasa: the dot clears when the lesson stops');
 
   // ---- show/hide remembered, Voice hides it ----
-  await page.click('#abVbBtn'); await wait(200);
+  await page.evaluate(() => { S.vb.sheet = false; vbSync(); }); await wait(200);
   await page.click('.tab[data-tab="raga"]'); await wait(200); await page.evaluate(() => tuSetView('tuner', true)); await wait(200);
   await page.click('#vbTuHost .vb-tg'); await wait(200);
   ok(await page.evaluate(() => !!(S.vb && S.vb.shut)) && await page.$eval('#vbTuHost .vb', e => e.classList.contains('shut')), 'Hide on the Tuner closes the board and remembers it');

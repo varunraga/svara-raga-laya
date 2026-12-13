@@ -1108,13 +1108,53 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 .vb-ring{animation:vbpulse 1s infinite}
 @keyframes vbhp{from{transform:scale(1);opacity:.95}to{transform:scale(2.1);opacity:0}}.vb-hp{transform-box:fill-box;transform-origin:center;animation:vbhp 1.2s ease-out 4}
 @media (prefers-reduced-motion:reduce){.vb-ring,.vb-hp{animation:none}}
-/* Abhyasa: the board slides up above the Tanpura and Play bar */
-.vb-sheet{position:fixed;left:50%;transform:translateX(-50%);width:min(100% - 16px, 420px);z-index:30;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + var(--abBarH,64px) + 14px);display:none;max-height:calc(100vh - var(--navH) - var(--barH) - var(--abBarH,64px) - 60px);overflow:auto;border-radius:14px;box-shadow:var(--shadow)}
-body.ab-lesson .vb-sheet.on{display:block}
+/* Abhyasa practice page: the board sits in the page under the Tala hand gesture, with the lesson as one running line under it */
+.vb-sheet{display:none;margin:8px 0 0}
+.vb-sheet.on{display:block}
 .vb-sheet .vb{margin:0}
-.ab-vbbtn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;min-height:44px;padding:0 12px;font:inherit;font-weight:700;display:none;align-items:center;gap:6px}
-body.ab-lesson.vb-violin .ab-vbbtn{display:inline-flex}
-.ab-vbbtn[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.vb-sheet .vb-tg{display:none}
+.vb-sheet .vb-body{padding:8px 10px 6px}
+.vb-sheet .vb-cap{margin-top:4px;min-height:0;display:flex;justify-content:center;align-items:baseline;gap:8px}
+.vb-sheet .vb-cap .now{font-size:20px} .vb-sheet .vb-cap .where{display:inline;font-size:13px;margin:0}
+.vb-sheet .vb-cap .tip,.vb-sheet .vb-cap .key{display:none}
+.ab-vbbtn{border:1px solid color-mix(in srgb,var(--barTx) 45%,transparent);background:none;color:var(--barTx);border-radius:999px;min-height:44px;padding:0 12px;font:inherit;font-weight:700;display:none;align-items:center;gap:6px}
+body.ab-lesson.ab-prac.vb-violin .ab-vbbtn{display:inline-flex}
+.ab-vbbtn[aria-pressed="true"]{background:var(--acc);color:#2a1c00;border-color:var(--acc)}
+/* the running line */
+.ab-run{display:none;position:relative;margin:8px 0 0;height:56px;border-radius:14px;background:var(--bar);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;cursor:grab;user-select:none}
+.ab-run::-webkit-scrollbar{display:none}
+.ab-runw{position:relative;margin:8px 0 0}
+.ab-runw .ab-run{margin:0}
+.ab-runw:before{content:"";position:absolute;left:34%;top:6px;bottom:6px;border-left:2px solid color-mix(in srgb,var(--acc) 55%,transparent);z-index:2;pointer-events:none}
+.ab-runw:after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:3;background:linear-gradient(90deg,var(--bar) 0,transparent 13%,transparent 87%,var(--bar) 100%)}
+.ab-runw{display:none}
+body.ab-vbon .ab-runw{display:block} body.ab-vbon .ab-run{display:block}
+.ab-rtrack{position:relative;display:flex;align-items:center;gap:6px;height:100%;width:max-content}
+.rn-pad{flex:none;height:1px}
+.rn-bt{display:flex;gap:4px;flex:none;margin:0 3px}
+.rn-s{flex:none;min-width:38px;height:36px;padding:0 8px;border:0;border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rn-s.h{min-width:26px;opacity:.7}
+.rn-s.pd{opacity:.35}
+.rn-s.start{outline:2px solid var(--acc);outline-offset:-2px}
+.rn-s.cur{background:var(--acc);color:#2a1c00;box-shadow:0 0 12px color-mix(in srgb,var(--acc) 70%,transparent);transform:scale(1.14);opacity:1}
+.rn-sep{flex:none;color:var(--acc);font-weight:700;font-size:19px;opacity:.8}
+.rn-ln{flex:none;border:0;border-radius:8px;background:rgba(0,0,0,.28);color:var(--acc);font:inherit;font-size:11.5px;font-weight:700;padding:5px 8px;margin:0 4px 0 2px;cursor:pointer}
+body.ab-vbon #paneAbhyasa .ab-book,body.ab-vbon #paneAbhyasa .pane-foot{display:none}
+body.ab-vbon main{padding-bottom:0}
+body.ab-vbon #paneAbhyasa .ab-pin{margin-top:6px;padding:6px 12px}
+body.ab-vbon #paneAbhyasa .ab-pin .ab-hand{width:64px;border-width:3px}
+body.ab-vbon #paneAbhyasa .ab-lhead{margin-top:6px}
+/* with the Violin button on the bar, Tanpura, Violin, Pause and Stop share one row */
+body.ab-prac.vb-violin .ab-fbar{gap:6px}
+body.ab-prac.vb-violin .ab-fbar .ab-tp{padding:0 8px 0 6px}
+body.ab-prac.vb-violin .ab-fbar .ab-vbbtn{padding:0 10px}
+body.ab-prac.vb-violin .ab-fbar .ab-play{min-width:84px;padding:0 8px}
+body.ab-prac.vb-violin .ab-fbar .ab-stop{padding:0 10px}
+body.ab-prac.vb-violin .ab-fbar .ab-vols{gap:10px}
+@media (max-width:380px){body.ab-prac.vb-violin .ab-fbar{padding-left:8px;padding-right:6px} body.ab-prac.vb-violin .ab-fbar .ab-vbbtn{padding:0 8px} body.ab-prac.vb-violin .ab-fbar .ab-play{min-width:78px;padding:0 6px} body.ab-prac.vb-violin .ab-fbar .ab-stop{padding:0 8px;font-size:14px} body.ab-prac.vb-violin .ab-fbar .ab-tp{font-size:12.5px;gap:4px}}
+body.ab-vbon.ab-lesson #paneAbhyasa .pad{padding-bottom:calc(var(--abBarH,64px) + 22px)}
+/* a banner is only for the tab's main page: it folds away inside a lesson or a Sadhana page */
+body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:none}
 </style>
 </head>
 <body>
@@ -1601,6 +1641,8 @@ body.ab-lesson.vb-violin .ab-vbbtn{display:inline-flex}
           <div class="hand-med ab-hand" aria-hidden="true"><div class="hand-canvas" id="abHandCanvas"></div></div>
           <div class="ab-pint"><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div></div>
         </div>
+        <div class="vb-sheet" id="vbAbSheet" aria-label="Violin board"></div>
+        <div class="ab-runw"><div class="ab-run" id="abRun" aria-label="The lesson as one running line. Slide it to choose where to play from."><div class="ab-rtrack" id="abRunTrk"></div></div></div>
         <div class="card ab-set" id="abSetup">
           <div class="ab-chips">
             <button type="button" class="ab-chip ab-chip-raga" id="abRagaBtn" aria-haspopup="dialog"><small>Raga</small><b id="abRagaName"></b><span aria-hidden="true">&#9662;</span></button>
@@ -1695,7 +1737,6 @@ body.ab-lesson.vb-violin .ab-vbbtn{display:inline-flex}
   <span class="lab">Tala playing</span>
   <button type="button" id="talaFloatStop">Stop</button>
 </div>
-<div class="vb-sheet" id="vbAbSheet" aria-label="Violin board"></div>
 <div class="ab-fbar" id="abBar" role="group" aria-label="Tanpura and play">
   <button type="button" class="ab-tp" id="abTpBtn" aria-pressed="false"></button>
   <div class="ab-vols"><label><span>Tanpura</span><input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label><label><span>Lesson</span><input type="range" id="abLsVol" min="0" max="100" value="80" step="1" aria-label="Lesson volume"></label></div>
@@ -1785,7 +1826,7 @@ body.ab-lesson.vb-violin .ab-vbbtn{display:inline-flex}
 
 <script>
 'use strict';
-const BUILD = '2026-12-13f';
+const BUILD = '2026-12-13g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5441,8 +5482,8 @@ function vbCreate(host, o){
   const I = {uid:++vbUid, host, o:o||{}, cur:null, next:null, you:null, dev:null, key:'', manual:null, w:0};
   host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span>Violin board <small>where each svara falls</small></span><svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-body"><svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played; the close-up glides up the neck for higher notes"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div>'+(o && o.scale ? '<div class="vb-act"><button type="button" class="vb-play" aria-pressed="false">Play the scale</button><button type="button" class="vb-play vb-play-up" aria-pressed="false">Play into the upper octave</button></div>' : '')+'</div></div>';
   I.el = host.firstChild; I.svg = I.el.querySelector('.vb-svg');
-  I.el.querySelector('.vb-tg').addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.shut = vbShown(); persistLazy(); vbAll.forEach(x=>{ x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); }); });
-  I.el.classList.toggle('shut', !vbShown());
+  I.el.querySelector('.vb-tg').addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.shut = vbShown(); persistLazy(); vbAll.forEach(x=>{ if(x.host.classList.contains('vb-sheet')) return; x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); }); });
+  I.el.classList.toggle('shut', !vbShown() && !host.classList.contains('vb-sheet'));
   try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){}
   const pb = I.el.querySelector('.vb-play:not(.vb-play-up)'), pu = I.el.querySelector('.vb-play-up'); if(pb) pb.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, false); }); if(pu) pu.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, true); });
   vbAll.push(I); vbDraw(I); return I;
@@ -5531,13 +5572,13 @@ function vbDraw(I){
   const avail = host.clientWidth; if(!avail) return;
   I.w = avail;
   let W = Math.max(250, Math.min(avail - 20, 380));
-  if(host.classList.contains('vb-sheet')){   // the sheet floats above the Play bar: the board shrinks to fit what is left of the screen
-    const cs = getComputedStyle(document.documentElement), px = n=>parseFloat(cs.getPropertyValue(n)) || 0;
-    const room = window.innerHeight - px('--navH') - px('--barH') - px('--abBarH') - 60 - 56 - 100;   // minus the title bar and the caption
+  if(host.classList.contains('vb-sheet')){   // in the lesson page: the board takes what is left between the hand gesture and the Play bar
+    const bar = $('#abBar'), run = $('#abRun'), cap = host.querySelector('.vb-cap'), top = host.getBoundingClientRect().top + window.scrollY;
+    const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetHeight) || 28) - 20;
     W = Math.max(190, Math.min(W, Math.floor(room/1.2)));
   }
   const H = Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = W - WL - gap;
-  const names = vbNames(I), shut = !vbShown();
+  const names = vbNames(I), shut = !vbShown() && !host.classList.contains('vb-sheet');
   const key = [W, shut, I.cur, I.next, I.you, I.dev===null ? '' : Math.round(I.dev), I.tipMode, Object.values(names).join(','), document.documentElement.getAttribute('data-theme')].join('|');
   if(key === I.key) return; I.key = key;
   if(shut) return;
@@ -5689,9 +5730,10 @@ function vbSync(){   // show the board only in Violin mode; Abhyasa has a button
   const v = tuMode==='violin';
   document.body.classList.toggle('vb-violin', v);
   const a = $('#vbTuHost'), b = $('#vbPrHost'); if(a) a.hidden = !v; if(b) b.hidden = !v;
-  const sh = $('#vbAbSheet'), bt = $('#abVbBtn'), open = !!(S.vb && S.vb.sheet);
+  const sh = $('#vbAbSheet'), bt = $('#abVbBtn'), open = !!(S.vb && S.vb.sheet), on = v && open && document.body.classList.contains('ab-prac');
   if(bt) bt.setAttribute('aria-pressed', open ? 'true' : 'false');
-  if(sh){ sh.classList.toggle('on', v && open); const bar = $('#abBar'); if(bar) document.documentElement.style.setProperty('--abBarH', Math.round(bar.getBoundingClientRect().height || 64)+'px'); }
+  document.body.classList.toggle('ab-vbon', on);
+  if(sh){ sh.classList.toggle('on', on); const bar = $('#abBar'); if(bar) document.documentElement.style.setProperty('--abBarH', Math.round(bar.getBoundingClientRect().height || 64)+'px'); }
   [vbTu, vbPr, vbAb].forEach(I=>{ if(I){ I.key = ''; vbDraw(I); } });
 }
 function vbFeedTu(){
@@ -6470,12 +6512,12 @@ function prRenderHome(){
   $('#prCallLab').textContent = p.mode==='call' ? 'How it calls' : p.mode==='walk' ? 'How each note is given' : 'How the svara is given';
   $('#prDir').value = p.dir; $('#prHoldLen').value = String(p.holdLen); prHoldOptions();
   $('#prCall').value = p.call; $('#prNotes').value = tuRaga ? p.notes : 'all'; $('#prOct').value = p.oct; $('#prRound').value = String(p.round); $('#prAnyOct').checked = p.anyOct;
-  prHomeNote(); prChipsAll(); prPlaceTp();
+  prHomeNote(); prChipsAll(); prPlaceTp(); deepSync();
 }
 function tuSetView(v, save){
   tuView = v; if(save){ tuPrefs().view = v; persistLazy(); }
   $$('#tuViewSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.view===v ? 'true' : 'false'));
-  $('#tuView').hidden = v!=='tuner'; $('#prView').hidden = v!=='practice';
+  $('#tuView').hidden = v!=='tuner'; $('#prView').hidden = v!=='practice'; deepSync();
   if(v==='practice'){ if(!pr) { prShow('home'); prRenderHome(); } }
   else if(pr && pr.phase!=='done'){ prStopRound(); }
   try{ prPlaceTp(); }catch(e){}
@@ -7337,7 +7379,7 @@ function abRenderNotes(marks){
   } else for(let l=0;l<B.lines;l++) h += lineHtml(l);
   $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn'); $('#abNotes').classList.toggle('boxes', boxes);
   if(boxes) abSplitRows();
-  abMarkStart();
+  abRunBuild(); abMarkStart();
 }
 
 // a line of beat boxes that does not fit in one row: each laghu on its own row, the drutams (and anudrutams) together on theirs
@@ -7350,10 +7392,18 @@ function abSplitRows(){
 window.addEventListener('resize', ()=>{ if(abView==='practice') abSplitRows(); });
 
 /* ---------- the bar at the bottom: Tanpura, its volume, and Open / Play-Pause + Stop ---------- */
+function deepSync(){   // a tab's banner folds away inside a lesson or a Sadhana page
+  let a = false, r = false;
+  try{ a = abOnTab() && abStage==='lesson'; }catch(_){}
+  try{ r = !!$('#paneRaga') && $('#paneRaga').classList.contains('on') && tuView==='practice' && prStage!=='pick'; }catch(_){}
+  document.body.classList.toggle('deep-abhyasa', a); document.body.classList.toggle('deep-raga', r);
+}
 function abBarSync(){
+  deepSync();
   const on = abOnTab() && abStage==='lesson';
   document.body.classList.toggle('ab-lesson', on);
-  if(!on) return;
+  document.body.classList.toggle('ab-prac', on && abView==='practice');
+  if(!on){ try{ vbSync(); }catch(_){} return; }
   const tp = $('#abTpBtn'), playing = tpPlaying;
   tp.innerHTML = (playing ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG)+'<span>Tanpura<small>'+esc($('#tpPitch').value)+'</small></span>';
   tp.setAttribute('aria-pressed', String(playing)); tp.setAttribute('aria-label', playing ? 'Stop the Tanpura' : 'Play the Tanpura');
@@ -7362,6 +7412,7 @@ function abBarSync(){
   pb.innerHTML = !prac ? esc(AB_MODES.find(m=>m.id===abMode()).label)+' <span aria-hidden="true">&rsaquo;</span>' : abRun ? '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1" fill="currentColor"/></svg> Pause' : '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg> Play';
   pb.setAttribute('aria-label', !prac ? 'Open '+AB_MODES.find(m=>m.id===abMode()).label : abRun ? 'Pause' : 'Play');
   $('#abStop').hidden = !prac;
+  try{ vbSync(); abRunLayout(); }catch(_){}
 }
 
 /* ---------- raga picker ---------- */
@@ -7475,7 +7526,82 @@ function abMarkStart(){
   if(!abSess || abRun || abView!=='practice') return;
   const e = abEvAt(abSess.startAt); if(!e) return;
   const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('start');
+  try{ abRunIdle(e.i); }catch(_){}
 }
+/* ---------- the running line: the whole lesson as one row of svaras. It follows the playing svara, and sliding it
+   (finger, mouse or a tap on a svara or a line) chooses where to play from ---------- */
+const abRn = {els:[], auto:false, user:false, down:false, t:null, autoT:null, moved:false, cur:-1};
+function abRunBuild(){
+  const trk = $('#abRunTrk'); if(!trk) return;
+  abRn.els = []; abRn.cur = -1;
+  if(!abSess){ trk.innerHTML = ''; return; }
+  const B = abSess.B, style = abPrefs().write || 'sa', lines = [];
+  if(B.pc){ for(const it of B.pc.items){ if(it.k==='line') lines.push(it.l); else if(it.k!=='sec' && it.ls) it.ls.forEach(l=>lines.push(l)); } }
+  else for(let l=0;l<B.lines;l++) lines.push(l);
+  let h = '<span class="rn-pad" id="rnPadL" aria-hidden="true"></span>';
+  for(const l of lines){
+    h += '<button type="button" class="rn-ln" data-l="'+l+'" aria-label="Play from line '+(l+1)+'">Line '+(l+1)+'</button>';
+    let prevA = -1;
+    for(let b=0;b<B.beats.length;b++){
+      const bt = B.beats[b], i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
+      if(prevA>=0 && bt.a!==prevA) h += '<span class="rn-sep" aria-hidden="true">|</span>'; prevA = bt.a;
+      h += '<span class="rn-bt">';
+      for(let k=0;k<B.sp && i0+k<B.seq.length;k++){ const x = B.seq[i0+k]; h += '<button type="button" class="rn-s'+(x ? '' : ' h')+'" data-i="'+(i0+k)+'">'+(x ? abSvara(x.tok, style) : '\u2013')+'</button>'; }
+      h += '</span>';
+    }
+    h += '<span class="rn-sep" aria-hidden="true">||</span>';
+  }
+  h += '<span class="rn-pad" id="rnPadR" aria-hidden="true"></span>';
+  trk.innerHTML = h; $$('#abRunTrk .rn-s').forEach(el=>{ abRn.els[+el.dataset.i] = el; });
+  abRunLayout();
+}
+function abRunLayout(){   // room at both ends so the first and the last svara can reach the marker; and the picture follows the point
+  const sc = $('#abRun'), L = $('#rnPadL'), R = $('#rnPadR'); if(!sc || !L || !R || !sc.clientWidth) return;
+  L.style.width = Math.round(sc.clientWidth*.34)+'px'; R.style.width = Math.round(sc.clientWidth*.66)+'px';
+  if(abRn.cur>=0 || !abSess) return;
+  const e = abEvAt(abSess.startAt); if(e) abRunIdle(e.i, true);
+}
+function abRunMark(i, start){
+  abRn.els.forEach((el, k)=>{ if(!el) return; el.classList.toggle('cur', !start && k===i); el.classList.toggle('pd', !start && i>=0 && k<i); el.classList.toggle('start', !!start && k===i); });
+}
+function abRunSet(i, smooth){   // put svara i under the marker
+  const sc = $('#abRun'), el = abRn.els[i]; if(!sc || !el || !sc.clientWidth) return;
+  if(abRn.down || abRn.user) return;
+  const x = Math.max(0, el.offsetLeft + el.offsetWidth/2 - sc.clientWidth*.34);
+  abRn.auto = true; clearTimeout(abRn.autoT); abRn.autoT = setTimeout(()=>{ abRn.auto = false; }, smooth ? 700 : 150);
+  sc.scrollTo({left:x, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'});
+}
+function abRunFollow(i, td){ abRn.cur = i; abRunMark(i, false); abRunSet(i, td==null || td >= 0.4); }
+function abRunIdle(i, quiet){ abRn.cur = -1; abRunMark(i, true); abRunSet(i, !quiet); }
+function abScrubTo(i){   // play from this svara: when stopped it is the starting point, when playing the lesson jumps there
+  const S = abSess; if(!S || abView!=='practice' || !abRn.els[i]) return;
+  if(S.only!=null || S.range){ if(abRun) abPause(true); S.only = null; S.range = null; abRebuild(); abRenderNotes(); }
+  abTapSvara(i);
+}
+(function(){
+  const sc = $('#abRun'); if(!sc) return;
+  const settle = ()=>{ clearTimeout(abRn.t); abRn.t = setTimeout(()=>{ if(abRn.down || !abRn.user) return; abRn.user = false;
+    const mid = sc.scrollLeft + sc.clientWidth*.34; let best = -1, bd = 1e9;
+    abRn.els.forEach((el, k)=>{ if(!el) return; const d = Math.abs(el.offsetLeft + el.offsetWidth/2 - mid); if(d < bd){ bd = d; best = k; } });
+    if(best>=0) abScrubTo(best); }, 170); };
+  sc.addEventListener('scroll', ()=>{ if(abRn.auto) return; abRn.user = true; if(!abRn.down) settle(); }, {passive:true});
+  sc.addEventListener('touchstart', ()=>{ abRn.auto = false; abRn.down = true; abRn.moved = false; clearTimeout(abRn.t); }, {passive:true});
+  const up = ()=>{ if(!abRn.down) return; abRn.down = false; if(abRn.user) settle(); };
+  sc.addEventListener('touchend', up, {passive:true}); sc.addEventListener('touchcancel', up, {passive:true});
+  sc.addEventListener('wheel', ()=>{ abRn.auto = false; }, {passive:true});
+  let mx = 0, ms = 0;   // a mouse drags it too
+  sc.addEventListener('pointerdown', e=>{ if(e.pointerType!=='mouse') return; abRn.auto = false; abRn.down = true; abRn.moved = false; mx = e.clientX; ms = sc.scrollLeft; clearTimeout(abRn.t); });
+  sc.addEventListener('pointermove', e=>{ if(e.pointerType!=='mouse' || !abRn.down) return; if(!abRn.moved && Math.abs(e.clientX - mx) > 4){ abRn.moved = true; try{ sc.setPointerCapture(e.pointerId); }catch(_){} sc.style.cursor = 'grabbing'; } if(abRn.moved) sc.scrollLeft = ms - (e.clientX - mx); });
+  const mup = e=>{ if(e.pointerType!=='mouse' || !abRn.down) return; abRn.down = false; sc.style.cursor = ''; if(abRn.user) settle(); setTimeout(()=>{ abRn.moved = false; }, 0); };
+  sc.addEventListener('pointerup', mup); sc.addEventListener('pointercancel', mup);
+  sc.addEventListener('click', e=>{
+    if(abRn.moved){ e.preventDefault(); return; }
+    const s = e.target.closest('.rn-s'), l = e.target.closest('.rn-ln');
+    if(s){ abRn.user = false; abScrubTo(+s.dataset.i); }
+    else if(l && abSess){ abRn.user = false; abScrubTo(+l.dataset.l * abSess.B.per); }
+  });
+  window.addEventListener('resize', ()=>abRunLayout());
+})();
 let abBus = null;
 function abLessonGain(){ const v = (abPrefs().lvol==null ? 80 : abPrefs().lvol)/80; return v*v; }   // 80 = as before; up to about 1.6x
 function abLessonBus(ctx){
@@ -7672,6 +7798,7 @@ function abPaint(){
     const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('cur');
     const ob = $('#abNotes .ab-bt.beat'), nb2 = el && el.closest('.ab-bt'); if(ob && ob!==nb2) ob.classList.remove('beat'); if(nb2) nb2.classList.add('beat');
     R.cur = e.i;
+    try{ abRunFollow(e.i, e.td); }catch(_){}
     try{ vbFeedAb(R, e); }catch(_){}
     if(e.line !== R.line){
       R.line = e.line; const old2 = $('#abNotes .ab-nl.now'); if(old2) old2.classList.remove('now','echo-app');
