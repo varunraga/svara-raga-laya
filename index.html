@@ -1113,7 +1113,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 .vb-sheet.on{display:block}
 .vb-sheet .vb{margin:0}
 .vb-sheet .vb-tg{display:none}
-.vb-sheet .vb-body{padding:8px 10px 6px}
+.vb-sheet .vb-body{padding:4px 4px 4px}
 .vb-sheet .vb-cap{margin-top:4px;min-height:0;display:flex;justify-content:center;align-items:baseline;gap:8px}
 .vb-sheet .vb-cap .now{font-size:20px} .vb-sheet .vb-cap .where{display:inline;font-size:13px;margin:0}
 .vb-sheet .vb-cap .tip,.vb-sheet .vb-cap .key{display:none}
@@ -1143,7 +1143,16 @@ body.ab-vbon #paneAbhyasa .ab-book,body.ab-vbon #paneAbhyasa .pane-foot{display:
 body.ab-vbon main{padding-bottom:0}
 body.ab-vbon #paneAbhyasa .ab-pin{margin-top:6px;padding:6px 12px}
 body.ab-vbon #paneAbhyasa .ab-pin .ab-hand{width:64px;border-width:3px}
-body.ab-vbon #paneAbhyasa .ab-lhead{margin-top:6px}
+body.ab-vbon #paneAbhyasa .ab-lhead{display:none}
+.ab-pnm{display:none}
+body.ab-vbon .ab-pnm{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0 0 2px;font:inherit;font-size:12px;font-weight:700;color:var(--tx);text-align:left;cursor:pointer;max-width:100%}
+.ab-pnm i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--bar);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.ab-pnm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ab-vbon #paneAbhyasa .ab-pin .ab-hand{width:50px;border-width:2px}
+body.ab-vbon #paneAbhyasa .ab-pin{margin-left:0;margin-right:0;gap:10px}
+body.ab-vbon.ab-running .ab-fbar .ab-vols{display:none}
+body.ab-vbon .ab-fbar{padding:6px 8px 6px 8px}
+body.ab-vbon #paneAbhyasa .pad{padding-left:8px;padding-right:8px}
 /* with the Violin button on the bar, Tanpura, Violin, Pause and Stop share one row */
 body.ab-prac.vb-violin .ab-fbar{gap:6px}
 body.ab-prac.vb-violin .ab-fbar .ab-tp{padding:0 8px 0 6px}
@@ -1639,7 +1648,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
         <button type="button" class="pr-head ab-lhead" id="abHead" aria-label="Back"><span class="pr-back" aria-hidden="true">&#8592;</span><span class="ab-lt"><b id="abLessonTitle"></b><small id="abLessonSub"></small></span></button>
         <div class="ab-pin" id="abPin" hidden aria-live="polite">
           <div class="hand-med ab-hand" aria-hidden="true"><div class="hand-canvas" id="abHandCanvas"></div></div>
-          <div class="ab-pint"><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div></div>
+          <div class="ab-pint"><button type="button" class="ab-pnm" id="abPinName" aria-label="Back"><i aria-hidden="true">&#8592;</i><span id="abPinNameTx"></span></button><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div></div>
         </div>
         <div class="vb-sheet" id="vbAbSheet" aria-label="Violin board"></div>
         <div class="ab-runw"><div class="ab-run" id="abRun" aria-label="The lesson as one running line. Slide it to choose where to play from."><div class="ab-rtrack" id="abRunTrk"></div></div></div>
@@ -1826,7 +1835,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
 
 <script>
 'use strict';
-const BUILD = '2026-12-13g';
+const BUILD = '2026-12-13h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5575,7 +5584,7 @@ function vbDraw(I){
   if(host.classList.contains('vb-sheet')){   // in the lesson page: the board takes what is left between the hand gesture and the Play bar
     const bar = $('#abBar'), run = $('#abRun'), cap = host.querySelector('.vb-cap'), top = host.getBoundingClientRect().top + window.scrollY;
     const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetHeight) || 28) - 20;
-    W = Math.max(190, Math.min(W, Math.floor(room/1.2)));
+    W = Math.max(190, Math.min(Math.max(W, Math.min(avail - 8, 420)), Math.floor(room/1.2)));
   }
   const H = Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = W - WL - gap;
   const names = vbNames(I), shut = !vbShown() && !host.classList.contains('vb-sheet');
@@ -7390,6 +7399,12 @@ function abSplitRows(){
   if(!oneRow) $$('#abNotes .ab-bxs').forEach(x=>x.classList.add('split'));
 }
 window.addEventListener('resize', ()=>{ if(abView==='practice') abSplitRows(); });
+(function(){   // the lesson's name sits in the hand-gesture card (the title bar folds away while the board is on)
+  const t = $('#abLessonTitle'), u = $('#abLessonSub'), n = $('#abPinNameTx');
+  const sync = ()=>{ n.textContent = t.textContent + (u.textContent ? ' \u00b7 '+u.textContent : ''); };
+  try{ const mo = new MutationObserver(sync); [t, u].forEach(x=>mo.observe(x, {childList:true, characterData:true, subtree:true})); }catch(_){}
+  sync(); $('#abPinName').addEventListener('click', ()=>$('#abHead').click());
+})();
 
 /* ---------- the bar at the bottom: Tanpura, its volume, and Open / Play-Pause + Stop ---------- */
 function deepSync(){   // a tab's banner folds away inside a lesson or a Sadhana page
@@ -7403,6 +7418,7 @@ function abBarSync(){
   const on = abOnTab() && abStage==='lesson';
   document.body.classList.toggle('ab-lesson', on);
   document.body.classList.toggle('ab-prac', on && abView==='practice');
+  document.body.classList.toggle('ab-running', on && !!abRun);
   if(!on){ try{ vbSync(); }catch(_){} return; }
   const tp = $('#abTpBtn'), playing = tpPlaying;
   tp.innerHTML = (playing ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG)+'<span>Tanpura<small>'+esc($('#tpPitch').value)+'</small></span>';

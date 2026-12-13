@@ -36,12 +36,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(L.sc <= L.vh + 1, 'board on: the page does not need scrolling', L);
   ok(L.lines === 'none', 'board on: the lines card is replaced by the running line');
   ok(L.pills === L.seq && L.lns === L.lines2, 'running line: one pill for each svara and one tag for each line', L);
+  ok(await disp('#abHead') === 'none' && await page.$eval('#abPinNameTx', e => e.textContent.includes('Sarali varisai 4')), 'board on: the title bar folds away and the name sits in the hand-gesture card');
+  ok(await page.$eval('#abBar .ab-vols', e => getComputedStyle(e).display !== 'none'), 'board on, not playing: the volume sliders show');
   await shot('board_on_idle');
 
   // ---- it follows the playing svara
   await page.click('#abPlay'); await wait(6500);
   const F = await page.evaluate(() => { const sc = document.querySelector('#abRun'), c = sc.querySelector('.rn-s.cur'); if (!c) return null; const r = c.getBoundingClientRect(), s = sc.getBoundingClientRect(); return { i: +c.dataset.i, mid: (r.left + r.width / 2 - s.left) / s.width, passed: sc.querySelectorAll('.rn-s.pd').length, boardCur: vbAb.cur }; });
   ok(F && Math.abs(F.mid - 0.34) < 0.06 && F.passed === F.i, 'playing: the lit svara sits at the gold marker and the ones before it are dimmed', F);
+  ok(await page.$eval('#abBar .ab-vols', e => getComputedStyle(e).display === 'none') && await page.evaluate(() => document.querySelector('#abBar').getBoundingClientRect().height < 70), 'playing: the bar is one slim row (volume sliders hidden)');
   await shot('board_on_play');
 
   // ---- slide it while it plays: the lesson jumps to the svara under the marker (native touch scroll)
