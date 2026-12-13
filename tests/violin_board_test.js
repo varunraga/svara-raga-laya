@@ -25,6 +25,12 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   // ---- Tuner ----
   const sz = await page.evaluate(() => { const h = document.querySelector('#vbTuHost'); return { hidden: h.hidden, h: Math.round(h.getBoundingClientRect().height), dots: h.querySelectorAll('.vb-hit').length }; });
   ok(!sz.hidden && sz.h > 300, 'board shown in Violin mode on the Tuner', sz);
+  // ---- one-time hint about the arrows ----
+  ok(await page.$$eval('#vbTuHost .vb-hint', n => n.length) === 1 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 2, 'first time: the hint bubble and two pulsing rings are shown');
+  await shot('tuner_hint');
+  await page.evaluate(() => document.querySelector('#vbTuHost .vb-hint').dispatchEvent(new MouseEvent('click', {bubbles:true}))); await wait(200);
+  ok(await page.$$eval('#vbTuHost .vb-hint', n => n.length) === 0 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 0, 'tapping the hint closes it and the rings stop');
+  ok(await page.evaluate(() => S.vb && S.vb.hintSeen === true), 'the hint is remembered as seen');
   ok(sz.dots === 34, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 21 (34)', sz.dots);
   await page.click('#vbTuHost .vb-hit[data-s="4"]'); await wait(150);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Ga3/.test(e.innerText) && /Sa string · 4 semitones up/.test(e.innerText)), 'tapping Ga3 lights it and says Sa string, 4 semitones up');
@@ -71,10 +77,12 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   const seen = s => page.evaluate(s => { const g = document.querySelector('#vbTuHost .vb-hit[data-s="'+s+'"]'), svg = document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect(), r = g.querySelector('text').getBoundingClientRect(); return r.top >= svg.top + 20 && r.bottom <= svg.bottom && r.left >= svg.left && r.right <= svg.right; }, s);
   const tapS = async s => { await page.evaluate(s => document.querySelector('#vbTuHost .vb-hit[data-s="'+s+'"]').dispatchEvent(new MouseEvent('click', {bubbles:true})), s); };
   ok(await page.evaluate(() => (vbTu.st||0) === 0), 'the board starts at the nut');
+  ok(await page.evaluate(() => vbTu.fadeR.getAttribute('opacity') === '0'), 'no fade at the nut');
   await tapS(16); await wait(1300);
   ok(await page.evaluate(() => vbTu.st > 30), 'upper Ga: the board glided up', await page.evaluate(() => vbTu.st));
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 9 semitones up/.test(e.innerText)), 'upper Ga is on the Pa string, 9 semitones up');
   ok(await seen(16), 'upper Ga is in view after the glide');
+  ok(await page.evaluate(() => +vbTu.fadeR.getAttribute('opacity') === 1), 'while slid, the dots fade out under the string names');
   ok(await page.$eval('#vbTuHost .vb-svg', e => /Showing \d+–\d+ semitones/.test(e.textContent)), 'the frame says which semitones are showing');
   await shot('tuner_slide_Ga');
   await tapS(21); await wait(1300);
@@ -153,6 +161,8 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   const wide = await page.evaluate(() => { const s = document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect(); return Math.round(s.width); });
   ok(wide <= 380, 'wide screen: the board stays 380 px wide at most', wide);
   await shot('tuner_wide');
+  await wait(600); await page.reload(); await page.waitForLoadState('networkidle'); await wait(500);
+  ok(await page.evaluate(() => S.vb && S.vb.hintSeen === true) && await page.$$eval('.vb-hint', n => n.length) === 0, 'after a reload the hint does not come back');
   ok(errors.length === 0, 'no page errors', errors);
   console.log(fails ? 'FAILURES: ' + fails : 'ALL PASSED');
   await browser.close(); process.exit(fails ? 1 : 0);
