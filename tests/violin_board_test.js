@@ -25,15 +25,33 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   // ---- Tuner ----
   const sz = await page.evaluate(() => { const h = document.querySelector('#vbTuHost'); return { hidden: h.hidden, h: Math.round(h.getBoundingClientRect().height), dots: h.querySelectorAll('.vb-hit').length }; });
   ok(!sz.hidden && sz.h > 300, 'board shown in Violin mode on the Tuner', sz);
-  ok(sz.dots === 24, 'one dot for every position of the first position (24)', sz.dots);
+  ok(sz.dots === 26, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 13 (26)', sz.dots);
   await page.click('#vbTuHost .vb-hit[data-s="4"]'); await wait(150);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Ga3/.test(e.innerText) && /Sa string · 4 semitones up/.test(e.innerText)), 'tapping Ga3 lights it and says Sa string, 4 semitones up');
+  await page.click('#vbTuHost .vb-hit[data-s="-12"]'); await wait(100);
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /Low Sa string · open string/.test(e.innerText)), 'the thickest open string is the Low Sa string');
   await page.click('#vbTuHost .vb-hit[data-s="-5"]'); await wait(100);
-  ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa/.test(e.innerText) && /Low Pa string · open string/.test(e.innerText)), 'the lowest open string is the Low Pa string');
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /Low Pa string · open string/.test(e.innerText)), 'next is the Low Pa string');
   await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
-  ok(await page.$eval('#vbTuHost .vb-cap', e => /High Sa string · open/.test(e.innerText)), 'upper Sa is the High Sa open string');
-  const mapOk = await page.evaluate(() => { const bad = []; for(let s=-5;s<=18;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || p.n > 6) bad.push(s); } return bad; });
-  ok(mapOk.length === 0, 'every semitone from -5 to 18 maps to one string and 0..6 semitones', mapOk);
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 5 semitones up/.test(e.innerText)), 'upper Sa is fingered on the Pa string, 5 semitones up');
+  ok(await page.evaluate(() => TU_STRINGS.map(x=>x.name).join()) === 'Low Sa,Low Pa,Sa,Pa', 'string helper lists Low Sa, Low Pa, Sa, Pa');
+  const mapOk = await page.evaluate(() => { const bad = []; for(let s=-12;s<=13;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || p.n > 6) bad.push(s); } return bad; });
+  ok(mapOk.length === 0, 'every semitone from -12 to 13 maps to one string and 0..6 semitones', mapOk);
+  // ---- Settings: switch to Pa Sa Pa Sa ----
+  await page.click('#btnSettings'); await wait(200);
+  await page.click('#strSeg button[data-str="psps"]'); await wait(300);
+  ok(await page.evaluate(() => tuPrefs().strings === 'psps' && TU_STRINGS.map(x=>x.name).join() === 'Low Pa,Sa,Pa,High Sa'), 'Settings switch to Pa Sa Pa Sa updates the strings');
+  await shot('settings_strings');
+  await page.click('#mdSettings [data-close]'); await wait(200);
+  ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 24, 'Pa Sa Pa Sa board has 24 dots');
+  await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
+  ok(await page.$eval('#vbTuHost .vb-cap', e => /High Sa string · open/.test(e.innerText)), 'Pa Sa Pa Sa: upper Sa is the High Sa open string');
+  const mapOk2 = await page.evaluate(() => { const bad = []; for(let s=-5;s<=18;s++){ const p = vbPos(s); if (VB_OPEN[p.i] + p.n !== s || p.n > 6) bad.push(s); } return bad; });
+  ok(mapOk2.length === 0, 'Pa Sa Pa Sa: every semitone from -5 to 18 maps to one string', mapOk2);
+  await shot('tuner_psps');
+  await page.click('#btnSettings'); await wait(200);
+  await page.click('#strSeg button[data-str="spsp"]'); await wait(300); await page.click('#mdSettings [data-close]'); await wait(200);
+  ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 26, 'switching back restores Sa Pa Sa Pa');
 
   // live: a violin playing Ga3 slightly flat then sharp
   await page.evaluate(MICSETUP);
@@ -48,6 +66,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(live2.cur === 7 && /Pa string · open/.test(live2.cap) && /sharp/.test(live2.cap) && /loosen/.test(live2.cap), 'sharp open Pa: loosen the string', live2);
   await page.evaluate(() => setHz(tuSaHz() * Math.pow(2, TU_POS_CENTS[4] / 1200))); await wait(1800);
   ok(await page.$eval('#vbTuHost .tip', e => e.classList.contains('ok')), 'in tune is shown as In tune');
+  await shot('tuner_intune');
   await page.evaluate(() => micOff()); await wait(300);
 
   // ---- Sadhana ----
