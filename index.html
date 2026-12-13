@@ -1094,7 +1094,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 .vb.shut .vb-tg .ch{transform:rotate(-90deg)}
 .vb.shut .vb-body{display:none}
 .vb-body{padding:0 10px 12px}
-.vb-svg{display:block;margin:0 auto;max-width:100%;touch-action:manipulation}
+.vb-svg{display:block;margin:0 auto;max-width:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .vb-svg .vb-hit{cursor:pointer}
 .vb-cap{text-align:center;margin-top:8px;min-height:50px}
 .vb-cap .now{font-size:22px;font-weight:800;letter-spacing:.2px}
@@ -1835,7 +1835,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
 
 <script>
 'use strict';
-const BUILD = '2026-12-13h';
+const BUILD = '2026-12-13i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5495,7 +5495,25 @@ function vbCreate(host, o){
   I.el.classList.toggle('shut', !vbShown() && !host.classList.contains('vb-sheet'));
   try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){}
   const pb = I.el.querySelector('.vb-play:not(.vb-play-up)'), pu = I.el.querySelector('.vb-play-up'); if(pb) pb.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, false); }); if(pu) pu.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, true); });
+  vbDrag(I);
   vbAll.push(I); vbDraw(I); return I;
+}
+/* Slide the close-up neck by hand: drag it up or down (finger or mouse). Dragging up shows the part further down the neck, like scrolling a page. */
+function vbDrag(I){
+  const svg = I.svg; let d = null;
+  const inPanel = x=>{ const g = I.geo; if(!g) return false; const r = svg.getBoundingClientRect(); return (x - r.left)*(g.W/r.width) >= g.x0; };
+  const mmPerPx = ()=>{ const g = I.geo, r = svg.getBoundingClientRect(); return 1/(g.SC*VB_F.K*(r.width/g.W)); };
+  const begin = (x, y)=>{ if(!inPanel(x)) return false; d = {y, st:(I.tgt!==undefined ? I.tgt : I.st) || 0, on:false}; return true; };
+  const move = (y, ev)=>{ if(!d) return; const dy = y - d.y; if(!d.on){ if(Math.abs(dy) < 6) return; d.on = true; I.dragged = true; cancelAnimationFrame(I.raf); clearTimeout(I.backT); vbHintHide(); }
+    if(ev && ev.cancelable) ev.preventDefault();
+    const m = Math.max(0, Math.min(I.maxS, d.st - dy*mmPerPx())); I.st = I.tgt = m; vbPlace(I); I.hold = Date.now() + 3000; };
+  const end = ()=>{ if(d && d.on) setTimeout(()=>{ I.dragged = false; }, 60); d = null; svg.style.cursor = ''; };
+  svg.addEventListener('touchstart', e=>{ if(e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY); else d = null; }, {passive:true});
+  svg.addEventListener('touchmove', e=>{ if(d && e.touches.length === 1) move(e.touches[0].clientY, e); }, {passive:false});
+  svg.addEventListener('touchend', end, {passive:true}); svg.addEventListener('touchcancel', end, {passive:true});
+  svg.addEventListener('pointerdown', e=>{ if(e.pointerType === 'mouse' && e.button === 0) begin(e.clientX, e.clientY); });
+  svg.addEventListener('pointermove', e=>{ if(e.pointerType === 'mouse' && d){ move(e.clientY, null); if(d.on) svg.style.cursor = 'grabbing'; } });
+  svg.addEventListener('pointerup', e=>{ if(e.pointerType === 'mouse') end(); }); svg.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse') end(); });
 }
 /* Play the scale: sounds the raga up and down (violin tone), lighting each dot and ringing the next */
 function vbScaleSeq(I, upper){
@@ -5569,6 +5587,7 @@ function vbSlideTo(I, m){
 }
 function vbFollow(I){   // keep the note now playing (and the next one) in view; glide back to the nut a moment after the notes come down
   clearTimeout(I.backT);
+  if(I.hold && Date.now() < I.hold){ I.backT = setTimeout(()=>vbFollow(I), I.hold - Date.now() + 30); return; }
   const ys = [I.cur, I.next].filter(x=>x!==null && x!==undefined).map(vbPos).filter(Boolean).map(p=>vbD(p.n)), cur = I.tgt || 0, Wm = I.winMM, m = 12;
   if(!ys.length){ if(cur > 0) I.backT = setTimeout(()=>vbSlideTo(I, 0), 650); return; }
   const hi = Math.max(...ys), lo = Math.min(...ys);
@@ -5676,7 +5695,7 @@ function vbDraw(I){
       else { E('circle', {cx:xx, cy:yy, r:Rr - Q(1), fill:'#000', 'fill-opacity':.25, stroke:col, 'stroke-width':Q(2.8), filter:'url(#vbsh'+u+')', 'pointer-events':'none'}, undefined, sl); E('circle', {cx:xx, cy:yy, r:Q(3), fill:col, 'pointer-events':'none'}, undefined, sl); }
     }
   }
-  hit.forEach(([g, s])=>g.addEventListener('click', ()=>vbTap(I, s)));
+  hit.forEach(([g, s])=>g.addEventListener('click', ()=>{ if(I.dragged) return; vbTap(I, s); }));
   // fixed on the frame: string names, the two arrows to slide by hand, and what part of the neck is showing
   for(let i=0;i<4;i++){
     const ax = x0 + (CX + fr[i]*hwAt(N0))*SC, pw = lf*2.4;
@@ -5684,21 +5703,22 @@ function vbDraw(I){
     E('text', {x:ax, y:pillY + lf*.34, 'text-anchor':'middle', 'font-size':lf, fill:'#fff', 'font-weight':700}, VB_NAMES[i].replace(/^.* /,''));
     if(VB_OPEN[i] < 0 || VB_OPEN[i] > 11) E('text', {x:ax, y:pillY - ph/2 - 3, 'text-anchor':'middle', 'font-size':Math.max(8, lf - 3), fill:'#ffd9a0', 'font-weight':700, stroke:'#000', 'stroke-width':2, 'paint-order':'stroke'}, VB_OPEN[i] < 0 ? 'low' : 'high');
   }
-  const bx = x0 + WR - 15, by = H*0.4, arrow = (id, y, dir)=>{
-    const a = E('g', {style:'cursor:pointer', role:'button', 'aria-label':dir > 0 ? 'Slide the board up the neck' : 'Slide the board back toward the nut'});
+  const bx = x0 + WR - 15, by = H*0.4, arrow = (id, y, dir)=>{   // the arrow points the way the board travels: up toward the nut, down toward the bridge (higher notes)
+    const a = E('g', {style:'cursor:pointer', role:'button', 'aria-label':dir > 0 ? 'Slide the board down the neck, to higher notes' : 'Slide the board up toward the nut'});
     if(vbHintOn()) E('circle', {class:'vb-hp', cx:bx, cy:y, r:13, fill:'none', stroke:'#ffd271', 'stroke-width':2.5, 'pointer-events':'none'}, undefined, a);
     E('circle', {cx:bx, cy:y, r:13, fill:'#0e3a2a', 'fill-opacity':.85, stroke:'#fff', 'stroke-opacity':.7}, undefined, a);
-    E('path', {d:dir > 0 ? 'M'+(bx-5)+' '+(y+2.5)+'l5-6 5 6' : 'M'+(bx-5)+' '+(y-2.5)+'l5 6 5-6', fill:'none', stroke:'#fff', 'stroke-width':2.4, 'stroke-linecap':'round'}, undefined, a);
-    a.addEventListener('click', ()=>{ vbHintHide(); clearTimeout(I.backT); const c = I.tgt || 0; vbSlideTo(I, dir > 0 ? Math.min(I.maxS, c + I.winMM*.45) : Math.max(0, c - I.winMM*.45)); });
+    E('path', {d:dir > 0 ? 'M'+(bx-5)+' '+(y-2.5)+'l5 6 5-6' : 'M'+(bx-5)+' '+(y+2.5)+'l5-6 5 6', fill:'none', stroke:'#fff', 'stroke-width':2.4, 'stroke-linecap':'round'}, undefined, a);
+    a.addEventListener('click', ()=>{ vbHintHide(); clearTimeout(I.backT); I.hold = Date.now() + 2500; const c = I.tgt || 0; vbSlideTo(I, dir > 0 ? Math.min(I.maxS, c + I.winMM*.45) : Math.max(0, c - I.winMM*.45)); });
   };
-  arrow('up', by, 1); arrow('dn', by + 32, -1);
+  arrow('up', by, -1); arrow('dn', by + 32, 1);
+  I.geo = {x0, WR, W, SC};
   if(vbHintOn()){
     const hx = x0 + 10, hw2 = WR - 20, hy = H - 70, hf = Math.max(8, Math.min(11.5, (WR - 24)/13.5));
     const hg = E('g', {class:'vb-hint', style:'cursor:pointer', role:'button', 'aria-label':'Hint: close'});
     E('rect', {x:hx, y:hy, width:hw2, height:58, rx:12, fill:'#000', 'fill-opacity':.8, stroke:'#ffd271', 'stroke-opacity':.7}, undefined, hg);
     E('text', {x:hx + hw2/2, y:hy + 19, 'text-anchor':'middle', 'font-size':hf, 'font-weight':700, fill:'#ffd9a0'}, 'The board glides by itself.', hg);
-    E('text', {x:hx + hw2/2, y:hy + 35, 'text-anchor':'middle', 'font-size':hf - .5, fill:'#fff'}, 'Use the arrows to', hg);
-    E('text', {x:hx + hw2/2, y:hy + 49, 'text-anchor':'middle', 'font-size':hf - .5, fill:'#fff'}, 'slide it by hand.', hg);
+    E('text', {x:hx + hw2/2, y:hy + 35, 'text-anchor':'middle', 'font-size':hf - .5, fill:'#fff'}, 'Drag it, or use the', hg);
+    E('text', {x:hx + hw2/2, y:hy + 49, 'text-anchor':'middle', 'font-size':hf - .5, fill:'#fff'}, 'arrows, to slide it.', hg);
     hg.addEventListener('click', vbHintHide);
     if(!vbHintT) vbHintT = setTimeout(vbHintHide, 9000);
   }

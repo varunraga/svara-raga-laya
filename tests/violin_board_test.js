@@ -111,10 +111,24 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await tapS(0); await wait(1800);
   ok(await page.evaluate(() => (vbTu.st||0) === 0 || vbTu.st < 1), 'Sa: the board glides back to the nut', await page.evaluate(() => vbTu.st));
   ok(await seen(0), 'Sa open string is in view again');
-  await page.evaluate(() => { const g = [...document.querySelectorAll('#vbTuHost .vb-svg g[role="button"]')]; g[0].dispatchEvent(new MouseEvent('click', {bubbles:true})); }); await wait(900);
-  ok(await page.evaluate(() => vbTu.st > 20), 'the up arrow slides the board by hand');
   await page.evaluate(() => { const g = [...document.querySelectorAll('#vbTuHost .vb-svg g[role="button"]')]; g[1].dispatchEvent(new MouseEvent('click', {bubbles:true})); }); await wait(900);
-  ok(await page.evaluate(() => vbTu.st < 1), 'the down arrow slides it back');
+  ok(await page.evaluate(() => vbTu.st > 20), 'the down arrow slides the board down the neck, to higher notes');
+  await page.evaluate(() => { const g = [...document.querySelectorAll('#vbTuHost .vb-svg g[role="button"]')]; g[0].dispatchEvent(new MouseEvent('click', {bubbles:true})); }); await wait(900);
+  ok(await page.evaluate(() => vbTu.st < 1), 'the up arrow slides it back toward the nut');
+  ok(await page.evaluate(() => { const g = [...document.querySelectorAll('#vbTuHost .vb-svg g[role="button"]')]; return /up toward the nut/.test(g[0].getAttribute('aria-label')) && /down the neck/.test(g[1].getAttribute('aria-label')); }), 'the arrows are labelled by where they go');
+  // a mouse drags the close-up: dragging up shows further down the neck, dragging down comes back; a drag does not sound a note
+  await page.evaluate(() => document.querySelector('#vbTuHost .vb-svg').scrollIntoView({ block: 'center' })); await wait(200);
+  { const r = await page.evaluate(() => { const b = document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect(); return { x: b.left + b.width * 0.62, y: b.top + b.height * 0.55 }; });
+    await page.evaluate(() => { window.__tap = 0; const o = vbTap; });
+    await page.mouse.move(r.x, r.y); await page.mouse.down(); for (let k = 1; k <= 10; k++) await page.mouse.move(r.x, r.y - k * 14); await page.mouse.up(); await wait(200);
+    const d1 = await page.evaluate(() => vbTu.st); ok(d1 > 15, 'dragging the close-up up shows further down the neck', d1);
+    await page.mouse.move(r.x, r.y - 140); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(r.x, r.y - 140 + k * 14); await page.mouse.up(); await wait(200);
+    const d2 = await page.evaluate(() => vbTu.st); ok(d2 < d1 - 10, 'dragging down comes back up the neck', { d1, d2 });
+    await page.mouse.move(r.x, r.y); await page.mouse.down(); for (let k = 1; k <= 30; k++) await page.mouse.move(r.x, r.y - k * 30); await page.mouse.up(); await wait(100);
+    ok(await page.evaluate(() => vbTu.st <= vbTu.maxS + 0.01 && vbTu.st >= 0), 'a long drag stops at the end of the neck');
+    ok(await page.evaluate(() => String(getSelection()) === ''), 'dragging does not select page text');
+    await shot('tuner_dragged');
+    await page.evaluate(() => vbSlideTo(vbTu, 0)); await wait(800); }
   await tapS(4); await wait(200);
   // live: a violin playing Ga3 slightly flat then sharp
   await page.evaluate(MICSETUP);

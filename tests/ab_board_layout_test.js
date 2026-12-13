@@ -74,6 +74,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(P1.now >= K.i && P1.now <= K.i + 8, 'Play then starts from the chosen svara', { K, P1 });
   await page.click('#abPlay'); await wait(300);
 
+  // ---- the close-up neck slides by a finger too
+  await page.evaluate(() => { vbSlideTo(vbAb, 0); }); await wait(700);
+  { const b = await page.evaluate(() => { const r = document.querySelector('#vbAbSheet .vb-svg').getBoundingClientRect(); return { x: r.left + r.width * 0.65, y: r.top + r.height * 0.7 }; });
+    let y = b.y; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x, y }] });
+    for (let k = 0; k < 12; k++) { y -= 14; await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b.x, y }] }); await wait(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(300);
+    const s1 = await page.evaluate(() => ({ st: vbAb.st, sy: scrollY }));
+    ok(s1.st > 15 && s1.sy === 0, 'dragging the close-up up with a finger slides it down the neck and does not scroll the page', s1); }
   // ---- tap a line tag / a svara
   await page.click('#abRunTrk .rn-ln[data-l="2"]'); await wait(700);
   const T = await page.evaluate(() => { const e = abEvAt(abSess.startAt); return { line: e.line, i: e.i, per: abSess.B.per }; });
