@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14m -->
+<!-- Build: 2026-12-14n -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1178,7 +1178,22 @@ body.ab-vbon .ab-pnm{display:flex;align-items:center;gap:6px;border:0;background
 body.ab-vbon #paneAbhyasa .ab-pin .ab-hand{width:50px;border-width:2px}
 body.ab-vbon #paneAbhyasa .ab-pin{margin-left:0;margin-right:0;gap:10px}
 body.ab-vbon.ab-running .ab-fbar .ab-vols{display:none}
-body.ab-vbon .ab-fbar{padding:6px 8px 6px 8px}
+body.ab-vbon .ab-fbar{padding:4px 8px}
+body.ab-vbon:not(.ab-running) #abPinSub{display:none}
+body.ab-vbon #paneAbhyasa .ab-pint{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+body.ab-vbon #paneAbhyasa .ab-pint>.ab-pnm,body.ab-vbon #paneAbhyasa .ab-pint>b{grid-column:1/-1}
+body.ab-vbon #paneAbhyasa .ab-pint>.ab-dots{grid-column:1;grid-row:3}
+body.ab-vbon #paneAbhyasa .ab-pint>#abPinSub{grid-column:2;grid-row:3;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ab-vbon .ab-fbar .ab-tp,body.ab-vbon .ab-fbar .ab-vbbtn{min-height:38px}
+body.ab-vbon .ab-fbar .ab-play,body.ab-vbon .ab-fbar .ab-stop{min-height:40px}
+body.ab-vbon .ab-fbar{gap:5px}
+body.ab-vbon .ab-fbar:has(#abStop:not([hidden])){gap:5px}
+body.ab-vbon .ab-fbar:has(#abStop:not([hidden])) .ab-play{min-width:72px;padding:0 8px}
+body.ab-vbon .ab-fbar .ab-play,body.ab-vbon .ab-fbar .ab-vbbtn,body.ab-vbon .ab-fbar .ab-stop{font-size:15px}
+body.ab-vbon .ab-fbar .ab-tp{padding:0 8px 0 6px;font-size:12.5px}
+body.ab-vbon.ab-prac.vb-violin .ab-fbar .ab-vbbtn{padding:0 8px}
+body.ab-vbon.ab-prac.vb-violin .ab-fbar .ab-play{min-width:76px;padding:0 8px}
+body.ab-vbon.ab-prac.vb-violin .ab-fbar .ab-stop{padding:0 8px}
 body.ab-vbon #paneAbhyasa .pad{padding-left:8px;padding-right:8px}
 /* with the Violin button on the bar, Tanpura, Violin, Pause and Stop share one row */
 body.ab-prac.vb-violin .ab-fbar{gap:6px}
@@ -1959,7 +1974,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14m';
+const BUILD = '2026-12-14n';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5756,11 +5771,12 @@ function vbDraw(I){
   if(host.classList.contains('vb-sheet')){   // in the lesson page: the board takes what is left between the hand gesture and the Play bar
     const bar = $('#abBar'), run = $('#abRun'), cap = host.querySelector('.vb-cap'), top = host.getBoundingClientRect().top + window.scrollY;
     const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetHeight) || 28) - 20;
-    W = Math.max(190, Math.min(Math.max(W, Math.min(avail - 8, 420)), Math.floor(room/1.2)));
+    W = Math.max(250, Math.min(avail - 8, 420)); I.hRoom = Math.max(228, Math.floor(room));
   }
-  const H = Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = W - WL - gap;
+  const H = I.hRoom ? Math.min(I.hRoom, Math.round(W*1.2)) : Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = I.hRoom ? Math.min(W - WL - gap, 200) : W - WL - gap;
+  if(I.hRoom) W = WL + gap + WR;   // in a lesson the neck stops at the width where the circles reach full size
   const names = vbNames(I), shut = !vbShown() && !host.classList.contains('vb-sheet');
-  const key = [W, shut, I.cur, I.next, I.you, I.dev===null ? '' : Math.round(I.dev), I.tipMode, Object.values(names).join(','), document.documentElement.getAttribute('data-theme')].join('|');
+  const key = [W, H, shut, I.cur, I.next, I.you, I.dev===null ? '' : Math.round(I.dev), I.tipMode, Object.values(names).join(','), document.documentElement.getAttribute('data-theme')].join('|');
   if(key === I.key) return; I.key = key;
   if(shut) return;
   const NS = 'http://www.w3.org/2000/svg', svg = I.svg; svg.innerHTML = ''; svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 '+W+' '+H);
