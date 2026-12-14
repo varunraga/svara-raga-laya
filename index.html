@@ -1164,12 +1164,69 @@ body.ab-prac.vb-violin .ab-fbar .ab-vols{gap:10px}
 body.ab-vbon.ab-lesson #paneAbhyasa .pad{padding-bottom:calc(var(--abBarH,64px) + 22px)}
 /* a banner is only for the tab's main page: it folds away inside a lesson or a Sadhana page */
 body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:none}
+
+/* ---------- Guide, welcome tour, help buttons ---------- */
+.pane{position:relative}
+.gq{position:absolute;top:8px;right:8px;z-index:5;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(13,59,43,.82);color:#FFB020;font:700 17px/1 var(--font);display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:0}
+.gq:active{transform:scale(.94)}
+body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
+.hq{font:700 17px/1 var(--font);color:var(--acc)}
+.hq i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--acc);font-style:normal}
+.guide{position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--tx);display:none;flex-direction:column}
+.guide.show{display:flex}
+.gd-bar{background:var(--bar);color:var(--barTx);padding-top:env(safe-area-inset-top);flex:none}
+.gd-bar-in{max-width:var(--maxW);margin:0 auto;height:56px;display:flex;align-items:center;gap:4px;padding:0 6px}
+.gd-bar b{flex:1;font-family:var(--serif);font-weight:400;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.gd-in{max-width:var(--maxW);margin:0 auto;padding:12px 14px}
+.gd-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.gd-chips::-webkit-scrollbar{display:none}
+.gd-chip{flex:none;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13.5px}
+.gd-chip[aria-current="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.gd-h{font-size:22px;margin:4px 0 4px;font-family:var(--serif);font-weight:400}
+.gd-lead{color:var(--mut);margin:0 0 12px;font-size:14.5px;line-height:1.5}
+.gd-tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin:0 0 9px}
+.gd-tile b{display:block;font-size:16px}
+.gd-tile small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}
+.gd-tile .gd-ar{margin-left:auto;color:var(--mut);font-size:20px}
+.gd-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px}
+.gd-card h3{margin:0 0 8px;font-size:16.5px}
+.gd-card p{margin:0 0 9px;font-size:14.5px;line-height:1.5}
+.gd-card ul,.gd-card ol.gd-plain{margin:0 0 9px;padding-left:20px;font-size:14.5px;line-height:1.5}
+.gd-card li{margin:0 0 5px}
+.gd-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--bd);margin:2px 0 10px;background:var(--trk)}
+.gd-legend{list-style:none;margin:0 0 8px;padding:0}
+.gd-legend li{display:flex;gap:9px;align-items:flex-start;margin:0 0 8px;font-size:14.5px;line-height:1.45}
+.gd-legend i{flex:none;width:22px;height:22px;border-radius:50%;background:#FFB020;color:#1A1200;font:700 13px/22px var(--font);text-align:center;font-style:normal;margin-top:1px}
+.gd-card details{margin:2px 0 8px;border-top:1px solid var(--trk);padding-top:6px}
+.gd-card summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0;color:var(--mut)}
+.gd-try{border:1px solid var(--on);background:var(--on);color:var(--onTx);border-radius:10px;padding:10px 16px;font-size:14.5px;font-weight:600;min-height:44px;margin-top:2px}
+.gd-foot{color:var(--mut);font-size:13px;text-align:center;margin:14px 0 4px}
+.tour{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.tour.show{display:flex}
+.tr-card{background:var(--card);color:var(--tx);border-radius:18px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:94vh;display:flex;flex-direction:column}
+.tr-pic{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;background:#E3C78A}
+.tr-pic.logo{aspect-ratio:auto;width:96px;height:96px!important;border-radius:50%;margin:26px auto 0;background:none}
+.tr-body{padding:16px 18px 6px;overflow:auto}
+.tr-body h2{margin:0 0 8px;font-size:21px;font-family:var(--serif);font-weight:400}
+.tr-body p{margin:0 0 8px;font-size:15.5px;line-height:1.5}
+.tr-dots{display:flex;justify-content:center;gap:7px;padding:6px 0 4px}
+.tr-dots i{width:8px;height:8px;border-radius:50%;background:var(--trk)}
+.tr-dots i.on{background:var(--acc)}
+.tr-btns{display:flex;gap:8px;padding:10px 16px 16px}
+.tr-btns button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);font-size:15px}
+.tr-btns button.go{background:var(--on);color:var(--onTx);border-color:var(--on);font-weight:600}
+.tr-btns button[hidden]{display:none}
+.set-btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.set-btns button{min-height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);font-size:14.5px}
+.set-btns button.go{background:var(--on);color:var(--onTx);border-color:var(--on);font-weight:600}
 </style>
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
   <h1><img class="logo" src="img/srl-logo-128.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <div style="display:flex;align-items:center">
+  <button class="icon-btn hq" id="btnGuide" aria-label="Guide: how to use this app"><i aria-hidden="true">?</i></button>
   <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">
     <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -1182,6 +1239,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
 
 <main>
   <section class="pane" id="paneSvara" data-pane="svara">
+    <button type="button" class="gq" data-guide="svara" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-svara3-1280.webp" srcset="img/banner-svara3-720.webp 720w, img/banner-svara3-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="427">
     <div class="pad">
@@ -1246,6 +1304,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
     </div>
   </section>
   <section class="pane" id="paneRaga" data-pane="raga">
+    <button type="button" class="gq" data-guide="raga" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-raga2-1280.webp" srcset="img/banner-raga2-720.webp 720w, img/banner-raga2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
@@ -1363,6 +1422,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
     </div>
   </section>
   <section class="pane" id="paneLaya" data-pane="laya">
+    <button type="button" class="gq" data-guide="laya" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-laya2-1280.webp" srcset="img/banner-laya2-720.webp 720w, img/banner-laya2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="427">
     <div class="pad">
@@ -1640,6 +1700,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
     </div>
   </section>
   <section class="pane" id="paneAbhyasa" data-pane="abhyasa">
+    <button type="button" class="gq" data-guide="abhyasa" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-abhyasa-1280.webp" srcset="img/banner-abhyasa-720.webp 720w, img/banner-abhyasa-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Harmonium, lesson book and violin; a guru teaching a singer and a violinist" width="1280" height="427">
     <div class="pad">
@@ -1718,8 +1779,26 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
     <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
     <div class="lbl">Sounds</div>
     <p class="set-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Violin: VS Chamber Orchestra Community Edition by Versilian Studios (CC0), with the vibrato taken out.</p>
-    <div class="lbl">Version</div>
-    <div class="row"><span>Build</span><span id="buildId"></span></div>
+    <div class="lbl">About</div>
+    <p class="set-credit" style="color:var(--tx);font-size:14px;margin-bottom:8px"><b>Svara Raga Laya.</b> Made by Varun M Kaginagolli.</p>
+    <div class="row"><span>Version</span><span id="buildId"></span></div>
+    <div class="set-btns"><button type="button" class="go" id="btnAbout">Open the Guide</button><button type="button" id="btnTourAgain">Show the welcome tour again</button></div>
+  </div>
+</div>
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="Guide">
+  <div class="gd-bar"><div class="gd-bar-in">
+    <button class="icon-btn" id="gdBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b id="gdTitle">Guide</b>
+    <button class="icon-btn" id="gdClose" aria-label="Close the Guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div></div>
+  <div class="gd-scroll" id="gdScroll"><div class="gd-in" id="gdBody"></div></div>
+</div>
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="Welcome tour">
+  <div class="tr-card">
+    <img class="tr-pic" id="trPic" alt="" width="1280" height="427">
+    <div class="tr-body"><h2 id="trH"></h2><p id="trP"></p></div>
+    <div class="tr-dots" id="trDots"></div>
+    <div class="tr-btns"><button type="button" id="trSkip">Skip</button><button type="button" id="trBack">Back</button><button type="button" class="go" id="trNext">Next</button></div>
   </div>
 </div>
 <div class="float-bar" id="tpFloatBar" role="status">
@@ -1835,7 +1914,7 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
 
 <script>
 'use strict';
-const BUILD = '2026-12-13j';
+const BUILD = '2026-12-14a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8077,7 +8156,9 @@ window.abReady = true;
    ===================================================== */
 function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){} } }
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
+  if(tourIsOpen()){ tourClose(); return true; }
   const m = [...$$('.modal-bg.show')].pop(); if(m){ closeModal(m.id); return true; }
+  if(gdIsOpen()){ gdBack(); return true; }
   const tab = ($('.pane.on')||{dataset:{}}).dataset.pane;
   if(tab==='abhyasa' && abStage==='lesson'){ abHeadBack(); return true; }   // practice view -> settings -> lesson numbers
   if(tab==='raga' && tuView==='practice' && prStage!=='pick'){
@@ -8127,6 +8208,161 @@ $('#strSeg').addEventListener('click', e=>{
   try{ vbSync(); }catch(_){}
 });
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
+
+/* ---------- Guide (how to use the app) and the welcome tour ---------- */
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v1","s":{"overview":[390,844],"svara-tanpura":[390,470],"svara-synth":[390,420],"svara-metronome":[390,160],"svara-more":[390,420],"raga-tuner":[390,660],"raga-board":[390,640],"raga-strings":[390,190],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,330],"laya-build":[390,760],"laya-play":[390,640],"laya-practice":[390,200],"abhyasa-home":[390,560],"abhyasa-settings":[390,620],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
+const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
+const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
+const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const gdSteps = items=>'<ol class="gd-plain">'+items.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+/* A card: t = title, img = picture name (pins numbered 1, 2, 3 in the picture match the legend), p = text, legend, list, more = hidden detail, go = "Try it" button */
+const GUIDE = [
+ {id:'quick', t:'Quick start', sub:'Thirty seconds to your first practice', lead:'', cards:[
+  {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['The ? button.','Opens this Guide.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Every tab also has a small <b>?</b> on its picture that opens the Guide at that tab.'},
+  {t:'In five steps', list:gdSteps(['<b>Svara:</b> pick your Sa (kattai) and press Play tanpura.','<b>Raga:</b> press Start listening and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson, press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
+ ]},
+ {id:'svara', tab:'svara', t:'Svara', sub:'Tanpura', lead:'The Svara tab plays a Tanpura in any of 12 scales. The Sa you choose here is used by the tuner, Sadhana, Tala and the lessons.', cards:[
+  {t:'Choose your Sa', img:'svara-tanpura', alt:'The Tanpura card on the Svara tab', legend:[
+    ['Scale (kattai).','Tap a scale to set Sa. Each button shows the note name and its kattai number, for example C is 1 kattai.'],
+    ['Tuning.','Pa, Ma or Sa: the note the first Tanpura string is tuned to. Pa is the usual choice for most ragas, Ma suits ragas without Pa, and Sa gives Sa Sa Sa.'],
+    ['Sound.','<b>Studio</b> is a real Tanpura recording, in all 12 scales. <b>Synth</b> is a synthesized Tanpura (made by the app) that lets you change the Tone and the Pause placement under More settings.'],
+    ['Volume.','How loud the Tanpura is.'],
+    ['Play tanpura.','Starts and stops the Tanpura. If it says Preparing, the recording is still loading. It plays in the background, so you can use the other tabs while it plays.'],
+    ['Match scale from mic.','For when you already know your Sa. Sing or play your Sa, and the app picks the nearest scale. The app asks permission to use the microphone the first time.']], go:{label:'Open the Svara tab', tab:'svara'}},
+  {t:'Synth: tempo', img:'svara-synth', alt:'The Synth sound with its tempo slider', legend:[['Synth.',''],['Tempo.','How quickly the strings are plucked.'],['Volume.','How loud the Tanpura is.']]},
+  {t:'Metronome', img:'svara-metronome', alt:'The metronome card', p:'An even beat with no tala. For a tala, use the Laya tab.', legend:[['Play','starts and stops the beat.'],['Minus','makes it slower.'],['BPM.','Type the beats a minute.'],['Plus','makes it faster.'],['Volume','of the metronome.']]},
+  {t:'More settings', img:'svara-more', alt:'More settings opened', legend:[['Fine tune.','Nudges Sa up or down in cents. It shows the exact Sa in Hz and is remembered for each scale.'],['Minus','lowers Sa a little. Reset puts it back to 0.'],['Plus','raises Sa a little.'],['Tone (Synth only).','Classic, Bright or Mellow.'],['Pause placement (Synth only).','Where the Tanpura takes its breath: after the last string, after the first, or both.']], go:{label:'Show it', tab:'svara', fn:'more'}},
+ ]},
+ {id:'raga', tab:'raga', t:'Raga', sub:'Tuner and Sadhana', lead:'The Raga tab has two parts, switched at the top: Tuner and Sadhana. Both listen through the microphone and both work relative to your Sa, so the Tanpura\'s Sa is the reference.', cards:[
+  {t:'Tuner', img:'raga-tuner', alt:'The Tuner', p:'Play or sing a note. The tuner shows which svara it is and how many cents you are from it.', legend:[
+    ['Tuner / Sadhana.','Switch between the two parts.'],
+    ['Listening to.','Choose Violin or Voice. This changes the range and the way the app reads the note.'],
+    ['Sa.','Shows your Sa and its kattai. It follows the Tanpura.'],
+    ['Raga.','Pick a raga to see its own svara names (Ri1, Ga3 and so on), or leave it on All 12 notes. A note outside the raga shows "Not in" and the raga.'],
+    ['The svara.','The big letter is the svara you are playing, with dots above or below for the upper or lower octave.'],
+    ['The needle.','Green means within 5 cents, amber within 15 cents. Left is flat, right is sharp.'],
+    ['The svara row.','The svaras of the raga, with the one you are playing lit.']],
+   more:'<p><b>Start listening</b> turns the microphone on (below the violin board in Violin mode). The app asks permission the first time.</p>', go:{label:'Open the Tuner', tab:'raga', fn:'tuner'}},
+  {t:'With the Tanpura playing', p:'The app takes the Tanpura\'s sound out of what the microphone hears, so you can play along with it. Earphones give the clearest reading. If it says the Tanpura is drowning out your violin or voice, use earphones, lower the Tanpura, or come closer to the phone. "Measure the Tanpura again" re-learns its sound.'},
+  {t:'Tune your strings (Violin)', img:'raga-strings', alt:'The string helper', legend:[['Sa Pa Sa Pa tuning.','The default tuning is Sa Pa Sa Pa (Low Sa, Low Pa, Sa, Pa). You can change it to Pa Sa Pa Sa in Settings.'],['The four strings.','Bow one open string and the helper picks the nearest string by itself. Tap a string to hear its note and tune only that string. Tap it again to let go.'],['The advice.','Says how many cents flat or sharp you are, and whether to tighten or loosen.']]},
+  {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. It appears in the Tuner, in Sadhana and in Abhyasa (Violin mode).', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The numbers on the left are semitones above the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it.'],['The caption.','Says which string the svara is on and how many semitones up.'],['Play the scale.','Plays the raga up and down and lights each dot. "Play into the upper octave" runs from the Tara Sa to the Ati tara Sa and back.']],
+   more:gdList(['<b>Gold dot:</b> the svara now, in the Tuner the note you are playing. A small marker beside it shows whether you are a little sharp or flat. It is exaggerated so you can see even a few cents.','<b>Dashed ring:</b> the next svara, in a lesson. It shows where your finger goes next, so you can get ready before the note comes.','<b>White ring:</b> in Svara call, the dot of the note you actually played when it was wrong.','<b>Sliding neck:</b> when a note is higher than the first position, the close-up glides up the neck by itself and returns to the nut when the notes come down. The dashed gold frame on the small violin shows which part of the neck you are seeing. Drag the close-up with your finger, or use the two arrows: the down arrow slides further down the neck to higher notes, the up arrow slides back toward the nut.','<b>Reach:</b> the board goes up to the Ati tara Sa, 17 semitones above the open Pa string.','<b>Dots above a name:</b> one dot for the upper octave (Tara), two for the Ati tara. Dots below mean the lower octave.'])+'<p>The dot positions come from a standard 328 mm string, so they are a guide. In simple words: the dots are placed for an average violin. On yours they may sit a little nearer or farther from the nut, so trust your ear and the tuner first, and use the board to know where to look.</p>'},
+  {t:'Sadhana', img:'raga-sadhana', alt:'The Sadhana page', p:'Three kinds of practice. In all of them, a svara counts once you hold the right note steadily for a moment.', legend:[['Tuner / Sadhana.','Switch here.'],['Svara call.','The app calls a svara and you play or sing it.'],['Scale walk.','The raga\'s own arohanam and avarohanam, note by note.'],['Hold a note.','Choose a svara and hold it.']], go:{label:'Open Sadhana', tab:'raga', fn:'sadhana'}},
+  {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', legend:[], p:'The app calls a svara and you play or sing it.', list:gdList(['<em>How it calls:</em> Show and play, Show only, or Play only (ear training). Show and play: the svara appears on screen and is also played. Show only: it appears on screen with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear.','<em>Notes:</em> the particular raga\'s notes, or all 12 notes.','<em>Octaves:</em> Middle only, Middle and upper, Lower and middle, or All three.','<em>Round:</em> 10, 20 or 30 svaras.','<em>Any octave counts:</em> on, the right svara in any octave counts as right. Off, it must be in the octave asked.','You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you. Hear again plays the target again, and Skip moves on.','At the end you see a summary, and Practise weak svaras starts a round on the ones you missed.'])},
+  {t:'Scale walk and Hold a note', list:'<p><b>Scale walk.</b> The raga\'s own arohanam and avarohanam, note by note. Choose Up and down, Going up only, or Coming down only. The app shows the next note and you play it.</p><p><b>Hold a note.</b> Choose a svara and hold it for 5, 8 or 10 seconds. The summary shows how much of the time you were in tune, your average in cents, how much the note wavered, and a graph of your pitch, with a short tip.</p>'},
+ ]},
+ {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
+  {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. Choose Custom to build your own.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own tala.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
+  {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
+  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']]},
+  {t:'Practice tools', img:'laya-practice', alt:'Practice tools', legend:[['Play.','Starts the tala.'],['Count-in.','A few clicks before the tala begins, so you can start on the beat.'],['Tempo plan.','The tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes.']],
+   more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open Practice tools', tab:'laya', fn:'practice'}},
+ ]},
+ {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
+  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras, Geethams and Swarajathis. Tap a type, then a lesson.', legend:[['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson.','Tap its number or name.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
+  {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', legend:[['Raga.','The raga the lesson is sung in.'],['Sa.','The Tanpura scale.'],['Speed.','1st, 2nd or 3rd speed.'],['Beats a minute.','The speed.'],['Advanced.','Tisra nadai, "Get faster each time", "At the repeat" and "Lesson played on".'],['Mode.','Choose how you want to practise (below).'],['Next.','Opens the practice page.']],
+   more:gdList(['<b>Listen:</b> the app plays the lesson while you follow.','<b>Play along:</b> you play or sing together with the app.','<b>Your turn:</b> the app gives the tala and you play on your own. Your notes are marked.','<b>Echo:</b> the app plays one line, then you play it back.','<b>Step by step:</b> Listen once, Play along once, then Your turn.'])},
+  {t:'The practice page', img:'abhyasa-practice', alt:'The practice page with the violin board', legend:[['Hand gesture.','At the top, it shows the tala and the lesson name.'],['The violin board.','Shows where your fingers go (Violin mode only).'],['The running line.','The lesson as one line of svaras. It follows the note being played, which stays at the gold marker. Slide it with your finger or the mouse, or tap a svara or a "Line" tag, to choose where to start. While it plays, sliding jumps the lesson to that point.'],['Violin button.','Shows or hides the violin board.'],['Bottom bar.','Tanpura, Violin, Play and Stop. The volume sliders hide while it plays.']],
+   more:'<p><b>Notation:</b> choose how svaras are written, sa ri ga, S R G, or Kannada, and the size.</p>'},
+  {t:'Results', p:'In Your turn and Echo, a result page shows which svaras you got right. Try again, Practise slower, or practise a single line up to 12 times.', more:'<p>Each svara you played is marked right or wrong, so you can see which ones need work. From here you can play the whole lesson again (Try again), play it at a slower tempo (Practise slower), or choose a single line and play it again and again, up to 12 times, until you press Stop.</p>'},
+ ]},
+ {id:'tips', t:'Settings and tips', sub:'Settings, install, offline, fixes', lead:'', cards:[
+  {t:'Settings', img:'settings', alt:'The Settings window', p:'<b>Appearance</b> is at the top: Match phone, Light or Dark, with colours for each.', legend:[['Violin strings.','Sa Pa Sa Pa or Pa Sa Pa Sa.'],['Offline.','The Studio Tanpura recordings saved on this phone.'],['Version.','The build of the app.'],['About.','Open this Guide, or show the welcome tour again.']], go:{label:'Open Settings', fn:'settings'}},
+  {t:'Tips and fixes', list:gdList(['<b>Install:</b> on iPhone use Share, then Add to Home Screen. On Android use the browser menu, then Install app. It then opens like any app.','<b>Offline:</b> once the Studio Tanpura recordings are saved (see Offline in Settings), everything works without internet.','<b>Microphone:</b> if the tuner does not hear you, allow the microphone for this app in your phone settings, and reload.','<b>Earphones:</b> use earphones when the Tanpura is playing so the microphone hears only you.','<b>"The Tanpura is drowning out your violin":</b> lower the Tanpura, use earphones, or play a little louder or nearer to the phone.','<b>The needle jumps:</b> play one steady note. Open strings and plain bowing read best.','<b>Notation:</b> change how svaras are written in any lesson, and the choice is remembered.'])},
+ ]},
+ {id:'about', t:'About', sub:'Svara Raga Laya', lead:'', cards:[
+  {t:'Svara Raga Laya', p:'Made by Varun M Kaginagolli.', list:'<p>Version <b id="gdBuild"></b></p><div style="margin-top:8px"><button type="button" class="gd-try" id="gdTourBtn">Show the welcome tour again</button></div>'},
+ ]},
+];
+const TOUR = [
+ {h:'Welcome to Svara Raga Laya', p:'A Tanpura, a tuner, Sadhana practice, Tala and lessons, all in one app.', img:'img/srl-logo-128.png', logo:true},
+ {h:'Svara', p:'Pick your Sa and play the Tanpura. Everything else follows this Sa. Choose a Studio Tanpura (real recordings) or a Synth Tanpura (made by the app).', img:'img/banner-svara3-720.webp'},
+ {h:'Raga', p:'The tuner tells you how close each svara is. Sadhana trains your ear, your voice and your fingers. It works for both voice and violin, with a violin board for violin players.', img:'img/banner-raga2-720.webp'},
+ {h:'Laya', p:'Choose a tala and watch the hand gesture beat by beat. Practise along with it and improve your laya gnana.', img:'img/banner-laya2-720.webp'},
+ {h:'Abhyasa', p:'Follow varisais and more fundamental lessons, then check how you played. Tap the ? any time for help.', img:'img/banner-abhyasa-720.webp'},
+];
+let gdSec = null, gdPrefetched = false;
+const gdIsOpen = ()=>$('#guide').classList.contains('show');
+function gdPrefetch(){   // saves the Guide pictures on the phone the first time it is opened (the service worker keeps them), so the Guide works offline
+  if(gdPrefetched || !navigator.onLine) return; gdPrefetched = true;
+  const names = Object.keys(GUIDE_IMG.s); let i = 0;
+  const next = ()=>{ if(i>=names.length) return; fetch('img/guide/'+names[i++]+'-'+GUIDE_IMG.v+'.webp').catch(()=>{}).finally(()=>setTimeout(next, 150)); };
+  setTimeout(next, 600);
+}
+function gdCard(c){
+  let h = '<div class="gd-card"><h3>'+c.t+'</h3>';
+  if(c.img) h += gdImg(c.img, c.alt||c.t);
+  if(c.p) h += '<p>'+c.p+'</p>';
+  if(c.legend && c.legend.length) h += gdLegend(c.legend);
+  if(c.list) h += c.list;
+  if(c.more) h += '<details><summary>More</summary>'+c.more+'</details>';
+  if(c.go) h += '<button type="button" class="gd-try" data-try="'+GUIDE.findIndex(s=>s.cards.includes(c))+'.'+GUIDE.find(s=>s.cards.includes(c)).cards.indexOf(c)+'">'+c.go.label+'</button>';
+  return h+'</div>';
+}
+function gdRender(){
+  const body = $('#gdBody'), sc = $('#gdScroll');
+  if(!gdSec){
+    $('#gdTitle').textContent = 'Guide';
+    body.innerHTML = '<p class="gd-lead">How to use Svara Raga Laya, tab by tab.</p>'+GUIDE.map(s=>'<button type="button" class="gd-tile" data-sec="'+s.id+'"><span><b>'+s.t+'</b><small>'+(s.sub||'')+'</small></span><span class="gd-ar" aria-hidden="true">&#8250;</span></button>').join('')+'<p class="gd-foot">Svara Raga Laya &middot; Build '+BUILD+'</p>';
+  } else {
+    const s = GUIDE.find(x=>x.id===gdSec);
+    $('#gdTitle').textContent = s.t;
+    body.innerHTML = '<div class="gd-chips" id="gdChips">'+GUIDE.map(x=>'<button type="button" class="gd-chip" data-sec="'+x.id+'"'+(x.id===gdSec?' aria-current="true"':'')+'>'+x.t+'</button>').join('')+'</div><h2 class="gd-h">'+s.t+(s.sub?' <small style="font-size:15px;color:var(--mut)">'+s.sub+'</small>':'')+'</h2>'+(s.lead?'<p class="gd-lead">'+s.lead+'</p>':'')+s.cards.map(gdCard).join('');
+    const cur = $('.gd-chip[aria-current]', body); if(cur) $('#gdChips').scrollLeft = Math.max(0, cur.offsetLeft - 60);
+    const gb = $('#gdBuild'); if(gb) gb.textContent = BUILD;
+  }
+  sc.scrollTop = 0;
+}
+function gdOpen(sec){
+  gdSec = sec || null; gdRender();
+  const g = $('#guide'); g.classList.add('show'); g._prev = document.activeElement; $('#gdClose').focus();
+  gdPrefetch();
+}
+function gdClose(){ const g = $('#guide'); if(!g.classList.contains('show')) return; g.classList.remove('show'); if(g._prev && g._prev.focus) try{ g._prev.focus(); }catch(_){} }
+function gdBack(){ if(gdSec){ gdSec = null; gdRender(); } else gdClose(); }
+function gdTry(c){   // "Try it": go to the tab (and the part) the card talks about, and close the Guide
+  gdClose(); closeModal('mdSettings');
+  if(c.tab){ try{ go(c.tab); }catch(_){} }
+  setTimeout(()=>{
+    try{
+      if(c.fn==='settings'){ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); }
+      else if(c.fn==='more'){ const d = $('#tpMore'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
+      else if(c.fn==='build'){ const d = $('#talaBuildFold'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
+      else if(c.fn==='practice'){ const d = $('#talaPracticeFold'); if(d){ d.open = true; d.scrollIntoView({block:'center'}); } }
+      else if(c.fn==='tuner' || c.fn==='sadhana'){ const b = $('#tuViewSeg button:nth-child('+(c.fn==='tuner'?1:2)+')'); if(b) b.click(); window.scrollTo(0,0); }
+    }catch(_){}
+  }, 80);
+}
+$('#btnGuide').addEventListener('click', ()=>gdOpen());
+$$('.gq').forEach(b=>b.addEventListener('click', ()=>gdOpen(b.dataset.guide)));
+$('#btnAbout').addEventListener('click', ()=>{ closeModal('mdSettings'); gdOpen(); });
+$('#gdBack').addEventListener('click', gdBack);
+$('#gdClose').addEventListener('click', gdClose);
+$('#gdBody').addEventListener('click', e=>{
+  const t = e.target.closest('[data-sec]'); if(t){ gdSec = t.dataset.sec; gdRender(); return; }
+  const y = e.target.closest('[data-try]'); if(y){ const [a,b] = y.dataset.try.split('.').map(Number); gdTry(GUIDE[a].cards[b].go); return; }
+  if(e.target.closest('#gdTourBtn')){ gdClose(); tourOpen(); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && gdIsOpen() && !$('.modal-bg.show') && !tourIsOpen()) gdBack(); });
+/* welcome tour */
+let trI = 0;
+const tourIsOpen = ()=>$('#tour').classList.contains('show');
+function tourDraw(){
+  const c = TOUR[trI], pic = $('#trPic');
+  pic.src = c.img; pic.className = 'tr-pic'+(c.logo?' logo':''); pic.width = c.logo ? 96 : 1280; pic.height = c.logo ? 96 : 427;
+  $('#trH').textContent = c.h; $('#trP').textContent = c.p;
+  $('#trDots').innerHTML = TOUR.map((_,i)=>'<i'+(i===trI?' class="on"':'')+'></i>').join('');
+  $('#trBack').hidden = trI===0; $('#trSkip').hidden = trI===TOUR.length-1;
+  $('#trNext').textContent = trI===TOUR.length-1 ? 'Start' : 'Next';
+}
+function tourOpen(){ trI = 0; tourDraw(); $('#tour').classList.add('show'); $('#trNext').focus(); }
+function tourClose(){ $('#tour').classList.remove('show'); lsSet('tour_seen', '1'); }
+$('#trNext').addEventListener('click', ()=>{ if(trI>=TOUR.length-1){ tourClose(); return; } trI++; tourDraw(); });
+$('#trBack').addEventListener('click', ()=>{ if(trI>0){ trI--; tourDraw(); } });
+$('#trSkip').addEventListener('click', tourClose);
+$('#btnTourAgain').addEventListener('click', ()=>{ closeModal('mdSettings'); tourOpen(); });
+// once, the first time the app is opened (not in automatic test browsers, unless asked for with ?tour=1)
+if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.search))) setTimeout(tourOpen, 700);
 
 /* ---------- service worker ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
