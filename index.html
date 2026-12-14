@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14n -->
+<!-- Build: 2026-12-14o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1974,7 +1974,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14n';
+const BUILD = '2026-12-14o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7996,7 +7996,8 @@ function abPaint(){
   const what = (e.stage ? 'Step '+(['listen','along','turn'].indexOf(e.stage)+1)+' of 3: ' : '') + (R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : st==='turn' ? 'Your turn: play or sing' : st==='along' ? 'Play along' : 'Listen');
   const quiet = you && tuOn && now - R.lastHeard > 2.5*60/e.bpm;
   const where = (P.line!=null ? 'Practising line '+(e.line+1) : 'Line '+(e.line+1)+' of '+R.B.lines) + (e.part!=null ? ' · '+AB_SPEED_NAME[e.sp] : '') + (P.times>1 && (P.line==null || st==='turn' || !e.stage) ? ' · time '+(e.time+1)+' of '+P.times : '') + (P.rounds>1 ? ' · round '+(e.round+1)+' of '+P.rounds+' · '+e.bpm+' a min' : '');
-  $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : where + ' · ' + what + (R.tri && st==='turn' && e.sp===4 ? ' (not marked)' : '');
+  const whereS = document.body.classList.contains('ab-vbon') && P.line==null ? where.replace(/^Line \d+ of \d+( \u00b7 )?/, '') : where;   // with the violin board showing, the plain line count is left out: the notes strip already says it
+  $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : (whereS ? whereS + ' \u00b7 ' : '') + what + (R.tri && st==='turn' && e.sp===4 ? ' (not marked)' : '');
   pin.classList.toggle('you', you);
   if(e.i !== R.cur){
     const old = $('#abNotes .ab-s.cur'); if(old) old.classList.remove('cur');
