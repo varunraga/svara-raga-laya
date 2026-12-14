@@ -1693,6 +1693,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
           <div class="tala-save-row">
               <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
           </div>
+          <div class="tala-saved-row" id="talaFixedRow"></div>
           <div class="tala-saved-row" id="talaSavedRow"></div>
           <div id="talaLoadedLine"></div>
       </div>
@@ -1914,7 +1915,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 
 <script>
 'use strict';
-const BUILD = '2026-12-14c';
+const BUILD = '2026-12-14d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4290,7 +4291,33 @@ function talaLoadPattern(p){
   toast('Loaded \u2014 '+p.name);
 }
 function talaOpenRename(p){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('mdTalaSave'); $('#talaSaveName').focus(); }
+/* The seven Suladi Sapta Talas as they are in the Fundamental Alankara lessons: fixed cards, always here, no delete or rename */
+const TALA_FIXED = [['dhruva','chatushra'],['matya','chatushra'],['rupaka','chatushra'],['jhampa','mishra'],['triputa','tishra'],['ata','khanda'],['eka','chatushra']].map(([k,j])=>{
+  const t = SULADI_TALA_PRESETS[k];
+  return {id:'fx:'+k, fixed:true, name:t.name.replace(' Tala',''), type:'suladi', jaati:j, kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:t.angas.map(a=>({type:a, kalai:1, nadai:'normal'}))};
+});
+function talaFixedBeats(p){ return p.angas.reduce((n,a)=>n+(a.type==='laghu' ? TALA_JAATI_COUNTS[p.jaati] : a.type==='dhruta' ? 2 : 1),0); }
+function renderTalaFixedRow(){
+  const wrap = $('#talaFixedRow'); if(!wrap) return;
+  wrap.innerHTML = '<div class="tala-saved-head" style="flex-direction:column;align-items:flex-start;gap:2px"><span>Suladi Sapta Talas</span><span style="text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px">The seven talas of the Fundamental Alankaras. Always here.</span></div>';
+  TALA_FIXED.forEach(p=>{
+    const chip = document.createElement('div');
+    chip.className = 'tala-saved-chip'+(p.id===talaLoadedId ? ' loaded' : '');
+    const j = p.jaati==='tishra' ? 'Tisra' : p.jaati.charAt(0).toUpperCase()+p.jaati.slice(1);
+    chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
+      + '<div class="tsc-sym">'+esc(talaAngaSymbolString(p.angas.map(a=>a.type)))+'</div>'
+      + '<div class="tsc-meta">'+esc(j+' '+talaFixedBeats(p))+'</div>'
+      + '<div class="tsc-btns" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="btn tiny" data-tsc="play">'+TALA_IC_PLAY+'Play</button><button type="button" class="btn tiny" data-tsc="load">Load</button></div>';
+    chip.addEventListener('click',(e)=>{
+      const btn = e.target.closest('button[data-tsc]'); const act = btn ? btn.dataset.tsc : 'load';
+      e.stopPropagation();
+      talaLoadPattern(p); if(act==='play' && !talaPlaying) talaStart();
+    });
+    wrap.appendChild(chip);
+  });
+}
 function renderTalaSavedRow(){
+  try{ renderTalaFixedRow(); }catch(e){}
   const wrap = $('#talaSavedRow'); if(!wrap) return;
   const hadFocus = document.activeElement && document.activeElement.id==='talaSavedSearch';
   wrap.innerHTML = '';
@@ -8252,7 +8279,7 @@ const GUIDE = [
   {t:'Scale walk and Hold a note', list:'<p><b>Scale walk.</b> The raga\'s own arohanam and avarohanam, note by note. Choose Up and down, Going up only, or Coming down only. The app shows the next note and you play it.</p><p><b>Hold a note.</b> Choose a svara and hold it for 5, 8 or 10 seconds. The summary shows how much of the time you were in tune, your average in cents, how much the note wavered, and a graph of your pitch, with a short tip.</p>'},
  ]},
  {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
-  {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. Choose Custom to build your own.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own tala.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
+  {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. Choose Custom to build your own. Lower down, the seven Suladi Sapta Talas of the Fundamental Alankaras are ready as fixed cards: tap one to load it, or press Play.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own tala.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
   {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']]},
   {t:'Practice tools', img:'laya-practice', alt:'Practice tools', legend:[['Play.','Starts the tala.'],['Count-in.','A few clicks before the tala begins, so you can start on the beat.'],['Tempo plan.','The tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes.']],
