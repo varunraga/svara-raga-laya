@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14h -->
+<!-- Build: 2026-12-14i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -136,7 +136,17 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .tp-seg button:disabled{opacity:.4;cursor:not-allowed}
 .tp-note{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.4}
 .tp-note:empty{display:none}
-input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
+/* Sliders: same shape as the RAGA Music Classes app (thin rounded track, filled part, round white handle with a ring); SRL's own colours */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:4px 0;padding:0;background:transparent;cursor:pointer;--p:50%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--acc) 0,var(--acc) var(--p),var(--trk) var(--p),var(--trk) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .12s ease,box-shadow .12s ease}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 22%,transparent),0 1px 4px rgba(0,0,0,.2)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent),0 1px 4px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--trk);border:none}
+input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tp-now{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
 .tp-now-txt{font-size:13px;color:var(--mut)}
 .tp-now.held .tp-now-txt{color:var(--tx);font-weight:600}
@@ -1927,8 +1937,26 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* Slider fill (as in RAGA Music Classes): keeps each slider's filled part in step with its value, also when the app sets the value itself */
+(function(){
+  function fill(el){ const mn=+el.min||0, mx=(el.max===''?100:+el.max), v=+el.value; el.style.setProperty('--p', (mx>mn ? Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100)) : 0)+'%'); }
+  window.rangeFill = fill;
+  const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  if(d && d.set){
+    Object.defineProperty(HTMLInputElement.prototype, 'value', { configurable:true, enumerable:d.enumerable,
+      get(){ return d.get.call(this); },
+      set(v){ d.set.call(this, v); if(this.type==='range') fill(this); } });
+  }
+  document.addEventListener('input', e=>{ if(e.target && e.target.type==='range') fill(e.target); }, true);
+  document.addEventListener('change', e=>{ if(e.target && e.target.type==='range') fill(e.target); }, true);
+  const all = ()=>document.querySelectorAll('input[type=range]').forEach(fill);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', all); else all();
+  window.addEventListener('load', all);
+})();
+</script>
+<script>
 'use strict';
-const BUILD = '2026-12-14h';
+const BUILD = '2026-12-14i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
