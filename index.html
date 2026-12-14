@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14o -->
+<!-- Build: 2026-12-14p -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1141,7 +1141,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
 .vb-sheet .vb{margin:0}
 .vb-sheet .vb-tg{display:none}
 .vb-sheet .vb-body{padding:4px 4px 4px}
-.vb-sheet .vb-cap{margin-top:4px;min-height:0;display:flex;justify-content:center;align-items:baseline;gap:8px}
+.vb-sheet .vb-cap{display:none;margin-top:4px;min-height:0;flex-wrap:nowrap;justify-content:center;align-items:baseline;gap:8px}
 .vb-sheet .vb-cap .now{font-size:20px} .vb-sheet .vb-cap .where{display:inline;font-size:13px;margin:0}
 .vb-sheet .vb-cap .tip,.vb-sheet .vb-cap .key{display:none}
 .ab-vbbtn{border:1px solid color-mix(in srgb,var(--barTx) 45%,transparent);background:none;color:var(--barTx);border-radius:999px;min-height:44px;padding:0 12px;font:inherit;font-weight:700;display:none;align-items:center;gap:6px}
@@ -1203,7 +1203,7 @@ body.ab-prac.vb-violin .ab-fbar .ab-play{min-width:84px;padding:0 8px}
 body.ab-prac.vb-violin .ab-fbar .ab-stop{padding:0 10px}
 body.ab-prac.vb-violin .ab-fbar .ab-vols{gap:10px}
 @media (max-width:380px){body.ab-prac.vb-violin .ab-fbar{padding-left:8px;padding-right:6px} body.ab-prac.vb-violin .ab-fbar .ab-vbbtn{padding:0 8px} body.ab-prac.vb-violin .ab-fbar .ab-play{min-width:78px;padding:0 6px} body.ab-prac.vb-violin .ab-fbar .ab-stop{padding:0 8px;font-size:14px} body.ab-prac.vb-violin .ab-fbar .ab-tp{font-size:12.5px;gap:4px}}
-body.ab-vbon.ab-lesson #paneAbhyasa .pad{padding-bottom:calc(var(--abBarH,64px) + 22px)}
+body.ab-vbon.ab-lesson #paneAbhyasa .pad{padding-bottom:calc(var(--abBarH,64px) + 10px)}
 /* a banner is only for the tab's main page: it folds away inside a lesson or a Sadhana page */
 body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:none}
 
@@ -1974,7 +1974,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14o';
+const BUILD = '2026-12-14p';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5770,10 +5770,10 @@ function vbDraw(I){
   let W = Math.max(250, Math.min(avail - 20, 380));
   if(host.classList.contains('vb-sheet')){   // in the lesson page: the board takes what is left between the hand gesture and the Play bar
     const bar = $('#abBar'), run = $('#abRun'), cap = host.querySelector('.vb-cap'), top = host.getBoundingClientRect().top + window.scrollY;
-    const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetHeight) || 28) - 20;
+    const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetParent) ? cap.offsetHeight : 0) - 14;
     W = Math.max(250, Math.min(avail - 8, 420)); I.hRoom = Math.max(228, Math.floor(room));
   }
-  const H = I.hRoom ? Math.min(I.hRoom, Math.round(W*1.2)) : Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = I.hRoom ? Math.min(W - WL - gap, 200) : W - WL - gap;
+  const H = I.hRoom ? Math.min(I.hRoom, Math.round(W*1.2)) : Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = I.hRoom ? Math.min(W - WL - gap, 136) : W - WL - gap;
   if(I.hRoom) W = WL + gap + WR;   // in a lesson the neck stops at the width where the circles reach full size
   const names = vbNames(I), shut = !vbShown() && !host.classList.contains('vb-sheet');
   const key = [W, H, shut, I.cur, I.next, I.you, I.dev===null ? '' : Math.round(I.dev), I.tipMode, Object.values(names).join(','), document.documentElement.getAttribute('data-theme')].join('|');
@@ -5831,7 +5831,7 @@ function vbDraw(I){
   for(let s=VB_OPEN[0]; s<=VB_OPEN[3]+VB_REACH; s++){
     const p = vbPos(s); if(!p) continue; const pos = ((s%12)+12)%12, nm = names[pos], inR = !!nm, f = fv(p.i, p.n), isCur = s===I.cur, isNext = s===I.next, isYou = s===I.you && s!==I.cur;
     const up = s >= 12, lo = s < 0, g = E('g', {class:'vb-hit', 'data-s':s}, undefined, sl);
-    const mark = (r, c)=>{ const d = Math.min(Fs*.36 + Q(4.6), r - Q(4)); if(up){ const two = s >= 24; for(let k=0;k<(two ? 2 : 1);k++) E('circle', {cx:f.x + (two ? (k ? Q(3.4) : -Q(3.4)) : 0), cy:f.y - d, r:Q(2.2), fill:c, 'pointer-events':'none'}, undefined, g); } else if(lo) E('circle', {cx:f.x, cy:f.y + d, r:Q(2.2), fill:c, 'pointer-events':'none'}, undefined, g); };
+    const mark = (r, c)=>{ const dr = Math.max(Q(1.5), Math.min(Q(2.4), r*.2)), d = Math.min(Fs*.36 + Q(.6) + dr, r - dr - Q(.9)); if(up){ const two = s >= 24; for(let k=0;k<(two ? 2 : 1);k++) E('circle', {cx:f.x + (two ? (k ? dr*1.6 : -dr*1.6) : 0), cy:f.y - d, r:dr, fill:c, 'pointer-events':'none'}, undefined, g); } else if(lo) E('circle', {cx:f.x, cy:f.y + d, r:dr, fill:c, 'pointer-events':'none'}, undefined, g); };
     E('circle', {cx:f.x, cy:f.y, r:Rr + Q(6), fill:'transparent'}, undefined, g);
     if(isNext) E('circle', {cx:f.x, cy:f.y, r:Rg + Q(5), fill:'none', stroke:'#F5A623', 'stroke-width':Q(3), 'stroke-dasharray':Q(4)+' '+Q(3), class:'vb-ring'}, undefined, g);
     if(isCur){
