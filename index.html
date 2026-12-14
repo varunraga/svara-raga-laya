@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14j -->
+<!-- Build: 2026-12-14k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1796,10 +1796,9 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
       <button data-theme-pick="light">Light</button>
       <button data-theme-pick="dark">Dark</button>
     </div>
-    <div class="lbl">Light mode colour</div>
-    <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 55%,#FFB020 55% 100%)"></i>Temple green</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#3F1738 0 55%,#FFD3BF 55% 100%)"></i>Aubergine</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#28165C 0 55%,#7FE3CF 55% 100%)"></i>Midnight indigo</button></div>
-    <div class="lbl">Dark mode colour</div>
-    <div class="th-row" id="dkSeg"><button type="button" class="th-sw" data-dk="marigold"><i style="background:linear-gradient(90deg,#25272A 0 55%,#FFB020 55% 100%)"></i>Marigold</button><button type="button" class="th-sw" data-dk="mint"><i style="background:linear-gradient(90deg,#25272A 0 55%,#5FD6C4 55% 100%)"></i>Mint</button><button type="button" class="th-sw" data-dk="peach"><i style="background:linear-gradient(90deg,#25272A 0 55%,#FFB59A 55% 100%)"></i>Peach</button></div>
+    <div class="lbl">Colour theme</div>
+    <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 38%,#25272A 38% 68%,#FFB020 68% 100%)"></i>Temple green · Marigold</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#3F1738 0 38%,#25272A 38% 68%,#E8876A 68% 100%)"></i>Aubergine · Peach</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#28165C 0 38%,#25272A 38% 68%,#2FA58F 68% 100%)"></i>Midnight indigo · Mint</button></div>
+    <p class="set-credit" style="margin-top:8px">Each theme has a light and a dark version. Light, Dark or Match phone above decides which one shows.</p>
     <div class="lbl">Violin strings</div>
     <div class="seg" id="strSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-str="spsp">Sa Pa Sa Pa</button><button type="button" data-str="psps">Pa Sa Pa Sa</button></div>
     <p class="set-credit" style="margin-top:8px">Open strings from the thickest to the thinnest. Used by the string helper in the Tuner and by the violin board.</p>
@@ -1960,7 +1959,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14j';
+const BUILD = '2026-12-14k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2054,10 +2053,9 @@ function applyTheme(){
   const p = themePref();
   const t = p==='auto' ? (mqDark.matches ? 'dark' : 'light') : p;
   document.documentElement.dataset.theme = t;
-  const lt = lsGet('ltColor', 'green'), dk = lsGet('dkColor', 'marigold');
+  let lt = lsGet('ltColor', 'green'); if(!{green:1,plum:1,royal:1}[lt]) lt='green'; const dk = {green:'marigold', plum:'peach', royal:'mint'}[lt];
   document.documentElement.dataset.lt = lt; document.documentElement.dataset.dk = dk;
   $$('#ltSeg [data-lt]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lt===lt)));
-  $$('#dkSeg [data-dk]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.dk===dk)));
   const bar = t==='dark' ? '#1A1B1D' : ({plum:'#2E0F29', royal:'#1B0F3D'}[lt] || '#0D3B2B');
   $$('meta[name="theme-color"]').forEach(m=>{ m.removeAttribute('media'); m.content = bar; });
   $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themePick===p)));
@@ -2069,7 +2067,6 @@ $('#themeSeg').addEventListener('click', e=>{
   lsSet('theme', b.dataset.themePick); applyTheme();
 });
 $('#ltSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-lt]'); if(!b) return; lsSet('ltColor', b.dataset.lt); applyTheme(); });
-$('#dkSeg').addEventListener('click', e=>{ const b = e.target.closest('[data-dk]'); if(!b) return; lsSet('dkColor', b.dataset.dk); applyTheme(); });
 $('#btnTheme').addEventListener('click', ()=>{
   lsSet('theme', document.documentElement.dataset.theme==='dark' ? 'light' : 'dark'); applyTheme();
 });
