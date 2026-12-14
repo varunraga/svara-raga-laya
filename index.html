@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14b -->
+<!-- Build: 2026-12-14e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1915,7 +1915,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 
 <script>
 'use strict';
-const BUILD = '2026-12-14d';
+const BUILD = '2026-12-14e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4287,7 +4287,7 @@ function talaLoadPattern(p){
   renderTalaSequence();
   if(p.bpm) talaSetBpm(p.bpm);
   if(p.tick && p.tick!==talaTickSound) talaSetTickSound(p.tick);
-  talaLoadedId = p.id; talaRenderLoadedLine(); renderTalaSavedRow();
+  talaLoadedId = p.id; try{ talaSyncPresetSelect(); }catch(e){} talaRenderLoadedLine(); renderTalaSavedRow();   // after the id is set, so a fixed card matches its own preset
   toast('Loaded \u2014 '+p.name);
 }
 function talaOpenRename(p){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('mdTalaSave'); $('#talaSaveName').focus(); }
@@ -4413,7 +4413,12 @@ function talaPresetKey(){
     else if(talaType==='suladi' && talaPatternFp(p)===fp) keys.push(k);
   }
   if(talaType==='suladi'){
-    Object.keys(SULADI_TALA_PRESETS).forEach(k=>{ const a = SULADI_TALA_PRESETS[k].angas; if(a.length===talaAngas.length && talaAngas.every((x,i)=>x.type===a[i])) keys.push('o:'+k); });
+    // a Suladi Sapta preset only matches while EVERYTHING still is that preset: anga order, jaati, kalai, nadai, dwi nadai, mukhi and each anga's own kalai and nadai (tempo and tick sound are not part of it)
+    const okJ = ['chatushra'];
+    if(typeof TALA_FIXED!=='undefined' && String(talaLoadedId||'').indexOf('fx:')===0){ const fx = TALA_FIXED.find(f=>f.id===talaLoadedId); if(fx) okJ.push(fx.jaati); }   // a fixed card keeps its own jaati
+    Object.keys(SULADI_TALA_PRESETS).forEach(k=>{ const a = SULADI_TALA_PRESETS[k].angas;
+      if(a.length===talaAngas.length && talaAngas.every((x,i)=>x.type===a[i] && (x.kalai||1)===1 && (x.nadai||'normal')==='normal')
+         && okJ.includes(talaJaati) && (talaKalai||1)===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off') keys.push('o:'+k); });
   }
   if(talaPicked && talaPicked.fp===fp+'|'+talaType+talaChapuPreset && keys.includes(talaPicked.key)) return talaPicked.key;
   return keys[0] || '';
@@ -4776,7 +4781,7 @@ $('#talaVol').addEventListener('input', talaRemember);
     if(L.bpm) talaSetBpm(L.bpm);
     if(L.vol>=0 && L.vol<=100) $('#talaVol').value = L.vol;
     if(L.tick && L.tick!==talaTickSound) talaSetTickSound(L.tick, true);
-    if(L.loadedId && (S.talaPatterns||[]).some(p=>p.id===L.loadedId && !p.deletedAt)) talaLoadedId = L.loadedId;
+    if(L.loadedId && (String(L.loadedId).indexOf('fx:')===0 || (S.talaPatterns||[]).some(p=>p.id===L.loadedId && !p.deletedAt))) talaLoadedId = L.loadedId;
     if(L.picked) talaPicked = {key:L.picked, fp:talaPickedFp()};
     talaSyncPresetSelect(); talaRenderLoadedLine(); talaCircleIdleText();
   }catch(e){ debugLog('tala restore failed', e); }
