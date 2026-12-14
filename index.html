@@ -1197,7 +1197,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .gd-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--bd);margin:2px 0 10px;background:var(--trk)}
 .gd-legend{list-style:none;margin:0 0 8px;padding:0}
 .gd-legend li{display:flex;gap:9px;align-items:flex-start;margin:0 0 8px;font-size:14.5px;line-height:1.45}
-.gd-legend i{flex:none;width:22px;height:22px;border-radius:50%;background:#FFB020;color:#1A1200;font:700 13px/22px var(--font);text-align:center;font-style:normal;margin-top:1px}
+.gd-legend i{flex:none;width:28px;height:28px;border-radius:50%;background:#FFB020;color:#1A1200;font:800 15px/24px var(--font);text-align:center;font-style:normal;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #1A1200}
 .gd-card details{margin:2px 0 8px;border-top:1px solid var(--trk);padding-top:6px}
 .gd-card summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0;color:var(--mut)}
 .gd-try{border:1px solid var(--on);background:var(--on);color:var(--onTx);border-radius:10px;padding:10px 16px;font-size:14.5px;font-weight:600;min-height:44px;margin-top:2px}
@@ -8210,7 +8210,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v1","s":{"overview":[390,844],"svara-tanpura":[390,470],"svara-synth":[390,420],"svara-metronome":[390,160],"svara-more":[390,420],"raga-tuner":[390,660],"raga-board":[390,640],"raga-strings":[390,190],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,330],"laya-build":[390,760],"laya-play":[390,640],"laya-practice":[390,200],"abhyasa-home":[390,560],"abhyasa-settings":[390,620],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v2","s":{"overview":[390,844],"svara-tanpura":[390,454],"svara-synth":[390,463],"svara-metronome":[390,169],"svara-more":[390,407],"raga-tuner":[390,682],"raga-board":[390,694],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,633],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -8240,7 +8240,7 @@ const GUIDE = [
     ['Sa.','Shows your Sa and its kattai. It follows the Tanpura.'],
     ['Raga.','Pick a raga to see its own svara names (Ri1, Ga3 and so on), or leave it on All 12 notes. A note outside the raga shows "Not in" and the raga.'],
     ['The svara.','The big letter is the svara you are playing, with dots above or below for the upper or lower octave.'],
-    ['The needle.','Green means within 5 cents, amber within 15 cents. Left is flat, right is sharp.'],
+    ['The needle.','Green means within 5 cents, amber within 15 cents. Left is flat, right is sharp. The line under it says how many cents.'],
     ['The svara row.','The svaras of the raga, with the one you are playing lit.']],
    more:'<p><b>Start listening</b> turns the microphone on (below the violin board in Violin mode). The app asks permission the first time.</p>', go:{label:'Open the Tuner', tab:'raga', fn:'tuner'}},
   {t:'With the Tanpura playing', p:'The app takes the Tanpura\'s sound out of what the microphone hears, so you can play along with it. Earphones give the clearest reading. If it says the Tanpura is drowning out your violin or voice, use earphones, lower the Tanpura, or come closer to the phone. "Measure the Tanpura again" re-learns its sound.'},
