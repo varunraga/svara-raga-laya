@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14l -->
+<!-- Build: 2026-12-14m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1959,7 +1959,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14l';
+const BUILD = '2026-12-14m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5695,7 +5695,7 @@ function vbScaleStart(I, upper){
     if(I.scId !== id || !I.playing) return;
     if(i >= seq.length){ vbScaleStop(I); return; }
     const sv = seq[i];
-    try{ const ctx = getSharedAudioCtx(); ctx.resume(); tuSoftNote(vbTok(sv, r), ctx.currentTime + 0.03, 0.8); }catch(_){}
+    try{ const ctx = getSharedAudioCtx(); ctx.resume(); tuNoteTo(vbTok(sv, r), ctx.currentTime + 0.03, 0.8, ctx.destination, 'violin'); }catch(_){}
     vbSet(I, sv, i+1 < seq.length ? seq[i+1] : null, null, null);
     i++; I.scT = setTimeout(step, 850);
   };
@@ -5815,17 +5815,17 @@ function vbDraw(I){
   for(let s=VB_OPEN[0]; s<=VB_OPEN[3]+VB_REACH; s++){
     const p = vbPos(s); if(!p) continue; const pos = ((s%12)+12)%12, nm = names[pos], inR = !!nm, f = fv(p.i, p.n), isCur = s===I.cur, isNext = s===I.next, isYou = s===I.you && s!==I.cur;
     const up = s >= 12, lo = s < 0, g = E('g', {class:'vb-hit', 'data-s':s}, undefined, sl);
-    const mark = (yy, c)=>{ if(up){ const two = s >= 24; for(let k=0;k<(two ? 2 : 1);k++) E('circle', {cx:f.x + (two ? (k ? Q(3.4) : -Q(3.4)) : 0), cy:yy - Fs*.95, r:Q(2.4), fill:c, 'pointer-events':'none'}, undefined, g); } else if(lo) E('circle', {cx:f.x, cy:yy + Fs*.75, r:Q(2.4), fill:c, 'pointer-events':'none'}, undefined, g); };
+    const mark = (r, c)=>{ const d = Math.min(Fs*.36 + Q(4.6), r - Q(4)); if(up){ const two = s >= 24; for(let k=0;k<(two ? 2 : 1);k++) E('circle', {cx:f.x + (two ? (k ? Q(3.4) : -Q(3.4)) : 0), cy:f.y - d, r:Q(2.2), fill:c, 'pointer-events':'none'}, undefined, g); } else if(lo) E('circle', {cx:f.x, cy:f.y + d, r:Q(2.2), fill:c, 'pointer-events':'none'}, undefined, g); };
     E('circle', {cx:f.x, cy:f.y, r:Rr + Q(6), fill:'transparent'}, undefined, g);
     if(isNext) E('circle', {cx:f.x, cy:f.y, r:Rg + Q(5), fill:'none', stroke:'#F5A623', 'stroke-width':Q(3), 'stroke-dasharray':Q(4)+' '+Q(3), class:'vb-ring'}, undefined, g);
     if(isCur){
       E('circle', {cx:f.x, cy:f.y, r:Rg + Q(8), fill:'#ffb400', opacity:.55, filter:'url(#vbgl'+u+')'}, undefined, g);
       E('circle', {cx:f.x, cy:f.y, r:Rg, fill:'url(#vbgold'+u+')', stroke:'#fff', 'stroke-width':Q(2.4), filter:'url(#vbsh'+u+')'}, undefined, g);
-      E('text', {x:f.x, y:f.y + Fs*.36, 'text-anchor':'middle', 'font-size':Fs, 'font-weight':800, fill:'#2a1c00'}, nm || TU_SHORT[TU_DEFAULT_TOKEN[pos]], g); mark(f.y + Fs*.36, '#2a1c00'); }
+      E('text', {x:f.x, y:f.y + Fs*.36, 'text-anchor':'middle', 'font-size':Fs, 'font-weight':800, fill:'#2a1c00'}, nm || TU_SHORT[TU_DEFAULT_TOKEN[pos]], g); mark(Rg, '#2a1c00'); }
     else if(inR){
       const r = p.n ? Rr : Rr*.8;
       E('circle', {cx:f.x, cy:f.y, r:r, fill:up ? '#0e3a2a' : 'url(#vbpad'+u+')', 'fill-opacity':up ? .92 : 1, stroke:up ? '#7fe0a8' : '#fff', 'stroke-opacity':isYou ? 1 : .9, 'stroke-width':Q(isYou ? 3.2 : up ? 1.8 : 1.5), filter:'url(#vbsh'+u+')'}, undefined, g);
-      E('text', {x:f.x, y:f.y + Fs*.34, 'text-anchor':'middle', 'font-size':Fs - (p.n ? 0 : Q(1)), 'font-weight':700, fill:'#fff'}, nm, g); mark(f.y + Fs*.34, '#fff'); }
+      E('text', {x:f.x, y:f.y + Fs*.34, 'text-anchor':'middle', 'font-size':Fs - (p.n ? 0 : Q(1)), 'font-weight':700, fill:'#fff'}, nm, g); mark(r, '#fff'); }
     else if(isYou) E('circle', {cx:f.x, cy:f.y, r:Rr*.55, fill:'none', stroke:'#fff', 'stroke-width':Q(2.4)}, undefined, g);
     else E('rect', {x:f.x - Q(5), y:f.y - Q(1.2), width:Q(10), height:Q(2.4), rx:Q(1.2), fill:'#fff', 'fill-opacity':up ? .55 : .38}, undefined, g);
     if(isCur){ const Y = VB_V.nut + vbD(p.n)*VB_V.K; E('circle', {cx:vx(p.i, Y), cy:Y, r:Math.max(5, WL*.05)/sv, fill:'url(#vbgold'+u+')', stroke:'#fff', 'stroke-width':2/sv}, undefined, gs); }
@@ -5898,7 +5898,7 @@ function vbDraw(I){
   if(I.fcur!==I.cur || I.fnext!==I.next){ I.fcur = I.cur; I.fnext = I.next; vbFollow(I); }
 }
 function vbTap(I, s){
-  try{ const ctx = getSharedAudioCtx(); ctx.resume(); tuSoftNote(vbTok(s, I.o.raga ? I.o.raga() : tuRaga), ctx.currentTime + 0.03, 0.9); }catch(_){}
+  try{ const ctx = getSharedAudioCtx(); ctx.resume(); tuNoteTo(vbTok(s, I.o.raga ? I.o.raga() : tuRaga), ctx.currentTime + 0.03, 0.9, ctx.destination, 'violin'); }catch(_){}
   if(I.o.onTap) I.o.onTap(I, s); else vbSet(I, s, null, null, null);
 }
 
