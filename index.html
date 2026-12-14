@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14e -->
+<!-- Build: 2026-12-14h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -746,6 +746,9 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tala-save-row #talaSaveBtn{width:100%;min-height:44px;border-radius:12px}
 #paneLaya .tala-saved-row{padding:12px 14px 16px;border-top:0}
 #paneLaya .tsc-btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#paneLaya .tsc-btns .tsc-del{margin-left:0}
+#paneLaya #talaFixedRow{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#paneLaya #talaFixedRow .tala-saved-chip{padding:10px}
 #paneLaya .tsc-btns .btn.tiny{min-height:40px;padding:0 2px;font-size:12px;border-radius:8px;display:flex;align-items:center;justify-content:center}
 #paneLaya #talaLoadedLine .btn.tiny{min-height:40px;padding:0 12px;font-size:12.5px;border-radius:8px}
 #paneLaya .tala-clear{min-height:40px;padding:0 6px}
@@ -1017,6 +1020,16 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tala-saved-chip{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;min-width:0}
   .tala-saved-chip:hover{border-color:var(--gold)}
   .tala-saved-chip.loaded{border-color:var(--gold);background:var(--gold-bg-subtle)}
+  :root[data-theme="light"] .tala-saved-chip.loaded{background:#FFF7E8}   /* RAGA's lighter cream; other themes keep their own tint */
+  /* card type styles, as in the RAGA Music Classes app: bold name, gold letter-spaced symbols, quiet detail line */
+  .tsc-top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .tsc-name{font-weight:800;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+  .tsc-sym{font-weight:800;font-size:1.1rem;color:var(--gold-ink);letter-spacing:.2em}
+  .tsc-meta{font-size:.76rem;color:var(--muted);line-height:1.4}
+  .tsc-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .tsc-btns .btn{height:30px;padding:0 8px;font-size:.76rem}
+  .tsc-btns .tala-ic{width:.95em;height:.95em;margin-right:4px;vertical-align:-1px}
+  .tsc-btns .tsc-del{color:var(--red-txt,var(--red));margin-left:auto}
 
   /* ===== Tala full-screen Play view (phones) ===== */
   body.tpv-lock{overflow:hidden}
@@ -1915,7 +1928,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 
 <script>
 'use strict';
-const BUILD = '2026-12-14e';
+const BUILD = '2026-12-14h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
