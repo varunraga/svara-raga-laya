@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14q -->
+<!-- Build: 2026-12-14r -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -54,6 +54,11 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
 .banner{display:block;width:100%;height:auto;aspect-ratio:3/1;background:#E3C78A}
 .pad{padding:14px 16px}
 .banner + .pad{padding-top:6px}
+.tab-ttl{padding:12px 16px 0}
+.tab-ttl b{display:block;font:700 19px/1.2 Georgia,'Times New Roman',serif}
+.tab-ttl span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.tab-ttl + .pad{padding-top:10px}
+body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{display:none}
 .pane-title{font-size:18px;font-weight:600;margin:4px 0 2px}
 .pane-sub{color:var(--mut);margin:0 0 12px;font-size:14px}
 .pane-foot{color:var(--mut);font-size:13px;text-align:center;margin:18px 8px 4px}
@@ -147,9 +152,10 @@ input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:va
 input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--acc)}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 input[type=range]:disabled{opacity:.45;cursor:not-allowed}
-.tp-now{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
-.tp-now-txt{font-size:13px;color:var(--mut)}
-.tp-now.held .tp-now-txt{color:var(--tx);font-weight:600}
+.tp-now{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.tp-now-txt{font-size:18px;font-weight:700;line-height:1.2}
+.tp-now-sub{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.3}
+.tp-now.held .tp-now-txt{color:var(--tx)}
 .tp-bars{display:none;gap:3px;align-items:flex-end;height:16px}
 .tp-now.on .tp-bars{display:inline-flex}
 .tp-bars i{width:3px;height:16px;background:var(--acc);border-radius:2px;display:block;transform-origin:bottom;animation:tpBar 1.1s ease-in-out infinite}
@@ -159,10 +165,11 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tp-spin{width:12px;height:12px;border:2px solid var(--trk);border-top-color:var(--acc);border-radius:50%;animation:tpSpin .8s linear infinite;flex:none}
 @keyframes tpSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.tp-bars i,.tp-spin{animation:none}}
-.tp-play{margin-top:8px;width:100%;border:0;border-radius:14px;background:var(--on);color:var(--onTx);font-size:17px;font-weight:600;
-  padding:14px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
-.tp-play:active{transform:scale(.98)}
-.tp-play svg{width:22px;height:22px;fill:currentColor}
+.tp-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.tp-play{flex:none;width:64px;height:64px;border:0;border-radius:50%;background:var(--on);color:var(--onTx);display:grid;place-items:center;padding:0;box-shadow:0 4px 12px rgba(13,59,43,.3);transition:transform .1s;touch-action:manipulation}
+.tp-play:active{transform:scale(.94)}
+.tp-play svg{width:28px;height:28px;fill:currentColor}
+.tp-play span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tp-mic{margin-top:10px;width:100%;border:1px solid var(--acc);border-radius:12px;background:var(--card);padding:11px;font-size:15px;
   display:flex;align-items:center;justify-content:center;gap:8px}
 .tp-mic svg{width:18px;height:18px}
@@ -1264,6 +1271,22 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .set-btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .set-btns button{min-height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);font-size:14.5px}
 .set-btns button.go{background:var(--on);color:var(--onTx);border-color:var(--on);font-weight:600}
+/* Phone comfort, as in RAGA: every tap target at least 44 px tall and wide, no text under 12 px */
+.tp-chip{min-height:44px;padding:7px 0 6px}
+.tp-chip .k{font-size:12px}
+.tp-seg button{min-height:44px}
+.tp-stepper button{width:44px;height:44px}
+.tp-stepper span{line-height:44px}
+.mt-bpm input{height:44px;width:60px}
+.mt-bpm span{font-size:12px}
+.gq{width:44px;height:44px;font-size:20px}
+#tuRagaBtn,.vb-play,#talaClearAll,#paneLaya .btn.tiny{min-height:44px}
+#tuTpPlay,#tuTpDown,#tuTpUp,#talaTpPlay,#talaTpDown,#talaTpUp,#talaDockMinus,#talaDockPlus{min-width:44px;min-height:44px}
+#talaDockPlay{min-height:44px}
+#paneLaya .tsc-btns .btn,#paneLaya .tsc-btns .btn.tiny,#talaClearAll{min-height:44px}
+#tuLevel span,.tu-str span,.tala-tile .pl,.tala-anga-block span,.st-cyc,.ab-n small{font-size:12px}
+#paneLaya #talaClearAll{min-height:44px}
+#paneLaya #talaStatus .st-cyc{font-size:12px}
 </style>
 </head>
 <body>
@@ -1286,24 +1309,27 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
     <button type="button" class="gq" data-guide="svara" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-svara3-1280.webp" srcset="img/banner-svara3-720.webp 720w, img/banner-svara3-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="427">
+    <div class="tab-ttl"><b>Tanpura</b><span>A drone to sing or play along with</span></div>
     <div class="pad">
       <div class="card tp-card" id="tpHost">
+        <div class="tp-top">
+          <button type="button" class="tp-play" id="tpPlay" aria-label="Play tanpura"></button>
+          <div class="tp-now" id="tpNow">
+            <div class="tp-now-in"><div class="tp-now-txt" id="tpNowTxt"></div><div class="tp-now-sub" id="tpNowSub"></div>
+              <div class="tp-prep" id="tpPrep" style="display:none"><span class="tp-spin"></span><span id="tpPrepTxt">Preparing…</span></div></div>
+            <span class="tp-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+        </div>
         <div class="tp-sl">Scale (kattai)</div>
         <div class="tp-chips" id="tpScaleChips" role="group" aria-label="Scale"></div>
         <div class="tp-two">
-          <div><div class="tp-sl">Tuning</div><div class="tp-seg" id="tpStringSeg" role="group" aria-label="Tuning"><button type="button" data-v="pa">Pa</button><button type="button" data-v="ma">Ma</button><button type="button" data-v="sa">Sa</button></div></div>
+          <div><div class="tp-sl">First string</div><div class="tp-seg" id="tpStringSeg" role="group" aria-label="First string"><button type="button" data-v="pa">Pa</button><button type="button" data-v="ma">Ma</button><button type="button" data-v="sa">Sa</button></div></div>
           <div><div class="tp-sl">Sound</div><div class="tp-seg" id="tpSourceSeg" role="group" aria-label="Sound"><button type="button" data-v="studio">Studio</button><button type="button" data-v="synth">Synth</button></div></div>
         </div>
         <div class="tp-note" id="tpSrcNote"></div>
         <div id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
         <div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div>
         <input type="range" id="tpVol" min="0" max="100" value="70" step="1">
-        <div class="tp-now" id="tpNow">
-          <div><div class="tp-now-txt" id="tpNowTxt"></div>
-            <div class="tp-prep" id="tpPrep" style="display:none"><span class="tp-spin"></span><span id="tpPrepTxt">Preparing…</span></div></div>
-          <span class="tp-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        </div>
-        <button type="button" class="tp-play" id="tpPlay" aria-label="Play tanpura"></button>
         <button type="button" class="tp-mic" id="tpMicMatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Match scale from mic</span></button>
         <div class="mt-box" id="mtSec" role="group" aria-label="Metronome">
           <div class="mt-row">
@@ -1352,6 +1378,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
     <button type="button" class="gq" data-guide="raga" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-raga2-1280.webp" srcset="img/banner-raga2-720.webp 720w, img/banner-raga2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
+    <div class="tab-ttl"><b>Tuner and Sadhana</b><span>Check your pitch live, or practise swaras one by one</span></div>
     <div class="pad">
       <div class="card tu" id="tuHost">
         <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
@@ -1470,6 +1497,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
     <button type="button" class="gq" data-guide="laya" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-laya2-1280.webp" srcset="img/banner-laya2-720.webp 720w, img/banner-laya2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="427">
+    <div class="tab-ttl"><b>Tala</b><span>Build a tala, hear it and watch the hand count it</span></div>
     <div class="pad">
       <div class="card tala-card" id="talaHost">
           <div class="tala-layout">
@@ -1749,6 +1777,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
     <button type="button" class="gq" data-guide="abhyasa" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-abhyasa-1280.webp" srcset="img/banner-abhyasa-720.webp 720w, img/banner-abhyasa-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Harmonium, lesson book and violin; a guru teaching a singer and a violinist" width="1280" height="427">
+    <div class="tab-ttl"><b>Lessons</b><span>Standard lessons, played with the Tanpura and a tala</span></div>
     <div class="pad">
       <div id="abHome" aria-label="Lessons"></div>
       <div id="abLesson" hidden>
@@ -1977,7 +2006,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14q';
+const BUILD = '2026-12-14r';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3108,8 +3137,8 @@ function tpSyncUI(){
   const now = $('#tpNow');
   now.classList.toggle('on', tpPlaying && !tpHeld); now.classList.toggle('held', tpPlaying && tpHeld);
   const ft = fine ? ' · fine tune '+(fine>0?'+':'')+fine : '';
-  $('#tpNowTxt').textContent = tpPlaying && tpHeld ? 'Paused by the phone. Tap to resume.'
-    : (tpPlaying ? 'Playing · ' : '')+pitch+' · '+TP_KATTAI[pitch]+' kattai · '+TP_STR_LABEL[tuning]+' · '+(studio ? 'Studio recording' : 'Synthesized')+ft;
+  $('#tpNowTxt').textContent = tpPlaying && tpHeld ? 'Paused by the phone' : pitch+' · '+TP_KATTAI[pitch]+' kattai';
+  $('#tpNowSub').textContent = tpPlaying && tpHeld ? 'Tap to resume.' : 'First string '+TP_STR_LABEL[tuning]+' · '+(studio ? 'Studio recording' : 'Synthesized')+ft;
   const prep = $('#tpPrep');
   prep.style.display = tpPlaying && tpPreparing ? '' : 'none';
   $('#tpPrepTxt').textContent = studio ? 'Loading the studio recording…' : 'Preparing the loop (first time only)…';
@@ -8312,7 +8341,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v2","s":{"overview":[390,844],"svara-tanpura":[390,454],"svara-synth":[390,463],"svara-metronome":[390,169],"svara-more":[390,407],"raga-tuner":[390,682],"raga-board":[390,694],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,633],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v3","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,184],"svara-more":[390,429],"raga-tuner":[390,687],"raga-board":[390,701],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -8321,15 +8350,15 @@ const gdSteps = items=>'<ol class="gd-plain">'+items.map(x=>'<li>'+x+'</li>').jo
 const GUIDE = [
  {id:'quick', t:'Quick start', sub:'Thirty seconds to your first practice', lead:'', cards:[
   {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['The ? button.','Opens this Guide.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Every tab also has a small <b>?</b> on its picture that opens the Guide at that tab.'},
-  {t:'In five steps', list:gdSteps(['<b>Svara:</b> pick your Sa (kattai) and press Play tanpura.','<b>Raga:</b> press Start listening and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson, press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
+  {t:'In five steps', list:gdSteps(['<b>Svara:</b> press the round Play button for the Tanpura, and pick your Sa (kattai).','<b>Raga:</b> press Start listening and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson, press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
  ]},
  {id:'svara', tab:'svara', t:'Svara', sub:'Tanpura', lead:'The Svara tab plays a Tanpura in any of 12 scales. The Sa you choose here is used by the tuner, Sadhana, Tala and the lessons.', cards:[
   {t:'Choose your Sa', img:'svara-tanpura', alt:'The Tanpura card on the Svara tab', legend:[
+    ['Play tanpura.','The big round button at the top starts and stops the Tanpura. Beside it you see the scale and what is playing. If it says Preparing, the recording is still loading. It plays in the background, so you can use the other tabs while it plays.'],
     ['Scale (kattai).','Tap a scale to set Sa. Each button shows the note name and its kattai number, for example C is 1 kattai.'],
-    ['Tuning.','Pa, Ma or Sa: the note the first Tanpura string is tuned to. Pa is the usual choice for most ragas, Ma suits ragas without Pa, and Sa gives Sa Sa Sa.'],
+    ['First string.','Pa, Ma or Sa: the note the first Tanpura string is tuned to. Pa is the usual choice for most ragas, Ma suits ragas without Pa, and Sa gives Sa Sa Sa.'],
     ['Sound.','<b>Studio</b> is a real Tanpura recording, in all 12 scales. <b>Synth</b> is a synthesized Tanpura (made by the app) that lets you change the Tone and the Pause placement under More settings.'],
     ['Volume.','How loud the Tanpura is.'],
-    ['Play tanpura.','Starts and stops the Tanpura. If it says Preparing, the recording is still loading. It plays in the background, so you can use the other tabs while it plays.'],
     ['Match scale from mic.','For when you already know your Sa. Sing or play your Sa, and the app picks the nearest scale. The app asks permission to use the microphone the first time.']], go:{label:'Open the Svara tab', tab:'svara'}},
   {t:'Synth: tempo', img:'svara-synth', alt:'The Synth sound with its tempo slider', legend:[['Synth.',''],['Tempo.','How quickly the strings are plucked.'],['Volume.','How loud the Tanpura is.']]},
   {t:'Metronome', img:'svara-metronome', alt:'The metronome card', p:'An even beat with no tala. For a tala, use the Laya tab.', legend:[['Play','starts and stops the beat.'],['Minus','makes it slower.'],['BPM.','Type the beats a minute.'],['Plus','makes it faster.'],['Volume','of the metronome.']]},

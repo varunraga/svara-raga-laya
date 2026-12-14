@@ -11,14 +11,14 @@ const OUT = path.join(ROOT, 'img', 'guide'); fs.mkdirSync(OUT, { recursive: true
 const TMP = '/tmp/srl_guide_png'; fs.mkdirSync(TMP, { recursive: true });
 const URL = 'http://localhost:8765/index.html';
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const V = 'v2';
+const V = 'v3';
 const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.listening = true; tuState.state = 'note'; tuState.dev = 14; tuCur = 9; tuPaint(); }); await wait(400); };
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector
 const SHOTS = [
   { name: 'overview', chrome: true, tab: 'svara', from: null, h: 844, pins: [['.tab[data-tab="svara"]', 1, 'tl'], ['.tab[data-tab="raga"]', 2, 'tl'], ['.tab[data-tab="laya"]', 3, 'tl'], ['.tab[data-tab="abhyasa"]', 4, 'tl'], ['#btnGuide', 5, 'b'], ['#btnTheme', 6, 'b'], ['#btnSettings', 7, 'b']] },
-  { name: 'svara-tanpura', tab: 'svara', from: '#tpHost', h: 470, to: ['#tpMicMatch'], pins: [['#tpScaleChips', 1], ['#tpStringSeg', 2], ['#tpSourceSeg', 3], ['#tpVol', 4, 'tl'], ['#tpPlay', 5], ['#tpMicMatch', 6]] },
-  { name: 'svara-synth', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(300); }, from: '#tpHost', h: 420, to: ['#tpPlay'], pins: [['#tpSourceSeg', 1], ['#tpTempoField', 2, 'tr'], ['#tpVol', 3, 'tl']] },
+  { name: 'svara-tanpura', tab: 'svara', from: '#tpHost', h: 470, to: ['#tpMicMatch'], pins: [['#tpPlay', 1], ['#tpScaleChips', 2], ['#tpStringSeg', 3], ['#tpSourceSeg', 4], ['#tpVol', 5, 'tl'], ['#tpMicMatch', 6]] },
+  { name: 'svara-synth', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(300); }, from: '#tpHost', h: 420, to: ['#tpVol'], pins: [['#tpSourceSeg', 1], ['#tpTempoField', 2, 'tr'], ['#tpVol', 3, 'tl']] },
   { name: 'svara-metronome', tab: 'svara', from: '#mtSec', h: 160, to: ['#mtSec'], pins: [['#mtPlay', 1], ['#mtDown', 2], ['#mtBpm', 3], ['#mtUp', 4], ['#mtVol', 5, 'tl']] },
   { name: 'svara-more', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(200); await p.click('#tpMore summary'); await wait(300); }, from: '#tpMore', h: 420, to: ['#tpMore'], pins: [['#tpFineVal', 1, 'tl'], ['#tpFineDown', 2], ['#tpFineUp', 3], ['#tpToneSeg', 4], ['#tpPauseSeg', 5]] },
   { name: 'raga-tuner', tab: 'raga', setup: LIVE, from: '#tuHost', h: 660, to: ['#tuLadder'], pins: [['#tuViewSeg', 1], ['#tuModeSeg', 2], ['#tuSaLine', 3], ['#tuRagaBtn', 4], ['#tuBig', 5], ['#tuGStatic', 6], ['#tuLadder', 7]] },
