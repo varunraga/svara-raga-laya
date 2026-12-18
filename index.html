@@ -2042,7 +2042,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-18y';
+const BUILD = '2026-12-18z';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8813,6 +8813,37 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
     if(e.data && e.data.type==='srl-cached' && $('#mdSettings').classList.contains('show')) renderOfflineStatus();
   });
 }
+</script>
+<script>
+/* Sliders and touch: a finger that lands on a slider while scrolling the page must not move it.
+   The browser jumps the value the instant a finger touches the track, before it knows it is a scroll.
+   Here that jump is held back; the value changes only when the finger drags sideways (about 10 px) or taps and lifts. */
+(function(){
+  let g = null;
+  const isRange = t => t && t.tagName==='INPUT' && t.type==='range';
+  const fire = (el, names) => names.forEach(n=>el.dispatchEvent(new Event(n, {bubbles:true})));
+  document.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' || !isRange(e.target)) return;
+    g = {el:e.target, id:e.pointerId, x:e.clientX, y:e.clientY, v:e.target.value, drag:false, held:false};
+  }, true);
+  document.addEventListener('pointermove', e=>{
+    if(!g || g.drag || e.pointerId!==g.id) return;
+    if(Math.abs(e.clientX-g.x) > 10 && Math.abs(e.clientX-g.x) > Math.abs(e.clientY-g.y)){ g.drag = true; if(g.held) fire(g.el, ['input']); }
+  }, true);
+  ['input','change'].forEach(n=>document.addEventListener(n, e=>{
+    if(g && !g.drag && e.target===g.el && e.isTrusted){ e.stopImmediatePropagation(); g.held = true; }
+  }, true));
+  document.addEventListener('pointerup', e=>{
+    if(!g || e.pointerId!==g.id) return;
+    const t = g; g = null;
+    if(!t.drag && t.held){ fire(t.el, ['input','change']); }   // a tap: set the value now
+  }, true);
+  document.addEventListener('pointercancel', e=>{
+    if(!g || e.pointerId!==g.id) return;
+    const t = g; g = null;
+    if(!t.drag && t.held){ t.el.value = t.v; }   // the browser took the touch for scrolling: the slider stays as it was
+  }, true);
+})();
 </script>
 </body>
 </html>
