@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-19a';
+const SHELL_NAME = 'srl-shell-2026-12-19c';
 const MEDIA_NAME = 'srl-media-v6';   // v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
@@ -34,7 +34,7 @@ const MEDIA = [
  "audio/piano-fs4.mp3",
  "audio/piano-fs5.mp3",
  "audio/piano-fs6.mp3",
- "img/srl-app-logo-128-v2.png",
+ "img/srl-app-logo-128-v3.png",
  "img/snd-classic-v1.webp",
  "img/snd-manjira-v1.webp",
  "img/snd-mridangam-v1.webp",
@@ -67,12 +67,12 @@ const MEDIA = [
  "img/banner-laya2-1280.webp",
  "img/banner-abhyasa-720.webp",
  "img/banner-abhyasa-1280.webp",
- "icons/srl-app-192-v2.webp",
- "icons/srl-app-512-v2.webp",
- "icons/srl-app-512-maskable-v2.webp",
- "icons/srl-app-apple-touch-v2.png",
- "icons/srl-app-favicon-32-v2.png",
- "icons/srl-app-favicon-48-v2.png",
+ "icons/srl-app-192-v3.webp",
+ "icons/srl-app-512-v3.webp",
+ "icons/srl-app-512-maskable-v3.webp",
+ "icons/srl-app-apple-touch-v3.png",
+ "icons/srl-app-favicon-32-v3.png",
+ "icons/srl-app-favicon-48-v3.png",
  "audio/Asharp_pa.m4a",
  "audio/Asharp_ma.m4a",
  "audio/B_pa.m4a",

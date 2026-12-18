@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#0D3B2B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1B1D" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/srl-app-favicon-32-v2.png">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/srl-app-favicon-48-v2.png">
-<link rel="apple-touch-icon" href="icons/srl-app-apple-touch-v2.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/srl-app-favicon-32-v3.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/srl-app-favicon-48-v3.png">
+<link rel="apple-touch-icon" href="icons/srl-app-apple-touch-v3.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Svara Raga Laya">
@@ -1312,7 +1312,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
-  <h1><img class="logo" src="img/srl-app-logo-128-v2.png" alt="" width="34" height="34">Svara Raga Laya</h1>
+  <h1><img class="logo" src="img/srl-app-logo-128-v3.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <div style="display:flex;align-items:center">
   <button class="icon-btn hq" id="btnGuide" aria-label="Guide: how to use this app"><i aria-hidden="true">?</i></button>
   <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">
@@ -2042,7 +2042,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19a';
+const BUILD = '2026-12-19c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2052,13 +2052,50 @@ function debugLog(...a){ try{ if(localStorage.getItem('srl_debug')==='1') consol
 /* ---------- local store (replaces RAGA's S / persist; every key starts with srl_) ---------- */
 const STORE_KEY = 'srl_state';
 let S_FOUND = false;      // was a saved state found in localStorage at start?
+/* Saved data is checked on load: anything of the wrong kind is dropped (the rest is kept), so a damaged save can never
+   leave the app half-working. S_BAD: a whole part (settings, patterns, counters) was the wrong kind or unreadable. */
+let S_BAD = false, S_DROPPED = 0;
+const isObj = v => v!==null && typeof v==='object' && !Array.isArray(v);
+function sanitizeState(raw){
+  const out = {}; let bad = false, dropped = 0;
+  if(!isObj(raw)){ return {s:{meta:{}, talaPatterns:[], seq:{tala:1}}, bad:true, dropped:0}; }
+  Object.keys(raw).forEach(k=>{ out[k] = raw[k]; });
+  // settings
+  if(!isObj(out.meta)){ out.meta = {}; bad = true; }
+  ['talaLast','tsnd','metro','tpPrefs','tpLoopInfo'].forEach(k=>{ if(k in out.meta && !isObj(out.meta[k])){ delete out.meta[k]; dropped++; } });
+  const L = out.meta.talaLast;
+  if(L && (!Array.isArray(L.angas || []) || (L.bpm!=null && !isFinite(+L.bpm)))){ delete out.meta.talaLast; dropped++; }
+  // patterns
+  if(!Array.isArray(out.talaPatterns)){ out.talaPatterns = []; bad = true; }
+  out.talaPatterns = out.talaPatterns.filter(p=>{
+    const ok = isObj(p) && typeof p.id==='string' && p.id && typeof p.name==='string' && typeof p.type==='string' && (p.angas==null || Array.isArray(p.angas));
+    if(!ok) dropped++; return ok;
+  }).map(p=>{
+    if(p.angas) p.angas = p.angas.filter(a=>typeof a==='string' || (isObj(a) && typeof a.type==='string'));
+    const b = Math.round(+p.bpm); p.bpm = isFinite(b) && b>=1 && b<=500 ? b : 80;
+    return p;
+  });
+  // counters: the next pattern number must be a whole number above every number already used
+  if(!isObj(out.seq)){ out.seq = {}; bad = true; }
+  let top = 0; out.talaPatterns.forEach(p=>{ const m = /^TAL(\d+)-/.exec(p.id); if(m) top = Math.max(top, +m[1]); });
+  if(!(Number.isInteger(out.seq.tala) && out.seq.tala>=1)){ out.seq.tala = top+1; if('tala' in out.seq) bad = true; }
+  return {s:out, bad, dropped};
+}
 const S = (()=>{
-  let s = null;
-  try{ s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); S_FOUND = !!s; }catch(e){}
-  s = s && typeof s === 'object' ? s : {};
-  s.meta ||= {}; s.talaPatterns ||= []; s.seq ||= {}; s.seq.tala ||= 1;
-  return s;
+  let s = null, raw = null;
+  try{ raw = localStorage.getItem(STORE_KEY); s = JSON.parse(raw || 'null'); S_FOUND = !!s; }catch(e){ if(raw){ S_BAD = true; try{ localStorage.setItem('srl_state_unreadable', raw.slice(0, 200000)); }catch(_){} } }
+  const r = sanitizeState(s); if(S_FOUND && r.bad) S_BAD = true; S_DROPPED = r.dropped;
+  if(S_FOUND && (r.bad || r.dropped)){ try{ localStorage.setItem('srl_state_unreadable', raw.slice(0, 200000)); }catch(_){} }   // the original is kept, never deleted
+  return r.s;
 })();
+// What went wrong with the microphone, in words: not found, not allowed, or busy
+function micErrorText(e, forWhat){
+  const n = e && e.name || '';
+  if(n==='NotFoundError' || n==='DevicesNotFoundError') return 'No microphone was found on this device';
+  if(n==='NotReadableError' || n==='TrackStartError' || n==='AbortError') return 'The microphone is in use by another app. Close it there and try again';
+  if(n==='NotAllowedError' || n==='PermissionDeniedError' || n==='SecurityError') return 'Microphone permission is needed '+forWhat;
+  return 'The microphone could not be started';
+}
 function persist(){
   let json = '';
   try{ json = JSON.stringify(S); localStorage.setItem(STORE_KEY, json); }
@@ -2082,13 +2119,18 @@ async function mirrorRestoreIfNeeded(){
   try{
     if(!window.caches){ _mirrorReady = true; return; }
     const r = await (await caches.open(MIRROR_STORE)).match(MIRROR_KEY); if(!r){ _mirrorReady = true; return; }
-    const m = JSON.parse(await r.text()); if(!m || typeof m!=='object'){ _mirrorReady = true; return; }
+    const mr = sanitizeState(JSON.parse(await r.text())); if(mr.bad && !isObj(mr.s.meta)){ _mirrorReady = true; return; }
+    const m = mr.s;
+    if(!(m.talaPatterns||[]).length && !Object.keys(m.meta||{}).length){ _mirrorReady = true; return; }   // nothing worth bringing back
     const live = arr=>(arr||[]).filter(p=>p && !p.deletedAt).length;
-    const lost = !S_FOUND || (!live(S.talaPatterns) && live(m.talaPatterns) > 0);
-    if(!lost){ _mirrorReady = true; return; }
+    // lost: nothing saved, or the saved copy was unusable, or it has no patterns while the second copy has some.
+    // A copy that still has patterns is never replaced (newer good data stays); only its settings are repaired.
+    const lost = !S_FOUND || (S_BAD && !live(S.talaPatterns)) || (!live(S.talaPatterns) && live(m.talaPatterns) > 0);
+    const settingsLost = !lost && S_BAD && live(m.talaPatterns) >= 0;
+    if(!lost && !settingsLost){ _mirrorReady = true; return; }
     let again = ''; try{ again = sessionStorage.getItem('srl_restored'); }catch(e){}
     if(again){ _mirrorReady = true; return; }           // only once per session, never a loop
-    localStorage.setItem(STORE_KEY, JSON.stringify(m));
+    localStorage.setItem(STORE_KEY, JSON.stringify(lost ? m : Object.assign({}, S, {meta: m.meta})));
     try{ sessionStorage.setItem('srl_restored', '1'); }catch(e){}
     location.reload();
   }catch(e){ debugLog('mirror restore failed', e); _mirrorReady = true; }
@@ -3080,7 +3122,7 @@ function tpMediaSessionUpdate(){
   tpKeeperPlay();
   try{
     navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
-      artwork:[{src:'icons/srl-app-192-v2.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v2.webp',sizes:'512x512',type:'image/webp'}]});
+      artwork:[{src:'icons/srl-app-192-v3.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v3.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
     H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
@@ -3223,7 +3265,7 @@ async function tpMicMatch(){
   tpMicBusy = true; btn.disabled = true; tpMicLabel('Allow the microphone…');
   let stream = null;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
-  catch(e){ toast('Microphone permission is needed to match your Sa'); tpMicBusy = false; btn.disabled = false; tpMicLabel('Match scale from mic'); return; }
+  catch(e){ toast(micErrorText(e, 'to match your Sa')); tpMicBusy = false; btn.disabled = false; tpMicLabel('Match scale from mic'); return; }
   tpEnsureGraph(); try{ await tpCtx.resume(); }catch(e){}
   const muted = tpPlaying;                    // the mic would hear the tanpura: quieten it while listening
   if(muted){ tpFadeParam(tpSynthBus.gain, 0, 0.2); tpFadeParam(tpStudioBus.gain, 0, 0.2); }
@@ -5210,7 +5252,7 @@ function talaParseShared(code){
   if(type==='suladi' && !angas.length) throw new Error('empty');
   const bpm = Math.round(+d.b);
   return {name, type, chapuPreset: pick(d.c, TALA_OK.chapu, 'khanda'), jaati: pick(d.j, TALA_OK.jaati, 'chatushra'), kalai, nadai,
-    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=20 && bpm<=400 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : d.s==='mridangam' ? 'mridangam' : 'classic'};
+    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=1 && bpm<=500 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : d.s==='mridangam' ? 'mridangam' : 'classic'};
 }
 let talaIncoming = null;
 function talaCheckSharedLink(){
@@ -5652,7 +5694,7 @@ async function tuStart(streamOverride){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
     tuSetStatus('Allow the microphone…');
     try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
-    catch(e){ tuSetStatus(''); toast('Microphone permission is needed for the tuner'); tuRender(); return; }
+    catch(e){ tuSetStatus(''); toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
     tuOwnStream = true;
   }else tuOwnStream = false;
   if(!tuOnRagaTab() && !abOnTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
@@ -8626,7 +8668,7 @@ try{ vbInit(); }catch(e){ debugLog('violin board failed', e); }
 /* ---------- keep saved data safe ---------- */
 keepStorage();
 (async()=>{
-  if(!S_FOUND || !(S.talaPatterns||[]).some(p=>!p.deletedAt)) await mirrorRestoreIfNeeded();   // reloads if it restored
+  if(!S_FOUND || S_BAD || !(S.talaPatterns||[]).some(p=>!p.deletedAt)) await mirrorRestoreIfNeeded();   // reloads if it restored
   else _mirrorReady = true;
   if(S_FOUND) mirrorSave(JSON.stringify(S));
 })();
@@ -8708,7 +8750,7 @@ const GUIDE = [
  ]},
 ];
 const TOUR = [
- {h:'Welcome to Svara Raga Laya', p:'A Tanpura, a tuner, Sadhana practice, Tala and lessons, all in one app.', img:'img/srl-app-logo-128-v2.png', logo:true},
+ {h:'Welcome to Svara Raga Laya', p:'A Tanpura, a tuner, Sadhana practice, Tala and lessons, all in one app.', img:'img/srl-app-logo-128-v3.png', logo:true},
  {h:'Svara', p:'Pick your Sa and play the Tanpura. Everything else follows this Sa. Choose a Studio Tanpura (real recordings) or a Synth Tanpura (made by the app).', img:'img/banner-svara3-720.webp'},
  {h:'Raga', p:'The tuner tells you how close each svara is. Sadhana trains your ear, your voice and your fingers. It works for both voice and violin, with a violin board for violin players.', img:'img/banner-raga2-720.webp'},
  {h:'Laya', p:'Choose a tala and watch the hand gesture beat by beat. Practise along with it and improve your laya gnana.', img:'img/banner-laya2-720.webp'},
