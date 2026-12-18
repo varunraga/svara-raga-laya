@@ -108,6 +108,8 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .modal{background:var(--card);color:var(--tx);width:100%;max-width:var(--maxW);border-radius:18px 18px 0 0;
   padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:85vh;overflow:auto}
 @media (min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px;max-width:440px}}
+.snd-ic{width:28px;height:28px;object-fit:contain;flex:0 0 auto}
+.snd-ico{width:50px;height:50px;object-fit:contain;flex:0 0 auto}
 .snd-opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:8px}
 .snd-opt.sel{border-color:var(--on);background:var(--paper)}
 .snd-pv{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;background:var(--on);color:var(--onTx);font-size:12px;display:grid;place-items:center;padding:0}
@@ -1713,25 +1715,9 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
               <div class="tala-vol-row"><input type="range" id="talaVol" min="0" max="100" value="60" step="1">
                 <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Click sound" aria-haspopup="dialog">
-                  <svg id="talaTickIconClassic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 21 L8.5 4.5 L15.5 4.5 L18 21 Z"/>
-                    <line x1="5" y1="21" x2="19" y2="21"/>
-                    <path d="M9.5 3.6 L12 1.6 L14.5 3.6 Z"/>
-                    <rect x="10.7" y="6" width="2.6" height="12.5" rx="0.3"/>
-                    <line x1="11.3" y1="7.5" x2="12.7" y2="7.5" stroke-width="0.6"/>
-                    <line x1="11.3" y1="10" x2="12.7" y2="10" stroke-width="0.6"/>
-                    <line x1="11.3" y1="12.5" x2="12.7" y2="12.5" stroke-width="0.6"/>
-                    <line x1="11.3" y1="15" x2="12.7" y2="15" stroke-width="0.6"/>
-                    <line x1="12" y1="6.3" x2="16.4" y2="18.3"/>
-                    <circle cx="14.3" cy="12.2" r="1.2" fill="currentColor" stroke="none"/>
-                    <circle cx="12" cy="5.4" r="0.8" fill="currentColor" stroke="none"/>
-                  </svg>
-                  <svg id="talaTickIconManjira" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <g transform="rotate(-10 7 15.5)"><ellipse cx="7" cy="15.5" rx="5.3" ry="2.5"/><ellipse cx="7" cy="15.5" rx="1.6" ry="0.8" fill="currentColor" stroke="none" opacity="0.85"/><path d="M1.7 15.5 A5.3 2.5 0 0 0 7 17.7" stroke-width="0.5" opacity="0.5"/></g>
-                    <g transform="rotate(8 17 8.2)"><ellipse cx="17" cy="8.2" rx="4.9" ry="2.3"/><ellipse cx="17" cy="8.2" rx="1.5" ry="0.7" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12.1 8.2 A4.9 2.3 0 0 0 17 10.3" stroke-width="0.5" opacity="0.5"/></g>
-                    <path d="M9 16.5 C 5.5 13 9 10.5 12 11.5 C 15 12.5 13.5 9 15.8 9.4" fill="none"/>
-                  </svg>
-                  <svg id="talaTickIconMri" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8 C5 5.5 19 5.5 19 8 L19 16 C19 18.5 5 18.5 5 16 Z"/><ellipse cx="12" cy="8" rx="7" ry="2"/><path d="M5 10.5 L19 10.5 M5 13.5 L19 13.5" stroke-width="0.7" opacity="0.6"/></svg>
+                  <img id="talaTickIconClassic" class="snd-ic" src="img/snd-classic-v1.webp" alt="">
+                  <img id="talaTickIconManjira" class="snd-ic" src="img/snd-manjira-v1.webp" alt="" style="display:none">
+                  <img id="talaTickIconMri" class="snd-ic" src="img/snd-mridangam-v1.webp" alt="" style="display:none">
                   <span id="talaTickLabel">Classic</span>
                 </button>
               </div>
@@ -2056,7 +2042,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-18x';
+const BUILD = '2026-12-18y';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3960,20 +3946,21 @@ document.addEventListener('change', e=>{ if(e.target && e.target.id==='tpPitch' 
 const TALA_MRI_NOM = {b:-1, c:0, csh:1, d:2, dsh:3, e:4};   // the recorded Sa of each file, in semitones above C
 // The Mridangam follows the running shruti: your Sa (plus its fine tune) picks the file and the speed. While the right file is still loading
 // (the shruti was just changed), the nearest loaded file is used, shifted to the new shruti, so the sound never drops out or goes off pitch.
+// How far each recording's own Sa is from its nominal note, in cents (measured from its ringing strokes, about +-10 cents).
+// The speed is corrected by this, so the Mridangam sits on the Tanpura's Sa.
+const TALA_MRI_CAL = {b:10, c:15, csh:8, d:-19, dsh:2, e:-4};
+// The Mridangam follows the running shruti: your Sa (plus its fine tune) picks the file and the speed. There is no stand-in:
+// if the file for a new shruti is still loading, the button says so and the Mridangam waits for it.
 function talaMriTonic(){
   const sa = ($('#tpPitch') || {}).value || 'C', t = TALA_MRI_TONIC[sa] || ['c',0];
   const fine = typeof tpFineCents==='function' ? tpFineCents() : 0;
-  const target = TALA_MRI_NOM[t[0]] + t[1] + fine/100;
-  if(talaMriBuf[t[0]]) return {id:t[0], want:t[0], rate:Math.pow(2, (t[1] + fine/100)/12)};
-  let best = null;
-  Object.keys(talaMriBuf).forEach(k=>{ if(best===null || Math.abs(TALA_MRI_NOM[k]-target) < Math.abs(TALA_MRI_NOM[best]-target)) best = k; });
-  if(best!==null) return {id:best, want:t[0], rate:Math.pow(2, (target - TALA_MRI_NOM[best])/12)};
-  return {id:t[0], want:t[0], rate:Math.pow(2, (t[1] + fine/100)/12)};
+  return {id:t[0], want:t[0], rate:Math.pow(2, (t[1] + (fine - (TALA_MRI_CAL[t[0]]||0))/100)/12)};
 }
+function talaMriLabel(loading){ const l = $('#talaTickLabel'); if(l && talaTickSound==='mridangam') l.textContent = loading ? 'Loading Mridangam\u2026' : SND_NAME.mridangam; }
 async function talaEnsureMridangamLoaded(quiet){
   const id = talaMriTonic().want;
   if(talaMriBuf[id] || talaMriLoading[id]) return;
-  talaMriLoading[id] = true;
+  talaMriLoading[id] = true; talaMriLabel(true);
   if(!quiet) toast('Loading Mridangam sounds…');
   try{
     if(!talaCtx) talaCtx = getSharedAudioCtx();
@@ -3983,7 +3970,7 @@ async function talaEnsureMridangamLoaded(quiet){
   }catch(e){
     toast('Could not load Mridangam sounds: '+(e && e.message ? e.message : e));
   }
-  talaMriLoading[id] = false;
+  talaMriLoading[id] = false; talaMriLabel(false);
 }
 function talaEnsureSoundsLoaded(quiet){
   const snd = talaSndGet();
@@ -4053,7 +4040,8 @@ function talaMriPlay(ctx, when, gesture, vol, info, soft, snd){
 function talaPlayTick(ctx, when, gesture, vol, info, soft){
   if(talaTickSound==='mridangam'){
     if(talaMriBuf[talaMriTonic().id]) return talaMriPlay(ctx, when, gesture, vol, info, soft, talaSndGet());
-    talaEnsureSoundsLoaded(true);   // not ready yet: the Classic tick stands in
+    talaEnsureSoundsLoaded(true); talaMriLabel(true);   // not ready yet: wait for it (the button says Loading)
+    return null;
   }else if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){
     const clap = gesture==='clap';
     return talaManjiraPlay(ctx, clap ? talaManjiraBackhandBuf : talaManjiraOtherBuf, vol*(clap ? 0.85 : 0.42), when, talaExportDest);
@@ -4102,6 +4090,7 @@ function talaSoundSheetBuild(){
   const snd = talaSndGet(), mri = talaTickSound==='mridangam';
   $('#sndList').innerHTML = SND_INFO.map(([id, name, hint])=>
     '<div class="snd-opt'+(talaTickSound===id ? ' sel' : '')+'"><button type="button" class="snd-pv" data-pv="'+id+'" aria-label="Hear '+name+'">\u25B6</button>'
+    + '<img class="snd-ico" src="img/snd-'+id+'-v1.webp" alt="">'
     + '<button type="button" class="snd-pick" data-pick="'+id+'" aria-pressed="'+(talaTickSound===id)+'"><span class="snd-t">'+name+(talaTickSound===id ? ' \u2713' : '')+'</span><span class="snd-h">'+hint+'</span></button></div>').join('');
   $('#sndMri').style.display = mri ? '' : 'none';
   $('#sndSub').setAttribute('aria-checked', String(!!snd.sub));
