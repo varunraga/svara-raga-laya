@@ -2060,7 +2060,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19f';
+const BUILD = '2026-12-19g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4675,7 +4675,9 @@ function updateTalaFloatBar(){
   // Stack the bars from the bottom: the Tala bar or Play bar, then (above it, with a clear gap) the Tanpura and Metronome.
   // When both of those are running they sit side by side on one row, with shorter words.
   let lvl = (floatOn || dockOn) ? 1 : 0;
-  const place = (el, l)=>{ el.style.bottom = 'calc(var(--navH) + env(safe-area-inset-bottom) + '+(l ? (dockOn ? 82 : 70)+(l-1)*56 : 10)+'px)'; };
+  // the pills sit a small, fixed gap (8 px) above whichever bar is under them, measured from where that bar really is
+  const lowEl = dockOn ? $('#talaDock') : (floatOn ? bar : null);
+  const place = el=>{ el.style.bottom = lowEl ? Math.round(window.innerHeight - lowEl.getBoundingClientRect().top + 8)+'px' : 'calc(var(--navH) + env(safe-area-inset-bottom) + 10px)'; };
   const mt = $('#mtFloatBar'), tpBar = $('#tpFloatBar');
   const off = !tpOnTanpuraPage();
   // the metronome variables are declared further down the page; this can run (from the Tala restore) before they exist
@@ -4689,12 +4691,12 @@ function updateTalaFloatBar(){
     const pitch = $('#tpPitch').value;
     if(!tpHeld) $('#tpFloatLabel').textContent = 'Tanpura · '+pitch;
     $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmNow;
-    place(tpBar, lvl+1); place(mt, lvl+1);
+    place(tpBar); place(mt);
     tpBar.style.left = 'calc(50% - 4px)'; tpBar.style.transform = 'translateX(-100%)';
     mt.style.left = 'calc(50% + 4px)'; mt.style.transform = 'none';
   }else{
-    if(mt){ mt.style.left = ''; mt.style.transform = ''; $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmNow+' BPM'; if(mtOn){ place(mt, lvl+1); } }
-    if(tpBar){ tpBar.style.left = ''; tpBar.style.transform = ''; if(tpOn){ place(tpBar, lvl+1); } }
+    if(mt){ mt.style.left = ''; mt.style.transform = ''; $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmNow+' BPM'; if(mtOn){ place(mt); } }
+    if(tpBar){ tpBar.style.left = ''; tpBar.style.transform = ''; if(tpOn){ place(tpBar); } }
   }
 }
 { let _raf = 0; const kick = ()=>{ if(_raf) return; _raf = requestAnimationFrame(()=>{ _raf = 0; updateTalaFloatBar(); }); };
