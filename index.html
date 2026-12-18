@@ -1091,6 +1091,17 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tpv-ttl div{font-size:12px;color:var(--barTx);opacity:.78;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tpv-tp{flex:none;height:36px;padding:0 12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--barTx) 40%,transparent);background:transparent;color:var(--barTx);font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;cursor:pointer}
   .tpv-tp.on{border-color:var(--acc);background:var(--acc);color:#1A1B1D}
+  .tpv-tpw{flex:none;display:flex;height:36px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--barTx) 40%,transparent);overflow:hidden;color:var(--barTx)}
+  .tpv-tpw.on{border-color:var(--acc);background:var(--acc);color:#1A1B1D}
+  .tpv-tpw .tpv-tp,.tpv-tpw .tpv-tps,.tpv-tpw .tpv-tp.on{height:100%;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 10px 0 12px;cursor:pointer}
+  .tpv-tpw .tpv-tps{padding:0 12px 0 10px;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent);gap:3px;white-space:nowrap}
+  .tala-tpstrip #talaTpScale{cursor:pointer;min-width:44px;height:38px;display:inline-flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--acc);border-radius:10px;background:var(--card);box-sizing:border-box;padding:0 6px}
+  .tala-tpstrip #talaTpScale::after{content:"\25BE";font-size:.6em;font-weight:400}
+  #tpScaleBack{position:fixed;inset:0;z-index:119;display:none;background:transparent}
+  #tpScaleList{position:fixed;z-index:120;display:none;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:4px;box-sizing:border-box;width:160px}
+  .tpsl-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:inherit;font-size:16px;cursor:pointer;text-align:left}
+  .tpsl-row.on{background:var(--on);color:var(--onTx);font-weight:700}
+  .tpsl-row i{font-style:normal}
   .tpv-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding-bottom:6px;overflow-y:auto}
   .tpv-main>.tala-status{margin:0 14px;width:calc(100% - 28px);max-width:480px}
   .tpv-stage{width:100%;display:flex;flex-direction:column;align-items:center}
@@ -1706,7 +1717,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
             <button type="button" class="tp-go" id="talaTpPlay" aria-label="Play the Tanpura"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg></button>
             <span class="lab">Tanpura</span>
             <button type="button" id="talaTpDown" aria-label="Lower the Tanpura scale">&#9660;</button>
-            <b id="talaTpScale">C</b><span class="k" id="talaTpKattai"></span>
+            <b id="talaTpScale" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose the Tanpura scale">C</b><span class="k" id="talaTpKattai"></span>
             <button type="button" id="talaTpUp" aria-label="Raise the Tanpura scale">&#9650;</button>
             <label class="vol"><input type="range" id="talaTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"><b id="talaTpVolVal">70%</b></label>
           </div>
@@ -1894,7 +1905,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   <button type="button" id="tpFloatStop">Stop</button>
 </div>
 <div class="tpv" id="talaPv" role="dialog" aria-label="Tala play view" aria-hidden="true">
-  <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura C</button></div>
+  <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><span class="tpv-tpw" id="pvTpW"><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura</button><button type="button" class="tpv-tps" id="pvTpScale" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose the Tanpura scale">C &#9662;</button></span></div>
   <div class="tpv-main"><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand">Hand</button><button type="button" data-v="circle">Circle</button></div><div id="pvStatusSlot" style="width:100%;display:flex;justify-content:center"></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
     <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span>Tanpura</span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
   <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm"><input id="pvBpmIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Tempo in BPM" value="80"><span>BPM</span></b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvStop">&#9632; Stop</button></div>
@@ -2049,7 +2060,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19e';
+const BUILD = '2026-12-19f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4345,7 +4356,9 @@ function talaPvSyncTp(){
   const b = $('#pvTp'); if(!b) return;
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
   const on = typeof tpPlaying!=='undefined' && tpPlaying;
-  b.textContent = '♪ Tanpura '+pitch; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.textContent = '♪ Tanpura'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const sc = $('#pvTpScale'); if(sc) sc.textContent = pitch+' \u25BE';
+  const w = $('#pvTpW'); if(w) w.classList.toggle('on', on);
 }
 function talaPvSyncSliders(){
   const a = $('#pvClickVol'), s = $('#talaVol'); if(a && s) a.value = s.value;
@@ -5039,6 +5052,46 @@ function talaTpStep(dir){
 }
 $('#talaTpDown').addEventListener('click', ()=>talaTpStep(-1));
 $('#talaTpUp').addEventListener('click', ()=>talaTpStep(1));
+/* A floating list of the Tanpura scales. Tap the scale letter in the Tala tab strip, or the scale part of the Tanpura pill in the full-screen view. */
+let tpScaleAnchor = null;
+function tpScaleListClose(){
+  const l = $('#tpScaleList'), b = $('#tpScaleBack'); if(l) l.style.display = 'none'; if(b) b.style.display = 'none';
+  const a = tpScaleAnchor; tpScaleAnchor = null;
+  if(a){ a.setAttribute('aria-expanded', 'false'); try{ a.focus({preventScroll:true}); }catch(e){} }
+}
+function tpScaleListPick(p){
+  const sel = $('#tpPitch');
+  if(sel && sel.value!==p){ if(typeof tpTempShruti!=='undefined') tpTempShruti = false; sel.value = p; sel.dispatchEvent(new Event('change')); }   // the same change the arrows make, live while it plays
+  try{ talaTpStripSync(); }catch(e){}
+  tpScaleListClose();
+}
+function tpScaleListOpen(anchor){
+  const sel = $('#tpPitch'); if(!sel) return;
+  if(tpScaleAnchor===anchor){ tpScaleListClose(); return; }
+  let back = $('#tpScaleBack'), list = $('#tpScaleList');
+  if(!list){
+    back = document.createElement('div'); back.id = 'tpScaleBack'; back.addEventListener('click', tpScaleListClose); document.body.appendChild(back);
+    list = document.createElement('div'); list.id = 'tpScaleList'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Tanpura scale'); document.body.appendChild(list);
+    list.addEventListener('click', e=>{ const r = e.target.closest('[data-sc]'); if(r) tpScaleListPick(r.dataset.sc); });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && tpScaleAnchor){ e.stopPropagation(); tpScaleListClose(); } }, true);
+    window.addEventListener('resize', ()=>{ if(tpScaleAnchor) tpScaleListClose(); });
+    window.addEventListener('scroll', e=>{ if(tpScaleAnchor && e.target!==list) tpScaleListClose(); }, true);
+  }
+  if(tpScaleAnchor) tpScaleAnchor.setAttribute('aria-expanded', 'false');
+  tpScaleAnchor = anchor; anchor.setAttribute('aria-expanded', 'true');
+  const cur = sel.value;
+  list.innerHTML = TP_SCALE_ORDER.map(p=>'<button type="button" role="option" class="tpsl-row'+(p===cur ? ' on' : '')+'" data-sc="'+p+'" aria-selected="'+(p===cur)+'"><span>'+p+'</span>'+(p===cur ? '<i>&#10003;</i>' : '')+'</button>').join('');
+  back.style.display = 'block'; list.style.display = 'block';
+  const r = anchor.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth, w = 160, rows = 44*6+8;
+  list.style.left = Math.min(Math.max(8, r.left + r.width/2 - w/2), vw - w - 8)+'px';
+  const below = vh - r.bottom - 12, above = r.top - 12;
+  if(below >= Math.min(rows, 44*4) || below >= above){ list.style.top = (r.bottom+6)+'px'; list.style.bottom = 'auto'; list.style.maxHeight = Math.max(120, Math.min(rows, below))+'px'; }
+  else{ list.style.bottom = (vh - r.top + 6)+'px'; list.style.top = 'auto'; list.style.maxHeight = Math.max(120, Math.min(rows, above))+'px'; }
+  const on = list.querySelector('.on'); if(on) list.scrollTop = Math.max(0, on.offsetTop - (list.clientHeight - on.offsetHeight)/2);
+}
+$('#talaTpScale').addEventListener('click', e=>{ e.stopPropagation(); tpScaleListOpen(e.currentTarget); });
+$('#talaTpScale').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); e.stopPropagation(); tpScaleListOpen(e.currentTarget); } });
+$('#pvTpScale').addEventListener('click', e=>{ e.stopPropagation(); tpScaleListOpen(e.currentTarget); });
 $('#talaTpPlay').addEventListener('click', ()=>{
   if(tpPlaying && tpHeld){ tpResumeNow(); return; }
   if(tpPlaying){ tpStop(); return; }
