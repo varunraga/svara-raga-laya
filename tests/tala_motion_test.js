@@ -17,7 +17,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   await page.evaluate(async () => {
     await talaEnsureManjiraLoaded(true); talaSetTickSound('manjira');
     window.__ev = []; const t = () => performance.now();
-    const origPlay = talaManjiraPlay; window.talaManjiraPlay = function (ctx, buf, vol, when, d) { __ev.push(['sound', t()]); return origPlay.apply(this, arguments); };
+    const origPlay = talaManjiraPlay; window.talaManjiraPlay = function (ctx, buf, vol, when, d) { __ev.push(['sound', t() + (when - ctx.currentTime) * 1000]); return origPlay.apply(this, arguments); };   // the sound is set ahead on the audio clock: log the moment it will sound
     const c = $('#talaHandCanvas');
     new MutationObserver(ms => { for (const m of ms) if (m.attributeName === 'class' && /\b(pose|ov)\b/.test(m.target.className)) __ev.push(['pose:' + m.target.className, t()]); }).observe(c.querySelectorAll('.pose')[0].parentNode, { subtree: true, attributes: true, attributeFilter: ['class'] });
     new MutationObserver(() => __ev.push(['num:' + $('#stNum').textContent, t()])).observe($('#stNum'), { childList: true, characterData: true, subtree: true });
@@ -48,23 +48,23 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
     const gl = await page.evaluate(() => getComputedStyle($('#talaHandCanvas')).getPropertyValue('--pms'));
     ok(parseInt(gl) === Math.round(Math.max(110, Math.min(430, beat * 0.36))), `${bpm} BPM: glide time follows tempo`, gl);
   }
-  // Manjira ring: gain reaches silence by 0.6 s, the strike itself is untouched
+  // Manjira: the strike plays as recorded; the recordings fade out by themselves; a new strike cuts the last ring short
   const ring = await page.evaluate(async () => {
     const ctx = talaCtx || (talaCtx = getSharedAudioCtx());
-    const rates = ctx.sampleRate; const off = new OfflineAudioContext(1, Math.ceil(rates * 1.6), rates);
-    talaManjiraPlay(off, talaManjiraOtherBuf, 1, 0.05);
-    const r = await off.startRendering(); const d = r.getChannelData(0);
-    const rms = (a, b) => { let s = 0, n = 0; for (let i = Math.floor(a * rates); i < Math.floor(b * rates); i++) { s += d[i] * d[i]; n++; } return Math.sqrt(s / n); };
-    const o2 = new OfflineAudioContext(1, Math.ceil(rates * 1.6), rates);
-    const src = o2.createBufferSource(); src.buffer = talaManjiraOtherBuf; src.connect(o2.destination); src.start(0.05);
-    const raw = (await o2.startRendering()).getChannelData(0);
-    const rrms = (a, b) => { let s = 0, n = 0; for (let i = Math.floor(a * rates); i < Math.floor(b * rates); i++) { s += raw[i] * raw[i]; n++; } return Math.sqrt(s / n); };
-    return { strikeFaded: rms(0.05, 0.12), strikeRaw: rrms(0.05, 0.12), at03: rms(0.35, 0.40), at03raw: rrms(0.35, 0.40), after: rms(0.7, 1.4), afterRaw: rrms(0.7, 1.4) };
+    const rates = ctx.sampleRate, mk = () => new OfflineAudioContext(1, Math.ceil(rates * 1.8), rates);
+    const rmsOf = (d, a, b) => { let s = 0, n = 0; for (let i = Math.floor(a * rates); i < Math.floor(b * rates); i++) { s += d[i] * d[i]; n++; } return Math.sqrt(s / n); };
+    const off = mk(); talaManjiraLast = null; talaManjiraPlay(off, talaManjiraOtherBuf, 1, 0.05);
+    const alone = (await off.startRendering()).getChannelData(0);
+    const o2 = mk(); const raw = o2.createBufferSource(); raw.buffer = talaManjiraOtherBuf; raw.connect(o2.destination); raw.start(0.05);
+    const rawD = (await o2.startRendering()).getChannelData(0);
+    const o3 = mk(); talaManjiraLast = null; talaManjiraPlay(o3, talaManjiraOtherBuf, 1, 0.05); talaManjiraPlay(o3, o3.createBuffer(1, 10, rates), 1, 0.30);
+    const cut = (await o3.startRendering()).getChannelData(0);
+    return { strikeGain: rmsOf(alone, 0.05, 0.12), strikeRaw: rmsOf(rawD, 0.05, 0.12), tail: rmsOf(alone, 1.55, 1.75), ringAlone: rmsOf(alone, 0.45, 0.6), ringCut: rmsOf(cut, 0.45, 0.6) };
   });
   console.log('ring', JSON.stringify(ring));
-  ok(Math.abs(ring.strikeFaded - ring.strikeRaw) / ring.strikeRaw < 0.02, 'the strike itself plays unchanged', ring);
-  ok(ring.at03 < ring.at03raw * 0.5, 'the ring is already fading at 0.3 s', ring);
-  ok(ring.after < 1e-4, 'nothing left after 0.6 s', ring);
+  ok(Math.abs(ring.strikeGain - ring.strikeRaw) / ring.strikeRaw < 0.02, 'the strike itself plays unchanged', ring);
+  ok(ring.tail < 1e-3, 'the open ring has faded out by itself before 1.55 s', ring);
+  ok(ring.ringCut < ring.ringAlone * 0.2, 'a new strike cuts the last ring short', ring);
   // Stop then Play right away: beats queued before Stop must not fire in the new run
   const gaps = await page.evaluate(async () => {
     talaSetBpm(200); talaStart(); await new Promise(r => setTimeout(r, 120)); talaStop(); __ev.length = 0; talaStart();

@@ -108,6 +108,19 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .modal{background:var(--card);color:var(--tx);width:100%;max-width:var(--maxW);border-radius:18px 18px 0 0;
   padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:85vh;overflow:auto}
 @media (min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px;max-width:440px}}
+.snd-opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.snd-opt.sel{border-color:var(--on);background:var(--paper)}
+.snd-pv{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;background:var(--on);color:var(--onTx);font-size:12px;display:grid;place-items:center;padding:0}
+.snd-pick{flex:1;min-height:44px;text-align:left;background:none;border:0;padding:4px 0;color:inherit;font:inherit;cursor:pointer}
+.snd-t{display:block;font-weight:700;font-size:15px}
+.snd-h{display:block;font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.35}
+.snd-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--bd)}
+.snd-rl{flex:1;min-width:0}
+.snd-row select{flex:0 0 auto;max-width:130px;min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;font-weight:600;padding:0 8px}
+.snd-sw{flex:0 0 46px;width:46px;height:28px;border-radius:14px;border:0;background:var(--trk);position:relative;padding:0;cursor:pointer}
+.snd-sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.snd-sw[aria-checked="true"]{background:var(--on)}
+.snd-sw[aria-checked="true"]::after{left:21px}
 .modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .modal-hd h2{margin:0;font-size:18px}
 .lbl{font-size:12px;color:var(--mut);margin:14px 0 6px}
@@ -1699,7 +1712,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
               <div class="tala-vol-row"><input type="range" id="talaVol" min="0" max="100" value="60" step="1">
-                <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Tick sound" aria-pressed="false">
+                <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Click sound" aria-haspopup="dialog">
                   <svg id="talaTickIconClassic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M6 21 L8.5 4.5 L15.5 4.5 L18 21 Z"/>
                     <line x1="5" y1="21" x2="19" y2="21"/>
@@ -1718,6 +1731,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
                     <g transform="rotate(8 17 8.2)"><ellipse cx="17" cy="8.2" rx="4.9" ry="2.3"/><ellipse cx="17" cy="8.2" rx="1.5" ry="0.7" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12.1 8.2 A4.9 2.3 0 0 0 17 10.3" stroke-width="0.5" opacity="0.5"/></g>
                     <path d="M9 16.5 C 5.5 13 9 10.5 12 11.5 C 15 12.5 13.5 9 15.8 9.4" fill="none"/>
                   </svg>
+                  <svg id="talaTickIconMri" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8 C5 5.5 19 5.5 19 8 L19 16 C19 18.5 5 18.5 5 16 Z"/><ellipse cx="12" cy="8" rx="7" ry="2"/><path d="M5 10.5 L19 10.5 M5 13.5 L19 13.5" stroke-width="0.7" opacity="0.6"/></svg>
                   <span id="talaTickLabel">Classic</span>
                 </button>
               </div>
@@ -1858,6 +1872,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
     <div class="lbl">Offline</div>
     <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
     <div class="lbl">Sounds</div>
+    <p class="set-credit">Mridangam strokes: recordings by akshaylaya on Freesound, from the Mridangam Stroke Dataset (IIT Madras), licence CC BY-NC 3.0. Manjira: finger cymbals by johnnyguitar01 and misstickle on Freesound (CC0).</p>
     <p class="set-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Violin: VS Chamber Orchestra Community Edition by Versilian Studios (CC0), with the vibrato taken out.</p>
     <div class="lbl">About</div>
     <p class="set-credit" style="color:var(--tx);font-size:14px;margin-bottom:8px"><b>Svara Raga Laya.</b> Made by Varun M Kaginagolli.</p>
@@ -1911,6 +1926,35 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   <button type="button" class="ab-vbbtn" id="abVbBtn" aria-pressed="false" aria-label="Show the violin board">Violin</button>
   <button type="button" class="ab-play" id="abPlay">Play</button>
   <button type="button" class="ab-stop" id="abStop" hidden><svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg> Stop</button>
+</div>
+<div class="modal-bg" id="mdSound" role="dialog" aria-modal="true" aria-labelledby="sndTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="sndTitle">Click sound</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="set-credit" style="margin:0 0 10px">Tap ▶ to hear a sound, tap its name to choose it.</p>
+    <div id="sndList"></div>
+    <div id="sndMri" style="display:none">
+      <div class="snd-row"><div class="snd-rl"><span class="snd-t">Sub-beats</span><span class="snd-h">Soft strokes on every akshara, and a deep Thom on the last akshara of each anga. Off means strokes only on the beats.</span></div>
+        <button type="button" class="snd-sw" id="sndSub" role="switch" aria-checked="false" aria-label="Sub-beats"></button></div>
+      <div class="snd-row"><div class="snd-rl"><span class="snd-t">Also play Manjira</span><span class="snd-h">A quiet Manjira on the beats, under the Mridangam. Its level is on the strokes screen.</span></div>
+        <button type="button" class="snd-sw" id="sndLayer" role="switch" aria-checked="false" aria-label="Also play Manjira"></button></div>
+      <div class="snd-row"><div class="snd-rl"><span class="snd-t">Mridangam strokes</span><span class="snd-h" id="sndStrokesLine"></span></div>
+        <button type="button" class="tu-btn" id="sndChange">Change ›</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="mdSoundStrokes" role="dialog" aria-modal="true" aria-labelledby="sndStTitle">
+  <div class="modal">
+    <div class="modal-hd"><h2 id="sndStTitle">Mridangam strokes</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="set-credit" style="margin:0 0 10px">Pick a stroke for each sign. Tap ▶ to hear it.</p>
+    <div id="sndStrokeRows"></div>
+    <div class="snd-row" style="display:block"><div class="snd-rl"><span class="snd-t">Manjira level <span id="sndMjVal"></span></span><span class="snd-h">For Also play Manjira</span></div>
+      <input type="range" id="sndMjLevel" min="0" max="100" step="1" value="25" aria-label="Manjira level"></div>
+    <div class="snd-row"><div class="snd-rl"><span class="snd-t">Room</span><span class="snd-h">A soft studio reverb on the Mridangam</span></div>
+      <button type="button" class="snd-sw" id="sndRoom" role="switch" aria-checked="true" aria-label="Room"></button></div>
+    <div class="set-btns"><button type="button" id="sndReset">Back to the defaults</button></div>
+  </div>
 </div>
 <div class="modal-bg" id="mdAbRoutine" role="dialog" aria-modal="true" aria-labelledby="abRtTitle">
   <div class="modal">
@@ -2012,7 +2056,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14v';
+const BUILD = '2026-12-14w';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3693,14 +3737,14 @@ $('#talaMukhi').addEventListener('change',()=>{
   talaEdit(); renderTalaSequence();
 });
 function talaSetTickSound(sound, quiet){
+  if(sound!=='manjira' && sound!=='mridangam') sound = 'classic';
   talaTickSound = sound;
   $('#talaTickIconClassic').style.display = sound==='classic' ? '' : 'none';
   $('#talaTickIconManjira').style.display = sound==='manjira' ? '' : 'none';
-  $('#talaTickLabel').textContent = sound==='classic' ? 'Classic' : 'Manjira';
-  $('#talaTickToggleBtn').setAttribute('aria-pressed', sound==='manjira');
-  if(sound==='manjira') talaEnsureManjiraLoaded(quiet);
+  $('#talaTickIconMri').style.display = sound==='mridangam' ? '' : 'none';
+  $('#talaTickLabel').textContent = SND_NAME[sound];
+  talaEnsureSoundsLoaded(quiet);
 }
-$('#talaTickToggleBtn').addEventListener('click',()=>talaSetTickSound(talaTickSound==='classic' ? 'manjira' : 'classic'));
 function talaUpdateTypeVisibility(){
   $$('.tala-suladi-field').forEach(el=>{ el.style.display = talaType==='chapu' ? 'none' : ''; });
   $$('.tala-chapu-field').forEach(el=>{ el.style.display = talaType==='chapu' ? '' : 'none'; });
@@ -3790,8 +3834,12 @@ function talaNudgeBpm(delta){
 }
 $('#talaBpmMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
 $('#talaBpmPlus').addEventListener('click', ()=>talaNudgeBpm(1));
-const TALA_MANJIRA_BACKHAND = 'audio/manjira-backhand.mp3';
-const TALA_MANJIRA_OTHER = 'audio/manjira-other.mp3';
+/* ---- The three click sounds ----
+   Classic: a short hard-wood tick, made in code (no file). Manjira: two recordings (closed for the clap, open for every other sign).
+   Mridangam: recorded strokes (Thom, Tha, Num, Thi ...) from one small file per tonic, played at the pitch of your Sa, with a soft room;
+   it can also play soft strokes on every akshara (Sub-beats) and the Manjira under it. The settings live in S.meta.tsnd. */
+const TALA_MANJIRA_BACKHAND = 'audio/manjira-closed-v2.mp3';
+const TALA_MANJIRA_OTHER = 'audio/manjira-open-v2.mp3';
 let talaTickSound = 'classic';
 let talaManjiraBackhandBuf = null, talaManjiraOtherBuf = null, talaManjiraLoading = false;
 function talaDecodeAudioDataCompat(ctx, arrayBuffer){
@@ -3829,41 +3877,280 @@ async function talaEnsureManjiraLoaded(quiet){
   }
   talaManjiraLoading = false;
 }
-// Manjira strike: the first moments play as recorded, then the ring fades to nothing by 0.6 s, so the next beat starts clean (also on Bluetooth speakers)
-const TALA_RING_FADE_FROM = 0.08, TALA_RING_END = 0.6;
-function talaManjiraPlay(ctx, buf, vol, when, extraDest){
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const g = ctx.createGain(), v = Math.max(vol, 0.0001);
-  g.gain.setValueAtTime(v, when);
-  g.gain.setValueAtTime(v, when+TALA_RING_FADE_FROM);
-  g.gain.exponentialRampToValueAtTime(0.0001, when+TALA_RING_END);
+// The settings of the sounds (kept on this phone). Strokes are the names of the recorded Mridangam strokes.
+const TALA_STROKES = ['thom','tha','num','thi','ta','dheem','tham','dhin'];
+const TALA_STROKE_NAME = {thom:'Thom', tha:'Tha', num:'Num', thi:'Thi', ta:'Ta', dheem:'Dheem', tham:'Tham', dhin:'Dhin'};
+const TALA_SOFT_SETS = {'thi+num':['thi','num'], 'thi':['thi'], 'num':['num'], 'ta+thi':['ta','thi']};
+const TALA_SOFT_NAME = {'thi+num':'Thi + Num', 'thi':'Thi', 'num':'Num', 'ta+thi':'Ta + Thi'};
+const TALA_SND_DEFAULT = {layer:false, mjLevel:25, sub:false, room:true, start:'thom', clap:'tha', wave:'num', finger:'thi', soft:'thi+num', cue:'thom'};
+function talaSndGet(){
+  const m = (S.meta.tsnd = S.meta.tsnd || {});
+  for(const k in TALA_SND_DEFAULT){ if(m[k]===undefined || typeof m[k]!==typeof TALA_SND_DEFAULT[k]) m[k] = TALA_SND_DEFAULT[k]; }
+  ['start','clap','wave','finger'].forEach(k=>{ if(!TALA_STROKES.includes(m[k])) m[k] = TALA_SND_DEFAULT[k]; });
+  if(!TALA_SOFT_SETS[m.soft]) m.soft = TALA_SND_DEFAULT.soft;
+  if(m.cue!=='none' && !TALA_STROKES.includes(m.cue)) m.cue = TALA_SND_DEFAULT.cue;
+  m.mjLevel = Math.max(0, Math.min(100, Math.round(m.mjLevel)));
+  return m;
+}
+// Voices scheduled a little ahead (the soft strokes of a beat): a Stop silences the ones that have not started yet
+let talaVoices = [];
+function talaVoiceAdd(src, when){ talaVoices.push({src, when}); if(talaVoices.length>80) talaVoices = talaVoices.slice(-40); }
+function talaVoicesCancel(){
+  const now = talaCtx ? talaCtx.currentTime : 0;
+  talaVoices.forEach(v=>{ if(v.when>now){ try{ v.src.stop(0); }catch(e){} } });
+  talaVoices = [];
+}
+// Classic: a hard-wood tick (wooden knock over the old triangle tone), built once as two small buffers
+let talaClassicBufs = null;
+function talaClassicBuf(ctx, kind){
+  if(!talaClassicBufs || talaClassicBufs.sr!==ctx.sampleRate){
+    const sr = ctx.sampleRate, n = Math.round(0.16*sr);
+    const make = f=>{
+      const b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), wood = new Float32Array(n), tone = new Float32Array(n);
+      let seed = 1234567, lp = 0, hpPrev = 0, hpOut = 0;
+      const aHp = Math.exp(-2*Math.PI*2500/sr), aLp = 1-Math.exp(-2*Math.PI*8000/sr);
+      const modes = [[1,1,0.02],[2.1,0.5,0.012],[3.4,0.28,0.008],[5.2,0.15,0.005]];
+      for(let i=0;i<n;i++){
+        const t = i/sr;
+        seed = (seed*1664525 + 1013904223)>>>0;
+        const w = seed/4294967296*2-1;
+        hpOut = aHp*(hpOut + w - hpPrev); hpPrev = w;
+        lp += aLp*(hpOut - lp);
+        let s = 0; const att = Math.min(1, t/0.0003);
+        for(const m of modes) s += m[1]*Math.sin(2*Math.PI*f*m[0]*t)*att*Math.exp(-t/m[2]);
+        wood[i] = s + 0.25*lp*Math.min(1, t/0.0002)*Math.exp(-t/0.0025);
+        const ph = (f*t)%1;
+        tone[i] = (ph<0.5 ? 4*ph-1 : 3-4*ph)*Math.min(1, t/0.002)*Math.exp(-t/0.014);
+      }
+      let mw = 1e-9, mt = 1e-9, pk = 1e-9;
+      for(let i=0;i<n;i++){ mw = Math.max(mw, Math.abs(wood[i])); mt = Math.max(mt, Math.abs(tone[i])); }
+      for(let i=0;i<n;i++){ d[i] = 0.65*wood[i]/mw + 0.35*tone[i]/mt; pk = Math.max(pk, Math.abs(d[i])); }
+      for(let i=0;i<n;i++) d[i] *= 0.9/pk;
+      return b;
+    };
+    talaClassicBufs = {sr, clap:make(950), other:make(1650)};   // lower pitch marks the clap, higher the finger counts and wave (as before)
+  }
+  return kind==='clap' ? talaClassicBufs.clap : talaClassicBufs.other;
+}
+function talaClassicPlay(ctx, when, gesture, vol, extraDest){
+  const src = ctx.createBufferSource(); src.buffer = talaClassicBuf(ctx, gesture==='clap' ? 'clap' : 'other');
+  const g = ctx.createGain(); g.gain.value = vol*(gesture==='clap' ? 0.6 : 0.42);
   src.connect(g); g.connect(ctx.destination);
   if(extraDest) g.connect(extraDest);
-  src.start(when); src.stop(when+TALA_RING_END+0.02);
+  src.start(when); talaVoiceAdd(src, when); return src;
+}
+// Manjira strike: it rings as recorded; the next strike cuts the last ring short, so fast tempos stay clean (also on Bluetooth speakers)
+let talaManjiraLast = null;
+function talaManjiraPlay(ctx, buf, vol, when, extraDest, dest){
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const g = ctx.createGain(); g.gain.setValueAtTime(Math.max(vol, 0.0001), when);
+  if(talaManjiraLast && talaManjiraLast.ctx===ctx){ try{ talaManjiraLast.g.gain.setTargetAtTime(0.0001, when, 0.03); }catch(e){} }
+  talaManjiraLast = {ctx, g};
+  src.connect(g); g.connect(dest || ctx.destination);
+  if(extraDest) g.connect(extraDest);
+  src.start(when); src.stop(when+1.6); talaVoiceAdd(src, when);
   return src;
 }
-function talaClickSound(gesture, soft){
+// Mridangam: one file per tonic, 8 strokes x 3 takes in fixed slots. The file is chosen by your Sa (B to E as recorded; the other notes are the nearest one, shifted by up to 3 semitones).
+const TALA_MRI_SLOT = 0.55, TALA_MRI_LEAD = 0.03, TALA_MRI_TAKES = 3;
+const TALA_MRI_TONIC = {'B':['b',0], 'C':['c',0], 'C#':['csh',0], 'D':['d',0], 'D#':['dsh',0], 'E':['e',0], 'F':['e',1], 'F#':['e',2], 'G':['e',3], 'G#':['b',-3], 'A':['b',-2], 'A#':['b',-1]};
+let talaMriBuf = {}, talaMriLoading = {}, talaMriTake = {}, talaSoftN = 0;
+function talaMriTonic(){
+  const sa = ($('#tpPitch') || {}).value || 'C', t = TALA_MRI_TONIC[sa] || ['c',0];
+  const fine = typeof tpFineCents==='function' ? tpFineCents() : 0;
+  return {id:t[0], rate:Math.pow(2, (t[1] + fine/100)/12)};
+}
+async function talaEnsureMridangamLoaded(quiet){
+  const id = talaMriTonic().id;
+  if(talaMriBuf[id] || talaMriLoading[id]) return;
+  talaMriLoading[id] = true;
+  if(!quiet) toast('Loading Mridangam sounds…');
+  try{
+    if(!talaCtx) talaCtx = getSharedAudioCtx();
+    const ab = await (await fetch('audio/mridangam-'+id+'-v1.mp3')).arrayBuffer();
+    talaMriBuf[id] = await talaDecodeAudioDataCompat(talaCtx, ab);
+    if(!quiet) toast('Mridangam sounds ready');
+  }catch(e){
+    toast('Could not load Mridangam sounds: '+(e && e.message ? e.message : e));
+  }
+  talaMriLoading[id] = false;
+}
+function talaEnsureSoundsLoaded(quiet){
+  const snd = talaSndGet();
+  if(talaTickSound==='manjira' || (talaTickSound==='mridangam' && snd.layer)) talaEnsureManjiraLoaded(quiet);
+  if(talaTickSound==='mridangam') talaEnsureMridangamLoaded(quiet);
+}
+// The room: a short soft reverb for the Mridangam (and the Manjira under it)
+let talaMriBus = null;
+function talaMriBusFor(ctx){
+  if(talaMriBus && talaMriBus.ctx===ctx) return talaMriBus;
+  const input = ctx.createGain(), dry = ctx.createGain(), wet = ctx.createGain(), conv = ctx.createConvolver();
+  const n = Math.round(0.4*ctx.sampleRate), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+  for(let c=0;c<2;c++){
+    const d = ir.getChannelData(c); let seed = 7 + c*13;
+    for(let i=1;i<n;i++){ seed = (seed*1664525 + 1013904223)>>>0; d[i] = (seed/4294967296*2-1)*Math.exp(-i/ctx.sampleRate/0.09); }
+  }
+  conv.buffer = ir;
+  input.connect(dry); dry.connect(ctx.destination);
+  input.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
+  talaMriBus = {ctx, input, dry, wet};
+  talaMriRoomApply();
+  return talaMriBus;
+}
+function talaMriRoomApply(){
+  if(!talaMriBus) return; const on = talaSndGet().room;
+  talaMriBus.dry.gain.value = on ? 0.9 : 1; talaMriBus.wet.gain.value = on ? 0.14 : 0;
+}
+function talaMriStroke(ctx, when, stroke, db, vol){
+  const t = talaMriTonic(), buf = talaMriBuf[t.id], si = TALA_STROKES.indexOf(stroke);
+  if(!buf || si<0) return null;
+  const k = talaMriTake[stroke] = ((talaMriTake[stroke]||0) + 1) % TALA_MRI_TAKES;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = t.rate;
+  const g = ctx.createGain(); g.gain.value = vol*Math.pow(10, db/20);
+  src.connect(g); g.connect(talaMriBusFor(ctx).input);
+  const off = (si*TALA_MRI_TAKES + k)*TALA_MRI_SLOT + TALA_MRI_LEAD - 0.002;   // starts just before the stroke, so it lands on the beat
+  src.start(when, off, 0.5);
+  talaVoiceAdd(src, when);
+  return src;
+}
+function talaIsRupakam(){ return talaType!=='chapu' && talaAngas.length===2 && talaAngas[0].type==='anudhruta' && talaAngas[1].type==='dhruta'; }
+// One strike of the Mridangam. info (from the scheduler): start (first beat of an anga), cycleStart, groupEnd (last strike of an anga, or of a chapu beat), aks (aksharas in this strike), strikeSec.
+function talaMriPlay(ctx, when, gesture, vol, info, soft, snd){
+  info = info || {};
+  let stroke, db;
+  if(info.start){ stroke = snd.start; db = info.cycleStart ? -3 : -5; }
+  else if(gesture==='clap'){ stroke = snd.clap; db = -6; }
+  else if(gesture==='wave'){ stroke = talaIsRupakam() ? 'ta' : snd.wave; db = stroke==='ta' ? -8 : -12; }
+  else { stroke = snd.finger; db = -14; }
+  const first = talaMriStroke(ctx, when, stroke, db, vol);
+  if(snd.layer){
+    if(talaManjiraBackhandBuf && talaManjiraOtherBuf){
+      const clap = gesture==='clap';
+      talaManjiraPlay(ctx, clap ? talaManjiraBackhandBuf : talaManjiraOtherBuf, vol*(snd.mjLevel/100)*(clap ? 0.708 : 0.355), when, null, talaMriBusFor(ctx).input);
+    }else talaEnsureManjiraLoaded(true);
+  }
+  if(snd.sub && !soft && info.strikeSec && info.aks>1){   // Sub-beats: a soft stroke on each akshara that has no beat of its own
+    const dt = info.strikeSec/info.aks, softs = TALA_SOFT_SETS[snd.soft];
+    for(let j=1;j<info.aks;j++){
+      let st = softs[(talaSoftN++) % softs.length], d = -20;
+      if(j===info.aks-1 && info.groupEnd && snd.cue!=='none'){ st = snd.cue; d = -12; }
+      talaMriStroke(ctx, when + j*dt, st, d, vol);
+    }
+  }
+  return first;
+}
+// The sound of one strike, for the Tala (info = the strike) and the Metronome (no info: every tick is a clap)
+function talaPlayTick(ctx, when, gesture, vol, info, soft){
+  if(talaTickSound==='mridangam'){
+    if(talaMriBuf[talaMriTonic().id]) return talaMriPlay(ctx, when, gesture, vol, info, soft, talaSndGet());
+    talaEnsureSoundsLoaded(true);   // not ready yet: the Classic tick stands in
+  }else if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){
+    const clap = gesture==='clap';
+    return talaManjiraPlay(ctx, clap ? talaManjiraBackhandBuf : talaManjiraOtherBuf, vol*(clap ? 0.85 : 0.42), when, talaExportDest);
+  }
+  return talaClassicPlay(ctx, when, gesture, vol, talaExportDest);
+}
+function talaClickSound(gesture, soft, info, when){
   const vol = (+$('#talaVol').value)/100 * (soft ? 0.4 : 1);   // the count-in cycle is lighter, so the loop's first beat stands out
   if(vol<=0) return;
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
-  const now = talaCtx.currentTime;
-  if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){
-    const buf = gesture==='clap' ? talaManjiraBackhandBuf : talaManjiraOtherBuf;
-    talaManjiraPlay(talaCtx, buf, vol, now, talaExportDest);
-    return;
-  }
-  const osc = talaCtx.createOscillator();
-  const g = talaCtx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.value = gesture==='clap' ? 950 : 1650; // reversed from typical metronome convention on purpose: lower pitch marks the clap/downbeat, higher pitch marks finger-counts and wave
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(Math.max(vol*0.5,0.0001), now+0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, now+0.05);
-  osc.connect(g); g.connect(talaCtx.destination);
-  if(talaExportDest) g.connect(talaExportDest);
-  osc.start(now); osc.stop(now+0.06);
+  talaPlayTick(talaCtx, when && when>talaCtx.currentTime ? when : talaCtx.currentTime, gesture, vol, info, soft);
 }
+/* ---- The sound picker (Tala tab): hear each sound, choose one; Mridangam has its own switches and a strokes screen ---- */
+const SND_INFO = [
+  ['classic', 'Classic', 'A short hard-wood tick. The clap is lower, the fingers and wave are higher.'],
+  ['manjira', 'Manjira', 'Recorded manjira. The clap is the closed hit, the other signs are the open ring.'],
+  ['mridangam', 'Mridangam', 'Real recorded strokes (Thom, Tha, Num, Thi), tuned to your Sa, with a soft studio room.']
+];
+const SND_NAME = {classic:'Classic', manjira:'Manjira', mridangam:'Mridangam'};
+function talaWaitFor(cond, ms){ return new Promise(res=>{ const t0 = Date.now(); (function chk(){ if(cond() || Date.now()-t0>ms) res(cond()); else setTimeout(chk, 60); })(); }); }
+function talaSoundPreview(kind){
+  if(!talaCtx) talaCtx = getSharedAudioCtx();
+  if(talaCtx.state==='suspended') talaCtx.resume();
+  const ctx = talaCtx, snd = talaSndGet(), vol = Math.max(0.35, (+$('#talaVol').value)/100);
+  if(kind==='classic'){
+    const t0 = ctx.currentTime + 0.05;
+    talaClassicPlay(ctx, t0, 'clap', vol); talaClassicPlay(ctx, t0+0.5, 'finger', vol); talaClassicPlay(ctx, t0+0.9, 'finger', vol);
+  }else if(kind==='manjira'){
+    talaEnsureManjiraLoaded(true);
+    talaWaitFor(()=>talaManjiraBackhandBuf && talaManjiraOtherBuf, 4000).then(ok=>{
+      if(!ok) return; const t0 = ctx.currentTime + 0.05;
+      talaManjiraPlay(ctx, talaManjiraBackhandBuf, vol*0.85, t0); talaManjiraPlay(ctx, talaManjiraOtherBuf, vol*0.42, t0+1.0);
+    });
+  }else{
+    talaEnsureMridangamLoaded(true);
+    if(snd.layer) talaEnsureManjiraLoaded(true);
+    talaWaitFor(()=>talaMriBuf[talaMriTonic().id], 4000).then(ok=>{
+      if(!ok) return; const t0 = ctx.currentTime + 0.05;
+      [[snd.start,-3],[snd.clap,-6],[snd.wave,-12],[snd.finger,-14]].forEach((x,i)=>talaMriStroke(ctx, t0+i*0.45, x[0], x[1], vol));
+      if(snd.layer && talaManjiraBackhandBuf) talaManjiraPlay(ctx, talaManjiraBackhandBuf, vol*(snd.mjLevel/100)*0.708, t0, null, talaMriBusFor(ctx).input);
+    });
+  }
+}
+function talaSoundSheetBuild(){
+  const snd = talaSndGet(), mri = talaTickSound==='mridangam';
+  $('#sndList').innerHTML = SND_INFO.map(([id, name, hint])=>
+    '<div class="snd-opt'+(talaTickSound===id ? ' sel' : '')+'"><button type="button" class="snd-pv" data-pv="'+id+'" aria-label="Hear '+name+'">\u25B6</button>'
+    + '<button type="button" class="snd-pick" data-pick="'+id+'" aria-pressed="'+(talaTickSound===id)+'"><span class="snd-t">'+name+(talaTickSound===id ? ' \u2713' : '')+'</span><span class="snd-h">'+hint+'</span></button></div>').join('');
+  $('#sndMri').style.display = mri ? '' : 'none';
+  $('#sndSub').setAttribute('aria-checked', String(!!snd.sub));
+  $('#sndLayer').setAttribute('aria-checked', String(!!snd.layer));
+  $('#sndStrokesLine').textContent = [snd.start, snd.clap, snd.wave, snd.finger].map(k=>TALA_STROKE_NAME[k]).join(' \u00b7 ');
+}
+const SND_ROLE_DB = {start:-3, clap:-6, wave:-12, finger:-14};
+function sndStrokesBuild(){
+  const snd = talaSndGet();
+  const strokeOpts = cur=>TALA_STROKES.map(k=>'<option value="'+k+'"'+(k===cur ? ' selected' : '')+'>'+TALA_STROKE_NAME[k]+'</option>').join('');
+  const softOpts = Object.keys(TALA_SOFT_SETS).map(k=>'<option value="'+k+'"'+(k===snd.soft ? ' selected' : '')+'>'+TALA_SOFT_NAME[k]+'</option>').join('');
+  const cueOpts = '<option value="none"'+(snd.cue==='none' ? ' selected' : '')+'>None</option>' + strokeOpts(snd.cue);
+  const row = (key, label, hint, opts)=>'<div class="snd-row"><div class="snd-rl"><span class="snd-t">'+label+'</span>'+(hint ? '<span class="snd-h">'+hint+'</span>' : '')+'</div>'
+    + '<select data-key="'+key+'" aria-label="'+label+'">'+opts+'</select><button type="button" class="snd-pv" data-prev="'+key+'" aria-label="Hear '+label+'">\u25B6</button></div>';
+  $('#sndStrokeRows').innerHTML =
+      row('start', 'Start of each anga', 'The first beat of every anga, and the Sam', strokeOpts(snd.start))
+    + row('clap', 'Clap', '', strokeOpts(snd.clap))
+    + row('wave', 'Wave', 'Rupakam always uses Ta for its wave', strokeOpts(snd.wave))
+    + row('finger', 'Finger count', '', strokeOpts(snd.finger))
+    + row('soft', 'Soft strokes between beats', 'Used when Sub-beats is on', softOpts)
+    + row('cue', 'Last akshara of each anga', 'Used when Sub-beats is on', cueOpts);
+  const sl = $('#sndMjLevel'); sl.value = snd.mjLevel; sl.style.setProperty('--p', snd.mjLevel+'%');
+  $('#sndMjVal').textContent = snd.mjLevel+'%';
+  $('#sndRoom').setAttribute('aria-checked', String(!!snd.room));
+}
+function sndPreviewKey(key){
+  if(!talaCtx) talaCtx = getSharedAudioCtx();
+  if(talaCtx.state==='suspended') talaCtx.resume();
+  talaEnsureMridangamLoaded(true);
+  const snd = talaSndGet(), vol = Math.max(0.35, (+$('#talaVol').value)/100);
+  talaWaitFor(()=>talaMriBuf[talaMriTonic().id], 4000).then(ok=>{
+    if(!ok) return; const t0 = talaCtx.currentTime + 0.05;
+    if(key==='soft') TALA_SOFT_SETS[snd.soft].forEach((k,i)=>talaMriStroke(talaCtx, t0+i*0.3, k, -14, vol));
+    else if(key==='cue'){ if(snd.cue!=='none') talaMriStroke(talaCtx, t0, snd.cue, -9, vol); }
+    else talaMriStroke(talaCtx, t0, snd[key], SND_ROLE_DB[key]+6, vol);
+  });
+}
+$('#talaTickToggleBtn').addEventListener('click', ()=>{ talaSoundSheetBuild(); openModal('mdSound'); });
+$('#mdSound').addEventListener('click', e=>{
+  const pv = e.target.closest('[data-pv]'), pk = e.target.closest('[data-pick]'), snd = talaSndGet();
+  if(pv){ talaSoundPreview(pv.dataset.pv); return; }
+  if(pk){ talaSetTickSound(pk.dataset.pick); persistLazy(); talaSoundSheetBuild(); return; }
+  if(e.target.closest('#sndSub')){ snd.sub = !snd.sub; persistLazy(); talaSoundSheetBuild(); return; }
+  if(e.target.closest('#sndLayer')){ snd.layer = !snd.layer; persistLazy(); if(snd.layer) talaEnsureManjiraLoaded(false); talaSoundSheetBuild(); return; }
+  if(e.target.closest('#sndChange')){ closeModal('mdSound'); sndStrokesBuild(); openModal('mdSoundStrokes'); }
+});
+$('#mdSoundStrokes').addEventListener('click', e=>{
+  const pv = e.target.closest('[data-prev]'), snd = talaSndGet();
+  if(pv){ sndPreviewKey(pv.dataset.prev); return; }
+  if(e.target.closest('#sndRoom')){ snd.room = !snd.room; persistLazy(); talaMriRoomApply(); $('#sndRoom').setAttribute('aria-checked', String(snd.room)); return; }
+  if(e.target.closest('#sndReset')){ S.meta.tsnd = null; persistLazy(); talaMriRoomApply(); sndStrokesBuild(); toast('Strokes back to the defaults'); }
+});
+$('#mdSoundStrokes').addEventListener('change', e=>{
+  const sel = e.target.closest('select[data-key]'); if(!sel) return;
+  const snd = talaSndGet(); snd[sel.dataset.key] = sel.value; persistLazy(); sndPreviewKey(sel.dataset.key);
+});
+$('#sndMjLevel').addEventListener('input', e=>{
+  const snd = talaSndGet(); snd.mjLevel = +e.target.value; e.target.style.setProperty('--p', snd.mjLevel+'%'); $('#sndMjVal').textContent = snd.mjLevel+'%'; persistLazy();
+});
 const TALA_IMG = {
   open:'img/hand-open.webp',
   clap:'img/hand-clap.webp',
@@ -4159,6 +4446,15 @@ function talaScheduler(){
     const countIn = talaCountIn && talaSchedCycle===0;
     const beatMs = beatSec*1000*(beat.durationFrac||1);
     const stInfo = { total, first: (talaBeatIdx===0 || beats[talaBeatIdx-1].angaIdx!==beat.angaIdx), cycle: countIn ? 'COUNT-IN' : 'CYCLE '+(talaCountIn ? talaSchedCycle : talaSchedCycle+1), beatMs, handEarly:true };
+    const nextB = beats[(beatIdxForTimeline+1)%beats.length];
+    const strikeInfo = {
+      start: talaType==='chapu' ? beat.beatNo===0 : (beat.beatIdxInAnga===0 && !(beat.kalaiRep>0)),
+      cycleStart: beat.beatNo===0,
+      groupEnd: beatIdxForTimeline+1>=beats.length || (talaType==='chapu' ? nextB.beatNo!==beat.beatNo : nextB.angaIdx!==beat.angaIdx),
+      aks: beat.subCount>1 ? Math.max(1, Math.round((beat.durationFrac||2)/2)) : (beat.aks||4),
+      strikeSec: beatMs/1000
+    };
+    if(!stopHere) talaClickSound(beat.gesture, countIn, strikeInfo, when);   // the sound is set on the audio clock now, a beat ahead, so the strokes of a beat are exact
     const run = talaRunId;
     // the hand starts its glide a little before the beat (0.6 of the glide time), so it lands as the sound and the number arrive
     const lead = Math.min(delayMs, talaHandGlide(beatMs)*0.6);
@@ -4167,7 +4463,6 @@ function talaScheduler(){
       if(!talaPlaying || run!==talaRunId) return; // guard: playback may have stopped (or restarted) while this was pending
       if(stopHere){ talaStop(); return; }
       talaCountingNow = countIn;
-      talaClickSound(beat.gesture, countIn);
       if(cueBpm) talaTempoCue(cueBpm);
       talaApplyGesture(beat, count, stInfo);
       $('#talaBeatLabel').textContent = (countIn ? 'Count-in \u00b7 ' : '')+talaBeatShort(beat, count);
@@ -4286,6 +4581,7 @@ function talaStart(){
 function talaStop(){
   const wasPlaying = talaPlaying;
   talaPlaying = false;
+  try{ talaVoicesCancel(); }catch(e){}
   if(wasPlaying) releaseWakeLock();
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
   if(wasPlaying && talaTpFromHere && typeof tpPlaying!=='undefined' && tpPlaying){ try{ tpStop(); }catch(e){} }
@@ -4438,7 +4734,7 @@ function renderTalaSavedRow(){
     const meta = [];
     if(!isChapu && std && std.toLowerCase()!==String(p.name||'').trim().toLowerCase()) meta.push(std);
     if(p.bpm) meta.push(p.bpm+' BPM');
-    if(p.tick) meta.push(p.tick==='manjira' ? 'Manjira' : 'Classic');
+    if(p.tick) meta.push(p.tick==='manjira' ? 'Manjira' : p.tick==='mridangam' ? 'Mridangam' : 'Classic');
     chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
       + '<div class="tsc-sym">'+esc(sym||'')+'</div>'
       + '<div class="tsc-meta">'+esc(meta.join(' \u00b7 '))+'</div>'
@@ -4915,7 +5211,7 @@ function talaParseShared(code){
   if(type==='suladi' && !angas.length) throw new Error('empty');
   const bpm = Math.round(+d.b);
   return {name, type, chapuPreset: pick(d.c, TALA_OK.chapu, 'khanda'), jaati: pick(d.j, TALA_OK.jaati, 'chatushra'), kalai, nadai,
-    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=20 && bpm<=400 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : 'classic'};
+    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=20 && bpm<=400 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : d.s==='mridangam' ? 'mridangam' : 'classic'};
 }
 let talaIncoming = null;
 function talaCheckSharedLink(){
@@ -4927,7 +5223,7 @@ function talaCheckSharedLink(){
   go('laya');
   const p = talaIncoming;
   $('#talaImportName').textContent = p.name;
-  $('#talaImportInfo').textContent = talaNameForState(p) + (p.type==='chapu' ? '' : ' · ' + talaAngaSymbolString(p.angas.map(a=>a.type))) + ' · ' + p.bpm + ' BPM · ' + (p.tick==='manjira' ? 'Manjira' : 'Classic');
+  $('#talaImportInfo').textContent = talaNameForState(p) + (p.type==='chapu' ? '' : ' · ' + talaAngaSymbolString(p.angas.map(a=>a.type))) + ' · ' + p.bpm + ' BPM · ' + (p.tick==='manjira' ? 'Manjira' : p.tick==='mridangam' ? 'Mridangam' : 'Classic');
   openModal('mdTalaImport');
 }
 $('#talaImportAdd').addEventListener('click', ()=>{
@@ -4992,17 +5288,8 @@ function mtSetBpm(v){
 }
 function mtClick(when){
   const vol = (+$('#mtVol').value)/100; if(vol<=0) return;
-  const ctx = mtCtx; let node;
-  if(talaTickSound==='manjira' && talaManjiraBackhandBuf && talaManjiraOtherBuf){   // the Tala tab's Manjira sound, when it is chosen there
-    node = talaManjiraPlay(ctx, talaManjiraBackhandBuf, vol, when);
-  }else{                                                                             // the Tala's low downbeat ("clap") click
-    const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = 'triangle'; osc.frequency.value = 950;
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(Math.max(vol*0.5,0.0001), when+0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
-    osc.connect(g); g.connect(ctx.destination); osc.start(when); osc.stop(when+0.06); node = osc;
-  }
+  const ctx = mtCtx;
+  const node = talaPlayTick(ctx, when, 'clap', vol, null, false);   // the chosen sound; every tick is a "clap" (no bar here)
   mtVoices.push({when, node});
   setTimeout(()=>{ const b = $('#mtPlay'); if(b && mtPlaying && !document.hidden){ b.classList.remove('beat'); void b.offsetWidth; b.classList.add('beat'); } }, Math.max(0,(when-ctx.currentTime)*1000));
 }
@@ -5015,7 +5302,7 @@ function mtSched(){
 function mtStart(){
   if(mtPlaying) return;
   if(talaPlaying) talaStop();   // one click track at a time
-  if(talaTickSound==='manjira') talaEnsureManjiraLoaded(true);
+  talaEnsureSoundsLoaded(true);
   mtCtx = getSharedAudioCtx(); if(mtCtx.state==='suspended') mtCtx.resume().catch(()=>{});
   acquireWakeLock();
   mtPlaying = true; mtVoices = []; mtNext = mtCtx.currentTime+0.06; mtLast = mtNext-60/mtBpmVal;
@@ -7699,10 +7986,9 @@ function abPickerRender(){
 const AB_COUNTIN = 4;
 function abClick(when, gesture, soft, dest){   // the Tala tab's classic tick: 'clap' = the lower tick, anything else = the higher tick
   const vol = Math.max(0, (+($('#talaVol')||{value:80}).value)/100) * (soft ? 0.4 : 1); if(vol<=0) return;
-  const ctx = getSharedAudioCtx(), osc = ctx.createOscillator(), g = ctx.createGain();
-  osc.type = 'triangle'; osc.frequency.value = gesture==='clap' ? 950 : 1650;
-  g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(Math.max(vol*0.5,0.0001), when+0.004); g.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
-  osc.connect(g); g.connect(dest); osc.start(when); osc.stop(when+0.06);
+  const ctx = getSharedAudioCtx(), src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = talaClassicBuf(ctx, gesture==='clap' ? 'clap' : 'other'); g.gain.value = vol*(gesture==='clap' ? 0.6 : 0.42);
+  src.connect(g); g.connect(dest); src.start(when);
 }
 const AB_SPEED_NAME = {1:'1st speed', 2:'2nd speed', 4:'3rd speed'};
 /* The run, as a list of every akshara with its own time (seconds from the start), and the tala beats. Parts of a run can be
@@ -8402,7 +8688,7 @@ const GUIDE = [
  {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
   {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. Choose Custom to build your own. Lower down, the seven Suladi Sapta Talas of the Fundamental Alankaras are ready as fixed cards: tap one to load it, or press Play.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own tala.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
-  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']]},
+  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']]},
   {t:'Practice tools', img:'laya-practice', alt:'Practice tools', legend:[['Play.','Starts the tala.'],['Count-in.','A few clicks before the tala begins, so you can start on the beat.'],['Tempo plan.','The tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes.']],
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open Practice tools', tab:'laya', fn:'practice'}},
  ]},
