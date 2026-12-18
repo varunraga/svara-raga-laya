@@ -845,7 +845,11 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tala-actions #talaPlay{flex:1 1 100%;max-width:none;height:50px;font-size:1.05rem;border-radius:14px}
 .tala-actions #talaSaveBtn{flex:1 1 100%}
 body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
-.float-bar.has-tala-too{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 66px)}
+.float-bar.has-tala-too{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 80px)}
+/* Tanpura and Metronome running together: two small pills side by side, close together */
+.float-bar.fb-pair{padding:5px 6px 5px 12px;gap:8px;max-width:calc(50vw - 10px)}
+.float-bar.fb-pair .lab{font-size:12px}
+.float-bar.fb-pair button{padding:6px 11px}
 #talaFloatBar{display:none}
 .tala-saved-row{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));padding:16px 14px}
 #talaLoadedLine{padding:0 14px 14px}
@@ -1308,6 +1312,9 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 #tuLevel span,.tu-str span,.tala-tile .pl,.tala-anga-block span,.st-cyc,.ab-n small{font-size:12px}
 #paneLaya #talaClearAll{min-height:44px}
 #paneLaya #talaStatus .st-cyc{font-size:12px}
+
+  /* Sliders: a touch area of about 40 px tall (the track and thumb look the same); rows keep space so two sliders never overlap */
+  input[type=range]{height:40px !important;min-height:40px !important;margin-top:4px !important;margin-bottom:4px !important}
 </style>
 </head>
 <body>
@@ -2042,7 +2049,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19c';
+const BUILD = '2026-12-19d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3223,6 +3230,7 @@ function tpSyncUI(){
   const bar = $('#tpFloatBar');
   bar.style.display = tpPlaying && !tpOnTanpuraPage() ? 'flex' : 'none';
   $('#tpFloatLabel').textContent = tpHeld ? 'Tanpura paused by the phone · tap to resume' : 'Tanpura · '+pitch+' · '+TP_STR_LABEL[tuning];
+  try{ updateTalaFloatBar(); }catch(e){}
   if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){} }
 }
 function tpSetPreparing(v){ if(tpPreparing!==v){ tpPreparing = v; tpSyncUI(); } }
@@ -4651,13 +4659,27 @@ function updateTalaFloatBar(){
   const floatOn = talaPlaying && !talaPaneVisible();     // the "Tala playing" bar is only for when you are somewhere else; on the Tala tab the Play bar does this job
   bar.style.display = floatOn ? 'flex' : 'none';
   const dockOn = talaDockUpdate();
-  // stack the bars from the bottom: Tala bar or Play bar, then the metronome, then the Tanpura
+  // Stack the bars from the bottom: the Tala bar or Play bar, then (above it, with a clear gap) the Tanpura and Metronome.
+  // When both of those are running they sit side by side on one row, with shorter words.
   let lvl = (floatOn || dockOn) ? 1 : 0;
-  const place = (el, l)=>{ el.style.bottom = 'calc(var(--navH) + env(safe-area-inset-bottom) + '+(10+56*l)+'px)'; };
-  const mt = $('#mtFloatBar');
-  if(mt){ const on = mtPlaying && !tpOnTanpuraPage(); mt.style.display = on ? 'flex' : 'none'; if(on){ place(mt, lvl); lvl++; } }
-  const tpBar = $('#tpFloatBar');
-  if(tpBar){ tpBar.classList.toggle('has-tala-too', lvl>0); place(tpBar, lvl); }
+  const place = (el, l)=>{ el.style.bottom = 'calc(var(--navH) + env(safe-area-inset-bottom) + '+(l ? (dockOn ? 82 : 70)+(l-1)*56 : 10)+'px)'; };
+  const mt = $('#mtFloatBar'), tpBar = $('#tpFloatBar');
+  const off = !tpOnTanpuraPage();
+  const mtOn = !!mt && mtPlaying && off, tpOn = !!tpBar && tpPlaying && off, pair = mtOn && tpOn;
+  if(mt) mt.style.display = mtOn ? 'flex' : 'none';
+  if(tpBar){ tpBar.style.display = tpOn ? 'flex' : 'none'; tpBar.classList.toggle('has-tala-too', lvl>0); }
+  [mt, tpBar].forEach(el=>{ if(el) el.classList.toggle('fb-pair', pair); });
+  if(pair){
+    const pitch = $('#tpPitch').value;
+    if(!tpHeld) $('#tpFloatLabel').textContent = 'Tanpura · '+pitch;
+    $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmVal;
+    place(tpBar, lvl+1); place(mt, lvl+1);
+    tpBar.style.left = 'calc(50% - 4px)'; tpBar.style.transform = 'translateX(-100%)';
+    mt.style.left = 'calc(50% + 4px)'; mt.style.transform = 'none';
+  }else{
+    if(mt){ mt.style.left = ''; mt.style.transform = ''; $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmVal+' BPM'; if(mtOn){ place(mt, lvl+1); } }
+    if(tpBar){ tpBar.style.left = ''; tpBar.style.transform = ''; if(tpOn){ place(tpBar, lvl+1); } }
+  }
 }
 { let _raf = 0; const kick = ()=>{ if(_raf) return; _raf = requestAnimationFrame(()=>{ _raf = 0; updateTalaFloatBar(); }); };
   document.addEventListener('scroll', kick, true); window.addEventListener('resize', kick);
