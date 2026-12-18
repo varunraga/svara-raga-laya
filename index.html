@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19i -->
+<!-- Build: 2026-12-19j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -4250,14 +4250,19 @@ const talaPad = n=>String(n).padStart(2,'0');
 function talaHandCurve(t){ if(t<.34) return 1-Math.pow(t/.34,2.2); if(t<.42) return 0; const u = (t-.42)/.58; return u>=1 ? 1 : 1-Math.pow(1-u,2.2); }
 // where the window sits inside its real beat: the strikes of one beat share a beatNo, durationFrac is each strike's length
 function talaHandGroup(beats, idx){
-  const b = beats[idx]; let i0 = idx; while(i0>0 && beats[i0-1].beatNo===b.beatNo) i0--;
-  let i1 = idx; while(i1<beats.length-1 && beats[i1+1].beatNo===b.beatNo) i1++;
-  let U = 0, before = 0;
-  for(let i=i0;i<=i1;i++){ const d = beats[i].durationFrac||1; if(i<idx) before += d; U += d; }
-  const A = b.aks || 4, ap = A/U;                       // aksharas per unit of durationFrac
-  const strikes = []; let acc = 0;
-  for(let i=i0;i<=i1;i++){ const d = beats[i].durationFrac||1; strikes.push({s:acc*ap, len:d*ap}); acc += d; }
-  return {strikes, D:A, k:idx-i0, n:i1-i0+1};
+  const b = beats[idx];
+  // the strikes of one beat share a beatNo; in 2 kalai the two repeats of a wave count as ONE wave (turn up once, touch for every strike, turn back once)
+  const same = x=> x.beatNo===b.beatNo || (b.gesture==='wave' && x.gesture==='wave' && b.anga!=='chapu' && x.anga===b.anga && x.angaIdx===b.angaIdx && x.beatIdxInAnga===b.beatIdxInAnga);
+  let i0 = idx; while(i0>0 && same(beats[i0-1])) i0--;
+  let i1 = idx; while(i1<beats.length-1 && same(beats[i1+1])) i1++;
+  const U = {}; for(let i=i0;i<=i1;i++){ const n = beats[i].beatNo; U[n] = (U[n]||0) + (beats[i].durationFrac||1); }
+  const strikes = []; let acc = 0, D = 0; const seen = {};
+  for(let i=i0;i<=i1;i++){
+    const e = beats[i], A = e.aks || 4, ap = A/U[e.beatNo], len = (e.durationFrac||1)*ap;
+    if(!seen[e.beatNo]){ seen[e.beatNo] = 1; D += A; }
+    strikes.push({s:acc, len}); acc += len;
+  }
+  return {strikes, D, k:idx-i0, n:i1-i0+1};
 }
 // one picture for one window: returns the frame name. u = 0..1 progress through this strike's own time
 function talaHandChoose(beats, idx, u){

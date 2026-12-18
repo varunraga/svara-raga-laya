@@ -35,6 +35,14 @@ const m=seqs.mishra; ok(m.length===4&&m[0].g==='wave'&&m[0].sc===2,'Mishra Chapu
 ok(m[0].keys[0]==='wu_00'||m[0].keys[0]==='wu_01','two-strike wave turns up first',m[0].keys.slice(0,3));
 ok(m[0].keys.includes('pb_07')&&m[1].keys.includes('pb_07'),'the touches (pb_07) land in both strikes');
 ok(m[1].keys[m[1].keys.length-1]==='wd_00'&&m[1].keys.some(k=>/^wd_/.test(k)),'second strike lifts then turns back');
+// 2 kalai: the two repeats of a wave are ONE wave (one turn up, a touch per strike, one turn back)
+const k2=await p.evaluate(()=>{ const mk=(nad)=>{ talaJaati='chatushra'; talaMukhi='off'; talaDwiNadai=false; talaType='suladi'; return talaFullBeatSequence(['laghu','dhruta','dhruta'].map(t=>({type:t,kalai:2,nadai:nad||'normal'})),'chatushra'); };
+  const tr=(beats)=>{ const w=beats.map((b,i)=>[b,i]).filter(([b])=>b.gesture==='wave'); return w.slice(0,2).map(([b,i])=>{ const ks=[]; for(let k=0;k<=40;k++){ const key=talaHandChoose(beats,i,k/40); if(ks[ks.length-1]!==key) ks.push(key); } return ks; }); };
+  return {n:tr(mk()), t:tr(mk('tishra')), g:talaHandGroup(mk('tishra'), mk('tishra').findIndex(b=>b.gesture==='wave'))}; });
+const has=(a,re)=>a.some(k=>re.test(k));
+ok(has(k2.n[0],/^wu_/)&&!has(k2.n[0],/^wd_/)&&has(k2.n[0],/^pb_07/),'2 kalai wave, 1st repeat: turns up, touches, does not turn back yet');
+ok(!has(k2.n[1],/^wu_/)&&has(k2.n[1],/^wd_/)&&has(k2.n[1],/^pb_07/),'2 kalai wave, 2nd repeat: touches again, then turns back once');
+ok(k2.g.n===4&&Math.abs(k2.g.D-6)<1e-9,'2 kalai + Tishra: one wave of 4 strikes over 6 aksharas',k2.g);
 // timing: real playback follows the beat list on the audio clock
 await p.evaluate(()=>{ talaAngas=[{type:'laghu',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'}]; talaType='suladi'; talaSetBpm(120); });
 await p.evaluate(()=>{ window.__log=[]; });
