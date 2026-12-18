@@ -2056,7 +2056,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14w';
+const BUILD = '2026-12-18x';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3955,13 +3955,23 @@ function talaManjiraPlay(ctx, buf, vol, when, extraDest, dest){
 const TALA_MRI_SLOT = 0.55, TALA_MRI_LEAD = 0.03, TALA_MRI_TAKES = 3;
 const TALA_MRI_TONIC = {'B':['b',0], 'C':['c',0], 'C#':['csh',0], 'D':['d',0], 'D#':['dsh',0], 'E':['e',0], 'F':['e',1], 'F#':['e',2], 'G':['e',3], 'G#':['b',-3], 'A':['b',-2], 'A#':['b',-1]};
 let talaMriBuf = {}, talaMriLoading = {}, talaMriTake = {}, talaSoftN = 0;
+// when the shruti or its fine tune changes, fetch the matching file right away
+document.addEventListener('change', e=>{ if(e.target && e.target.id==='tpPitch' && talaTickSound==='mridangam') talaEnsureMridangamLoaded(true); });
+const TALA_MRI_NOM = {b:-1, c:0, csh:1, d:2, dsh:3, e:4};   // the recorded Sa of each file, in semitones above C
+// The Mridangam follows the running shruti: your Sa (plus its fine tune) picks the file and the speed. While the right file is still loading
+// (the shruti was just changed), the nearest loaded file is used, shifted to the new shruti, so the sound never drops out or goes off pitch.
 function talaMriTonic(){
   const sa = ($('#tpPitch') || {}).value || 'C', t = TALA_MRI_TONIC[sa] || ['c',0];
   const fine = typeof tpFineCents==='function' ? tpFineCents() : 0;
-  return {id:t[0], rate:Math.pow(2, (t[1] + fine/100)/12)};
+  const target = TALA_MRI_NOM[t[0]] + t[1] + fine/100;
+  if(talaMriBuf[t[0]]) return {id:t[0], want:t[0], rate:Math.pow(2, (t[1] + fine/100)/12)};
+  let best = null;
+  Object.keys(talaMriBuf).forEach(k=>{ if(best===null || Math.abs(TALA_MRI_NOM[k]-target) < Math.abs(TALA_MRI_NOM[best]-target)) best = k; });
+  if(best!==null) return {id:best, want:t[0], rate:Math.pow(2, (target - TALA_MRI_NOM[best])/12)};
+  return {id:t[0], want:t[0], rate:Math.pow(2, (t[1] + fine/100)/12)};
 }
 async function talaEnsureMridangamLoaded(quiet){
-  const id = talaMriTonic().id;
+  const id = talaMriTonic().want;
   if(talaMriBuf[id] || talaMriLoading[id]) return;
   talaMriLoading[id] = true;
   if(!quiet) toast('Loading Mridangam sounds…');
