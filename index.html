@@ -2042,7 +2042,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-18z';
+const BUILD = '2026-12-19a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8815,33 +8815,47 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 }
 </script>
 <script>
-/* Sliders and touch: a finger that lands on a slider while scrolling the page must not move it.
+/* Sliders and touch: a finger that lands on a slider while scrolling the page must not move it, not even for a moment.
    The browser jumps the value the instant a finger touches the track, before it knows it is a scroll.
-   Here that jump is held back; the value changes only when the finger drags sideways (about 10 px) or taps and lifts. */
+   That jump is undone in the same instant (before the screen is redrawn), and the value changes only when the finger
+   drags sideways (about 10 px) or taps and lifts. */
 (function(){
   let g = null;
   const isRange = t => t && t.tagName==='INPUT' && t.type==='range';
   const fire = (el, names) => names.forEach(n=>el.dispatchEvent(new Event(n, {bubbles:true})));
+  // the value under a finger: the track runs between the centres of the thumb at both ends
+  function valueAt(el, x){
+    const r = el.getBoundingClientRect(), min = +el.min || 0, max = el.max==='' ? 100 : +el.max, step = +el.step || 1, half = 10;
+    const f = Math.max(0, Math.min(1, (x - r.left - half) / Math.max(1, r.width - 2*half)));
+    let v = min + Math.round(f*(max-min)/step)*step;
+    return String(Math.max(min, Math.min(max, v)));
+  }
   document.addEventListener('pointerdown', e=>{
     if(e.pointerType==='mouse' || !isRange(e.target)) return;
-    g = {el:e.target, id:e.pointerId, x:e.clientX, y:e.clientY, v:e.target.value, drag:false, held:false};
+    g = {el:e.target, id:e.pointerId, x:e.clientX, y:e.clientY, v:e.target.value, drag:false, lastX:e.clientX};
   }, true);
   document.addEventListener('pointermove', e=>{
-    if(!g || g.drag || e.pointerId!==g.id) return;
-    if(Math.abs(e.clientX-g.x) > 10 && Math.abs(e.clientX-g.x) > Math.abs(e.clientY-g.y)){ g.drag = true; if(g.held) fire(g.el, ['input']); }
+    if(!g || e.pointerId!==g.id) return;
+    g.lastX = e.clientX;
+    if(g.drag) return;
+    if(Math.abs(e.clientX-g.x) > 10 && Math.abs(e.clientX-g.x) > Math.abs(e.clientY-g.y)){
+      g.drag = true; g.el.value = valueAt(g.el, e.clientX); fire(g.el, ['input']);   // a real drag: follow the finger from here
+    }
   }, true);
   ['input','change'].forEach(n=>document.addEventListener(n, e=>{
-    if(g && !g.drag && e.target===g.el && e.isTrusted){ e.stopImmediatePropagation(); g.held = true; }
+    if(g && !g.drag && e.target===g.el && e.isTrusted){ e.stopImmediatePropagation(); g.el.value = g.v; }   // undone at once: no frame shows it moved
   }, true));
   document.addEventListener('pointerup', e=>{
     if(!g || e.pointerId!==g.id) return;
     const t = g; g = null;
-    if(!t.drag && t.held){ fire(t.el, ['input','change']); }   // a tap: set the value now
+    if(!t.drag && Math.abs(e.clientX-t.x) < 10 && Math.abs(e.clientY-t.y) < 10){   // a tap: set the value now
+      t.el.value = valueAt(t.el, e.clientX); fire(t.el, ['input','change']);
+    }
   }, true);
   document.addEventListener('pointercancel', e=>{
     if(!g || e.pointerId!==g.id) return;
     const t = g; g = null;
-    if(!t.drag && t.held){ t.el.value = t.v; }   // the browser took the touch for scrolling: the slider stays as it was
+    if(!t.drag) t.el.value = t.v;   // the browser took the touch for scrolling: the slider stays as it was
   }, true);
 })();
 </script>
