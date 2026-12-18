@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#0D3B2B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1B1D" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/srl-app-favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/srl-app-favicon-48.png">
-<link rel="apple-touch-icon" href="icons/srl-app-apple-touch.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/srl-app-favicon-32-v2.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/srl-app-favicon-48-v2.png">
+<link rel="apple-touch-icon" href="icons/srl-app-apple-touch-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Svara Raga Laya">
@@ -1291,7 +1291,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
-  <h1><img class="logo" src="img/srl-app-logo-128.png" alt="" width="34" height="34">Svara Raga Laya</h1>
+  <h1><img class="logo" src="img/srl-app-logo-128-v2.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <div style="display:flex;align-items:center">
   <button class="icon-btn hq" id="btnGuide" aria-label="Guide: how to use this app"><i aria-hidden="true">?</i></button>
   <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">
@@ -2006,7 +2006,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14r';
+const BUILD = '2026-12-14s';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3044,7 +3044,7 @@ function tpMediaSessionUpdate(){
   tpKeeperPlay();
   try{
     navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
-      artwork:[{src:'icons/srl-app-192.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512.webp',sizes:'512x512',type:'image/webp'}]});
+      artwork:[{src:'icons/srl-app-192-v2.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v2.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
     H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
@@ -8406,7 +8406,7 @@ const GUIDE = [
  ]},
 ];
 const TOUR = [
- {h:'Welcome to Svara Raga Laya', p:'A Tanpura, a tuner, Sadhana practice, Tala and lessons, all in one app.', img:'img/srl-app-logo-128.png', logo:true},
+ {h:'Welcome to Svara Raga Laya', p:'A Tanpura, a tuner, Sadhana practice, Tala and lessons, all in one app.', img:'img/srl-app-logo-128-v2.png', logo:true},
  {h:'Svara', p:'Pick your Sa and play the Tanpura. Everything else follows this Sa. Choose a Studio Tanpura (real recordings) or a Synth Tanpura (made by the app).', img:'img/banner-svara3-720.webp'},
  {h:'Raga', p:'The tuner tells you how close each svara is. Sadhana trains your ear, your voice and your fingers. It works for both voice and violin, with a violin board for violin players.', img:'img/banner-raga2-720.webp'},
  {h:'Laya', p:'Choose a tala and watch the hand gesture beat by beat. Practise along with it and improve your laya gnana.', img:'img/banner-laya2-720.webp'},
