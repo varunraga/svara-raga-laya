@@ -6,8 +6,9 @@ const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMo
 await p.goto('http://localhost:'+port+'/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>{ go("laya"); }); await p.waitForTimeout(800);
 ok(await p.evaluate(()=>!!document.querySelector('#talaHandCanvas canvas')),'the hand is a canvas now');
-const nFrames=await p.evaluate(()=>Object.keys(talaHandFrames||{}).length);
-ok(nFrames===128,'all 128 hand frames load',nFrames);
+const nFrames=await p.evaluate(async()=>{ await talaHandEnsure(['clap','wave','little','ring','middle','index','thumb'].map(g=>({gesture:g,subCount:2}))); return Object.keys(talaHandFrames).length; });
+ok(nFrames===128,'all 128 hand frames load when a tala needs every group',nFrames);
+ok(await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'clap'}]); return Object.keys(talaHandFrames).length; })===12,'a clap-only tala keeps just the 12 clap frames in memory');
 // sequences exactly as the app builds them
 const seqs=await p.evaluate(()=>{
   const out={};

@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19h -->
+<!-- Build: 2026-12-19i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -4209,26 +4209,41 @@ $('#sndMjLevel').addEventListener('input', e=>{
    a wave turns the palm up, rests (50%) and turns back; a wave of two or more strikes turns up first, touches the left palm once per strike
    and then turns back. The live hand and the video export use the same picker (talaHandChoose), so they always agree. */
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
-const TALA_HAND_W = 420, TALA_HAND_H = 462;
+const TALA_HAND_W = 720, TALA_HAND_H = 792;
 const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8};
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
-function talaHandKeys(){
-  const k = [];
-  for(let i=0;i<TALA_HAND_COUNTS.h;i++) k.push('h_'+String(i).padStart(2,'0'));
-  TALA_FINGER_CYCLE.forEach(f=>{ for(let i=0;i<TALA_HAND_COUNTS.g;i++) k.push('g_'+f+'_'+String(i).padStart(2,'0')); });
-  for(let i=0;i<TALA_HAND_COUNTS.wu;i++){ k.push('wu_'+String(i).padStart(2,'0')); k.push('wd_'+String(i).padStart(2,'0')); }
-  for(let i=0;i<TALA_HAND_COUNTS.pb;i++) k.push('pb_'+String(i).padStart(2,'0'));
+function talaHandGroupKeys(g){
+  const k = [], P = n=>String(n).padStart(2,'0');
+  if(g==='h') for(let i=0;i<TALA_HAND_COUNTS.h;i++) k.push('h_'+P(i));
+  else if(g.startsWith('g_')) for(let i=0;i<TALA_HAND_COUNTS.g;i++) k.push(g+'_'+P(i));
+  else if(g==='wu'||g==='wd') for(let i=0;i<TALA_HAND_COUNTS[g];i++) k.push(g+'_'+P(i));
+  else if(g==='pb') for(let i=0;i<TALA_HAND_COUNTS.pb;i++) k.push('pb_'+P(i));
   return k;
 }
-function talaHandLoad(){
-  if(talaHandLoading) return talaHandLoading;
-  const o = {};
-  talaHandLoading = Promise.all(talaHandKeys().map(k=>new Promise(res=>{
-    const im = new Image(); im.onload = ()=>{ o[k] = im; res(); }; im.onerror = ()=>res(); im.src = 'img/hand/'+k+'.webp';
-  }))).then(()=>{ talaHandFrames = o; return o; });
-  return talaHandLoading;
+// which picture groups a beat list needs (the clap frames always; a finger's frames only if the tala uses that finger; waves only if it has a wave)
+function talaHandNeed(beats){
+  const n = new Set(['h']);
+  (beats||[]).forEach(b=>{
+    if(b.gesture==='wave'){ n.add('wu'); n.add('wd'); if((b.subCount||1)>1) n.add('pb'); }
+    else if(b.gesture && b.gesture!=='clap') n.add('g_'+b.gesture);
+  });
+  return n;
 }
+let talaHandSig = '';
+function talaHandEnsure(beats){
+  const need = talaHandNeed(beats), sig = [...need].sort().join();
+  if(!talaHandFrames) talaHandFrames = {};
+  if(sig===talaHandSig && talaHandLoading) return talaHandLoading;
+  talaHandSig = sig;
+  const want = new Set(); need.forEach(g=>talaHandGroupKeys(g).forEach(k=>want.add(k)));
+  Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)) delete talaHandFrames[k]; });   // frames the tala doesn't use are let go, to spare the phone's memory
+  const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
+    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>res(); im.src = 'img/hand2/'+k+'.webp';
+  }));
+  return (talaHandLoading = Promise.all(jobs).then(()=>talaHandFrames));
+}
+function talaHandLoad(){ return talaHandEnsure([]); }
 const talaSS = x=>{ x = Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
 const talaPad = n=>String(n).padStart(2,'0');
 // the fall / touch / lift of a clap or a finger: lands at 34% of the window, rests a moment, then lifts
@@ -4308,7 +4323,7 @@ function talaHandBuild(cv){
 }
 function talaHandCtx(cv){ const c = (cv || $('#talaHandCanvas')); const k = c && c.querySelector('canvas'); return k ? k.getContext('2d') : null; }
 function talaHandRest(cv){ const c = cv || $('#talaHandCanvas'), x = talaHandCtx(c); if(!x) return; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, 'h_00', null, 1, false); }
-function talaHandPush(beats, idx, whenSec, durSec){ talaHandQ.push({beats, idx, t:whenSec, d:Math.max(.02,durSec)}); if(!talaHandRaf) talaHandRaf = requestAnimationFrame(talaHandLoop); }
+function talaHandPush(beats, idx, whenSec, durSec){ talaHandEnsure(beats); talaHandQ.push({beats, idx, t:whenSec, d:Math.max(.02,durSec)}); if(!talaHandRaf) talaHandRaf = requestAnimationFrame(talaHandLoop); }
 function talaHandLoop(){
   talaHandRaf = 0;
   if(!talaPlaying || !talaCtx){ return; }
@@ -4339,6 +4354,7 @@ function talaStatusSet(num, total, angaText, hot, cycleText){
 // before play / after stop: the card shows the first anga and the cycle length, the hand rests closed
 function talaStatusIdle(){
   let beats = []; try{ beats = talaCurrentBeats(); }catch(e){}
+  try{ talaHandEnsure(beats).then(()=>{ if(!talaPlaying) talaHandRest(); }); }catch(e){}
   talaStatusSet('–', talaBeatCount(beats), beats.length ? talaAngaWord(beats[0]) : '–', false, 'CYCLE –');
   talaUpdateBpmLabel();
 }
@@ -8207,7 +8223,7 @@ function abOpenPractice(){   // the practice view, ready: nothing plays until Pl
   $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(abTalaOf(abType, abN));
   if(mode!=='turn' && abVoice()!=='pianosyn') tuLoadSound(abVoice());
   p.last[abType] = abN; persistLazy();
-  const c = $('#abHandCanvas'); talaHandBuild(c); talaHandRest(c);
+  const c = $('#abHandCanvas'); talaHandBuild(c); talaHandEnsure(B.beats.map(b=>({gesture:b.g}))).then(()=>talaHandRest(c));
   $('#abDots').innerHTML = B.beats.map(bt=>'<i class="'+(bt.g==='clap' ? 'cl' : '')+'"></i>').join('');
   abRenderNotes(); abPinIdle(); abSyncRunUI(); window.scrollTo(0, 0);
 }
