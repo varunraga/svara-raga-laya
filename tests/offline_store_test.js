@@ -83,7 +83,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   await raga.waitForTimeout(1500);
   const swText = await raga.evaluate(async () => (await (await fetch('sw.js', { cache: 'no-store' })).text()).includes("k.startsWith('raga-')"));
   m = await media();
-  ok(swText && m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v3'] === 1 && m['raga-v20260730'] >= 1, "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
+  ok(swText && m[MEDIA_STORE] === MEDIA_COUNT && Object.keys(m).some(k => k.startsWith('srl-shell-')) && m['raga-tanpura-loops-v3'] === 1 && Object.keys(m).some(k => /^raga-v\d/.test(k) && m[k] >= 1), "RAGA's new clean-up leaves Svara Raga Laya and RAGA's own tanpura loops alone", m);
 
   await browser.close(); srv.kill();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

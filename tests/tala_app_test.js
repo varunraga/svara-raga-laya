@@ -39,9 +39,9 @@ async function run(name, ctxOpts, full) {
   // Load, rename, update (with Undo), delete (with Undo)
   await page.click('.tab[data-tab="laya"]');
   await page.evaluate(() => { const s = $('#talaPresetSel'); s.value = 'khandaChapu'; s.dispatchEvent(new Event('change', { bubbles: true })); });
-  await page.click('.tala-saved-chip [data-tsc="load"]');
+  await page.click('.tala-saved-chip:has(.tsc-name:text-is("Adi practice")) [data-tsc="load"]');
   ok(await page.evaluate(() => talaType === 'suladi' && talaAngas.length === 4 && $('#talaPresetSel').value === ''), name + ': Load brings the pattern back');
-  await page.click('.tala-saved-chip [data-tsc="ren"]');
+  await page.click('.tala-saved-chip:has(.tsc-name:text-is("Adi practice")) [data-tsc="ren"]');
   await page.fill('#talaSaveName', 'Adi slow');
   await page.click('#talaSaveConfirm');
   ok(await page.evaluate(() => S.talaPatterns[0].name === 'Adi slow' && /Adi slow/.test($('#talaSavedRow').textContent)), name + ': Rename');
@@ -50,7 +50,7 @@ async function run(name, ctxOpts, full) {
   ok(await page.evaluate(() => S.talaPatterns[0].bpm === 66 && /Undo/.test($('#toast').textContent)), name + ': Update this pattern saves the new tempo, with Undo');
   await page.click('#toast .toast-undo');
   ok(await page.evaluate(() => S.talaPatterns[0].bpm === 80), name + ': Undo restores the old tempo');
-  await page.click('.tala-saved-chip [data-tsc="del"]');
+  await page.click('.tala-saved-chip:has(.tsc-name:text-is("Adi slow")) [data-tsc="del"]');
   ok(await page.evaluate(() => !/Adi slow/.test($('#talaSavedRow').textContent)), name + ': Delete hides it');
   await page.click('#toast .toast-undo');
   ok(await page.evaluate(() => /Adi slow/.test($('#talaSavedRow').textContent)), name + ': Undo brings it back');
@@ -89,10 +89,10 @@ async function run(name, ctxOpts, full) {
   await page.click('.tab[data-tab="laya"]');
 
   // Manjira sounds load from files
-  await page.click('#talaTickToggleBtn');
+  await page.click('#talaTickToggleBtn'); await page.click('#sndList [data-pick="manjira"]');   // the sound button now opens a pop-up with the three sounds
   await page.waitForFunction(() => talaManjiraBackhandBuf && talaManjiraOtherBuf, null, { timeout: 10000 });
   ok(await page.evaluate(() => talaTickSound === 'manjira' && talaManjiraBackhandBuf.duration > 0.1), name + ': Manjira sounds load');
-  await page.click('#talaTickToggleBtn');
+  await page.click('#sndList [data-pick="classic"]'); await page.evaluate(() => { const m = document.querySelector('#mdSound'); if(m && m.classList.contains('show')) closeModal('mdSound'); });
 
   // Keyboard: Space plays and stops, arrows change tempo (laptop)
   if (!full) {
@@ -119,13 +119,13 @@ async function run(name, ctxOpts, full) {
     // Offline: hand pictures and Manjira come from the app's saved copy
     await page.evaluate(() => navigator.serviceWorker.ready);
     const HAND = ['open','clap','wave'].concat(['little','ring','middle','index','thumb'].flatMap(f => ['tint-' + f, 'mark-' + f])).map(k => 'img/hand-' + k + (/^(tint|mark)-/.test(k) ? '-v2' : '') + '.webp');
-    await until(page, async (files) => { for (const f of files) if (!(await caches.match(f))) return false; return !!(await caches.match('audio/manjira-other.mp3')); }, 60000, HAND);
+    await until(page, async (files) => { for (const f of files) if (!(await caches.match(f))) return false; return !!(await caches.match('audio/manjira-open-v2.mp3')); }, 60000, HAND);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');
     await page.click('.tab[data-tab="laya"]');
     const img = await page.evaluate(async () => { const all = [...document.querySelectorAll('#talaHandCanvas img')]; for (const i of all) if (!i.complete) await new Promise(r => { i.onload = r; i.onerror = r; }); return { n: all.length, ok: all.every(i => i.naturalWidth > 0) }; });
     ok(img.n === 13 && img.ok, name + ': all 13 hand pictures show offline', img);
-    await page.click('#talaTickToggleBtn');
+    await page.click('#talaTickToggleBtn'); await page.click('#sndList [data-pick="manjira"]'); await page.evaluate(() => closeModal('mdSound'));
     await page.waitForFunction(() => talaManjiraBackhandBuf && talaManjiraOtherBuf, null, { timeout: 10000 });
     ok(true, name + ': Manjira loads offline');
     await page.click('#talaPlay'); if (await page.isVisible('#pvClose')) await page.click('#pvClose'); await page.waitForTimeout(800);

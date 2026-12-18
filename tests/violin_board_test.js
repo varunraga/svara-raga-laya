@@ -74,7 +74,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(await page.evaluate(() => !vbTu.playing && vbTu.cur === null) && await page.$eval('#vbTuHost .vb-play', e => /Play the scale/.test(e.textContent)), 'scale ends by itself after the descent');
 
   // ---- Play into the upper octave: Tara Sa up to the Ati tara Sa and back down ----
-  await page.evaluate(() => { window._toks = []; const o = tuSoftNote; window._o = o; window.tuSoftNote = (tok, w, d)=>{ window._toks.push(tok); return o(tok, w, d); }; });
+  await page.evaluate(() => { window._toks = []; const o = tuNoteTo; window._o = o; window.tuNoteTo = function(tok){ window._toks.push(tok); return o.apply(this, arguments); }; });
   await page.click('#vbTuHost .vb-play-up'); await wait(300);
   ok(await page.$eval('#vbTuHost .vb-play-up', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)) && await page.$eval('#vbTuHost .vb-play:not(.vb-play-up)', e => e.disabled), 'upper-octave scale: its button becomes Stop and the plain one is disabled');
   ok(await page.evaluate(() => vbTu.cur === 12), 'it starts on the Tara Sa');
@@ -84,7 +84,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await shot('tuner_upper_scale');
   let fin = false; for(let k=0;k<40 && !fin;k++){ await wait(500); fin = await page.evaluate(() => !vbTu.playing); }
   ok(fin && await page.evaluate(() => vbTu.cur === null), 'it ends by itself');
-  const toks = await page.evaluate(() => { window.tuSoftNote = window._o; return window._toks; });
+  const toks = await page.evaluate(() => { window.tuNoteTo = window._o; return window._toks; });
   ok(toks[0] === "S'" && toks.includes("S''") && toks[toks.length-1] === "S'", 'it sounds Sa\' first, Sa\'\' at the top and ends on Sa\'', toks.join(' '));
   await wait(2200);
   ok(await page.evaluate(() => vbTu.st < 1), 'the board glides back to the nut afterwards');

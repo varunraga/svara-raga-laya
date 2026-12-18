@@ -124,8 +124,9 @@ async function run(name, vp, dark) {
   ok(/Dheerasankarabharanam/.test(await page.textContent('#abRagaName')), 'picked Shankarabharanam');
   // ---- Listen at a fast tempo ----
   await page.click('#abMode button[data-v="listen"]');
+  await page.evaluate(() => { const p = abPrefs(); p.bpm = 140; persistLazy(); abRenderLesson(); });   // the + button moves 1 BPM a click
   for (let i = 0; i < 20; i++) await page.click('#abBpmUp');
-  ok(await page.textContent('#abBpm') === '160', 'tempo up to 160');
+  ok(await page.inputValue('#abBpm') === '160', 'tempo up to 160');
   await page.click('#abPlay'); await wait(400);
   ok(await page.evaluate(() => abView === 'practice' && !abRun) && /^Ready/.test(await page.textContent('#abPinBeat')) && /Play/.test(await page.textContent('#abPlay')) && await page.isVisible('#abStop'), 'Listen opens the practice view without starting');
   await page.click('#abPlay'); await wait(2400);
@@ -151,8 +152,9 @@ async function run(name, vp, dark) {
   // ---- Your turn, marked through the tuner ----
   await page.evaluate(MIC);
   await page.click('#abMode button[data-v="turn"]');
+  await page.evaluate(() => { const p = abPrefs(); p.bpm = 112; persistLazy(); abRenderLesson(); });
   for (let i = 0; i < 12; i++) await page.click('#abBpmDown');
-  ok(await page.textContent('#abBpm') === '100', 'tempo 100');
+  ok(await page.inputValue('#abBpm') === '100', 'tempo 100');
   await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
   // student: index 2 wrong (plays Ma instead of Ga), index 5 flat by 30 cents, index 9 not played; the phone adds 0.25 s of delay to everything
   await page.evaluate(() => M.playRun({ 2: 112 + 6, 5: -30 }, [9], { delay: 0.25 }));
@@ -191,7 +193,7 @@ async function run(name, vp, dark) {
   // ---- Echo ----
   ok(await page.evaluate(() => !tuOn), 'microphone off when you leave the practice view');
   await page.click('#abMode button[data-v="echo"]');
-  for (let i = 0; i < 8; i++) await page.click('#abBpmUp');
+  await page.evaluate(() => { const p = abPrefs(); p.bpm += 40; persistLazy(); abRenderLesson(); });   // the + button moves 1 BPM a click
   await page.click('#abPlay'); await page.click('#abPlay'); await until(page, () => !!abRun && tuOn, 5000);
   const plan = await page.evaluate(() => ({ app: abRunInfo.ev.filter(e => e.play).length, you: abRunInfo.ev.filter(e => e.score).length }));
   ok(plan.app === 16 && plan.you === 16, 'Echo: the app plays each line, then you', plan);

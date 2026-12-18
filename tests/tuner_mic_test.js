@@ -23,7 +23,8 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   const ga = seen.filter(x => x.s === 'note' && x.n === 4 && x.o === 1);
   const med = a => { const v = a.slice().sort((p, q) => p - q); return v[v.length >> 1]; };
   ok(pa.length > 40 && Math.abs(med(pa.map(x => x.d)) + 18) < 1.5, 'Pa string 18 cents flat reads about -18', { n: pa.length, med: pa.length && +med(pa.map(x => x.d)).toFixed(2) });
-  ok(pa.length && pa.filter(x => x.str === 2).length / pa.length > 0.95, 'the string helper names the Pa string');
+  const names = await page.evaluate(() => TU_STRINGS.map(t => t.name));   // the order depends on the tuning (default Sa Pa Sa Pa)
+  ok(pa.length && pa.filter(x => names[x.str] === 'Pa').length / pa.length > 0.95, 'the string helper names the Pa string');
   ok(ga.length > 40 && Math.abs(med(ga.map(x => x.d))) < 1.5 && ga.every(x => x.big === 'Ga3'), 'tara Ga3 with vibrato reads in tune as Ga3', { n: ga.length, med: ga.length && +med(ga.map(x => x.d)).toFixed(2) });
   const wrong = seen.filter(x => x.s === 'note' && !((x.n === 7 && x.o === 0) || (x.n === 4 && x.o === 1)));
   ok(wrong.length <= 3, 'no wrong notes in between (at most a frame or two while a note starts)', wrong.slice(0, 5));

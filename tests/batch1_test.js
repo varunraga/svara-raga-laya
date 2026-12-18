@@ -45,7 +45,7 @@ const tab = page => page.evaluate(() => document.querySelector('.pane.on').datas
   const man = await page.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).icons.map(i => i.src));
   ok(man.every(s => s.endsWith('.webp') && s.includes('srl-')), 'app icons are the new SRL icons, in WebP', man);
   ok(await page.evaluate(() => { const l = document.querySelector('.logo'); return l.complete && l.naturalWidth > 0 && /srl-app-logo/.test(l.src) && /srl-app-apple-touch/.test(document.querySelector('link[rel=apple-touch-icon]').href) && /srl-app-favicon/.test(document.querySelector('link[rel=icon]').href); }), 'title-bar logo, iPhone icon and browser-tab icon are the crest');
-  const iconBytes = await page.evaluate(async (srcs) => { let t = 0; for (const s of srcs.concat(['icons/srl-app-apple-touch.png', 'icons/srl-app-favicon-32.png', 'icons/srl-app-favicon-48.png'])) { const r = await fetch(s); t += (await r.arrayBuffer()).byteLength; } return t; }, man);
+  const iconBytes = await page.evaluate(async (srcs) => { let t = 0; for (const s of srcs.concat(['icons/srl-app-apple-touch-v3.png', 'icons/srl-app-favicon-32-v3.png', 'icons/srl-app-favicon-48-v3.png'])) { const r = await fetch(s); t += (await r.arrayBuffer()).byteLength; } return t; }, man);
   ok(iconBytes < 220 * 1024, 'all icons together ' + Math.round(iconBytes / 1024) + ' KB (was 1,075 KB before WebP)');
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mut').trim().toUpperCase() === '#3B3934'), 'helper text is darker in light mode (darker still since 10 Dec)');
 

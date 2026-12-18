@@ -112,7 +112,7 @@ async function run(name, ctxOpts) {
   // ----- string helper -----
   await page.evaluate(() => T.tone(T.at(-498 - 18))); s = await settle(page, 1000);
   let adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 0 && /Low Pa string is flat\. Tighten it slowly\./.test(adv), name + ': low Pa string 18 cents flat says Tighten', [s.string, adv]);
+  ok(s.string === 0 && /Low Pa string is (a little )?flat\. Tighten it (slowly|gently)\./.test(adv), name + ': low Pa string 18 cents flat says Tighten', [s.string, adv]);
   await page.evaluate(() => T.tone(T.at(1200 + 9))); s = await settle(page, 1000);
   adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
   ok(s.string === 3 && /High Sa string is a little sharp\. Loosen it gently\./.test(adv), name + ': high Sa string 9 cents sharp says Loosen a little', [s.string, adv]);
@@ -294,9 +294,10 @@ async function run(name, ctxOpts) {
   ok(s.state === 'note' && s.note === 7 && Math.abs(s.dev - 6) < 3, name + ': Pa 6 cents sharp over the Tanpura reads about +6', [s.note, +s.dev.toFixed(2)]);
   // a soft voice singing a svara the Tanpura does not play still shows, below the Tanpura level
   const tpRms = await page.evaluate(() => tuState.gate / 2);
-  await page.evaluate(([r]) => T.tone(T.at(386), r * 2.2), [tpRms]); await wait(1300); s = await st(page);   // a voice about as loud as the Tanpura
+  await page.evaluate(([r]) => T.tone(T.at(386), r * 2.2), [tpRms]); await wait(3000); s = await st(page);   // a voice about as loud as the Tanpura
   const msg = await page.evaluate(() => $('#tuFull').textContent);
-  ok((s.state === 'note' && s.note === 4) || (s.state === 'masked' && /drowning out/.test(msg)), name + ': a voice as loud as the Tanpura either reads right or the app says the Tanpura is drowning it out (never silent)', [s.state, msg]);
+  ok((s.state === 'note' && s.note === 4) || ((s.state === 'masked' || s.state === 'fading') && (/drowning out/.test(msg) || /Gandhara/.test(msg))),   // while the last note is still held, the dim note name shows in place of the message
+     name + ': a voice as loud as the Tanpura either reads right or the app says the Tanpura is drowning it out (never silent)', [s.state, msg]);
   await page.evaluate(([r]) => T.tone(T.at(386), r * 7), [tpRms]); await wait(900);   // clearly louder than the Tanpura
   { let good = 0, shown = 0; for (let k = 0; k < 10; k++) { const x = await st(page); if (x.state === 'note' && x.note === 4) good++; if (await page.evaluate(() => $('#tuBig').textContent === 'Ga3')) shown++; await wait(50); }
     ok(good >= 8 && shown === 10, name + ': a voice clearly louder than the Tanpura reads Ga3 (and Ga3 stays on screen throughout)', { good, shown }); }

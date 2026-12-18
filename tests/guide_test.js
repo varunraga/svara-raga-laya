@@ -61,7 +61,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.click('#btnAbout'); await wait(300);
   ok(await page.$eval('#guide', e => e.classList.contains('show')) && !(await page.$eval('#mdSettings', e => e.classList.contains('show'))), '"Open the Guide" in Settings opens the Guide');
   await page.click('.gd-tile[data-sec="about"]'); await wait(300);
-  ok(await page.$eval('#gdBody', e => /Made by Varun M Kaginagolli/.test(e.textContent) && /2026-12-14/.test(e.textContent)), 'About page has the name and the build');
+  ok(await page.evaluate(() => { const t = document.querySelector('#gdBody').textContent; return /Made by Varun M Kaginagolli/.test(t) && t.includes(BUILD); }), 'About page has the name and the current build');
   await shot('about');
   await page.click('#gdTourBtn'); await wait(300);
   ok(await page.$eval('#tour', e => e.classList.contains('show')) && !(await page.$eval('#guide', e => e.classList.contains('show'))), '"Show the welcome tour again" opens the tour');

@@ -28,7 +28,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await disp('#paneAbhyasa .banner') === 'none', 'Abhyasa: the banner stays folded on the practice page');
   ok(await disp('#abVbBtn') !== 'none', 'practice page: the Violin button is on the bar');
   ok(await page.$eval('#vbAbSheet', e => getComputedStyle(e).display === 'none') && await disp('#paneAbhyasa .ab-book') !== 'none', 'practice page: the board is off at first and the lines show');
-  ok(await page.evaluate(() => document.querySelector('#abBar').getBoundingClientRect().height < 110), 'the bar is two short rows (Stop beside Pause)');
+  { const hh = await page.evaluate(() => Math.round(document.querySelector('#abBar').getBoundingClientRect().height)); ok(hh < 130, 'the bar is two short rows (Stop beside Pause; the sliders are 40 px tall for touch)' + ' [' + hh + ' px]'); }
   await page.click('#abVbBtn'); await wait(500);
   const L = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const a = r('#abPin'), b = r('#vbAbSheet'), c = r('#abRun'), d = r('#abBar'); return { pin: [a.top, a.bottom], sh: [b.top, b.bottom, b.width], run: [c.top, c.bottom], bar: d.top, sc: document.documentElement.scrollHeight, vh: innerHeight, lines: getComputedStyle(document.querySelector('#paneAbhyasa .ab-book')).display, pills: document.querySelectorAll('#abRunTrk .rn-s').length, seq: abSess.B.seq.length, lns: document.querySelectorAll('#abRunTrk .rn-ln').length, lines2: abSess.B.lines }; });
   ok(L.sh[2] > 250 && L.sh[1] - L.sh[0] > 330, 'board on: the board is big enough to read', L);

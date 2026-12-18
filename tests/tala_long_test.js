@@ -60,8 +60,8 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
     i.value = '999'; i.dispatchEvent(new Event('change', { bubbles: true })); r.max = $('#talaTempo').value;
     $('#pvPlus').click(); r.plus = $('#pvBpmIn').value; return r;
   });
-  ok(bpm.set === '100' && bpm.bad === '100/100' && bpm.max === '250', 'BPM box: typing sets it, junk is ignored, capped at 250', bpm);
-  ok(bpm.plus === '250', 'BPM box follows the + button', bpm);
+  ok(bpm.set === '100' && bpm.bad === '100/100' && bpm.max === '500', 'BPM box: typing sets it, junk is ignored, capped at 500', bpm);
+  ok(bpm.plus === '500', 'BPM box follows the + button', bpm);
   await page.screenshot({ path: out + '/full_bar.png' });
   await page.evaluate(() => { talaPvClose(false); }); await page.waitForTimeout(600);
   // a short tala keeps its boxes

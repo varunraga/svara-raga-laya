@@ -51,8 +51,8 @@ async function run(name, ctxOpts) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await wait(1100); await page.mouse.up();
   const held = await page.evaluate(() => mtBpmVal);
   ok(held >= 64, name + ': holding + keeps raising it', held);
-  await page.evaluate(() => mtSetBpm(300)); ok(await page.evaluate(() => mtBpmVal === 250 && $('#mtUp').disabled), name + ': stops at 250');
-  await page.evaluate(() => mtSetBpm(5)); ok(await page.evaluate(() => mtBpmVal === 20 && $('#mtDown').disabled), name + ': stops at 20');
+  await page.evaluate(() => mtSetBpm(600)); ok(await page.evaluate(() => mtBpmVal === 500 && $('#mtUp').disabled), name + ': stops at 500');
+  await page.evaluate(() => mtSetBpm(0)); ok(await page.evaluate(() => mtBpmVal === 1 && $('#mtDown').disabled), name + ': stops at 1');
   await page.evaluate(() => mtSetBpm(90));
 
   // Laptop arrow keys
@@ -65,7 +65,7 @@ async function run(name, ctxOpts) {
   await page.click('.tab[data-tab="raga"]'); await wait(450);
   let r = await page.evaluate(() => ['#mtFloatBar', '#tpFloatBar'].map(s => { const e = $(s); return getComputedStyle(e).display === 'none' ? null : e.getBoundingClientRect().toJSON(); }));
   ok(r[0] && r[1] && !overlap(r[0], r[1]), name + ': metronome and Tanpura bars both show on another tab without overlapping', r);
-  ok(await page.evaluate(() => /95 BPM/.test($('#mtFloatLabel').textContent)), name + ': metronome bar shows the BPM');
+  ok(await page.evaluate(() => /Metronome · 95/.test($('#mtFloatLabel').textContent)), name + ': metronome bar shows the BPM');
   await page.screenshot({ path: `${out}/${name}_raga_bars.png` });
   await page.click('.tab[data-tab="laya"]'); await wait(450);
   r = await page.evaluate(() => ['#mtFloatBar', '#tpFloatBar', '#talaDock'].map(s => { const e = $(s); return getComputedStyle(e).display === 'none' ? null : e.getBoundingClientRect().toJSON(); }));

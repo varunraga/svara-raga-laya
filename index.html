@@ -2049,7 +2049,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19d';
+const BUILD = '2026-12-19e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4665,19 +4665,22 @@ function updateTalaFloatBar(){
   const place = (el, l)=>{ el.style.bottom = 'calc(var(--navH) + env(safe-area-inset-bottom) + '+(l ? (dockOn ? 82 : 70)+(l-1)*56 : 10)+'px)'; };
   const mt = $('#mtFloatBar'), tpBar = $('#tpFloatBar');
   const off = !tpOnTanpuraPage();
-  const mtOn = !!mt && mtPlaying && off, tpOn = !!tpBar && tpPlaying && off, pair = mtOn && tpOn;
+  // the metronome variables are declared further down the page; this can run (from the Tala restore) before they exist
+  let mtIsOn = false, mtBpmNow = 80; try{ mtIsOn = !!mtPlaying; mtBpmNow = mtBpmVal; }catch(e){}
+  let tpIsOn = false; try{ tpIsOn = !!tpPlaying; }catch(e){}
+  const mtOn = !!mt && mtIsOn && off, tpOn = !!tpBar && tpIsOn && off, pair = mtOn && tpOn;
   if(mt) mt.style.display = mtOn ? 'flex' : 'none';
   if(tpBar){ tpBar.style.display = tpOn ? 'flex' : 'none'; tpBar.classList.toggle('has-tala-too', lvl>0); }
   [mt, tpBar].forEach(el=>{ if(el) el.classList.toggle('fb-pair', pair); });
   if(pair){
     const pitch = $('#tpPitch').value;
     if(!tpHeld) $('#tpFloatLabel').textContent = 'Tanpura · '+pitch;
-    $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmVal;
+    $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmNow;
     place(tpBar, lvl+1); place(mt, lvl+1);
     tpBar.style.left = 'calc(50% - 4px)'; tpBar.style.transform = 'translateX(-100%)';
     mt.style.left = 'calc(50% + 4px)'; mt.style.transform = 'none';
   }else{
-    if(mt){ mt.style.left = ''; mt.style.transform = ''; $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmVal+' BPM'; if(mtOn){ place(mt, lvl+1); } }
+    if(mt){ mt.style.left = ''; mt.style.transform = ''; $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmNow+' BPM'; if(mtOn){ place(mt, lvl+1); } }
     if(tpBar){ tpBar.style.left = ''; tpBar.style.transform = ''; if(tpOn){ place(tpBar, lvl+1); } }
   }
 }

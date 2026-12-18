@@ -66,7 +66,8 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  r=await setR(60,100,3,30); ok(r.steps==='3x60 3x90 3x120' && /rounded up to 120/.test(r.note),'uneven range 60 to 100 by 30 gives 60, 90, 120 with a note',r);
  r=await setR(100,60,2,20); ok(r.steps==='2x100 2x80 2x60' && r.note==='','a start above the end ramps slower: 100, 80, 60',r);
  r=await setR(100,60,2,30); ok(r.steps==='2x100 2x70 2x40' && /rounded down to 40/.test(r.note),'slower ramp, uneven: rounded down to 40',r);
- r=await setR(200,250,1,30); ok(r.steps==='1x200 1x230 1x250' || /limit/.test(r.note),'rounding never passes 250',r);
+ r=await setR(440,500,1,30); ok(r.steps==='1x440 1x470 1x500' || /limit/.test(r.note),'rounding never passes 500',r);
+ r=await setR(440,490,1,30); ok(r.steps.split(' ').every(x=>+x.split('x')[1]<=500),'a ramp whose rounding would pass 500 stays within the limit',r);
  r=await setR(60,60,2,10); ok(/same/.test(r.prev),'start = end is refused with a message',r);
  r=await setR(60,100,2,0); ok(/at least 1/.test(r.prev),'Change by 0 is refused',r);
  await p.evaluate(()=>{ document.querySelector('#talaPlanTiles [data-kind="updown"]').click(); }); r=await setR(60,100,2,20);
@@ -76,10 +77,10 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  const ed=await p.evaluate(()=>({k:talaPlan.kind,n:talaPlan.steps.length,add:getComputedStyle($('#talaPlanAdd')).display,rows:document.querySelectorAll('#talaPlanRows .tp-row').length}));
  ok(ed.k==='mixed' && ed.n===9 && ed.rows===9 && ed.add!=='none','Edit these steps turns the generated steps into Mixed tempos',ed);
  await p.evaluate(()=>document.querySelector('#talaPlanRows [data-i="0"][data-k="0"][data-d="1"]').click()); let r1=await p.evaluate(()=>talaPlan.steps[0][0]); ok(r1===3,'+ on rounds adds a round',r1);
- await p.evaluate(()=>document.querySelector('#talaPlanRows [data-i="0"][data-k="1"][data-d="5"]').click()); r1=await p.evaluate(()=>talaPlan.steps[0][1]); ok(r1===65,'+ on BPM adds 5',r1);
+ await p.evaluate(()=>document.querySelector('#talaPlanRows [data-i="0"][data-k="1"][data-d="1"]').click()); r1=await p.evaluate(()=>talaPlan.steps[0][1]); ok(r1===61,'+ on BPM adds 1',r1);
  await p.evaluate(()=>document.querySelector('#talaPlanAdd').click()); const addn=await p.evaluate(()=>talaPlan.steps.length); ok(addn===10,'Add another step adds one',addn);
  await p.evaluate(()=>document.querySelector('#talaPlanRows [data-del="9"]').click()); const deln=await p.evaluate(()=>talaPlan.steps.length); ok(deln===9,'✕ removes a step',deln);
- await p.evaluate(()=>{ document.querySelector('#talaPlanTiles [data-kind="ramp"]').click(); document.querySelector('#talaPlanTiles [data-kind="mixed"]').click(); }); const keepc=await p.evaluate(()=>talaPlan.steps.length+':'+talaPlan.steps[0].join('x')); ok(keepc==='9:3x65','your custom steps come back when you return to Mixed tempos',keepc);
+ await p.evaluate(()=>{ document.querySelector('#talaPlanTiles [data-kind="ramp"]').click(); document.querySelector('#talaPlanTiles [data-kind="mixed"]').click(); }); const keepc=await p.evaluate(()=>talaPlan.steps.length+':'+talaPlan.steps[0].join('x')); ok(keepc==='9:3x61','your custom steps come back when you return to Mixed tempos',keepc);
  const planSaved=await p.evaluate(()=>JSON.parse(localStorage.getItem('srl_tala_plan')||'null')); ok(planSaved && planSaved.kind==='mixed' && planSaved.steps.length===9,'the plan is remembered',planSaved);
  await p.evaluate(()=>{ localStorage.removeItem('srl_tala_plan'); talaPlan.custom=null; document.querySelector('#talaPlanTiles [data-kind="ramp"]').click(); document.querySelector('#talaPlanTiles [data-kind="mixed"]').click(); });
  const exm=await p.evaluate(()=>{ talaPlan.custom=null; document.querySelector('#talaPlanTiles [data-kind="ramp"]').click(); talaSetBpm(90); document.querySelector('#talaPlanTiles [data-kind="ramp"]').click(); document.querySelector('#talaPlanTiles [data-kind="mixed"]').click(); return talaPlan.steps.map(x=>x.join('x')).join(' '); }); ok(exm==='2x90','Mixed tempos starts with one step at your current tempo, no sample pattern',exm);
