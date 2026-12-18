@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-14r -->
+<!-- Build: 2026-12-19h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1034,18 +1034,9 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tala-hand-photo{width:100%;display:flex;flex-direction:column;align-items:center}
   .hand-med{width:min(330px,88%);aspect-ratio:1;border-radius:50%;background:#fff;border:9px solid #3A2A1A;overflow:hidden;position:relative;box-shadow:0 10px 26px rgba(40,20,5,.18)}
   :root[data-theme="dark"] .hand-med{border-color:#3A3026;box-shadow:0 0 0 6px rgba(255,177,0,.08),0 12px 30px rgba(0,0,0,.6)}
-  .hand-canvas{position:absolute;width:94.815%;left:2.593%;top:-5.556%;aspect-ratio:2/3;container-type:inline-size}
-  .hand-canvas img{position:absolute;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
-  /* hand timing follows the tempo: --pms is the glide between poses (about a third of a beat), set per beat from JS; the finger tint arrives a moment after the finger and leaves a little faster */
-  .hand-canvas .pose{inset:0;width:100%;height:100%;opacity:0;transition:opacity var(--pms,80ms) var(--pease,linear)}
-  .hand-canvas .pose.on{opacity:1}
-  .hand-canvas .ov{height:auto;opacity:0;transition:opacity var(--ooff,60ms) ease-in}
-  .hand-canvas .ov.on{opacity:1;transition:opacity var(--oms,60ms) ease-out var(--odel,0ms)}
-  .hand-canvas .ov.tint{mix-blend-mode:multiply}
-  @keyframes pvStrike{0%{transform:translateY(-2.5%) scale(1.015)}60%{transform:translateY(.6%) scale(.995)}100%{transform:none}}
-  @keyframes pvClap{0%{transform:translateY(-5%) scale(1.03)}55%{transform:translateY(1.2%) scale(.99)}100%{transform:none}}
-  .hand-canvas.strike{animation:pvStrike 180ms ease-out}
-  .hand-canvas.clap{animation:pvClap 220ms ease-out}
+  .hand-med{background:#bababa}
+  .hand-canvas{position:absolute;inset:0;width:100%;height:100%}
+  .hand-canvas canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;user-select:none;-webkit-user-select:none;pointer-events:none}
   /* status card: beat number, anga, cycle, tempo */
   .tala-status{width:min(100%,400px);box-sizing:border-box;background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:center;padding:10px 16px;gap:14px}
   .tala-status .st-num{font-family:'Roboto Mono',ui-monospace,monospace;font-size:44px;font-weight:700;color:var(--gold-ink);line-height:1;white-space:nowrap}
@@ -4211,63 +4202,127 @@ $('#mdSoundStrokes').addEventListener('change', e=>{
 $('#sndMjLevel').addEventListener('input', e=>{
   const snd = talaSndGet(); snd.mjLevel = +e.target.value; e.target.style.setProperty('--p', snd.mjLevel+'%'); $('#sndMjVal').textContent = snd.mjLevel+'%'; persistLazy();
 });
-const TALA_IMG = {
-  open:'img/hand-open.webp',
-  clap:'img/hand-clap.webp',
-  wave:'img/hand-wave.webp',
-  tint_little:'img/hand-tint-little-v2.webp',
-  mark_little:'img/hand-mark-little-v2.webp',
-  tint_ring:'img/hand-tint-ring-v2.webp',
-  mark_ring:'img/hand-mark-ring-v2.webp',
-  tint_middle:'img/hand-tint-middle-v2.webp',
-  mark_middle:'img/hand-mark-middle-v2.webp',
-  tint_index:'img/hand-tint-index-v2.webp',
-  mark_index:'img/hand-mark-index-v2.webp',
-  tint_thumb:'img/hand-tint-thumb-v2.webp',
-  mark_thumb:'img/hand-mark-thumb-v2.webp',
-};
-/* ---- Tala hand: one 1024x1536 canvas, three poses, a henna tint + marking per finger ----
-   Poses: clap (back of the hand, closed), wave (palm, closed), open (back, open: the finger-count beats).
-   Positions are percentages of the canvas (left/top/width), the same table the video export uses. */
-const TALA_LAYER = {
-  little:{t:[71.680,21.680,13.477], m:[71.680,21.680,13.477]},
-  ring:{t:[62.109,11.589,11.816], m:[62.109,11.589,11.816]},
-  middle:{t:[51.660,8.333,12.500], m:[51.660,8.333,12.500]},
-  index:{t:[39.746,11.719,14.160], m:[39.746,11.719,14.160]},
-  thumb:{t:[14.844,37.174,24.609], m:[14.844,37.174,24.609]}
-};
+
+/* ---- Tala hand: pre-drawn frames (img/hand/) picked from the app's own beat list ----
+   Every beat (or sub-strike of a Nadai/Chapu beat) of the sequence is one "window" that lasts exactly its real time (beatMs).
+   Inside a window the hand follows that window's own progress: clap/finger beats fall, touch the left palm (at 34% of the window) and lift;
+   a wave turns the palm up, rests (50%) and turns back; a wave of two or more strikes turns up first, touches the left palm once per strike
+   and then turns back. The live hand and the video export use the same picker (talaHandChoose), so they always agree. */
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
+const TALA_HAND_W = 420, TALA_HAND_H = 462;
+const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8};
+const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
+let talaHandFrames = null, talaHandLoading = null;
+function talaHandKeys(){
+  const k = [];
+  for(let i=0;i<TALA_HAND_COUNTS.h;i++) k.push('h_'+String(i).padStart(2,'0'));
+  TALA_FINGER_CYCLE.forEach(f=>{ for(let i=0;i<TALA_HAND_COUNTS.g;i++) k.push('g_'+f+'_'+String(i).padStart(2,'0')); });
+  for(let i=0;i<TALA_HAND_COUNTS.wu;i++){ k.push('wu_'+String(i).padStart(2,'0')); k.push('wd_'+String(i).padStart(2,'0')); }
+  for(let i=0;i<TALA_HAND_COUNTS.pb;i++) k.push('pb_'+String(i).padStart(2,'0'));
+  return k;
+}
+function talaHandLoad(){
+  if(talaHandLoading) return talaHandLoading;
+  const o = {};
+  talaHandLoading = Promise.all(talaHandKeys().map(k=>new Promise(res=>{
+    const im = new Image(); im.onload = ()=>{ o[k] = im; res(); }; im.onerror = ()=>res(); im.src = 'img/hand/'+k+'.webp';
+  }))).then(()=>{ talaHandFrames = o; return o; });
+  return talaHandLoading;
+}
+const talaSS = x=>{ x = Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+const talaPad = n=>String(n).padStart(2,'0');
+// the fall / touch / lift of a clap or a finger: lands at 34% of the window, rests a moment, then lifts
+function talaHandCurve(t){ if(t<.34) return 1-Math.pow(t/.34,2.2); if(t<.42) return 0; const u = (t-.42)/.58; return u>=1 ? 1 : 1-Math.pow(1-u,2.2); }
+// where the window sits inside its real beat: the strikes of one beat share a beatNo, durationFrac is each strike's length
+function talaHandGroup(beats, idx){
+  const b = beats[idx]; let i0 = idx; while(i0>0 && beats[i0-1].beatNo===b.beatNo) i0--;
+  let i1 = idx; while(i1<beats.length-1 && beats[i1+1].beatNo===b.beatNo) i1++;
+  let U = 0, before = 0;
+  for(let i=i0;i<=i1;i++){ const d = beats[i].durationFrac||1; if(i<idx) before += d; U += d; }
+  const A = b.aks || 4, ap = A/U;                       // aksharas per unit of durationFrac
+  const strikes = []; let acc = 0;
+  for(let i=i0;i<=i1;i++){ const d = beats[i].durationFrac||1; strikes.push({s:acc*ap, len:d*ap}); acc += d; }
+  return {strikes, D:A, k:idx-i0, n:i1-i0+1};
+}
+// one picture for one window: returns the frame name. u = 0..1 progress through this strike's own time
+function talaHandChoose(beats, idx, u){
+  const b = beats[idx], g = b.gesture, nxt = beats[(idx+1)%beats.length];
+  u = Math.max(0, Math.min(1, u));
+  const H = TALA_HAND_COUNTS;
+  const hf = h=>Math.round(Math.max(0,Math.min(1,h))*(H.h-1));
+  if(g==='clap'){
+    const lastWin = (b.sub||0)>=((b.subCount||1)-1);
+    const stay = nxt.gesture==='wave' && lastWin && u>.34;      // a clap that is followed by a wave falls and stays down
+    return 'h_'+talaPad(hf(stay ? 0 : talaHandCurve(u)));
+  }
+  if(g!=='wave') return 'g_'+g+'_'+talaPad(Math.round(Math.max(0,Math.min(1,talaHandCurve(u)))*(H.g-1)));
+  const WU = n=>'wu_'+talaPad(Math.round(talaSS(n)*(H.wu-1)));
+  const WD = (r,skip)=>{ let x = talaSS(1-r); if(skip) x = Math.min(1, Math.round(x*39/8)*8/39); return 'wd_'+talaPad(Math.round(x*(H.wd-1))); };
+  const PB = x=>'pb_'+talaPad(Math.round(Math.max(0,Math.min(1,x))*(H.pb-1)));
+  const grp = talaHandGroup(beats, idx);
+  if(grp.n<2){                                                  // a single wave: turn up, rest, turn back
+    const q = (1-TALA_HAND_REST)/2;
+    if(u<q) return WU(u/q);
+    if(u<1-q) return 'wu_'+talaPad(H.wu-1);
+    return WD((u-(1-q))/q, false);
+  }
+  // a wave of several strikes: turn up first, then touch the left palm once per strike, then turn back (every 5th picture, like the quick move in dhrutam)
+  const me = grp.strikes[grp.k], pos = me.s + u*me.len;         // aksharas from the start of the beat
+  const TURN = .18, DESC = .48, LIFT = .2, RET = 1.0;
+  if(pos<TURN) return WU(pos/TURN);
+  let prevEnd = TURN;
+  for(let j=0;j<grp.n;j++){
+    const st = grp.strikes[j], T = st.s+.34*st.len, Hd = T+Math.min(.12,.08*st.len), ds = Math.max(prevEnd, T-DESC), last = (j===grp.n-1);
+    if(pos<ds) return PB(1-talaSS((pos-prevEnd)/Math.max(.001,ds-prevEnd)));        // up again (palm up)
+    if(pos<T) return PB(talaSS((pos-ds)/Math.max(.001,T-ds)));                      // down to touch
+    if(pos<Hd) return 'pb_'+talaPad(H.pb-1);                                        // touching
+    if(last){
+      const le = Hd+LIFT;
+      if(pos<le) return PB(1-talaSS((pos-Hd)/LIFT));                                // lifts back to the resting height
+      const rs = Math.max(le, grp.D-RET);
+      if(pos<rs) return 'pb_00';
+      return WD((pos-rs)/Math.max(.001,grp.D-rs), true);
+    }
+    prevEnd = Hd;
+  }
+  return 'pb_00';
+}
+// draws one picture on a canvas (w x h); if the picture belongs to another group than the last one it fades in over the first part of the window
+function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn){
+  const F = talaHandFrames; if(!F) return key;
+  const im = F[key]; if(!im) return key;
+  const grp = k=>k.replace(/_\d+$/,'');
+  const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
+  ctx.globalAlpha = 1; ctx.fillStyle = '#bababa'; ctx.fillRect(0,0,w,h);
+  const fade = (fadeOn && prevKey && F[prevKey] && grp(prevKey)!==grp(key)) ? Math.min(1,u*7) : 1;
+  if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
+  ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
+  return key;
+}
+// ---- live hand (Tala tab): the scheduler queues each window with its time on the audio clock; the hand reads that clock every frame ----
+let talaHandQ = [], talaHandRaf = 0, talaHandCur = null;
 function talaHandBuild(cv){
   const c = cv || $('#talaHandCanvas'); if(!c || c.dataset.built) return; c.dataset.built = '1';
-  let h = '';
-  ['open','clap','wave'].forEach(k=>{ h += '<img class="pose'+(k==='clap'?' on':'')+'" data-pose="'+k+'" src="'+TALA_IMG[k]+'" alt="" draggable="false">'; });
-  TALA_FINGER_CYCLE.forEach(f=>{
-    const L = TALA_LAYER[f];
-    h += '<img class="ov tint" data-f="'+f+'" src="'+TALA_IMG['tint_'+f]+'" alt="" draggable="false" style="left:'+L.t[0]+'%;top:'+L.t[1]+'%;width:'+L.t[2]+'%">';
-    h += '<img class="ov mark" data-f="'+f+'" src="'+TALA_IMG['mark_'+f]+'" alt="" draggable="false" style="left:'+L.m[0]+'%;top:'+L.m[1]+'%;width:'+L.m[2]+'%">';
-  });
-  c.innerHTML = h;
+  c.innerHTML = '<canvas width="'+TALA_HAND_W+'" height="'+TALA_HAND_H+'"></canvas>';
+  talaHandLoad().then(()=>talaHandRest(c));
 }
-// show one beat on the hand: the pose, the finger's tint + marking, and the quick press
-// how long the hand takes to glide to its next pose: about a third of a beat, never faster than 110 ms or slower than 430 ms
-function talaHandGlide(beatMs){ return Math.max(110, Math.min(430, beatMs*0.36)); }
-function talaHandStrike(gesture, beatMs, cv){
-  const c = cv || $('#talaHandCanvas'); if(!c) return;
-  c.classList.remove('strike','clap'); void c.offsetWidth;
-  c.style.animationDuration = Math.round(Math.max(170, Math.min(380, (beatMs||talaTempoMs())*0.3)))+'ms';
-  c.classList.add(gesture==='clap' ? 'clap' : 'strike');
+function talaHandCtx(cv){ const c = (cv || $('#talaHandCanvas')); const k = c && c.querySelector('canvas'); return k ? k.getContext('2d') : null; }
+function talaHandRest(cv){ const c = cv || $('#talaHandCanvas'), x = talaHandCtx(c); if(!x) return; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, 'h_00', null, 1, false); }
+function talaHandPush(beats, idx, whenSec, durSec){ talaHandQ.push({beats, idx, t:whenSec, d:Math.max(.02,durSec)}); if(!talaHandRaf) talaHandRaf = requestAnimationFrame(talaHandLoop); }
+function talaHandLoop(){
+  talaHandRaf = 0;
+  if(!talaPlaying || !talaCtx){ return; }
+  const now = talaCtx.currentTime;
+  while(talaHandQ.length>1 && talaHandQ[1].t<=now) talaHandQ.shift();
+  const e = talaHandQ[0];
+  if(e && e.t<=now){
+    const c = $('#talaHandCanvas'), u = (now-e.t)/e.d, key = talaHandChoose(e.beats, e.idx, u), x = talaHandCtx(c);
+    talaHandCur = e;
+    if(x && c) c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, c._lk, Math.min(1,u), true);
+  }
+  talaHandRaf = requestAnimationFrame(talaHandLoop);
 }
-function talaHandShow(gesture, count, strike, beatMs, cv){
-  const c = cv || $('#talaHandCanvas'); if(!c) return;
-  { const d = talaHandGlide(beatMs||talaTempoMs());
-    c.style.setProperty('--pms', Math.round(d)+'ms'); c.style.setProperty('--pease', 'cubic-bezier(.4,0,.2,1)');
-    c.style.setProperty('--oms', Math.round(d*0.55)+'ms'); c.style.setProperty('--odel', Math.round(d*0.45)+'ms'); c.style.setProperty('--ooff', Math.round(d*0.35)+'ms'); }
-  const pose = gesture==='clap' ? 'clap' : (gesture==='wave' ? 'wave' : 'open');
-  c.querySelectorAll('.pose').forEach(p=>p.classList.toggle('on', p.dataset.pose===pose));
-  c.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on', pose==='open' && o.dataset.f===gesture));
-  if(strike) talaHandStrike(gesture, beatMs, c);
-}
-function talaHandReset(){ talaHandShow('clap', null, false); const c = $('#talaHandCanvas'); if(c) c.classList.remove('strike','clap'); }
+function talaHandReset(){ talaHandQ = []; talaHandCur = null; if(talaHandRaf){ cancelAnimationFrame(talaHandRaf); talaHandRaf = 0; } talaHandRest(); }
 function talaAngaWord(beat){
   if(!beat) return '';
   if(beat.anga==='laghu') return 'Laghu';
@@ -4289,8 +4344,6 @@ function talaStatusIdle(){
 }
 function talaApplyGesture(beat, count, info){
   info = info || {};
-  if(info.handEarly) talaHandStrike(beat.gesture, info.beatMs);   // the hand already glided in a moment ago: this is the press on the beat
-  else talaHandShow(beat.gesture, count, true, info.beatMs);
   talaStatusSet(count, info.total!=null ? info.total : talaBeatCount(talaCurrentBeats()), talaAngaWord(beat), !!info.first, info.cycle || '');
 }
 /* ---- Full-screen Play view (phones): the status card, the hand and its label move in here while it is open ---- */
@@ -4518,9 +4571,8 @@ function talaScheduler(){
     };
     if(!stopHere) talaClickSound(beat.gesture, countIn, strikeInfo, when);   // the sound is set on the audio clock now, a beat ahead, so the strokes of a beat are exact
     const run = talaRunId;
-    // the hand starts its glide a little before the beat (0.6 of the glide time), so it lands as the sound and the number arrive
-    const lead = Math.min(delayMs, talaHandGlide(beatMs)*0.6);
-    if(!stopHere) setTimeout(()=>{ if(talaPlaying && run===talaRunId) talaHandShow(beat.gesture, count, false, beatMs); }, delayMs-lead);
+    // the hand reads the audio clock itself: this window (its start time and its real length) is queued for it
+    if(!stopHere) talaHandPush(beats, beatIdxForTimeline, when, beatMs/1000);
     setTimeout(()=>{
       if(!talaPlaying || run!==talaRunId) return; // guard: playback may have stopped (or restarted) while this was pending
       if(stopHere){ talaStop(); return; }
@@ -8155,7 +8207,7 @@ function abOpenPractice(){   // the practice view, ready: nothing plays until Pl
   $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(abTalaOf(abType, abN));
   if(mode!=='turn' && abVoice()!=='pianosyn') tuLoadSound(abVoice());
   p.last[abType] = abN; persistLazy();
-  const c = $('#abHandCanvas'); talaHandBuild(c); talaHandShow('clap', null, false, 400, c);
+  const c = $('#abHandCanvas'); talaHandBuild(c); talaHandRest(c);
   $('#abDots').innerHTML = B.beats.map(bt=>'<i class="'+(bt.g==='clap' ? 'cl' : '')+'"></i>').join('');
   abRenderNotes(); abPinIdle(); abSyncRunUI(); window.scrollTo(0, 0);
 }
@@ -8447,9 +8499,14 @@ function abPaint(){
   while(R.pb+1 < P.beats.length && P.beats[R.pb+1].ts <= el + 1e-6) R.pb++;
   const bt0 = P.beats[R.pb];
   if(bt0 && R.pb !== R.beat){
-    R.beat = R.pb; const bi = bt0.n, bt = R.B.beats[bi]; talaHandShow(bt.g, null, true, 60000/bt0.bpm, hc);
+    R.beat = R.pb; const bi = bt0.n, bt = R.B.beats[bi];
     $('#abPinBeat').textContent = 'Beat '+(bi+1)+' of '+nb+' · '+(TALA_GESTURE_WORD[bt.g]||bt.g);
     $$('#abDots i').forEach((d,j)=>{ d.classList.toggle('on', j===bi); d.classList.toggle('done', j<bi); });
+  }
+  if(bt0 && hc && talaHandFrames){   // the hand follows this beat's own time on the lesson plan (to the next beat of the plan)
+    if(!P.hb) P.hb = P.beats.map((q,k)=>({gesture:R.B.beats[q.n].g, sub:0, subCount:1, durationFrac:1, aks:4, beatNo:k}));
+    const nx = P.beats[R.pb+1], dur = Math.max(.05, nx ? nx.ts-bt0.ts : 60/bt0.bpm), u = (el-bt0.ts)/dur, x = talaHandCtx(hc);
+    if(x) hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, talaHandChoose(P.hb, R.pb, u), hc._lk, Math.min(1,Math.max(0,u)), true);
   }
   while(R.pe+1 < P.ev.length && P.ev[R.pe+1].ts <= el + 1e-6) R.pe++;
   const e = P.ev[R.pe] || null;
