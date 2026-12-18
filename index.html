@@ -175,8 +175,8 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tp-mic svg{width:18px;height:18px}
 .tp-mic:disabled{opacity:.75}
 /* ---------- Tuner (Raga tab) ---------- */
-:root[data-theme="light"]{ --tuOk:#2E7D4F; --tuOkTx:#fff; --tuNear:#E3A400; --tuNearTx:#3A2A00; --tuOff:#B3261E; --tuOffTx:#fff; --tuNeedle:#0D3B2B; }
-:root[data-theme="dark"]{ --tuOk:#4CAF7A; --tuOkTx:#0E2016; --tuNear:#F2C14E; --tuNearTx:#2A1E00; --tuOff:#F2766B; --tuOffTx:#2A0B08; --tuNeedle:#ECEAE5; }
+:root[data-theme="light"]{ --tuOk:#2E7D4F; --tuOkTx:#fff; --tuNear:#E3A400; --tuNearTx:#3A2A00; --tuOff:#B3261E; --tuOffTx:#fff; --tuNeedle:#0D3B2B; --tuNearDk:#C48A00; --tuNearTxt:#8A6200; --tuOffTxt:#B3261E; }
+:root[data-theme="dark"]{ --tuOk:#4CAF7A; --tuOkTx:#0E2016; --tuNear:#F2C14E; --tuNearTx:#2A1E00; --tuOff:#F2766B; --tuOffTx:#2A0B08; --tuNeedle:#ECEAE5; --tuNearDk:#F2C14E; --tuNearTxt:#F2C14E; --tuOffTxt:#F2766B; }
 .tu .tu-seg{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .tu .tu-seg .tu-seglab{width:100%;font-size:13px;font-weight:600;color:var(--mut)}
 .tu .tu-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:136px;min-height:44px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-weight:600;font-size:15px;padding:0 12px}
@@ -196,25 +196,28 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-full{font-size:15px;font-weight:600;margin-top:2px;min-height:20px}
 .tu-oct{font-size:12px;color:var(--mut);min-height:16px}
 .tu-gauge{display:block;width:100%;max-width:340px;margin:2px auto 0}
-.tu-gauge .zbase{stroke:var(--trk)}
-.tu-gauge .znear{stroke:var(--tuNear)}
-.tu-gauge .zok{stroke:var(--tuOk)}
+.tu-gauge .zoff{stroke:var(--tuOff);opacity:.26}
+.tu-gauge .znear{stroke:var(--tuNear);opacity:.45}
+.tu-gauge .zok{stroke:var(--tuOk);opacity:.38}
 .tu-gauge .tk{stroke:var(--bd);stroke-width:1.2;stroke-linecap:round}
 .tu-gauge .tk.maj{stroke:var(--mut);stroke-width:2.2}
 .tu-gauge text{fill:var(--mut);font-size:11px}
-.tu-gauge text.nb{font-size:13px;font-weight:600}
-.tu-ndl{stroke:var(--tuNeedle);stroke-width:3.5;stroke-linecap:round;transform-origin:150px 148px;transition:transform .08s linear}
+.tu-gauge text.nb{font-size:12px;font-weight:600}
+.tu-gauge text.zl{font-size:11px;font-weight:700;letter-spacing:.3px}
+.tu-gauge text.zl.fl,.tu-gauge text.zl.sh{fill:var(--tuOffTxt)}
+.tu-gauge text.zl.ok.on{fill:var(--tuOk)}
+.tu-gauge text.hl{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle}
+.tu-ndl{stroke:var(--tuNeedle);stroke-width:3.5;stroke-linecap:round}
 .tu-ndl.idle{opacity:.3}
-.tu-ndl.tu-ok{stroke:var(--tuOk)} .tu-ndl.tu-near{stroke:var(--tuNear)} .tu-ndl.tu-off{stroke:var(--tuOff)}
-.tu-ghost{stroke-width:2;stroke-linecap:round;transform-origin:150px 148px}
-.tu-ghost.tu-ok{stroke:var(--tuOk)} .tu-ghost.tu-near{stroke:var(--tuNear)} .tu-ghost.tu-off{stroke:var(--tuOff)}
+.tu-head{fill:var(--tuNeedle)} .tu-head.tu-ok{fill:var(--tuOk)} .tu-head.tu-near{fill:var(--tuNearDk)} .tu-head.tu-off{fill:var(--tuOff)}
+.tu-gauge text.hl.nearTx{fill:#fff}
+.tu-ndl.tu-ok{stroke:var(--tuOk)} .tu-ndl.tu-near{stroke:var(--tuNearDk)} .tu-ndl.tu-off{stroke:var(--tuOff)}
 .tu-hub{fill:var(--tuNeedle)} .tu-hubin{fill:var(--card)}
-@media (prefers-reduced-motion:reduce){ .tu-ndl{transition:none} #tuGhosts{display:none} }
-.tu-pillrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:28px;margin-top:-4px}
-.tu-pill{display:inline-block;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
-.tu-pill.tu-ok{background:var(--tuOk);color:var(--tuOkTx)}
-.tu-pill.tu-near{background:var(--tuNear);color:var(--tuNearTx)}
-.tu-pill.tu-off{background:var(--tuOff);color:var(--tuOffTx)}
+.tu-pillrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:30px;margin-top:2px}
+.tu-pill{display:inline-block;padding:2px 6px;font-size:15px;font-weight:700}
+.tu-pill.tu-ok{color:var(--tuOk)}
+.tu-pill.tu-near{color:var(--tuNearTxt)}
+.tu-pill.tu-off{color:var(--tuOffTxt)}
 .tu-pill.tu-slide{border:1px solid var(--bd);color:var(--mut)}
 .tu-notin{display:inline-block;border:1.5px solid var(--tuOff);color:var(--tuOff);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600}
 .tu-level{display:flex;align-items:center;gap:8px;margin:6px auto 0;max-width:300px;font-size:11px;color:var(--mut)}
@@ -350,6 +353,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .pr-zone-near,.pr-zone-ok{position:absolute;top:6px;height:18px;border-radius:5px}
 .pr-zone-near{background:var(--tuNear);opacity:.28} .pr-zone-ok{background:var(--tuOk);opacity:.4}
 .pr-bar b{position:absolute;top:0;width:4px;height:30px;border-radius:2px;background:var(--tuNeedle);transform:translateX(-2px);transition:left .08s linear}
+.pr-bar b.ok{background:var(--tuOk)} .pr-bar b.near{background:var(--tuNearDk)} .pr-bar b.off{background:var(--tuOff)}
 .pr-you{font-size:12px;color:var(--mut);min-height:16px;margin-top:4px}
 .pr-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .pr-btns .tu-btn{flex:1;min-width:90px}
@@ -1402,11 +1406,11 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
           <div class="tu-full" id="tuFull"></div>
           <div class="tu-oct" id="tuOct"></div>
         </div>
-        <svg class="tu-gauge" viewBox="0 0 300 170" role="img" aria-label="Tuning meter: flat on the left, sharp on the right; faint needles show the last half second">
+        <svg class="tu-gauge" viewBox="0 0 300 196" role="img" aria-label="Tuning meter: flat on the left, sharp on the right">
           <g id="tuGStatic"></g>
-          <g id="tuGhosts"></g>
-          <line id="tuNeedleLine" class="tu-ndl idle" x1="150" y1="148" x2="150" y2="31"/>
+          <line id="tuNeedleLine" class="tu-ndl idle" x1="150" y1="148" x2="150" y2="34"/>
           <circle cx="150" cy="148" r="7" class="tu-hub"/><circle cx="150" cy="148" r="2.8" class="tu-hubin"/>
+          <g id="tuHeadG" style="display:none"><circle id="tuHead" class="tu-head" cx="150" cy="34" r="13"/><text id="tuHeadTx" class="hl" x="150" y="38.5"></text></g>
         </svg>
         <div class="tu-pillrow"><span class="tu-pill" id="tuPill" style="visibility:hidden"></span><span class="tu-notin" id="tuNotInRaga" style="display:none"></span></div>
         <div class="tu-level" id="tuLevel" style="visibility:hidden" title="How loud the microphone hears you. The line marks the Tanpura level while it plays."><span>Mic</span><div class="bar"><i id="tuLevelFill"></i><b id="tuLevelGate"></b></div></div>
@@ -2006,7 +2010,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14t';
+const BUILD = '2026-12-14u';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5545,31 +5549,32 @@ function tuArc(c0, c1, r){
   const R = r || TU_R, [x0,y0] = tuPt(c0, R), [x1,y1] = tuPt(c1, R);
   return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
-function tuDrawBands(){   // the meter's still parts: thin zones (in tune, close), fine ticks every 5 cents, -50 / 0 / +50
+function tuDrawBands(){   // the meter's still parts: soft zones (in tune, close, out), fine ticks, Flat / In tune / Sharp
   const M = TU_MODES[tuMode]; let g = '';
-  g += `<path d="${tuArc(-50,50)}" fill="none" class="zbase" stroke-width="5" stroke-linecap="round"/>`;
-  g += `<path d="${tuArc(-M.bandNear,M.bandNear)}" fill="none" class="znear" stroke-width="5"/>`;
-  g += `<path d="${tuArc(-M.bandOk,M.bandOk)}" fill="none" class="zok" stroke-width="5"/>`;
-  for(let c=-50;c<=50;c+=5){ const maj = c%25===0, [x0,y0] = tuPt(c, TU_R-(maj?21:14)), [x1,y1] = tuPt(c, TU_R-7);
+  const seg = (c0,c1,cls)=> `<path d="${tuArc(c0,c1)}" fill="none" class="${cls}" stroke-width="15"/>`;
+  g += seg(-50,-M.bandNear,'zoff') + seg(-M.bandNear,-M.bandOk,'znear') + seg(-M.bandOk,M.bandOk,'zok') + seg(M.bandOk,M.bandNear,'znear') + seg(M.bandNear,50,'zoff');
+  for(let c=-50;c<=50;c+=5){ const maj = c%25===0, [x0,y0] = tuPt(c, TU_R-(maj?25:19)), [x1,y1] = tuPt(c, TU_R-12);
     g += `<line class="tk${maj?' maj':''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }
-  [[-50,'\u221250'],[0,'0'],[50,'+50']].forEach(([c,l])=>{ const [x,y] = tuPt(c, TU_R-33); g += `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${l}</text>`; });
-  g += `<text id="tuNbL" class="nb" x="18" y="164" text-anchor="start"></text><text id="tuNbR" class="nb" x="282" y="164" text-anchor="end"></text>`;
+  g += `<text class="zl fl" x="22" y="170" text-anchor="start">\u266D FLAT</text><text id="tuZlOk" class="zl ok" x="150" y="170" text-anchor="middle">IN TUNE</text><text class="zl sh" x="278" y="170" text-anchor="end">SHARP \u266F</text>`;
+  g += `<text id="tuNbL" class="nb" x="22" y="190" text-anchor="start"></text><text id="tuNbR" class="nb" x="278" y="190" text-anchor="end"></text>`;
   $('#tuGStatic').innerHTML = g;
-  const gh = $('#tuGhosts'); if(!gh.children.length){ let h = ''; for(let i=0;i<14;i++) h += `<line class="tu-ghost" x1="150" y1="148" x2="150" y2="31" style="opacity:0"/>`; gh.innerHTML = h; }
 }
-let tuTrail = [];
-function tuGaugePaint(deg, cls, showing){   // needle plus faint needles for the last half second (every frame)
-  const now = performance.now();
-  if(showing){ tuTrail.push({t:now, deg, cls}); } else tuTrail = [];
-  tuTrail = tuTrail.filter(g=>now - g.t <= 500);
-  const nd = $('#tuNeedleLine'); nd.style.transform = `rotate(${deg.toFixed(2)}deg)`; nd.setAttribute('class', 'tu-ndl '+cls);
-  const lines = $('#tuGhosts').children, older = tuTrail.slice(0, -1);
-  for(let i=0;i<lines.length;i++){
-    const g = older[older.length - 1 - i];
-    if(!g){ lines[i].style.opacity = '0'; continue; }
-    lines[i].style.transform = `rotate(${g.deg.toFixed(2)}deg)`; lines[i].setAttribute('class', 'tu-ghost '+g.cls);
-    lines[i].style.opacity = (0.45*(1 - (now - g.t)/500)).toFixed(2);
+function tuGaugePaint(deg, cls, showing, letter){   // one needle with a round head carrying the swara letter; moves live
+  const a = deg*Math.PI/180, x = TU_CX + TU_R*Math.sin(a), y = TU_CY - TU_R*Math.cos(a);
+  const nd = $('#tuNeedleLine'); nd.setAttribute('x2', x.toFixed(1)); nd.setAttribute('y2', y.toFixed(1)); nd.setAttribute('class', 'tu-ndl '+cls);
+  const hg = $('#tuHeadG'); hg.style.display = showing ? '' : 'none';
+  if(showing){ const h = $('#tuHead'); h.setAttribute('cx', x.toFixed(1)); h.setAttribute('cy', y.toFixed(1)); h.setAttribute('class', 'tu-head '+cls);
+    const t = $('#tuHeadTx'); t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', (y+4.5).toFixed(1)); if(t.textContent!==letter) t.textContent = letter; }
+  const zo = $('#tuZlOk'); if(zo) zo.classList.toggle('on', cls==='tu-ok');
+}
+// words that change at most twice a second: a needle at the edge of a zone must not make the text flicker
+const tuHoldSlots = {};
+function tuHold(slot, text, cls, ms){
+  const now = performance.now(), h = tuHoldSlots[slot] || (tuHoldSlots[slot] = {text:'', cls:'', t:0});
+  if(h.text !== text || h.cls !== cls){
+    if(!text || !h.text || now - h.t >= (ms===undefined ? 500 : ms)){ h.text = text; h.cls = cls; h.t = now; }
   }
+  return h;
 }
 function tuNeighbour(pos, dir){   // the svara either side: within the raga when one is chosen
   for(let k=1;k<=11;k++){ const p = (pos + dir*k + 120) % 12, t = tuRagaTokenAt(p); if(t) return TU_SHORT[t]; }
@@ -5597,17 +5602,20 @@ function tuPaint(){
     if(s.state==='note'){
       const d = s.dev, ad = Math.abs(d), r = Math.round(d);
       needleDeg = Math.max(-1.08, Math.min(1.08, d/50))*TU_DEG;
-      if(ad <= M.bandOk){ pill = (r>0?'+':'')+r+' cents · in tune'; pillCls = 'tu-ok'; needleCls = 'tu-ok'; }
-      else if(ad <= M.bandNear){ pill = (r>0?'+':'')+r+' cents · a little '+(d>0?'sharp':'flat'); pillCls = 'tu-near'; needleCls = 'tu-near'; }
-      else { pill = (r>0?'+':'')+r+' cents · '+(d>0?'sharp':'flat'); pillCls = 'tu-off'; needleCls = 'tu-off'; }
+      const verb = tuMode==='voice' ? 'Sing' : 'Play';
+      if(ad <= M.bandOk){ pill = 'Exactly in tune \u2713'; pillCls = 'tu-ok'; needleCls = 'tu-ok'; }
+      else if(ad <= M.bandNear){ pill = (d>0 ? 'A little sharp. '+verb+' a bit lower \u2193' : 'A little flat. '+verb+' a bit higher \u2191'); pillCls = 'tu-near'; needleCls = 'tu-near'; }
+      else { pill = (d>0 ? 'Sharp. '+verb+' lower \u2193' : 'Flat. '+verb+' higher \u2191'); pillCls = 'tu-off'; needleCls = 'tu-off'; }
     }else if(s.state==='sliding'){ pill = 'Sliding (gamaka)'; pillCls = 'tu-slide'; needleCls = 'idle'; needleDeg = Math.max(-1.08, Math.min(1.08, s.dev/50))*TU_DEG; }
     else { needleCls = 'idle'; }
   }
-  const key = [big, full, octTxt, dotsUp, dotsDown, pill, pillCls, Math.round(needleDeg*4), needleCls, hit, outRaga, s.listening, s.state, s.string, Math.round(s.stringDev)].join('|');
+  { const h = tuHold('pill', pill, pillCls, pillCls==='tu-slide' ? 0 : 500); pill = h.text; pillCls = h.cls; }
+  const headLetter = (big && big!=='–') ? big.charAt(0) : '';
+  const key = [big, full, octTxt, dotsUp, dotsDown, pill, pillCls, Math.round(needleDeg*4), needleCls, hit, outRaga, s.listening, s.state, s.string, tuStrAdvKey(s)].join('|');
   if(tuOn && window.prReady) prTick();
   try{ vbFeedTu(); }catch(_){}
   tuLevelPaint();
-  tuGaugePaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null);
+  tuGaugePaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null, headLetter);
   if(key === tuLastPaint) return; tuLastPaint = key;
   $('#tuBig').textContent = big; $('#tuBig').classList.toggle('dim', s.state==='fading' || s.state==='sliding');
   $('#tuFull').textContent = full; $('#tuOct').textContent = octTxt;
@@ -5624,14 +5632,18 @@ function tuPaint(){
     if(!s.listening) adv.textContent = 'Start listening, then bow one open string.';
     else if(s.string < 0 || s.state!=='note') adv.textContent = tuLockString>=0 ? 'Bow the '+TU_STRINGS[tuLockString].name+' string.' : 'Bow one open string.';
     else {
-      const d = Math.round(s.stringDev), nm = TU_STRINGS[s.string].name;
-      adv.innerHTML = Math.abs(d) <= M.bandOk ? '<b>'+nm+' string is in tune.</b>'
-        : '<b>'+nm+' string is '+Math.abs(d)+' cents '+(d<0?'flat':'sharp')+'.</b> '+(d<0?'Tighten':'Loosen')+(Math.abs(d)<=M.bandNear?' a little.':'.');
-      adv.className = 'tu-adv '+(Math.abs(d)<=M.bandOk?'tu-ok':Math.abs(d)<=M.bandNear?'tu-near':'tu-off');
+      const a = tuStrAdv(s), h = tuHold('adv', a.html, a.cls);
+      adv.innerHTML = h.text; adv.className = 'tu-adv '+h.cls;
     }
-    if(!s.listening || s.string<0 || s.state!=='note') adv.className = 'tu-adv';
+    if(!s.listening || s.string<0 || s.state!=='note'){ adv.className = 'tu-adv'; tuHoldSlots.adv = null; }
   }
 }
+function tuStrAdv(s){   // words only for an open string: no cents number
+  const M = TU_MODES[tuMode], d = s.stringDev, ad = Math.abs(d), nm = TU_STRINGS[s.string].name;
+  if(ad <= M.bandOk) return {html:'<b>'+nm+' string: exactly in tune \u2713</b>', cls:'tu-ok'};
+  return {html:'<b>'+nm+' string is '+(ad<=M.bandNear?'a little ':'')+(d<0?'flat':'sharp')+'.</b> '+(d<0?'Tighten':'Loosen')+(ad<=M.bandNear?' it gently.':' it slowly.'), cls: ad<=M.bandNear?'tu-near':'tu-off'};
+}
+function tuStrAdvKey(s){ return (tuMode==='violin' && s.string>=0 && s.state==='note') ? tuStrAdv(s).html : ''; }
 function tuDb(v){ return Math.max(0, Math.min(1, (20*Math.log10(Math.max(v, 1e-6)) + 66) / 56)); }   // -66..-10 dBFS
 function tuLevelPaint(){
   const wrap = $('#tuLevel'); if(!wrap) return;
@@ -5945,7 +5957,7 @@ function vbDraw(I){
       const M = TU_MODES.violin, ad = Math.abs(I.dev), r = Math.round(I.dev);
       if(p.n && keyEl) keyEl.textContent = 'White ring = where your finger is now · it turns green when in tune';
       if(ad <= M.bandOk){ tipEl.className = 'tip ok'; tipEl.textContent = 'In tune'; }
-      else { tipEl.className = 'tip '+(ad <= M.bandNear ? 'near' : 'off'); tipEl.textContent = (ad <= M.bandNear ? 'A little ' : '')+(I.dev<0 ? 'flat' : 'sharp')+' ('+(r>0 ? '+' : '')+r+' cents): '+(p.n ? (I.dev<0 ? 'slide your finger a little toward the bridge' : 'slide your finger a little back toward the scroll') : (I.dev<0 ? 'tighten the string a little' : 'loosen the string a little')); }
+      else { tipEl.className = 'tip '+(ad <= M.bandNear ? 'near' : 'off'); tipEl.textContent = (ad <= M.bandNear ? 'A little ' : '')+(I.dev<0 ? 'flat' : 'sharp')+': '+(p.n ? (I.dev<0 ? 'slide your finger a little toward the bridge' : 'slide your finger a little back toward the scroll') : (I.dev<0 ? 'tighten the string a little' : 'loosen the string a little')); }
     }
   }
   vbPlace(I);
@@ -6529,6 +6541,7 @@ function prRenderLive(){
   const on = s.listening && s.state==='note' && tuCur!==null;
   if(on && (tuCur === pr.cur.c.idx || (prPrefs().anyOct && (tuCur - pr.cur.c.idx) % 12 === 0))){
     mark.style.visibility = ''; mark.style.left = (50 + Math.max(-50, Math.min(50, s.dev)))+'%';
+    { const M = TU_MODES[tuMode], ad = Math.abs(s.dev); mark.className = ad <= M.bandOk ? 'ok' : ad <= M.bandNear ? 'near' : 'off'; }
     you.textContent = pr.phase==='right' ? '' : 'Hold it…';
   } else {
     mark.style.visibility = 'hidden';
@@ -8341,7 +8354,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v3","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,184],"svara-more":[390,429],"raga-tuner":[390,687],"raga-board":[390,701],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v4","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,238],"svara-more":[390,429],"raga-tuner":[390,723],"raga-board":[390,700],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -8365,13 +8378,13 @@ const GUIDE = [
   {t:'More settings', img:'svara-more', alt:'More settings opened', legend:[['Fine tune.','Nudges Sa up or down in cents. It shows the exact Sa in Hz and is remembered for each scale.'],['Minus','lowers Sa a little. Reset puts it back to 0.'],['Plus','raises Sa a little.'],['Tone (Synth only).','Classic, Bright or Mellow.'],['Pause placement (Synth only).','Where the Tanpura takes its breath: after the last string, after the first, or both.']], go:{label:'Show it', tab:'svara', fn:'more'}},
  ]},
  {id:'raga', tab:'raga', t:'Raga', sub:'Tuner and Sadhana', lead:'The Raga tab has two parts, switched at the top: Tuner and Sadhana. Both listen through the microphone and both work relative to your Sa, so the Tanpura\'s Sa is the reference.', cards:[
-  {t:'Tuner', img:'raga-tuner', alt:'The Tuner', p:'Play or sing a note. The tuner shows which svara it is and how many cents you are from it.', legend:[
+  {t:'Tuner', img:'raga-tuner', alt:'The Tuner', p:'Play or sing a note. The tuner shows which svara it is and whether you are flat, close or in tune.', legend:[
     ['Tuner / Sadhana.','Switch between the two parts.'],
     ['Listening to.','Choose Violin or Voice. This changes the range and the way the app reads the note.'],
     ['Sa.','Shows your Sa and its kattai. It follows the Tanpura.'],
     ['Raga.','Pick a raga to see its own svara names (Ri1, Ga3 and so on), or leave it on All 12 notes. A note outside the raga shows "Not in" and the raga.'],
     ['The svara.','The big letter is the svara you are playing, with dots above or below for the upper or lower octave.'],
-    ['The needle.','Green means within 5 cents, amber within 15 cents. Left is flat, right is sharp. The line under it says how many cents.'],
+    ['The needle.','The round head shows the svara it hears. Green means in tune, yellow means close, red means out. Left is flat, right is sharp. The line under it says whether to play or sing higher or lower.'],
     ['The svara row.','The svaras of the raga, with the one you are playing lit.']],
    more:'<p><b>Start listening</b> turns the microphone on (below the violin board in Violin mode). The app asks permission the first time.</p>', go:{label:'Open the Tuner', tab:'raga', fn:'tuner'}},
   {t:'With the Tanpura playing', p:'The app takes the Tanpura\'s sound out of what the microphone hears, so you can play along with it. Earphones give the clearest reading. If it says the Tanpura is drowning out your violin or voice, use earphones, lower the Tanpura, or come closer to the phone. "Measure the Tanpura again" re-learns its sound.'},
