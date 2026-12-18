@@ -11,7 +11,7 @@ const OUT = path.join(ROOT, 'img', 'guide'); fs.mkdirSync(OUT, { recursive: true
 const TMP = '/tmp/srl_guide_png'; fs.mkdirSync(TMP, { recursive: true });
 const URL = 'http://localhost:8765/index.html';
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const V = 'v4';
+const V = 'v5';
 const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.listening = true; tuState.state = 'note'; tuState.dev = 14; tuCur = 9; tuPaint(); }); await wait(400); };
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector

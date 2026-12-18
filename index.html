@@ -200,7 +200,9 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-gauge .znear{stroke:var(--tuNear);opacity:.45}
 .tu-gauge .zok{stroke:var(--tuOk);opacity:.38}
 .tu-gauge .tk{stroke:var(--bd);stroke-width:1.2;stroke-linecap:round}
-.tu-gauge .tk.maj{stroke:var(--mut);stroke-width:2.2}
+.tu-gauge .tk.maj{stroke:var(--mut);stroke-width:2.4}
+.tu-gauge .tk.zero{stroke:var(--tx);stroke-width:3}
+.tu-gauge .td{fill:var(--mut);opacity:.55}
 .tu-gauge text{fill:var(--mut);font-size:11px}
 .tu-gauge text.nb{font-size:12px;font-weight:600}
 .tu-gauge text.zl{font-size:11px;font-weight:700;letter-spacing:.3px}
@@ -1408,9 +1410,9 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
         </div>
         <svg class="tu-gauge" viewBox="0 0 300 196" role="img" aria-label="Tuning meter: flat on the left, sharp on the right">
           <g id="tuGStatic"></g>
-          <line id="tuNeedleLine" class="tu-ndl idle" x1="150" y1="148" x2="150" y2="34"/>
+          <line id="tuNeedleLine" class="tu-ndl idle" x1="150" y1="148" x2="150" y2="26"/>
           <circle cx="150" cy="148" r="7" class="tu-hub"/><circle cx="150" cy="148" r="2.8" class="tu-hubin"/>
-          <g id="tuHeadG" style="display:none"><circle id="tuHead" class="tu-head" cx="150" cy="34" r="13"/><text id="tuHeadTx" class="hl" x="150" y="38.5"></text></g>
+          <g id="tuHeadG" style="display:none"><circle id="tuHead" class="tu-head" cx="150" cy="26" r="14"/><text id="tuHeadTx" class="hl" x="150" y="38.5"></text></g>
         </svg>
         <div class="tu-pillrow"><span class="tu-pill" id="tuPill" style="visibility:hidden"></span><span class="tu-notin" id="tuNotInRaga" style="display:none"></span></div>
         <div class="tu-level" id="tuLevel" style="visibility:hidden" title="How loud the microphone hears you. The line marks the Tanpura level while it plays."><span>Mic</span><div class="bar"><i id="tuLevelFill"></i><b id="tuLevelGate"></b></div></div>
@@ -2010,7 +2012,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-14u';
+const BUILD = '2026-12-14v';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5543,20 +5545,22 @@ function tuPlayString(i){
 }
 
 /* ---------- drawing ---------- */
-const TU_CX = 150, TU_CY = 148, TU_R = 114, TU_DEG = 62;   // ±50 cents = ±62°
-function tuPt(c, r){ const a = (Math.max(-55, Math.min(55, c))/50)*TU_DEG*Math.PI/180; return [TU_CX + r*Math.sin(a), TU_CY - r*Math.cos(a)]; }
+const TU_CX = 150, TU_CY = 148, TU_R = 122, TU_DEG = 90;   // a full half circle: ±50 cents = ±90°
+function tuPt(c, r){ const a = (Math.max(-51, Math.min(51, c))/50)*TU_DEG*Math.PI/180; return [TU_CX + r*Math.sin(a), TU_CY - r*Math.cos(a)]; }
 function tuArc(c0, c1, r){
   const R = r || TU_R, [x0,y0] = tuPt(c0, R), [x1,y1] = tuPt(c1, R);
   return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
 function tuDrawBands(){   // the meter's still parts: soft zones (in tune, close, out), fine ticks, Flat / In tune / Sharp
   const M = TU_MODES[tuMode]; let g = '';
-  const seg = (c0,c1,cls)=> `<path d="${tuArc(c0,c1)}" fill="none" class="${cls}" stroke-width="15"/>`;
+  const seg = (c0,c1,cls)=> `<path d="${tuArc(c0,c1)}" fill="none" class="${cls}" stroke-width="17"/>`;
   g += seg(-50,-M.bandNear,'zoff') + seg(-M.bandNear,-M.bandOk,'znear') + seg(-M.bandOk,M.bandOk,'zok') + seg(M.bandOk,M.bandNear,'znear') + seg(M.bandNear,50,'zoff');
-  for(let c=-50;c<=50;c+=5){ const maj = c%25===0, [x0,y0] = tuPt(c, TU_R-(maj?25:19)), [x1,y1] = tuPt(c, TU_R-12);
-    g += `<line class="tk${maj?' maj':''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }
-  g += `<text class="zl fl" x="22" y="170" text-anchor="start">\u266D FLAT</text><text id="tuZlOk" class="zl ok" x="150" y="170" text-anchor="middle">IN TUNE</text><text class="zl sh" x="278" y="170" text-anchor="end">SHARP \u266F</text>`;
-  g += `<text id="tuNbL" class="nb" x="22" y="190" text-anchor="start"></text><text id="tuNbR" class="nb" x="278" y="190" text-anchor="end"></text>`;
+  for(let c=-50;c<=50;c+=5){
+    if(c%25===0){ const [x0,y0] = tuPt(c, TU_R-27), [x1,y1] = tuPt(c, TU_R-13);
+      g += `<line class="tk maj${c===0?' zero':''}" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }
+    else if(c%10===0){ const [x,y] = tuPt(c, TU_R); g += `<circle class="td" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2"/>`; } }
+  g += `<text class="zl fl" x="14" y="172" text-anchor="start">\u266D FLAT</text><text id="tuZlOk" class="zl ok" x="150" y="172" text-anchor="middle">IN TUNE</text><text class="zl sh" x="286" y="172" text-anchor="end">SHARP \u266F</text>`;
+  g += `<text id="tuNbL" class="nb" x="14" y="192" text-anchor="start"></text><text id="tuNbR" class="nb" x="286" y="192" text-anchor="end"></text>`;
   $('#tuGStatic').innerHTML = g;
 }
 function tuGaugePaint(deg, cls, showing, letter){   // one needle with a round head carrying the swara letter; moves live
@@ -5601,12 +5605,12 @@ function tuPaint(){
     if(oct > 0) dotsUp = Math.min(oct, 2); if(oct < 0) dotsDown = Math.min(-oct, 2);
     if(s.state==='note'){
       const d = s.dev, ad = Math.abs(d), r = Math.round(d);
-      needleDeg = Math.max(-1.08, Math.min(1.08, d/50))*TU_DEG;
+      needleDeg = Math.max(-1, Math.min(1, d/50))*TU_DEG;
       const verb = tuMode==='voice' ? 'Sing' : 'Play';
       if(ad <= M.bandOk){ pill = 'Exactly in tune \u2713'; pillCls = 'tu-ok'; needleCls = 'tu-ok'; }
       else if(ad <= M.bandNear){ pill = (d>0 ? 'A little sharp. '+verb+' a bit lower \u2193' : 'A little flat. '+verb+' a bit higher \u2191'); pillCls = 'tu-near'; needleCls = 'tu-near'; }
       else { pill = (d>0 ? 'Sharp. '+verb+' lower \u2193' : 'Flat. '+verb+' higher \u2191'); pillCls = 'tu-off'; needleCls = 'tu-off'; }
-    }else if(s.state==='sliding'){ pill = 'Sliding (gamaka)'; pillCls = 'tu-slide'; needleCls = 'idle'; needleDeg = Math.max(-1.08, Math.min(1.08, s.dev/50))*TU_DEG; }
+    }else if(s.state==='sliding'){ pill = 'Sliding (gamaka)'; pillCls = 'tu-slide'; needleCls = 'idle'; needleDeg = Math.max(-1, Math.min(1, s.dev/50))*TU_DEG; }
     else { needleCls = 'idle'; }
   }
   { const h = tuHold('pill', pill, pillCls, pillCls==='tu-slide' ? 0 : 500); pill = h.text; pillCls = h.cls; }
@@ -8354,7 +8358,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v4","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,238],"svara-more":[390,429],"raga-tuner":[390,723],"raga-board":[390,700],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v5","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,238],"svara-more":[390,429],"raga-tuner":[390,723],"raga-board":[390,700],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
