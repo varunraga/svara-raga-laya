@@ -33,6 +33,7 @@ input,select,textarea{font-family:inherit;width:100%;margin:6px 0;padding:10px;b
 <h1>iPhone check</h1>
 <p class="small">Open this on the iPhone in <b>Safari</b>. Do the steps from top to bottom, then copy the summary at the bottom and send it to Varun. It takes about 5 minutes. Nothing is installed or saved anywhere except on this phone.</p>
 
+<div id="modeBar" class="note" style="font-weight:700"></div>
 <div class="card" id="c-info">
   <h2>1. This phone</h2>
   <p class="small">Also check yourself: Settings, General, About, then read the iOS version number and the model name.</p>
@@ -88,8 +89,20 @@ input,select,textarea{font-family:inherit;width:100%;margin:6px 0;padding:10px;b
   <div class="out" id="micOut">Not started</div>
 </div>
 
+<div class="card" id="c-inst">
+  <h2>7. Installed app only: screen edges</h2>
+  <p class="small">Do this step only when the top of this page says <b>Installed Home Screen app</b>. (To get there: in Safari tap Share, then Add to Home Screen, keep "Open as Web App" on, tap Add, close Safari and open the new icon.) Then repeat the earlier steps 3, 4 and 6 from the installed icon.</p>
+  <button id="layoutBtn">Record screen layout now</button>
+  <p class="small">Tap it once upright, then turn the phone sideways and tap it again.</p>
+  <div class="out" id="layoutOut">Not recorded</div>
+  <p class="small">Look at the thin pink bar at the very top of the screen (it appears only in the installed app). Can you read the words TOP EDGE fully?</p>
+  <div class="row"><button class="alt" data-q="Pink TOP EDGE bar readable" data-a="yes">Fully readable</button><button class="alt" data-q="Pink TOP EDGE bar readable" data-a="no">Hidden under the clock</button></div>
+  <p class="small">In the microphone step, did the permission question appear again on the second try?</p>
+  <div class="row"><button class="alt" data-q="Mic permission asked again on second try" data-a="yes">Yes, asked again</button><button class="alt" data-q="Mic permission asked again on second try" data-a="no">No</button></div>
+</div>
+
 <div class="card" id="c-sum">
-  <h2>7. Summary</h2>
+  <h2>8. Summary</h2>
   <p class="small">Tap Copy summary, then paste it into a message to Varun. If copying fails, press and hold in the box, choose Select All, then Copy.</p>
   <textarea id="sum" readonly></textarea>
   <button id="copyBtn">Copy summary</button>
@@ -334,7 +347,31 @@ function micTest(mode){
 $('micStart').addEventListener('click', function(){ micTest('plain'); });
 $('micStart2').addEventListener('click', function(){ micTest('play-and-record'); });
 
-/* ---------- 7. summary ---------- */
+
+/* ---------- installed-app extras ---------- */
+(function(){
+  var bar = $('modeBar');
+  if(standalone){
+    bar.style.background = '#d8f0e3'; bar.textContent = 'Running as: Installed Home Screen app';
+    var top = document.createElement('div');
+    top.style.cssText = 'position:fixed;left:0;right:0;top:0;height:22px;background:#ff9ec0;color:#000;font:700 13px/22px sans-serif;text-align:center;z-index:5;pointer-events:none';
+    top.textContent = 'TOP EDGE';
+    document.body.appendChild(top); document.body.style.paddingTop = '34px';
+  }else{
+    bar.textContent = 'Running as: Safari tab (for the installed-app test, see step 7)';
+  }
+  $('layoutBtn').addEventListener('click', function(){
+    var cs2 = getComputedStyle(probe);
+    var o = (screen.orientation && screen.orientation.type) || (innerWidth > innerHeight ? 'landscape' : 'portrait');
+    var line = o + ': window ' + innerWidth + 'x' + innerHeight + ', screen ' + screen.width + 'x' + screen.height +
+      ', safe area top/right/bottom/left ' + [cs2.paddingTop, cs2.paddingRight, cs2.paddingBottom, cs2.paddingLeft].join('/') +
+      ', ' + (standalone ? 'installed app' : 'Safari tab');
+    $('layoutOut').textContent = (R['_layouts'] ? '' : '') + line;
+    put('Layout ' + o, line);
+  });
+})();
+
+/* ---------- 8. summary ---------- */
 $('copyBtn').addEventListener('click', function(){
   var ta = $('sum');
   function fallback(){ ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setSelectionRange(0, 99999);
