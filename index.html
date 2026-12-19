@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19w -->
+<!-- Build: 2026-12-19x -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -4449,12 +4449,14 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn){
   const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
   ctx.globalAlpha = 1; ctx.fillStyle = '#bababa'; ctx.fillRect(0,0,w,h);
   const fade = (fadeOn && prevKey && F[prevKey] && grp(prevKey)!==grp(key)) ? Math.min(1,u*7) : 1;
+  talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
   ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
   return key;
 }
 // ---- live hand (Tala tab): the scheduler queues each window with its time on the audio clock; the hand reads that clock every frame ----
 let talaHandQ = [], talaHandRaf = 0, talaHandCur = null;
+let talaHandFading = false;   // the picture is only redrawn when it changes (or while fading, or every 250 ms as a safety), not on every screen refresh
 function talaHandBuild(cv){
   const c = cv || $('#talaHandCanvas'); if(!c || c.dataset.built) return; c.dataset.built = '1';
   c.innerHTML = '<canvas width="'+TALA_HAND_W+'" height="'+TALA_HAND_H+'"></canvas>';
@@ -4472,7 +4474,7 @@ function talaHandLoop(){
   if(e && e.t<=now){
     const c = $('#talaHandCanvas'), u = (now-e.t)/e.d, key = talaHandChoose(e.beats, e.idx, u), x = talaHandCtx(c);
     talaHandCur = e;
-    if(x && c) c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, c._lk, Math.min(1,u), true);
+    if(x && c && (key!==c._lk || talaHandFading || now-(c._ld||0)>.25)){ c._ld = now; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, c._lk, Math.min(1,u), true); }
   }
   talaHandRaf = requestAnimationFrame(talaHandLoop);
 }
