@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19u -->
+<!-- Build: 2026-12-19w -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1382,6 +1382,23 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   *{touch-action:manipulation}
   .tpv-top,.tpv-bar{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
   .tpv-main{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+}
+/* Tala status card on phones: the anga name gets its own row so Dhrutam / Anudhrutam are never cut */
+@media (max-width:760px){
+  .tala-layout .tala-stage .tala-status,#talaPv .tala-status{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:1px;align-items:center}
+  .tala-layout .tala-stage .tala-status .st-mid,#talaPv .tala-status .st-mid{display:contents}
+  .tala-layout .tala-stage .tala-status .st-num,#talaPv .tala-status .st-num{grid-column:1;grid-row:1/3}
+  .tala-layout .tala-stage .tala-status .st-anga,#talaPv .tala-status .st-anga{grid-column:2/4;grid-row:1;justify-self:start;font-size:14px;padding:2px 7px}
+  .tala-layout .tala-stage .tala-status .st-cyc,#talaPv .tala-status .st-cyc{grid-column:2;grid-row:2;margin:0;padding-left:7px;white-space:nowrap}
+  .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{grid-column:3;grid-row:2;white-space:nowrap;text-align:right;align-self:center}
+  .tala-layout .tala-stage .tala-status .st-bpm b,#talaPv .tala-status .st-bpm b{display:inline;margin-left:5px;font-size:17px}
+}
+@media (max-width:380px){
+  .tala-layout .tala-stage .tala-status .st-anga,#talaPv .tala-status .st-anga{font-size:12px;padding:2px 3px}
+  .tala-layout .tala-stage .tala-status .st-num{font-size:28px} .tala-layout .tala-stage .tala-status .st-num small{font-size:13px}
+  .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{font-size:0}
+  .tala-layout .tala-stage .tala-status .st-bpm b,#talaPv .tala-status .st-bpm b{margin-left:0;font-size:17px}
+  #talaPv .tala-status .st-cyc{font-size:10.5px;padding-left:5px}
 }
 </style>
 </head>
@@ -4337,7 +4354,7 @@ function talaHandGroupKeys(g){
 function talaHandNeed(beats){
   const n = new Set(['h']);
   (beats||[]).forEach(b=>{
-    if(b.gesture==='wave'){ n.add('wu'); n.add('wd'); if((b.subCount||1)>1) n.add('pb'); }
+    if(b.gesture==='wave'){ n.add('wu'); n.add('wd'); n.add('pb'); }   // pb (palm touches) too: in 2 kalai the repeats of a wave are one wave and touch for every strike
     else if(b.gesture && b.gesture!=='clap') n.add('g_'+b.gesture);
   });
   return n;
@@ -4351,7 +4368,7 @@ function talaHandEnsure(beats){
   const want = new Set(); need.forEach(g=>talaHandGroupKeys(g).forEach(k=>want.add(k)));
   Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)) delete talaHandFrames[k]; });   // frames the tala doesn't use are let go, to spare the phone's memory
   const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
-    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>res(); im.src = 'img/hand3/'+k+'.webp';
+    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = 'img/hand3/'+k+'.webp?r='+im._try; },300*im._try); } else res(); }; im.src = 'img/hand3/'+k+'.webp';
   }));
   return (talaHandLoading = Promise.all(jobs).then(()=>talaHandFrames));
 }
@@ -4422,7 +4439,12 @@ function talaHandChoose(beats, idx, u){
 // draws one picture on a canvas (w x h); if the picture belongs to another group than the last one it fades in over the first part of the window
 function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn){
   const F = talaHandFrames; if(!F) return key;
-  const im = F[key]; if(!im) return key;
+  let im = F[key];
+  if(!im){                                                      // a picture that is not here (yet): show the nearest one of the same set instead of freezing the hand
+    const g0 = key.replace(/_\d+$/,''), n0 = +key.slice(key.lastIndexOf('_')+1); let best = null, bd = 1e9;
+    for(const k in F){ if(k.replace(/_\d+$/,'')!==g0) continue; const d = Math.abs(+k.slice(k.lastIndexOf('_')+1)-n0); if(d<bd){ bd = d; best = k; } }
+    if(!best) return key; im = F[best];
+  }
   const grp = k=>k.replace(/_\d+$/,'');
   const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
   ctx.globalAlpha = 1; ctx.fillStyle = '#bababa'; ctx.fillRect(0,0,w,h);
