@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20f -->
+<!-- Build: 2026-12-20g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1378,6 +1378,18 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 }
 /* The Tanpura picture: beside the word where there is room, alone where there is not (Tala tab row under 520 px, other spots under 340 px) */
 img.tpi{display:block;width:auto;object-fit:contain;flex:none}
+/* instrument pictures (Violin, Voice, Piano, synth keyboard, Mic, Metronome) */
+img.pic{display:block;width:auto;object-fit:contain;flex:none}
+.tu-seg button img.pic-violin{height:40px} .tu-seg button img.pic-voice{height:34px}
+#abSound button,#abInst button,#abVbBtn,.tu-start,.tp-mic{display:inline-flex;align-items:center;justify-content:center}
+#abInst img.pic,#abVbBtn img.pic{margin-right:6px}
+#abSound button{flex-direction:column;gap:3px;padding-top:5px;padding-bottom:5px;line-height:1.15} #abSound img.pic{margin:0}
+#abSound img.pic-piano{height:30px} #abSound img.pic-synth{height:20px;margin:5px 0} #abSound img.pic-violin{height:30px} #abInst img.pic-violin,#abVbBtn img.pic-violin{height:30px} #abInst img.pic-voice{height:26px}
+.tp-mic img.pic-mic{height:34px;margin-right:8px} .tu-start img.pic-mic{height:34px;margin-right:8px}
+.mt-title{display:flex;align-items:center;gap:8px} .mt-title img.pic-mt{height:40px;width:auto}
+.float-bar img.pic-mt{height:30px;margin-left:-4px}
+@media (max-width:520px){ .mt-title .mtt{display:none} }
+@media (max-width:340px){ #abInst img.pic{display:none} }
 #paneLaya .tala-tpstrip .lab{display:flex;align-items:center;gap:6px}
 #paneLaya .tala-tpstrip .lab-ico{display:block;height:36px;width:auto;object-fit:contain}
 .float-bar .tpi{height:30px;margin-left:-4px}
@@ -1470,11 +1482,11 @@ img.tpi{display:block;width:auto;object-fit:contain;flex:none}
         <div id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
         <div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div>
         <input type="range" id="tpVol" min="0" max="100" value="70" step="1">
-        <button type="button" class="tp-mic" id="tpMicMatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Match scale from mic</span></button>
+        <button type="button" class="tp-mic" id="tpMicMatch"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt=""><span>Match scale from mic</span></button>
         <div class="mt-box" id="mtSec" role="group" aria-label="Metronome">
           <div class="mt-row">
             <button type="button" class="mt-play" id="mtPlay" aria-pressed="false" aria-label="Play metronome"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
-            <div class="mt-title">Metronome<small>Even beat, no tala</small></div>
+            <div class="mt-title"><img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""><span class="mtt">Metronome<small>Even beat, no tala</small></span></div>
             <button type="button" class="mt-step" id="mtDown" aria-label="Decrease metronome BPM">&minus;</button>
             <label class="mt-bpm"><input type="number" id="mtBpm" min="1" max="500" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
             <button type="button" class="mt-step" id="mtUp" aria-label="Increase metronome BPM">+</button>
@@ -1527,8 +1539,8 @@ img.tpi{display:block;width:auto;object-fit:contain;flex:none}
         </div>
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
           <span class="tu-seglab" aria-hidden="true">Listening to</span>
-          <button type="button" data-mode="violin" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true"><g transform="rotate(40 12 12.5)"><path d="M12 8.4c-2.3 0-4.1 1-4.1 2.8 0 1.1.9 1.6.9 2.4s-1.5 1.3-1.5 3.4c0 2.8 2.2 4.8 4.7 4.8s4.7-2 4.7-4.8c0-2.1-1.5-2.6-1.5-3.4s.9-1.3.9-2.4c0-1.8-1.8-2.8-4.1-2.8z" fill="currentColor" fill-opacity=".16"/><path d="M12 8.4V2.9"/><circle cx="12" cy="2" r="1"/><path d="M12 9.6v8.8" stroke-width="1"/><path d="M3.2 17.4h17.6"/></g></svg><span>Violin</span><span class="tick" aria-hidden="true">&#10003;</span></button>
-          <button type="button" data-mode="voice" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg><span>Voice</span><span class="tick" aria-hidden="true">&#10003;</span></button>
+          <button type="button" data-mode="violin" aria-pressed="true"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span>Violin</span><span class="tick" aria-hidden="true">&#10003;</span></button>
+          <button type="button" data-mode="voice" aria-pressed="false"><img class="pic pic-voice" src="img/ic-voice-v1.webp" alt=""><span>Voice</span><span class="tick" aria-hidden="true">&#10003;</span></button>
         </div>
         <div class="tu-meta">
           <span class="sa" id="tuSaLine">Sa = C</span>
@@ -1552,7 +1564,7 @@ img.tpi{display:block;width:auto;object-fit:contain;flex:none}
         <div class="tu-level" id="tuLevel" style="visibility:hidden" title="How loud the microphone hears you. The line marks the Tanpura level while it plays."><span>Mic</span><div class="bar"><i id="tuLevelFill"></i><b id="tuLevelGate"></b></div></div>
         <div class="tu-ladder" id="tuLadder" aria-label="Svaras"></div>
         <div class="vb-host" id="vbTuHost"></div>
-        <button type="button" class="tu-start" id="tuStart" aria-pressed="false">Start listening</button>
+        <button type="button" class="tu-start" id="tuStart" aria-pressed="false"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">Start listening</button>
         <div class="tu-strings" id="tuStrings">
           <div class="hd"><b>Tune your strings</b><span class="tu-oct" id="tuStrTitle">Sa Pa Sa Pa tuning</span></div>
           <div class="tu-strrow" id="tuStrRow"></div>
@@ -2022,7 +2034,7 @@ img.tpi{display:block;width:auto;object-fit:contain;flex:none}
   <button type="button" class="btn tiny" id="talaDockPlus" aria-label="Faster">+</button>
 </div>
 <div class="float-bar" id="mtFloatBar" role="status">
-  <span class="lab" id="mtFloatLabel">Metronome</span>
+  <img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""><span class="lab" id="mtFloatLabel">Metronome</span>
   <button type="button" id="mtFloatStop">Stop</button>
 </div>
 <div class="float-bar" id="talaFloatBar" role="status">
@@ -2032,7 +2044,7 @@ img.tpi{display:block;width:auto;object-fit:contain;flex:none}
 <div class="ab-fbar" id="abBar" role="group" aria-label="Tanpura and play">
   <button type="button" class="ab-tp" id="abTpBtn" aria-pressed="false"></button>
   <div class="ab-vols"><label><img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span><input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label><label><span>Lesson</span><input type="range" id="abLsVol" min="0" max="100" value="80" step="1" aria-label="Lesson volume"></label></div>
-  <button type="button" class="ab-vbbtn" id="abVbBtn" aria-pressed="false" aria-label="Show the violin board">Violin</button>
+  <button type="button" class="ab-vbbtn" id="abVbBtn" aria-pressed="false" aria-label="Show the violin board"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt="">Violin</button>
   <button type="button" class="ab-play" id="abPlay">Play</button>
   <button type="button" class="ab-stop" id="abStop" hidden><svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg> Stop</button>
 </div>
@@ -2165,7 +2177,7 @@ img.tpi{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20f';
+const BUILD = '2026-12-20g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3304,7 +3316,7 @@ function bgMediaSync(){
   try{
     if(!on){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; return; }
     navigator.mediaSession.metadata = new MediaMetadata({title:bgMediaTitle(), artist:'Svara Raga Laya', album:mtPlaying ? 'Metronome' : 'Tala',
-      artwork:[{src:'icons/srl-app-192-v3.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v3.webp',sizes:'512x512',type:'image/webp'}]});
+      artwork: mtPlaying ? [{src:'img/mt-art-192-v1.webp',sizes:'192x192',type:'image/webp'}] : [{src:'icons/srl-app-192-v3.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v3.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('bgMediaSync', e); } };
     H('play', ()=>{ if(!talaPlaying && !mtPlaying){ if(bgLast==='mt') mtStart(); else talaStart(); } });
@@ -6372,7 +6384,7 @@ function tuRender(){
   $('#tuRagaName').textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes';
   $$('#tuModeSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===tuMode ? 'true' : 'false'));
   $('#tuStrings').style.display = tuMode==='violin' ? '' : 'none';
-  const b = $('#tuStart'); b.textContent = tuOn ? 'Stop listening' : 'Start listening'; b.classList.toggle('on', tuOn); b.setAttribute('aria-pressed', tuOn?'true':'false');
+  const b = $('#tuStart'); b.innerHTML = '<img class=\"pic pic-mic\" src=\"img/ic-mic-v1.webp\" alt=\"\">'+(tuOn ? 'Stop listening' : 'Start listening'); b.classList.toggle('on', tuOn); b.setAttribute('aria-pressed', tuOn?'true':'false');
   tuDrawBands(); tuRenderLadder(); if(tuMode==='violin') tuRenderStrings();
   tuTpSync();
   try{ vbSync(); }catch(_){ dbgCatch('tuRender', _); }
@@ -8222,7 +8234,7 @@ function abScrollToType(){   // back on the lesson numbers: land on the type you
   window.scrollTo(0, Math.max(0, card.getBoundingClientRect().top + window.scrollY - off));
 }
 function abHeadBack(){ if(abRoutine){ abRtAbort(); return; } if(abRtPage){ abRtLeavePage(); return; } if(abView==='result'){ abResBack(); return; } if(abView==='practice'){ abExitPractice(); abRenderLesson(); window.scrollTo(0, 0); } else abLeaveLesson(); }
-function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+esc(x.label)+'</button>').join(''); }
+function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+(x.pic?'<img class="pic pic-'+x.pic+'" src="img/ic-'+x.pic+'-v1.webp" alt="">':'')+esc(x.label)+'</button>').join(''); }
 function abModesFor(speed, tri){ return speed===4 && !tri ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : tri ? AB_MODES.filter(m=>m.id!=='echo') : AB_MODES; }
 function abSpd(){ const p = abPrefs(); return abIsPiece() ? 1 : p.tisra ? 3 : p.speed; }   // pieces are always sung in 1st speed: only the tempo changes
 function abMode(){ const p = abPrefs(); return abModesFor(abSpd(), !!abTriKind()).some(m=>m.id===p.mode) ? p.mode : 'along'; }
@@ -8261,8 +8273,8 @@ function abRenderLesson(){
   abChips($('#abMode'), abModesFor(abSpd(), !!tri).map(m=>({v:m.id, label:m.label})), mode);
   $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && abSpd()===4 ? ' (Your turn and Echo are for 1st and 2nd speed: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.)' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked (in 3rd speed, at 4 svaras a beat, the app cannot follow every note).' : '');
   const nx = abNextN(); $('#abNext').hidden = nx===null; if(nx!==null) $('#abNext').innerHTML = 'Next: '+esc(abLessonName(abType, nx))+' &#8594;';
-  abChips($('#abInst'), [{v:'violin', label:'Violin'}, {v:'voice', label:'Voice'}], tuMode);
-  abChips($('#abSound'), [{v:'piano', label:'Piano'}, {v:'pianosyn', label:'Piano (synth.)'}, {v:'violin', label:'Violin'}], abVoice());
+  abChips($('#abInst'), [{v:'violin', label:'Violin', pic:'violin'}, {v:'voice', label:'Voice', pic:'voice'}], tuMode);
+  abChips($('#abSound'), [{v:'piano', label:'Piano', pic:'piano'}, {v:'pianosyn', label:'Piano (synth.)', pic:'synth'}, {v:'violin', label:'Violin', pic:'violin'}], abVoice());
   $('#abSoundRow').hidden = mode==='turn';
   { const has = pz && abPieceBuild(abType, abN, r).hasRep; $('#abRepRow').hidden = !has; if(has) abChips($('#abRep'), [{v:'again', label:'Pallavi again'}, {v:'mark', label:'Marker only'}], abPrefs().rep==='mark' ? 'mark' : 'again'); }
   abRenderNotes(abResult && abResult.marks);
