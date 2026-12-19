@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19m -->
+<!-- Build: 2026-12-19o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -425,7 +425,16 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .ab-chip b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ab-chip-raga{flex:1}
 .ab-chip select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
-.ab-scale{font-size:15px;font-weight:800;color:var(--tx);letter-spacing:.2px;margin:8px 2px 10px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.ab-scale{margin:8px 2px 10px}
+.ab-sc-row{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.ab-sc-lb{flex:none;width:76px;font-size:11px;color:var(--mut)}
+.ab-sc-n{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--tx);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:2px 7px}
+.ab-sc-n span{border-radius:5px;padding:0 2px}
+.ab-sc-n span.now{background:var(--on);color:var(--onTx)}
+.ab-sc-pb{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--on);background:var(--card,transparent);color:var(--on);display:flex;align-items:center;justify-content:center;padding:0}
+.ab-sc-pb .tala-ic{width:16px;height:16px}
+.ab-sc-both{width:100%;min-height:40px;border-radius:10px;border:0;background:var(--on);color:var(--onTx);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}
+.ab-sc-both .tala-ic{width:16px;height:16px}
 .ab-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
 .ab-seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
 .ab-seg button{flex:1;min-height:40px;border:0;background:none;color:var(--tx);font:inherit;font-size:14px;font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -1855,7 +1864,11 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
             <button type="button" class="ab-chip ab-chip-raga" id="abRagaBtn" aria-haspopup="dialog"><small>Raga</small><b id="abRagaName"></b><span aria-hidden="true">&#9662;</span></button>
             <label class="ab-chip"><small>Sa</small><b id="abSaTxt"></b><span aria-hidden="true">&#9662;</span><select id="abSaSel" aria-label="Sa (the Tanpura scale)"></select></label>
           </div>
-          <p class="ab-scale" id="abScale"></p>
+          <div class="ab-scale" id="abScale">
+            <div class="ab-sc-row"><span class="ab-sc-lb">Arohanam</span><span class="ab-sc-n" id="abScaleAro"></span><button type="button" class="ab-sc-pb" id="abScalePlayAro" data-w="aro" aria-label="Play going up"></button></div>
+            <div class="ab-sc-row"><span class="ab-sc-lb">Avarohanam</span><span class="ab-sc-n" id="abScaleAvaro"></span><button type="button" class="ab-sc-pb" id="abScalePlayAvaro" data-w="avaro" aria-label="Play coming down"></button></div>
+            <button type="button" class="ab-sc-both" id="abScalePlayBoth" data-w="both"></button>
+          </div>
           <div class="ab-row">
             <div class="ab-seg" id="abSpeed" role="group" aria-label="Speed"></div>
             <div class="ab-bpm" role="group" aria-label="Beats a minute"><button type="button" id="abBpmDown" aria-label="Slower">&minus;</button><span><input type="number" id="abBpm" min="1" max="500" value="60" inputmode="numeric" aria-label="Beats a minute"><small>beats a min</small></span><button type="button" id="abBpmUp" aria-label="Faster">+</button></div>
@@ -2098,7 +2111,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19m';
+const BUILD = '2026-12-19o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7344,10 +7357,10 @@ window.prReady = true;
 // From the lesson sheets. Four slips fixed: Sarali 4 (da Sa), Dhatu 1 and 2 (second line starts on madhya sa), Dhatu 2 (Sa ni).
 const AB_TEXT = {
   "sarali":[["sa ri ga ma | pa da ni Sa","Sa ni da pa | ma ga ri sa"],["sa ri ga ma | sa ri sa ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | Sa ni Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri sa ri | sa ri ga ma || sa ri ga ma | pa da ni Sa","Sa ni Sa ni | Sa ni da pa || Sa ni da pa | ma ga ri sa"],["sa ri ga sa | ri ga sa ri || sa ri ga ma | pa da ni Sa","Sa ni da Sa | ni da Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | sa ri ga ma || sa ri ga ma | pa da ni Sa","Sa ni da pa | Sa ni da pa || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa - sa ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma - Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa da sa ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma ga Sa ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa da ni - || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma ga ri - || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa ma ga ri || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma pa da ni || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa ma da pa || sa ri ga ma | pa da ni Sa","Sa ni da pa | ma pa ga ma || Sa ni da pa | ma ga ri sa"],["sa ri ga ma | pa - ga ma || pa - - - | pa - - -","ga ma pa da | ni da pa ma || ga ma pa ga | ma ga ri sa"],["Sa - ni da | ni - da pa || da - pa ma | pa - pa -","ga ma pa da | ni da pa ma || ga ma pa ga | ma ga ri sa"],["Sa Sa ni da | ni ni da pa || da da pa ma | pa - pa -","ga ma pa da | ni da pa ma || ga ma pa ga | ma ga ri sa"],["sa ri ga ri | ga - ga ma || pa ma pa - | da pa da -","ma pa da pa | da ni da pa || ma pa da pa | ma ga ri sa"],["sa ri ga ma | pa - pa - || da da pa - | ma ma pa -","da ni Sa - | Sa ni da pa || Sa ni da pa | ma ga ri sa"]],
-  "jhanti":[["sasa riri gaga mama | papa dada nini SaSa","SaSa nini dada papa | mama gaga riri sasa"],["sasa riri gaga mama | riri gaga | mama papa","gaga mama papa dada | mama papa | dada nini","papa dada nini SASA | SASA nini | dada papa","nini dada papa mama | dada papa | mama gaga","papa mama gaga riri | mama gaga | riri sasa"],["sasa riri gaga riri | sasa riri | gaga mama","riri gaga mama gaga | riri gaga | mama papa","gaga mama papa mama | gaga mama | papa dada","mama papa dada papa | mama papa | dada nini","papa dada nini dada | papa dada | nini SaSa","SaSa nini dada nini | SaSa nini | dada papa","nini dada papa dada | nini dada | papa mama","dada papa mama papa | dada papa | mama gaga","papa mama gaga mama | papa mama | gaga riri","mama gaga riri gaga | mama gaga | riri sasa"],["sasa risa sari sari | sasa riri | gaga mama","riri gari riga riga | riri gaga | mama papa","gaga maga gama gama | gaga mama | papa dada","mama pama mapa mapa | mama papa | dada nini","papa dapa pada pada | papa dada | nini SaSa","SaSa niSa Sani Sani | SaSa nini | dada papa","nini dani nida nida | nini dada | papa mama","dada pada dapa dapa | dada papa | mama gaga","papa mapa pama pama | papa mama | gaga riri","mama gama maga maga | mama gaga | riri sasa"],["sasa riri gasa riga | sasa riri | gaga mama","riri gaga mari gama | riri gaga | mama papa","gaga mama paga mapa | gaga mama | papa dada","mama papa dama pada | mama papa | dada nini","papa dada nipa dani | papa dada | nini SaSa","SaSa nini daSa nida | SaSa nini | dada papa","nini dada pani dapa | nini dada | papa mama","dada papa mada pama | dada papa | mama gaga","papa mama gapa maga | papa mama | gaga riri","mama gaga rima gari | mama gaga | riri sasa"],["sasa - ri ri - gaga | sasa riri | gaga mama","riri - ga ga - mama | riri gaga | mama papa","gaga - ma ma - papa | gaga mama | papa dada","mama - pa pa - dada | mama papa | dada nini","papa - da da - nini | papa dada | nini SaSa","SaSa - ni ni - dada | SaSa nini | dada papa","nini - da da - papa | nini dada | papa mama","dada - pa pa - mama | dada papa | mama gaga","papa - ma ma - gaga | papa mama | gaga riri","mama - ga ga - riri | mama gaga | riri sasa"],["sa - sari - ri gaga | sasa riri | gaga mama","ri - riga - ga mama | riri gaga | mama papa","ga - gama - ma papa | gaga mama | papa dada","ma - mapa - pa dada | mama papa | dada nini","pa - pada - da nini | papa dada | nini SaSa","Sa - Sani - ni dada | SaSa nini | dada papa","ni - nida - da papa | nini dada | papa mama","da - dapa - pa mama | dada papa | mama gaga","pa - pama - ma gaga | papa mama | gaga riri","ma - maga - ga riri | mama gaga | riri sasa"],["sasa sari riri gaga | sasa riri | gaga mama","riri riga gaga mama | riri gaga | mama papa","gaga gama mama papa | gaga mama | papa dada","mama mapa papa dada | mama papa | dada nini","papa pada dada nini | papa dada | nini SaSa","SaSa Sani nini dada | SaSa nini | dada papa","nini nida dada papa | nini dada | papa mama","dada dapa papa mama | dada papa | mama gaga","papa pama mama gaga | papa mama | gaga riri","mama maga gaga riri | mama gaga | riri sasa"],["sasa mama gaga riri | sasa riri | gaga mama","riri papa mama gaga | riri gaga | mama papa","gaga dada papa mama | gaga mama | papa dada","mama nini dada papa | mama papa | dada nini","papa SaSa nini dada | papa dada | nini SaSa","SaSa papa dada nini | SaSa nini | dada papa","nini mama papa dada | nini dada | papa mama","dada gaga mama papa | dada papa | mama gaga","papa riri gaga mama | papa mama | gaga riri","mama sasa riri gaga | mama gaga | riri sasa"]],
+  "jhanti":[["sasa riri gaga mama | papa dada nini SaSa","SaSa nini dada papa | mama gaga riri sasa"],["sasa riri gaga mama | riri gaga | mama papa","gaga mama papa dada | mama papa | dada nini","papa dada nini SASA | SASA nini | dada papa","nini dada papa mama | dada papa | mama gaga","papa mama gaga riri | mama gaga | riri sasa"],["sasa riri gaga riri | sasa riri | gaga mama","riri gaga mama gaga | riri gaga | mama papa","gaga mama papa mama | gaga mama | papa dada","mama papa dada papa | mama papa | dada nini","papa dada nini dada | papa dada | nini SaSa","SaSa nini dada nini | SaSa nini | dada papa","nini dada papa dada | nini dada | papa mama","dada papa mama papa | dada papa | mama gaga","papa mama gaga mama | papa mama | gaga riri","mama gaga riri gaga | mama gaga | riri sasa"],["sasa risa sari sari | sasa riri | gaga mama","riri gari riga riga | riri gaga | mama papa","gaga maga gama gama | gaga mama | papa dada","mama pama mapa mapa | mama papa | dada nini","papa dapa pada pada | papa dada | nini SaSa","SaSa niSa Sani Sani | SaSa nini | dada papa","nini dani nida nida | nini dada | papa mama","dada pada dapa dapa | dada papa | mama gaga","papa mapa pama pama | papa mama | gaga riri","mama gama maga maga | mama gaga | riri sasa"],["sasa riri gasa riga | sasa riri | gaga mama","riri gaga mari gama | riri gaga | mama papa","gaga mama paga mapa | gaga mama | papa dada","mama papa dama pada | mama papa | dada nini","papa dada nipa dani | papa dada | nini SaSa","SaSa nini daSa nida | SaSa nini | dada papa","nini dada pani dapa | nini dada | papa mama","dada papa mada pama | dada papa | mama gaga","papa mama gapa maga | papa mama | gaga riri","mama gaga rima gari | mama gaga | riri sasa"],["sasa - ri ri - gaga | sasa riri | gaga mama","riri - ga ga - mama | riri gaga | mama papa","gaga - ma ma - papa | gaga mama | papa dada","mama - pa pa - dada | mama papa | dada nini","papa - da da - nini | papa dada | nini SaSa","SaSa - ni ni - dada | SaSa nini | dada papa","nini - da da - papa | nini dada | papa mama","dada - pa pa - mama | dada papa | mama gaga","papa - ma ma - gaga | papa mama | gaga riri","mama - ga ga - riri | mama gaga | riri sasa"],["sa - sari - ri gaga | sasa riri | gaga mama","ri - riga - ga mama | riri gaga | mama papa","ga - gama - ma papa | gaga mama | papa dada","ma - mapa - pa dada | mama papa | dada nini","pa - pada - da nini | papa dada | nini SaSa","Sa - Sani - ni dada | SaSa nini | dada papa","ni - nida - da papa | nini dada | papa mama","da - dapa - pa mama | dada papa | mama gaga","pa - pama - ma gaga | papa mama | gaga riri","ma - maga - ga riri | mama gaga | riri sasa"],["sasa sari riri gaga | sasa riri | gaga mama","riri riga gaga mama | riri gaga | mama papa","gaga gama mama papa | gaga mama | papa dada","mama mapa papa dada | mama papa | dada nini","papa pada dada nini | papa dada | nini SaSa","SaSa Sani nini dada | SaSa nini | dada papa","nini nida dada papa | nini dada | papa mama","dada dapa papa mama | dada papa | mama gaga","papa pama mama gaga | papa mama | gaga riri","mama maga gaga riri | mama gaga | riri sasa"],["sasa mama gaga riri | sasa riri | gaga mama","riri papa mama gaga | riri gaga | mama papa","gaga dada papa mama | gaga mama | papa dada","mama nini dada papa | mama papa | dada nini","papa SaSa nini dada | papa dada | nini SaSa","SaSa papa dada nini | SaSa nini | dada papa","nini mama papa dada | nini dada | papa mama","dada gaga mama papa | dada papa | mama gaga","papa riri gaga mama | papa mama | gaga riri","mama sasa riri gaga | mama gaga | riri sasa"],["sa - riga - sa riga | sasa riri | gaga mama","ri - gama - ri gama | riri gaga | mama papa","ga - mapa - ga mapa | gaga mama | papa dada","ma - pada - ma pada | mama papa | dada nini","pa - dani - pa dani | papa dada | nini SaSa","Sa - nida - Sa nida | SaSa nini | dada papa","ni - dapa - ni dapa | nini dada | papa mama","da - pama - da pama | dada papa | mama gaga","pa - maga - pa maga | papa mama | gaga riri","ma - gari - ma gari | mama gaga | riri sasa"],["sari - ga - sa riga | sasa riri | gaga mama","riga - ma - ri gama | riri gaga | mama papa","gama - pa - ga mapa | gaga mama | papa dada","mapa - da - ma pada | mama papa | dada nini","pada - ni - pa dani | papa dada | nini SaSa","Sani - da - Sa nida | SaSa nini | dada papa","nida - pa - ni dapa | nini dada | papa mama","dapa - ma - da pama | dada papa | mama gaga","pama - ga - pa maga | papa mama | gaga riri","maga - ri - ma gari | mama gaga | riri sasa"],["sa - ri - gasa riga | sasa riri | gaga mama","ri - ga - mari gama | riri gaga | mama papa","ga - ma - paga mapa | gaga mama | papa dada","ma - pa - dama pada | mama papa | dada nini","pa - da - nipa dani | papa dada | nini SaSa","Sa - ni - daSa nida | SaSa nini | dada papa","ni - da - pani dapa | nini dada | papa mama","da - pa - mada pama | dada papa | mama gaga","pa - ma - gapa maga | papa mama | gaga riri","ma - ga - rima gari | mama gaga | riri sasa"],["sasa mama riri gaga | sasa riri | gaga mama","riri papa gaga mama | riri gaga | mama papa","gaga dada mama papa | gaga mama | papa dada","mama nini papa dada | mama papa | dada nini","papa SaSa dada nini | papa dada | nini SaSa","SaSa papa nini dada | SaSa nini | dada papa","nini mama dada papa | nini dada | papa mama","dada gaga papa mama | dada papa | mama gaga","papa riri mama gaga | papa mama | gaga riri","mama sasa gaga riri | mama gaga | riri sasa"]],
   "dhatu":[["sa ri sa ga | sa ma | ga ri","sa ri ga ma | pa da | ni Sa","Sa ni Sa da | Sa pa | da ni","Sa ni da pa | ma ga | ri sa"],["sa ma ga ma | ri ga | sa ri","sa ri ga ma | pa da | ni Sa","Sa pa da pa | ni da | Sa ni","Sa ni da pa | ma ga | ri sa"],["sa ga ri ma | ga pa | ma da","sa ri ga ma | pa da | ni Sa","Sa da ni pa | da ma | pa ga","Sa ni da pa | ma ga | ri sa"],["sa ma ri pa | ga da | ma ni","sa ri ga ma | pa da | ni Sa","Sa pa ni ma | da ga | pa ri","Sa ni da pa | ma ga | ri sa"],["sa ma ga ma | ri ga | sa ri","sa ga ri ga | sa ri | ga ma","ri pa ma pa | ga ma | ri ga","ri ma ga ma | ri ga | ma pa","ga da pa da | ma pa | ga ma","ga pa ma pa | ga ma | pa da","ma ni da ni | pa da | ma pa","ma da pa da | ma pa | da ni","pa Sa ni Sa | da ni | pa da","pa ni da ni | pa da | ni Sa","Sa pa da pa | ni da | Sa ni","Sa da ni da | Sa ni | da pa","ni ma pa ma | da pa | ni da","ni pa da pa | ni da | pa ma","da ga ma ga | pa ma | da pa","da ma pa ma | da pa | ma ga","pa ri ga ri | ma ga | pa ma","pa ga ma ga | pa ma | ga ri","ma sa ri sa | ga ri | ma ga","ma ri ga ri | ma ga | ri sa"],["sa ri sa ga | ri ga | ri ma","sa ma ga ri | sa ri | ga ma","ri ga ri ma | ga ma | ga pa","ri pa ma ga | ri ga | ma pa","ga ma ga pa | ma pa | ma da","ga da pa ma | ga ma | pa da","ma pa ma da | pa da | pa ni","ma ni da pa | ma pa | da ni","pa da pa ni | da ni | da Sa","pa Sa ni da | pa da | ni Sa","Sa ni Sa da | ni da | ni pa","Sa pa da ni | Sa ni | da pa","ni da ni pa | da pa | da ma","ni ma pa da | ni da | pa ma","da pa da ma | pa ma | pa ga","da ga ma pa | da pa | ma ga","pa ma pa ga | ma ga | ma ri","pa ri ga ma | pa ma | ga ri","ma ga ma ri | ga ri | ga sa","ma sa ri ga | ma ga | ri sa"]],
   "mandra":[["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"],["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| sa sa | ni.sa","sa ni. sa ri| ga ma | pa ma","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"],["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| da.ni.| sa ni.","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| sa sa | ni.sa","sa ni. sa ri| ga ma | pa ma","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"],["Sa ni da pa | ma ga | ri sa","sa - - - | sa - | - -","ga ri sa ni.| da.pa.| da.ni.","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| da.ni.| sa ni.","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| sa sa | ni.sa","sa ni.sa ri | ga ma | pa ma","ga ri sa ni.| sa ri | ga ma","sa ri ga ma | pa da | ni Sa"]],
-  "tara":[["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ma | Ga Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"]]
+  "tara":[["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ma | Ga Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"],["sa ri ga ma | pa da | ni Sa","Sa - - - | Sa - | - -","da ni Sa Ri | Ga Ma | Pa Ma","Ga Ri Sa ni | da pa | ma pa","da ni Sa Ri | Ga Ma | Ga Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Ga Ri | Sa Ri","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa Sa | Ri Sa","Sa Ri Sa ni | da pa | ma pa","da ni Sa Ri | Sa ni | da pa","Sa ni da pa | ma ga | ri sa"]]
 };
 const AB_TALAS = {
   adi:{name:'Adi', angas:[['L',4],['D'],['D']]},
@@ -7552,11 +7565,11 @@ mri du | paa - Ni - ||
 va na | ru ha lO - ||
 D   P  | G   G R   , ||
 cha na | raa - Nee - ||
-G  P  | D   Ṡ  D   , ||
+G  P  | D   Ṡ  D   P ||
 su ru | chi ra bam - ||
 D  P  | G  G R   , ||
 ba ra | vE - Nee - ||
-G  G  | D  P  G   , ||
+G  G  | D  P  G   R ||
 su ra | nu ta kal - ||
 P   G | G R S   , ||
 yaa - | - - Nee - ||
@@ -7568,9 +7581,9 @@ G  G  | D  P  D   , ||
 ni ra | ta ja yaa - ||
 D   P  | Ṡ    , Ṡ   , ||
 pra da | shee - laa - ||
-D  Ġ  | Ṙ   Ṙ Ṡ   Ṡ  ||
-va ra | daa - pri ya ||
-D   Ṡ  | D   D D  P  ||
+D  Ġ  | Ṙ   G' R'  Ṡ  ||
+va ra | daa -  pri ya ||
+D   Ṡ  | D   , D  P  ||
 ran ga | naa - ya ki ||
 G    P | D   Ṡ  D   P  ||
 vaan - | chi ta pha la ||
@@ -7616,7 +7629,7 @@ N  D  P  | D  P  | M  P  ||
 vi ma la | su na | ya na ||`},
     {id:'mandara-dhare', name:'Mandara dhare', raga:'Kambhoji', rid:'janya-kambhoji', tala:'adi', kak:[0, 12], text:`Ṡ   , N  P  | D   D  | Ṡ  , ||
 man - da ra | dhaa ra | rE - ||
-D  Ṡ Ṙ    Ġ  | Ṁ   Ġ | Ġ Ṙ  ||
+D  Ṡ Ṙ    Ġ  | Ṁ   Ġ | Ṙ S'  ||
 mO - ksha mu | raa - | - rE ||
 Ṡ   Ṙ Ṡ   Ṡ  | N    N | D  P  ||
 dai - tya ku | laan - | ta ka ||
@@ -7710,6 +7723,7 @@ nE - - ra | mE - mi - |
 ma - - ru | baa - dha - |
 P  , , M   | G  , R ,   ||
 kO - - rva | lE - - raa ||
+(raa ra vENu gOpaa baalaa)
 [charaNam 1]
 S   , , R  | G  , G   , |
 nan - - da | gO - paa - |
@@ -7727,6 +7741,7 @@ P  D  P  M  | G  R  G   , |
 mu da ma la | ra ga naa - |
 G  P  M  G  | R  S  R  G   ||
 ke du ru ga | ga di ya raa ||
+(raa ra vENu gOpaa baalaa)
 [charaNam 2]
 P  P  P   , | R  R  R   , |
 pa lu maa - | ru nu gaa - |
@@ -7744,6 +7759,7 @@ D  P   D  Ṙ  | Ṡ   , , , |
 ya dha ra mu | grO - - - |
 Ṙ  Ṡ   N  D  | P  M  G  R  ||
 la raa ka ni | ka ra mu ga ||
+(raa ra vENu gOpaa baalaa)
 [charaNam 3]
 P   , , , | M  G  R   G  |
 raa - - - | na ga dha ra |
@@ -7776,7 +7792,8 @@ raa - - - | ka ra mu la |
 Ṡ   , , , | Ġ  Ṙ  Ṡ  N  |
 chE - - - | ma ri ma ri |
 D  P  M   G  | R  S  R  G  ||
-ni nu sha ra | Na ne da ra ||`},
+ni nu sha ra | Na ne da ra ||
+(raa ra vENu gOpaa baalaa)`},
     {id:'sambasivayanave', name:'Sambasivayanave', raga:'Khamas', rid:'janya-khamas', tala:'adi', text:`[pallavi]
 Ṡ   , , , | Ṡ , N   , |
 saa - - - | - - mba - |
@@ -7803,6 +7820,7 @@ D  P  -  P | D   - M  G  |
 la nu sE - | vim - pu cu |
 S  M   - G  | M  P  D   N  ||
 sa daa - ma | di ni shi va ||
+(saamba shivaaya navE)
 [charaNam 2]
 Ṡ  Ṙ  Ṡ  N  | Ṡ   , , , |
 pa ra ma da | yaa - - - |
@@ -7820,6 +7838,7 @@ N  Ṡ  N  Ṡ  | N   , D  P  |
 su ra va ra | daa - ya ka |
 D   P  M   G  | M  P  D   N  ||
 bha va bha ya | ha ra shi va ||
+(saamba shivaaya navE)
 [charaNam 3]
 D    Ṡ  N  D   | P   M  G  M  |
 sthi ra ma dhu | raa pu ra mu |
@@ -7829,6 +7848,7 @@ P  M  G  G  | M  , , , |
 sa gu ha ru | ni - - - |
 P  N  D  N  | D  P  D  N  ||
 ni ra ta mu | nu da la ci ||
+(saamba shivaaya navE)
 [charaNam 4]
 Ṡ     , , , | , , Ṡ   N   |
 shree - - - | - - shu bha |
@@ -7870,6 +7890,7 @@ D  N  P    D  | M   , , , |
 go nu shri tu | lan - - - |
 D  P  M  G   | M  P  D  N  ||
 nu tu la sha | ra Na nu cu ||
+(saamba shivaaya navE)
 [charaNam 5]
 Ṡ   Ṙ Ṡ  ,   | N  , D  N  |
 saa - ra saa | re - gu ni |
@@ -7886,7 +7907,8 @@ shNu - ni ki | di - kku nee |
 Ṡ  , Ṙ  Ṡ  | N   , D   N   |
 vE - ya ni | sho - kka naa |
 Ṡ   ,  N  D | M   , P  D  ||
-thu ni na - | mmu - ko ni ||`}
+thu ni na - | mmu - ko ni ||
+(saamba shivaaya navE)`}
   ]
 };
 const AB_TYPES = [
@@ -8050,7 +8072,7 @@ function abShowStage(st){
   abBarSync();
 }
 function abOpenLesson(type, n){ abType = type; abN = n; abResult = null; abView = 'settings'; abSess = null; abShowStage('lesson'); window.scrollTo(0, 0); }
-function abLeaveLesson(){ abExitPractice(); abShowStage('home'); abScrollToType(); }
+function abLeaveLesson(){ abScaleStop(); abExitPractice(); abShowStage('home'); abScrollToType(); }
 function abScrollToType(){   // back on the lesson numbers: land on the type you were practising
   const b = $('.ab-n[data-t="'+abType+'"][data-n="'+abN+'"]'); if(!b) return;
   const card = b.closest('.ab-tcard'), bar = $('.appbar'), off = (bar ? bar.getBoundingClientRect().height : 0) + 10;
@@ -8062,7 +8084,9 @@ function abModesFor(speed, tri){ return speed===4 && !tri ? AB_MODES.filter(m=>m
 function abSpd(){ const p = abPrefs(); return abIsPiece() ? 1 : p.tisra ? 3 : p.speed; }   // pieces are always sung in 1st speed: only the tempo changes
 function abMode(){ const p = abPrefs(); return abModesFor(abSpd(), !!abTriKind()).some(m=>m.id===p.mode) ? p.mode : 'along'; }
 // Trikalam, short: lessons of 10 lines (sa ri | ga ma pa Sa | ni da pa ma): lines 1-2 in 1st speed, 3-6 in 2nd, 7-10 in 3rd = 5 whole tala cycles
-function abTriShortOk(type, n){ return (type==='jhanti' && n>=3) || type==='alankara'; }
+function abTriShortOk(type, n){ return (type==='jhanti' && n>=3) || type==='alankara' || (type==='dhatu' && n>=5); }
+// the lines of each speed: lessons of 10 lines: 1-2, 3-6, 7-10; Dhatu 5 and 6 (20 lines): 1-4, 5-12, 13-20 = 10 whole tala cycles
+function abTriSplits(type, n){ return type==='dhatu' ? [[0,4,1],[4,12,2],[12,20,4]] : [[0,2,1],[2,6,2],[6,10,4]]; }
 function abTriKind(){ const p = abPrefs(); return abIsPiece() || !p.tri || p.tisra ? '' : (p.tri==='short' && abTriShortOk(abType, abN)) ? 'short' : 'every'; }
 function abFasterTo(){ const p = abPrefs(); return p.faster ? Math.max(p.bpm, Math.min(500, p.fastTo || p.bpm + 30)) : p.bpm; }
 function abNums(type){ return [...document.querySelectorAll('.ab-n[data-t="'+type+'"]')].map(b=>+b.dataset.n); }
@@ -8071,7 +8095,7 @@ function abRenderLesson(){
   const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), mode = abMode(), pz = abIsPiece();
   $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(tl);
   $('#abRagaName').textContent = pz ? abPieceOf(abType, abN).raga : r.name + (r.mela ? ' · '+r.mela : '');
-  $('#abScale').textContent = r.aro.map(tuShow).join(' ')+'  |  '+r.avaro.map(tuShow).join(' ');
+  abScaleRender(r);
   abSaSync();
   const tri = abTriKind();
   $('#abSpeed').hidden = pz; $('#abAdv').hidden = pz; $('#abRagaBtn').classList.toggle('fixed', pz); $('#abBpm').closest('.ab-row').classList.toggle('solo', pz);   // a piece has its own raga and is sung in 1st speed
@@ -8083,7 +8107,7 @@ function abRenderLesson(){
   if(tri){ const shortOk = abTriShortOk(abType, abN), B1 = abBuild(1);
     const opt = (v, t, d)=>'<button type="button" role="radio" data-v="'+v+'" aria-checked="'+(tri===v)+'"><span class="rd" aria-hidden="true"></span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
     const cyc = B1.lines*(1 + 1/2 + 1/4);
-    tb.innerHTML = shortOk ? opt('short', 'Lines 1 to 2 in 1st speed, 3 to 6 in 2nd speed, 7 to 10 in 3rd speed', '5 tala cycles, ending on samam') + opt('every', 'Every line in 1st, then 2nd, then 3rd speed', (Math.round(cyc*100)/100)+' tala cycles')
+    const sp = abTriSplits(abType, abN); tb.innerHTML = shortOk ? opt('short', 'Lines 1 to '+sp[0][1]+' in 1st speed, '+(sp[0][1]+1)+' to '+sp[1][1]+' in 2nd speed, '+(sp[1][1]+1)+' to '+sp[2][1]+' in 3rd speed', (sp[2][1]===20 ? '10' : '5')+' tala cycles, ending on samam') + opt('every', 'Every line in 1st, then 2nd, then 3rd speed', (Math.round(cyc*100)/100)+' tala cycles')
                            : '<p>Every line in 1st, then 2nd, then 3rd speed · '+(Math.round(cyc*100)/100)+' tala cycles</p>'; }
   { const bi = $('#abBpm'); if(document.activeElement!==bi) bi.value = p.bpm; } $('#abBpmDown').disabled = p.bpm<=1; $('#abBpmUp').disabled = p.bpm>=500;
   abChips($('#abFast'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.faster ? 'on' : 'off');
@@ -8101,10 +8125,54 @@ function abRenderLesson(){
   abRenderNotes(abResult && abResult.marks);
   abSyncRunUI();
 }
+
+/* The scale of the lesson's raga: going up and coming down on their own lines, each with its own play button, and one button for both.
+   Played on the lesson's instrument and Sa, one note a beat at the lesson's tempo. */
+let abScalePlay = null;
+function abScaleStop(){
+  const S = abScalePlay; if(!S) return; abScalePlay = null;
+  S.timers.forEach(clearTimeout);
+  try{ const t = S.ctx.currentTime; S.gain.gain.cancelScheduledValues(t); S.gain.gain.setTargetAtTime(0, t, 0.02); setTimeout(()=>{ try{ S.gain.disconnect(); }catch(e){} }, 200); }catch(e){}
+  abScaleRender();
+}
+function abScaleSig(r){ return (r.id||r.name)+'|'+(($('#tpPitch')||{}).value||'')+'|'+abVoice(); }
+function abScaleRender(r){
+  r = r || abRaga(abType);
+  if(abScalePlay && abScalePlay.sig!==abScaleSig(r)){ abScaleStop(); return; }
+  [['aro','#abScaleAro'],['avaro','#abScaleAvaro']].forEach(([w,sel])=>{
+    const box = $(sel), toks = r[w], playing = abScalePlay && abScalePlay.parts.some(x=>x.w===w);
+    if(box.dataset.k !== w+'|'+toks.join(',')){ box.dataset.k = w+'|'+toks.join(','); box.innerHTML = toks.map((t,i)=>'<span data-i="'+i+'">'+tuShow(t)+'</span>').join(' '); }
+    box.querySelectorAll('span').forEach(x=>x.classList.remove('now'));
+    if(playing && abScalePlay.now && abScalePlay.now.w===w){ const sp = box.querySelector('span[data-i="'+abScalePlay.now.i+'"]'); if(sp) sp.classList.add('now'); }
+    const b = $('#abScalePlay'+(w==='aro' ? 'Aro' : 'Avaro')), on = !!(abScalePlay && abScalePlay.mode===w);
+    b.innerHTML = on ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG; b.setAttribute('aria-label', (on ? 'Stop ' : 'Play ')+(w==='aro' ? 'going up' : 'coming down'));
+  });
+  const bb = $('#abScalePlayBoth'), on = !!(abScalePlay && abScalePlay.mode==='both');
+  bb.innerHTML = (on ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG)+(on ? 'Stop' : 'Play up and down'); bb.setAttribute('aria-label', on ? 'Stop playing the scale' : 'Play going up and coming down');
+}
+function abScaleStart(w){
+  const same = abScalePlay && abScalePlay.mode===w; abScaleStop(); if(same) return;
+  if(abRun) abPause(true);
+  const r = abRaga(abType), parts = w==='both' ? [{w:'aro', toks:r.aro}, {w:'avaro', toks:r.avaro.slice(r.avaro[0]===r.aro[r.aro.length-1] ? 1 : 0), skip:r.avaro[0]===r.aro[r.aro.length-1] ? 1 : 0}] : [{w, toks:r[w], skip:0}];
+  const voice = abVoice(); if(voice!=='pianosyn') tuLoadSound(voice);
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
+  const step = Math.max(0.25, Math.min(1.2, 60/Math.max(1, abPrefs().bpm))), t0 = ctx.currentTime + 0.08, gain = ctx.createGain(); gain.connect(ctx.destination);
+  const S = abScalePlay = {sig:abScaleSig(r), mode:w, ctx, gain, timers:[], parts:parts.map(x=>({w:x.w})), now:null}; let k = 0;
+  parts.forEach(pt=>pt.toks.forEach((t,j)=>{
+    const at = t0 + k*step, last = (pt===parts[parts.length-1] && j===pt.toks.length-1), i = j + (pt.skip||0);
+    tuNoteTo(t, at, step*0.95, gain, voice);
+    S.timers.push(setTimeout(()=>{ if(abScalePlay===S){ S.now = {w:pt.w, i}; abScaleRender(); } }, Math.max(0, (at - ctx.currentTime)*1000)));
+    k++;
+  }));
+  S.timers.push(setTimeout(()=>{ if(abScalePlay===S){ abScalePlay = null; abScaleRender(); } }, (t0 + k*step - ctx.currentTime)*1000 + 250));
+  abScaleRender();
+}
+$('#abScale').addEventListener('click', e=>{ const b = e.target.closest('button[data-w]'); if(b) abScaleStart(b.dataset.w); });
 function abSaSync(){
   const sel = $('#abSaSel'), tp = $('#tpPitch');
   if(sel.options.length !== tp.options.length) sel.innerHTML = [...tp.options].map(o=>'<option value="'+esc(o.value)+'">'+esc(o.value)+(TP_KATTAI[o.value] ? ' ('+TP_KATTAI[o.value]+' kattai)' : '')+'</option>').join('');
   sel.value = tp.value; $('#abSaTxt').textContent = tp.value;
+  if(abScalePlay) abScaleRender();
 }
 function abVoice(){ const v = abPrefs().sound; return v==='violin' || v==='pianosyn' ? v : 'piano'; }   // the instrument the lesson is played on; Piano unless chosen
 function abBuild(sp){   // the lesson in the chosen raga and speed, split into lines (one tala cycle each); Trikalam is written in 1st speed
@@ -8246,7 +8314,7 @@ const AB_SPEED_NAME = {1:'1st speed', 2:'2nd speed', 4:'3rd speed'};
 function abPlan(B, mode, o){
   o = o || {}; const N = B.seq.length, A = B.per, nb = B.beats.length, ev = [], beats = [], you = [];
   const chunks = [];   // one pass of the lesson: [{i0, i1, sp, time, part, echo}]
-  if(o.tri==='short') [[0,2,1],[2,6,2],[6,10,4]].forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
+  if(o.tri==='short') abTriSplits(abType, abN).forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
   else if(o.tri) [1,2,4].forEach((sp,k)=>chunks.push({i0:0, i1:N, sp, time:0, part:k}));
   else if(o.line!=null){ const l = o.line, c = {i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, part:null};
     if(mode==='steps'){ chunks.push({...c, time:0, stage:'listen'}, {...c, time:0, stage:'along'}); for(let r=0;r<AB_LINE_REPS;r++) chunks.push({...c, time:r, stage:'turn'}); }
@@ -8307,7 +8375,7 @@ function abPlayPallavi(){   // the card's button: the pallavi on its own, once
   S.only = null; S.range = S.B.pc.pal.slice(); abRebuild(); abResult = null; abView = 'practice';
   $('#abLessonSub').textContent = 'Pallavi'; abRenderNotes(); abSyncRunUI(); abPlay(0, 2);
 }
-function abExitPractice(){ if(abRun) abPause(true); abRecDrop(); if(abSess && abSess.mic){ abSess.mic = false; tuStop(); } abSess = null; abResult = null; abView = 'settings'; document.body.classList.remove('ab-resv'); releaseWakeLock(); }
+function abExitPractice(){ abScaleStop(); if(abRun) abPause(true); abRecDrop(); if(abSess && abSess.mic){ abSess.mic = false; tuStop(); } abSess = null; abResult = null; abView = 'settings'; document.body.classList.remove('ab-resv'); releaseWakeLock(); }
 function abEvAt(at){ return abSess.plan.ev.find(e=>e.at>=at) || null; }
 function abPinIdle(){
   const S = abSess; if(!S) return; const e = abEvAt(S.startAt), m = AB_MODES.find(x=>x.id===S.mode).label;
@@ -8440,6 +8508,7 @@ function abHearPlay(a, b, btn){   // play back what the microphone heard between
 }
 function abHearSpan(ms){ const a = Math.min(...ms.map(m=>m.at)), b = Math.max(...ms.map(m=>m.at + m.td)); return [a - 0.25, b + 0.45]; }
 async function abPlay(fromAt, countBeats){
+  abScaleStop();
   const S = abSess; if(!S || abRun) return;
   if(S.done){ abOpenPractice(); return abPlay(0, AB_COUNTIN); }
   const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}

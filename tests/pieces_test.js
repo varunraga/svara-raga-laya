@@ -49,7 +49,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
       bad: B.seq.some((x, i) => x && !(tuBase(x.tok) in TU_TOKEN_POS)) }); } } abPrefs().rep = 'again'; return out; });
   ok(all.length === 20 && all.every(x => x.cyc && x.sah && !x.bad), 'all ten pieces: whole cycles, sahitya for every svara, valid svaras', all.filter(x => !x.cyc || !x.sah || x.bad));
   const L = Object.fromEntries(all.filter(x => x.rp === 'again').map(x => [x.name, x.lines + '/' + x.beats]));
-  ok(L['Lambodara'] === '30/6' && L['Kunda gaura'] === '24/6' && L['Kereya neeranu'] === '16/7' && L['Padumanabha'] === '36/7' && L['Vara veena'] === '19/6' && L['Kamala jadala'] === '16/7' && L['Mandara dhare'] === '13/8' && L['Kamala sulochana'] === '17/8' && L['Rara venu gopabala'] === '40/8' && L['Sambasivayanave'] === '52/8', 'lines and beats a line (pallavi counted again where it repeats)', L);
+  ok(L['Lambodara'] === '30/6' && L['Kunda gaura'] === '24/6' && L['Kereya neeranu'] === '16/7' && L['Padumanabha'] === '36/7' && L['Vara veena'] === '19/6' && L['Kamala jadala'] === '16/7' && L['Mandara dhare'] === '13/8' && L['Kamala sulochana'] === '17/8' && L['Rara venu gopabala'] === '56/8' && L['Sambasivayanave'] === '92/8', 'lines and beats a line (pallavi counted again where it repeats)', L);
   const kh = await page.evaluate(() => { const r = tuAllRagas().find(x => x.id === 'janya-khamas'); return r && [r.aro.join(' '), r.avaro.join(' ')]; });
   ok(kh && kh[0] === "S M1 G3 M1 P D2 N2 S'" && kh[1] === "S' N2 D2 P M1 G3 R2 S", 'Khamas is in the raga list', kh);
   const tk = await page.evaluate(() => { abType = 'geetham'; const f = (n, a, b) => { abN = n; return abBuild().seq.slice(a, b).map(x => x ? x.tok : '-').join(' '); };

@@ -38,7 +38,7 @@ async function run(name, vp, dark) {
   ok(await page.textContent('.tab[data-tab="abhyasa"]').then(t => /Abhyasa\s*Lessons/.test(t)), name + ': Abhyasa / Lessons tab');
   await page.click('.tab[data-tab="abhyasa"]'); await wait(200);
   ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras|Geethams|Swarajathis', name + ': six lesson types, then Geethams and Swarajathis, on one page');
-  ok(await page.$$eval('#abHome .ab-n', b => b.length) === 55, name + ': 45 lesson numbers and 10 pieces');
+  ok(await page.$$eval('#abHome .ab-n', b => b.length) === 60, name + ': 50 lesson numbers and 10 pieces');
   ok(await page.$$eval('#abHome .ab-grid.alk .ab-n small', b => b.map(x => x.textContent).join('|')) === 'Dhruva|Matya|Rupaka|Jhampa|Triputa|Ata|Eka', name + ': alankaras show their talas');
   ok(await page.$$eval('#paneAbhyasa h2, #paneAbhyasa .ab-sub', b => b.length) === 0, name + ': no heading or description on top');
   await shot('1-home');
@@ -64,8 +64,8 @@ async function run(name, vp, dark) {
       varisai: abRagaList('sarali').map(r => r.id), alk: abRagaList('alankara').map(r => r.name) };
   });
   ok(JSON.stringify(d.lens.sarali) === JSON.stringify([16, ...Array(14).fill(32)]), 'Sarali lengths', d.lens.sarali);
-  ok(d.lens.jhanti.join() === '32,80,160,160,160,160,160,160,160', 'Jhanti lengths', d.lens.jhanti);
-  ok(d.lens.dhatu.join() === '32,32,32,32,160,160' && d.lens.mandra.join() === '32,48,64,80' && d.lens.tara.join() === '32,48,64,80', 'Dhatu / Mandra / Tara lengths');
+  ok(d.lens.jhanti.join() === '32,80,160,160,160,160,160,160,160,160,160,160,160', 'Jhanti lengths', d.lens.jhanti);
+  ok(d.lens.dhatu.join() === '32,32,32,32,160,160' && d.lens.mandra.join() === '32,48,64,80' && d.lens.tara.join() === '32,48,64,80,96', 'Dhatu / Mandra / Tara lengths');
   ok(d.lens.alankara.join() === '140,100,60,100,70,140,40', 'Alankara lengths (10 lines each, in its own tala)', d.lens.alankara);
   ok(d.s1sh === "S R2 G3 M1 P D2 N3 S' S' N3 D2 P M1 G3 R2 S", 'Sarali 1 in Shankarabharanam uses its own svaras', d.s1sh);
   ok(d.a1 === 'S R1 G3 M1 G3 R1 S R1 G3 R1 S R1 G3 M1', 'Alankara 1 first line as on the sheet', d.a1);
