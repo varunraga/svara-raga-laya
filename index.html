@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20d -->
+<!-- Build: 2026-12-20e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2156,7 +2156,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20d';
+const BUILD = '2026-12-20e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9240,13 +9240,16 @@ let trI = 0;
 const tourIsOpen = ()=>$('#tour').classList.contains('show');
 function tourDraw(){
   const c = TOUR[trI], pic = $('#trPic');
-  pic.src = c.img; pic.className = 'tr-pic'+(c.logo?' logo':''); pic.width = c.logo ? 96 : 1280; pic.height = c.logo ? 96 : 427;
+  pic.style.opacity = '0';   // while a banner loads the tan box shows, never the previous picture (the app icon) stretched into the banner slot
+  pic.onload = pic.onerror = ()=>{ pic.style.opacity = '1'; };
+  pic.removeAttribute('src'); pic.src = c.img; if(pic.complete && pic.naturalWidth) pic.style.opacity = '1';
+  pic.className = 'tr-pic'+(c.logo?' logo':''); pic.width = c.logo ? 96 : 1280; pic.height = c.logo ? 96 : 427;
   $('#trH').textContent = c.h; $('#trP').textContent = c.p;
   $('#trDots').innerHTML = TOUR.map((_,i)=>'<i'+(i===trI?' class="on"':'')+'></i>').join('');
   $('#trBack').hidden = trI===0; $('#trSkip').hidden = trI===TOUR.length-1;
   $('#trNext').textContent = trI===TOUR.length-1 ? 'Start' : 'Next';
 }
-function tourOpen(){ trI = 0; tourDraw(); $('#tour').classList.add('show'); $('#trNext').focus(); }
+function tourOpen(){ trI = 0; TOUR.forEach(c=>{ try{ new Image().src = c.img; }catch(e){} }); tourDraw(); $('#tour').classList.add('show'); $('#trNext').focus(); }
 function tourClose(){ $('#tour').classList.remove('show'); lsSet('tour_seen', '1'); }
 $('#trNext').addEventListener('click', ()=>{ if(trI>=TOUR.length-1){ tourClose(); return; } trI++; tourDraw(); });
 $('#trBack').addEventListener('click', ()=>{ if(trI>0){ trI--; tourDraw(); } });
