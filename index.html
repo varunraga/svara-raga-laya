@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19t -->
+<!-- Build: 2026-12-19u -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1373,6 +1373,16 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   .tala-layout .tala-viewsw button .vsw-ic{display:block}
   .tala-layout .tala-viewsw button .lbl{display:none}
 }
+/* ---------- iPhone / iPad only (this block is ignored by Android and desktop browsers) ----------
+   - text and number boxes at 16 px, so iOS does not zoom the page when one is tapped
+   - no double-tap zoom on buttons
+   - the Tala play view keeps its buttons clear of the notch and rounded corners when the phone is turned sideways */
+@supports (-webkit-touch-callout:none){
+  #talaRampLo,#talaRampHi,#talaRampRounds,#talaRampBy,#abRagaSearch,#tuRagaSearch,#tuEdName,#talaSaveName{font-size:16px!important}
+  *{touch-action:manipulation}
+  .tpv-top,.tpv-bar{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  .tpv-main{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+}
 </style>
 </head>
 <body>
@@ -2111,7 +2121,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19p';
+const BUILD = '2026-12-19u';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2121,6 +2131,36 @@ function dbgCatch(tag, e){   // a caught error, written to the console when srl_
   try{ const seen = dbgCatch.seen || (dbgCatch.seen = {}), k = tag+'|'+(e && e.message || e), now = Date.now();
     if(seen[k] && now - seen[k] < 10000) return; seen[k] = now; debugLog('caught in '+tag+':', e); }catch(_){}
 }
+
+/* ---------- iPhone / iPad only: the audio session ----------
+   On iOS, Web Audio is muted by the silent switch unless the page asks for the "playback" session, and the microphone
+   cannot be opened in that session ("play-and-record" is needed). Nothing here runs on Android or a computer. */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function audioSessionSet(type){
+  if(!IS_IOS) return;
+  try{ const as = navigator.audioSession; if(as && as.type !== type) as.type = type; }catch(e){ dbgCatch('audioSessionSet', e); }
+}
+let micTracksOpen = 0;
+async function getMicStream(){   // the microphone, with the session switched for it and back to "playback" once it is closed
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw new Error('no microphone support');
+  audioSessionSet('play-and-record');
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ if(!micTracksOpen) audioSessionSet('playback'); throw e; }
+  stream.getAudioTracks().forEach(t=>{
+    micTracksOpen++; let done = false; const stop = t.stop.bind(t);
+    t.stop = function(){ stop(); if(!done){ done = true; micTracksOpen = Math.max(0, micTracksOpen - 1); if(!micTracksOpen) audioSessionSet('playback'); } };
+  });
+  return stream;
+}
+audioSessionSet('playback');
+/* safety net for any box created later: made 16 px at the moment it is touched, before it takes focus */
+if(IS_IOS) document.addEventListener('pointerdown', e=>{
+  const t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && !/^(range|checkbox|radio|button|submit|color|file)$/.test(t.type)){
+    try{ if(parseFloat(getComputedStyle(t).fontSize) < 16) t.style.fontSize = '16px'; }catch(err){ dbgCatch('iosInputSize', err); }
+  }
+}, true);
 
 /* ---------- local store (replaces RAGA's S / persist; every key starts with srl_) ---------- */
 const STORE_KEY = 'srl_state';
@@ -3338,7 +3378,7 @@ async function tpMicMatch(){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
   tpMicBusy = true; btn.disabled = true; tpMicLabel('Allow the microphone…');
   let stream = null;
-  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  try{ stream = await getMicStream(); }
   catch(e){ toast(micErrorText(e, 'to match your Sa')); tpMicBusy = false; btn.disabled = false; tpMicLabel('Match scale from mic'); return; }
   tpEnsureGraph(); try{ await tpCtx.resume(); }catch(e){}
   const muted = tpPlaying;                    // the mic would hear the tanpura: quieten it while listening
@@ -5918,7 +5958,7 @@ async function tuStart(streamOverride){
   if(!stream){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
     tuSetStatus('Allow the microphone…');
-    try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+    try{ stream = await getMicStream(); }
     catch(e){ tuSetStatus(''); toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
     tuOwnStream = true;
   }else tuOwnStream = false;
