@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20g -->
+<!-- Build: 2026-12-20h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -131,6 +131,14 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .seg button[aria-pressed="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
 .ok{color:#3E8E4F}:root[data-theme="dark"] .ok{color:#6CC07F}
+/* Install and "ready offline" message: one slim bar above the tab bar */
+.netbar{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:60;display:none;align-items:center;gap:8px;background:var(--tx);color:var(--bg);padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:var(--shadow)}
+.netbar.show{display:flex}
+.netbar span{flex:1;min-width:0}
+.netbar button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:700}
+.netbar button.pri{background:var(--bg);color:var(--tx);border-color:var(--bg)}
+.netbar button[hidden]{display:none}
+.inst-note{margin:0 0 8px}
 .toast{position:fixed;left:50%;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);
   background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:95;max-width:90vw}
@@ -1095,7 +1103,7 @@ body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
   .tpv-tpw.on{border-color:var(--acc);background:var(--acc);color:#1A1B1D}
   .tpv-tpw .tpv-tp,.tpv-tpw .tpv-tps,.tpv-tpw .tpv-tp.on{height:100%;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 10px 0 12px;cursor:pointer}
   .tpv-tpw .tpv-tps{padding:0 12px 0 10px;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent);gap:3px;white-space:nowrap}
-  .tala-tpstrip #talaTpScale{cursor:pointer;min-width:44px;height:38px;display:inline-flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--acc);border-radius:10px;background:var(--card);box-sizing:border-box;padding:0 6px}
+  .tala-tpstrip #talaTpScale{cursor:pointer;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:2px;border:1.5px solid var(--acc);border-radius:10px;background:var(--card);box-sizing:border-box;padding:0 6px}
   .tala-tpstrip #talaTpScale::after{content:"\25BE";font-size:.6em;font-weight:400}
   #tpScaleBack{position:fixed;inset:0;z-index:119;display:none;background:transparent}
   #tpScaleList{position:fixed;z-index:120;display:none;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:4px;box-sizing:border-box;width:160px}
@@ -1361,7 +1369,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   .tala-layout .tala-builder:has(#tselList:not([hidden]),#talaBuildFold[open])>.tala-preset-field,
   .tala-layout .tala-builder:has(#tselList:not([hidden]),#talaBuildFold[open])>.tala-fold{grid-column:1/-1;grid-row:auto}
   .tala-layout .tala-preset-field>label,.tala-layout .tala-preset-field>.tb-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .tala-layout .tsel-btn{min-height:42px;padding:0 10px}
+  .tala-layout .tsel-btn{min-height:44px;padding:0 10px}
   .tala-layout .tala-fold>summary{min-height:42px;padding:0 10px}
   .tala-layout .tala-fold-hint{display:none}
   .tala-layout .tala-stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 6px;align-items:center;justify-items:center;padding:8px 10px 10px}
@@ -1404,7 +1412,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
   #paneLaya .tala-tpstrip{gap:4px;padding:5px 8px 5px 6px}
   #paneLaya .tala-tpstrip button{width:38px!important;min-width:38px!important;height:44px!important}
   #paneLaya .tala-tpstrip button.tp-go{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
-  #paneLaya .tala-tpstrip b#talaTpScale{min-width:40px}
+  #paneLaya .tala-tpstrip b#talaTpScale{min-width:44px}
   #paneLaya .tala-tpstrip .lab{margin:0 1px;display:flex;align-items:center}
   #paneLaya .tala-tpstrip .lab-ico{height:40px}
   #paneLaya .tala-tpstrip .vol{min-width:56px}
@@ -1990,7 +1998,11 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
     <div class="lbl">Violin strings</div>
     <div class="seg" id="strSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-str="spsp">Sa Pa Sa Pa</button><button type="button" data-str="psps">Pa Sa Pa Sa</button></div>
     <p class="set-credit" style="margin-top:8px">Open strings from the thickest to the thinnest. Used by the string helper in the Tuner and by the violin board.</p>
+    <div class="lbl" id="instLbl">Install</div>
+    <p class="set-credit inst-note" id="instTxt"></p>
+    <div class="set-btns" id="instBtns"><button type="button" class="go" id="btnInstall" hidden>Install the app</button></div>
     <div class="lbl">Offline</div>
+    <div class="row"><span>The app on this phone</span><span id="appOfflineStatus">Checking…</span></div>
     <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
     <div class="lbl">Sounds</div>
     <p class="set-credit">Mridangam strokes: recordings by akshaylaya on Freesound, from the Mridangam Stroke Dataset (IIT Madras), licence CC BY-NC 3.0. Manjira: finger cymbals by johnnyguitar01 and misstickle on Freesound (CC0).</p>
@@ -2156,6 +2168,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="netbar" id="netBar" role="status" aria-live="polite"><span id="nbTxt"></span><button type="button" class="pri" id="nbGo" hidden></button><button type="button" id="nbNo"></button></div>
 
 <script>
 /* Slider fill (as in RAGA Music Classes): keeps each slider's filled part in step with its value, also when the app sets the value itself */
@@ -2177,7 +2190,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20g';
+const BUILD = '2026-12-20h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2511,10 +2524,110 @@ async function offlineStatus(){
   return {ready, total:files.length};
 }
 async function renderOfflineStatus(){
+  instRender(); offAsk(); offShowApp();
   const el = $('#offlineStatus'); el.className = '';
   const {ready,total} = await offlineStatus();
   if(total && ready===total){ el.textContent = 'Ready offline ('+total+')'; el.className = 'ok'; }
   else el.textContent = 'Saving for offline: '+ready+' of '+total;
+}
+
+/* =====================================================
+   INSTALL + READY OFFLINE
+   One slim bar says "Ready offline" once, then suggests installing (Settings always has the same help).
+   ===================================================== */
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IS_TOUCH = (navigator.maxTouchPoints||0) > 0 && matchMedia('(pointer:coarse)').matches;
+let instEvt = null, offState = {ready:0, total:0};
+function isStandalone(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }
+function instKind(){
+  if(isStandalone()) return 'standalone';
+  if(instEvt) return 'prompt';
+  if(IS_IOS) return 'ios';
+  if(IS_ANDROID) return 'android';
+  return 'none';
+}
+const INST_TEXT = {
+  standalone: 'Installed. It opens from your Home Screen like any app.',
+  ios: 'On iPhone: tap the Share button in Safari, then Add to Home Screen. An installed app keeps its offline copy; a Safari tab can lose it after about a week of not being opened.',
+  android: 'In Chrome, open the menu (three dots) and tap Install app, or Add to Home screen.',
+  prompt: 'Install it on your phone to open it like an app, with its own icon and full offline use.'
+};
+function instRender(){
+  const k = instKind(), show = k!=='none';
+  $('#instLbl').hidden = !show; $('#instTxt').hidden = !show; $('#btnInstall').hidden = k!=='prompt';
+  $('#instBtns').style.display = k==='prompt' ? '' : 'none';
+  if(show) $('#instTxt').textContent = INST_TEXT[k];
+}
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); instEvt = e; instRender(); barUpdate(); });
+window.addEventListener('appinstalled', ()=>{ instEvt = null; instRender(); barUpdate(); toast('Installed'); });
+async function instRun(){
+  if(!instEvt) return;
+  const ev = instEvt; instEvt = null;
+  try{ ev.prompt(); await ev.userChoice; }catch(e){}
+  instRender(); barUpdate();
+}
+$('#btnInstall').addEventListener('click', instRun);
+
+// how much of the app the service worker has saved (it answers with {type:'srl-status'})
+function offAsk(){
+  if(!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(r=>{ if(r.active) r.active.postMessage({type:'srl-status'}); }).catch(()=>{});
+}
+const offReady = ()=> offState.total>0 && offState.ready===offState.total;
+function offShowApp(){
+  const el = $('#appOfflineStatus'); if(!el) return;
+  if(!offState.total){ el.textContent = 'Checking…'; el.className = ''; return; }
+  if(offReady()){ el.textContent = 'Ready offline'; el.className = 'ok'; }
+  else { el.textContent = 'Saving: '+offState.ready+' of '+offState.total; el.className = ''; }
+}
+let offPoll = 0;
+function offStart(){
+  offAsk();
+  clearInterval(offPoll); let n = 0;
+  offPoll = setInterval(()=>{ if(offReady() || ++n>200){ clearInterval(offPoll); return; } if(navigator.onLine) offAsk(); }, 3000);
+}
+
+// the bar: 'ready' once, then the install suggestion once
+let nbMode = '', nbTimer = 0;
+function nbBlocked(){
+  return !!document.querySelector('.modal-bg.show, #guide.show, #tour.show') || (typeof talaPvIsOpen!=='undefined' && talaPvIsOpen)
+    || ['#guide','#tour'].some(s=>{ const e=$(s); return e && getComputedStyle(e).display!=='none'; });
+}
+function barWanted(){
+  if(nbBlocked()) return '';
+  if(offReady() && !lsGet('offline_told')) return 'ready';
+  if(offReady() && IS_TOUCH && !lsGet('inst_no')){ const k = instKind(); if(k==='prompt' || k==='ios') return 'install'; }
+  return '';
+}
+function barUpdate(){
+  const want = barWanted(); if(want===nbMode) return;
+  nbMode = want; clearTimeout(nbTimer);
+  const bar = $('#netBar'), go = $('#nbGo'), no = $('#nbNo');
+  if(!want){ bar.classList.remove('show'); return; }
+  const k = instKind();
+  if(want==='ready'){
+    $('#nbTxt').textContent = (k==='ios')
+      ? 'Ready offline. To keep it saved, tap Share, then Add to Home Screen.'
+      : 'Ready offline. The app now works without internet.';
+    go.hidden = true; no.textContent = 'OK';
+    nbTimer = setTimeout(()=>{ lsSet('offline_told','1'); barUpdate(); }, 12000);
+  } else {
+    $('#nbTxt').textContent = (k==='prompt') ? 'Install this app on your phone.' : 'Install this app: tap Share, then Add to Home Screen.';
+    go.hidden = k!=='prompt'; go.textContent = 'Install'; no.textContent = 'Not now';
+  }
+  bar.classList.add('show');
+}
+$('#nbNo').addEventListener('click', ()=>{ lsSet(nbMode==='ready' ? 'offline_told' : 'inst_no', '1'); barUpdate(); });
+$('#nbGo').addEventListener('click', ()=>{ instRun(); });
+setInterval(barUpdate, 1500);
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', e=>{
+    const d = e.data||{};
+    if(d.type==='srl-status'){ offState = {ready:d.ready, total:d.total}; offShowApp(); barUpdate(); }
+    else if(d.type==='srl-cached') offAsk();
+  });
+  window.addEventListener('load', ()=>setTimeout(offStart, 1500));
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) offAsk(); });
 }
 
 /* Watchdog: if anything is playing but the phone suspended the audio (audio focus, background),

@@ -5,8 +5,8 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-20g';
-const MEDIA_NAME = 'srl-media-v7';   // (Tanpura pictures added in 2026-12-20g; new files need no bump) v7: the finger highlight pictures were replaced under the same names (g_*_NN.webp), so the store was renewed; Tanpura picture added. v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
+const SHELL_NAME = 'srl-shell-2026-12-20h';
+const MEDIA_NAME = 'srl-media-v7';   // (Tanpura pictures added in 2026-12-20h; new files need no bump) v7: the finger highlight pictures were replaced under the same names (g_*_NN.webp), so the store was renewed; Tanpura picture added. v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
  "index.html",
@@ -270,7 +270,19 @@ self.addEventListener('activate', e=>{
 
 // Self-repair: each time the app opens online it asks for anything missing to be saved again
 // (for example if the phone or another app cleared storage).
+// how much of the app is saved on the phone: the page asks, and shows it in Settings and in the "Ready offline" message
+async function cacheStatus(){
+  const sh = await caches.open(SHELL_NAME), md = await caches.open(MEDIA_NAME);
+  let ready = 0;
+  for(const f of SHELL) if(await sh.match(f)) ready++;
+  for(const f of MEDIA) if(await md.match(f)) ready++;
+  return {ready, total: SHELL.length + MEDIA.length};
+}
 self.addEventListener('message', e=>{
+  if(e.data && e.data.type==='srl-status'){
+    e.waitUntil((async()=>{ const st = await cacheStatus(); if(e.source) e.source.postMessage({type:'srl-status', ready:st.ready, total:st.total}); })());
+    return;
+  }
   if(!e.data || e.data.type!=='srl-repair') return;
   e.waitUntil((async()=>{ await clearOld(); await fillShell(); const n = await fillMedia(); if(n) await tellPages(); })());
 });

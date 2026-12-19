@@ -135,7 +135,7 @@ async function run(name, vp, dark) {
   ok(await page.isVisible('#abPin') && /^Beat \d of 8 · /.test(await page.textContent('#abPinBeat')), 'tala panel with the beat', await page.textContent('#abPinBeat'));
   ok(await page.$$eval('#abNotes .ab-nl.bx', r => r.length) === 2 && await page.$$eval('#abNotes .ab-nl[data-line="0"] .ab-bt', b => b.length) === 8, 'while playing: one box per beat, 8 a line');
   ok(await page.$$eval('#abNotes .ab-bt.beat', b => b.length) === 1, 'the current beat box is outlined');
-  ok(await page.$eval('#abHandCanvas', c => c.querySelectorAll('img').length > 3 && !!c.querySelector('.pose.on')), 'the Tala tab hand pictures');
+  ok(await page.$eval('#abHandCanvas', c => { const k = c.querySelector('canvas'); if (!k || !k.width) return false; const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++; return n > 50; }), 'the Tala tab hand picture is drawn');
   await shot('4-listen');
   await page.click('#abPlay'); await wait(200);
   const pz = await page.evaluate(() => [!!abRun, abSess.startAt]);

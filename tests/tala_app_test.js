@@ -118,13 +118,14 @@ async function run(name, ctxOpts, full) {
   if (full) {
     // Offline: hand pictures and Manjira come from the app's saved copy
     await page.evaluate(() => navigator.serviceWorker.ready);
-    const HAND = ['open','clap','wave'].concat(['little','ring','middle','index','thumb'].flatMap(f => ['tint-' + f, 'mark-' + f])).map(k => 'img/hand-' + k + (/^(tint|mark)-/.test(k) ? '-v2' : '') + '.webp');
+    const HAND = ['img/hand3/h_00.webp', 'img/hand3/h_01.webp', 'img/hand3/h_02.webp'];   // the hand is drawn from the h_* frames now
     await until(page, async (files) => { for (const f of files) if (!(await caches.match(f))) return false; return !!(await caches.match('audio/manjira-open-v2.mp3')); }, 60000, HAND);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');
     await page.click('.tab[data-tab="laya"]');
-    const img = await page.evaluate(async () => { const all = [...document.querySelectorAll('#talaHandCanvas img')]; for (const i of all) if (!i.complete) await new Promise(r => { i.onload = r; i.onerror = r; }); return { n: all.length, ok: all.every(i => i.naturalWidth > 0) }; });
-    ok(img.n === 13 && img.ok, name + ': all 13 hand pictures show offline', img);
+    await page.waitForTimeout(800);
+    const img = await page.evaluate(() => { const k = document.querySelector('#talaHandCanvas canvas'); if (!k) return { n: 0, ok: false }; const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++; return { n, ok: n > 50 }; });
+    ok(img.ok, name + ': the hand picture is drawn offline', img);
     await page.click('#talaTickToggleBtn'); await page.click('#sndList [data-pick="manjira"]'); await page.evaluate(() => closeModal('mdSound'));
     await page.waitForFunction(() => talaManjiraBackhandBuf && talaManjiraOtherBuf, null, { timeout: 10000 });
     ok(true, name + ': Manjira loads offline');

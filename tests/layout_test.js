@@ -34,8 +34,8 @@ const app = process.argv[2]; const url = app==='raga' ? 'http://localhost:8765/i
   // tap hand -> full screen (both phone and PC)
   await p.click('#talaHandPhoto'); await p.waitForTimeout(300);
   ok(T+'tapping the hand opens the full-screen view', await p.evaluate(()=>talaPvIsOpen && !!document.querySelector('#pvHandSlot #talaHandPhoto')));
-  ok(T+'idle full screen offers Play', await p.evaluate(()=>/Play/.test(document.getElementById('pvStop').textContent)));
-  await p.click('#pvStop'); await p.waitForTimeout(500);
+  ok(T+'idle full screen offers Play', await p.evaluate(()=>/Play/.test(document.getElementById('pvPause').textContent)));
+  await p.click('#pvPause'); await p.waitForTimeout(500);
   ok(T+'Play inside it starts the tala', await p.evaluate(()=>talaPlaying && talaPvIsOpen));
   await p.click('#pvClose'); await p.waitForTimeout(300);
   ok(T+'✕ closes it, tala keeps playing, hand is back in the page', await p.evaluate(()=>!talaPvIsOpen && talaPlaying && !!document.querySelector('.tala-stage #talaHandPhoto')));
