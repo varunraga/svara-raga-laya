@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-20c';
+const SHELL_NAME = 'srl-shell-2026-12-20d';
 const MEDIA_NAME = 'srl-media-v7';   // v7: the finger highlight pictures were replaced under the same names (g_*_NN.webp), so the store was renewed; Tanpura picture added. v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
@@ -228,8 +228,9 @@ async function fillMedia(){
   for(const f of MEDIA){
     if(await c.match(f)) continue;
     try{
-      const old = await caches.match(f);
-      if(old) await c.put(f, old); else await c.add(f);
+      // the finger highlight pictures were replaced under the same names, so they are never copied from an older store (that would carry the old pictures over)
+      const old = /img\/hand3\/g_/.test(f) ? null : await caches.match(f);
+      if(old) await c.put(f, old); else await c.add(new Request(f, {cache:'reload'}));
       added++;
     }catch(err){}
   }
