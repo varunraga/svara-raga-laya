@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20e -->
+<!-- Build: 2026-12-20f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1376,16 +1376,25 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   .tala-layout .tala-viewsw button .vsw-ic{display:block}
   .tala-layout .tala-viewsw button .lbl{display:none}
 }
-/* Tala tab, Tanpura row on phones under 410 px wide: a Tanpura picture in place of the word, slightly narrower buttons, so the volume slider stays inside the box */
-#paneLaya .tala-tpstrip .lab-ico{display:none}
+/* The Tanpura picture: beside the word where there is room, alone where there is not (Tala tab row under 520 px, other spots under 340 px) */
+img.tpi{display:block;width:auto;object-fit:contain;flex:none}
+#paneLaya .tala-tpstrip .lab{display:flex;align-items:center;gap:6px}
+#paneLaya .tala-tpstrip .lab-ico{display:block;height:36px;width:auto;object-fit:contain}
+.float-bar .tpi{height:30px;margin-left:-4px}
+.tpv-tp .tpi{height:24px;margin-right:6px}
+.tpv-mix .mixlab{display:flex;align-items:center;gap:5px}
+.tpv-mix .tpi{height:26px}
+.ab-vols .tpi{height:26px}
+@media (max-width:520px){ #paneLaya .tala-tpstrip .lab-word{display:none} }
+@media (max-width:340px){ .tpw{display:none} }
+/* Tala tab, Tanpura row on phones under 410 px wide: slightly narrower buttons, so the volume slider stays inside the box */
 @media (max-width:410px){
   #paneLaya .tala-tpstrip{gap:4px;padding:5px 8px 5px 6px}
   #paneLaya .tala-tpstrip button{width:38px!important;min-width:38px!important;height:44px!important}
   #paneLaya .tala-tpstrip button.tp-go{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
   #paneLaya .tala-tpstrip b#talaTpScale{min-width:40px}
   #paneLaya .tala-tpstrip .lab{margin:0 1px;display:flex;align-items:center}
-  #paneLaya .tala-tpstrip .lab-word{display:none}
-  #paneLaya .tala-tpstrip .lab-ico{display:block;height:40px;width:auto;object-fit:contain}
+  #paneLaya .tala-tpstrip .lab-ico{height:40px}
   #paneLaya .tala-tpstrip .vol{min-width:56px}
 }
 @media (max-width:339px){ #paneLaya .tala-tpstrip{flex-wrap:wrap} #paneLaya .tala-tpstrip .vol{flex:1 1 100%;min-height:36px} }
@@ -1997,13 +2006,13 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   </div>
 </div>
 <div class="float-bar" id="tpFloatBar" role="status">
-  <span class="lab" id="tpFloatLabel">Tanpura playing</span>
+  <img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="lab" id="tpFloatLabel">Tanpura playing</span>
   <button type="button" id="tpFloatStop">Stop</button>
 </div>
 <div class="tpv" id="talaPv" role="dialog" aria-label="Tala play view" aria-hidden="true">
-  <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><span class="tpv-tpw" id="pvTpW"><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura</button><button type="button" class="tpv-tps" id="pvTpScale" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose the Tanpura scale">C &#9662;</button></span></div>
+  <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><span class="tpv-tpw" id="pvTpW"><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala"><img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span></button><button type="button" class="tpv-tps" id="pvTpScale" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose the Tanpura scale">C &#9662;</button></span></div>
   <div class="tpv-main"><div class="tpv-strow"><div id="pvStatusSlot"></div><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v2.webp" alt=""></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""></button></div></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
-    <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span>Tanpura</span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
+    <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span class="mixlab"><img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span></span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
   <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm"><input id="pvBpmIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Tempo in BPM" value="80"><span>BPM</span></b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvPause" aria-label="Pause"><i class="pz">&#10074;&#10074;</i> Pause</button><button type="button" class="tpv-halt" id="pvStop" aria-label="Stop and close">&#9632; Stop</button></div>
 </div>
 <div id="talaDock" style="display:none">
@@ -2022,7 +2031,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </div>
 <div class="ab-fbar" id="abBar" role="group" aria-label="Tanpura and play">
   <button type="button" class="ab-tp" id="abTpBtn" aria-pressed="false"></button>
-  <div class="ab-vols"><label><span>Tanpura</span><input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label><label><span>Lesson</span><input type="range" id="abLsVol" min="0" max="100" value="80" step="1" aria-label="Lesson volume"></label></div>
+  <div class="ab-vols"><label><img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span><input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label><label><span>Lesson</span><input type="range" id="abLsVol" min="0" max="100" value="80" step="1" aria-label="Lesson volume"></label></div>
   <button type="button" class="ab-vbbtn" id="abVbBtn" aria-pressed="false" aria-label="Show the violin board">Violin</button>
   <button type="button" class="ab-play" id="abPlay">Play</button>
   <button type="button" class="ab-stop" id="abStop" hidden><svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg> Stop</button>
@@ -2156,7 +2165,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20e';
+const BUILD = '2026-12-20f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3270,7 +3279,7 @@ function tpMediaSessionUpdate(){
   tpKeeperPlay();
   try{
     navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
-      artwork:[{src:'icons/srl-app-192-v3.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v3.webp',sizes:'512x512',type:'image/webp'}]});
+      artwork:[{src:'img/tp-art-192-v1.webp',sizes:'192x192',type:'image/webp'},{src:'img/tp-art-512-v1.webp',sizes:'512x512',type:'image/webp'}]});   // the Tanpura picture on the lock screen
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('tpMediaSessionUpdate', e); } };
     H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
@@ -4608,7 +4617,7 @@ function talaPvSyncTp(){
   const b = $('#pvTp'); if(!b) return;
   const pitch = $('#tpPitch') ? $('#tpPitch').value : 'C';
   const on = typeof tpPlaying!=='undefined' && tpPlaying;
-  b.textContent = '♪ Tanpura'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if(!b.querySelector('img')) b.innerHTML = '<img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span>'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
   const sc = $('#pvTpScale'); if(sc) sc.textContent = pitch+' \u25BE';
   const w = $('#pvTpW'); if(w) w.classList.toggle('on', on);
 }
