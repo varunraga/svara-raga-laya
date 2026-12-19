@@ -42,9 +42,8 @@ input,select,textarea{font-family:inherit;width:100%;margin:6px 0;padding:10px;b
 <div class="card" id="c-audio">
   <h2>2. Sound with the silent switch ON</h2>
   <div class="note"><b>First:</b> flip the small switch on the side of the iPhone so the <b>orange</b> shows (silent). Turn the volume up with the side buttons. Keep the switch on silent for tests A to D.</div>
-  <p class="small">Each test plays a short beep of a different pitch. Tap Play, listen, then say whether you heard it. After each test tap <b>Reload for next test</b> so the tests don't affect one another.</p>
+  <p class="small">Each test plays a short beep of a different pitch. Tap Play, listen, then say whether you heard it. After you tap Heard or Silent, the page reloads by itself and scrolls to the next test, so the tests don't affect one another. Just carry on with the next one.</p>
   <div id="audioTests"></div>
-  <button class="alt" id="reloadBtn" style="display:none">Reload for next test</button>
 </div>
 
 <div class="card" id="c-bg">
@@ -83,7 +82,9 @@ input,select,textarea{font-family:inherit;width:100%;margin:6px 0;padding:10px;b
 <div class="card" id="c-mic">
   <h2>6. Microphone</h2>
   <p class="small">Tap the button and allow the microphone when asked. Hum or clap for 4 seconds.</p>
-  <button id="micStart">Test microphone</button>
+  <p class="small"><b>Reload the page first</b> (pull down, or close and reopen the tab), so earlier tests don't interfere. Then try the first button. If it fails, reload again and try the second.</p>
+  <button id="micStart">Microphone, plain</button>
+  <button id="micStart2" class="alt">Microphone, with play-and-record</button>
   <div class="out" id="micOut">Not started</div>
 </div>
 
@@ -208,7 +209,7 @@ holder.addEventListener('click', function(e){
   if(!id) return;
   var t = tests.filter(function(x){ return x.id === id; })[0];
   if(b.hasAttribute('data-play')){
-    if(used){ toast('Tap "Reload for next test" first'); return; }
+    if(used){ toast('Tap Heard or Silent for the test you just played'); return; }
     used = true;
     var info;
     try{ info = t.run(); }catch(err){ info = 'error: ' + err.name + ' ' + err.message; }
@@ -221,10 +222,23 @@ holder.addEventListener('click', function(e){
     put(keyOf(id), (heard ? 'HEARD' : 'SILENT') + (t._info ? ' [' + t._info + ']' : ''));
     $('o' + id).textContent = 'Saved: ' + R[keyOf(id)];
     holder.querySelectorAll('[data-heard="' + id + '"],[data-silent="' + id + '"]').forEach(function(x){ x.disabled = true; });
-    $('reloadBtn').style.display = 'inline-block';
+    toast('Saved. Reloading for the next test…');
+    setTimeout(function(){ try{ sessionStorage.setItem('ipcScroll', '1'); }catch(e){} location.reload(); }, 900);
   }
 });
-$('reloadBtn').addEventListener('click', function(){ location.reload(); });
+/* tests already done stay done; jump to the first one still to do */
+var firstTodo = null;
+tests.forEach(function(t){
+  if(R[keyOf(t.id)]){ var pb = holder.querySelector('[data-play="' + t.id + '"]'); pb.disabled = true; pb.textContent = 'Done'; }
+  else if(!firstTodo) firstTodo = t.id;
+});
+try{
+  if(sessionStorage.getItem('ipcScroll')){
+    sessionStorage.removeItem('ipcScroll');
+    var tgt = firstTodo ? holder.querySelector('[data-play="' + firstTodo + '"]') : $('c-bg');
+    if(tgt) setTimeout(function(){ tgt.scrollIntoView({block: 'center'}); }, 100);
+  }
+}catch(e){}
 
 /* ---------- 3. background ---------- */
 var bgCtx = null, bgLines = [], bgStartAt = 0;
@@ -294,10 +308,12 @@ function vv(){ return window.visualViewport ? visualViewport.scale : 1; }
 });
 
 /* ---------- 6. mic ---------- */
-$('micStart').addEventListener('click', function(){
-  var out = $('micOut');
-  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ out.textContent = 'Microphone API missing'; put('Microphone', 'API MISSING'); return; }
-  out.textContent = 'Waiting for permission…';
+function micTest(mode){
+  var out = $('micOut'), label = 'Microphone (' + mode + ')';
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ out.textContent = 'Microphone API missing'; put(label, 'API MISSING'); return; }
+  if(mode === 'play-and-record' && AS){ try{ AS.type = 'play-and-record'; }catch(e){} }
+  var sess = AS ? AS.type : 'n/a';
+  out.textContent = 'Waiting for permission… (audioSession ' + sess + ')';
   navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}).then(function(st){
     var c = newCtx(), src = c.createMediaStreamSource(st), an = c.createAnalyser(); an.fftSize = 1024; src.connect(an);
     var buf = new Float32Array(an.fftSize), peak = 0, t0 = Date.now();
@@ -309,12 +325,14 @@ $('micStart').addEventListener('click', function(){
       if(Date.now() - t0 > 4000){
         clearInterval(iv); st.getTracks().forEach(function(t){ t.stop(); });
         out.textContent = 'Done. Loudest level ' + peak.toFixed(2) + (peak < 0.01 ? ' (heard nothing)' : '');
-        put('Microphone', 'works, loudest ' + peak.toFixed(2) + ', context ' + c.state);
+        put(label, 'works, loudest ' + peak.toFixed(2) + ', context ' + c.state + ', audioSession ' + sess);
         try{ c.close(); }catch(e){}
       }
     }, 100);
-  }).catch(function(e){ out.textContent = 'Refused: ' + e.name; put('Microphone', 'REFUSED ' + e.name); });
-});
+  }).catch(function(e){ out.textContent = 'Refused: ' + e.name + ' - ' + e.message; put(label, 'REFUSED ' + e.name + ' - ' + e.message + ', audioSession ' + sess); });
+}
+$('micStart').addEventListener('click', function(){ micTest('plain'); });
+$('micStart2').addEventListener('click', function(){ micTest('play-and-record'); });
 
 /* ---------- 7. summary ---------- */
 $('copyBtn').addEventListener('click', function(){
