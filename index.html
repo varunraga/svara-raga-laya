@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19r -->
+<!-- Build: 2026-12-19s -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1347,7 +1347,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   /* Sliders: a touch area of about 40 px tall (the track and thumb look the same); rows keep space so two sliders never overlap */
   input[type=range]{height:40px !important;min-height:40px !important;margin-top:4px !important;margin-bottom:4px !important}
 /* ---- Tala tab on phones: the picker and "Build your own tala" share one row, the Hand/Circle switch is two icons beside the status, and the label and help line above the picker are read aloud but no longer take room ---- */
-.vsw-ic{display:none;width:28px;height:28px;object-fit:contain;pointer-events:none}
+.vsw-ic{display:none;width:36px;height:36px;object-fit:contain;pointer-events:none}
 .tpv-vsw button .vsw-ic{display:block}
 .tpv-vsw button .lbl{display:none}
 @media (max-width:760px){
@@ -1748,7 +1748,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
           </div>
 
           <div class="tala-stage">
-            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v1.webp" alt=""><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""><span class="lbl">Circle</span></button></div>
+            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v2.webp" alt=""><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""><span class="lbl">Circle</span></button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
             <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
             <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="tc-name" id="tcName"></div><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
@@ -1957,7 +1957,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </div>
 <div class="tpv" id="talaPv" role="dialog" aria-label="Tala play view" aria-hidden="true">
   <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><span class="tpv-tpw" id="pvTpW"><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura</button><button type="button" class="tpv-tps" id="pvTpScale" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose the Tanpura scale">C &#9662;</button></span></div>
-  <div class="tpv-main"><div class="tpv-strow"><div id="pvStatusSlot"></div><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v1.webp" alt=""></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""></button></div></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
+  <div class="tpv-main"><div class="tpv-strow"><div id="pvStatusSlot"></div><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v2.webp" alt=""></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""></button></div></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
     <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span>Tanpura</span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
   <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm"><input id="pvBpmIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Tempo in BPM" value="80"><span>BPM</span></b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvStop">&#9632; Stop</button></div>
 </div>
