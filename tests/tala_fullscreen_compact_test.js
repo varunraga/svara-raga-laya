@@ -29,7 +29,7 @@ for(const [W,H] of [[390,844],[360,640],[412,915]]) for(const view of ['hand','c
  ok(sw.t===other&&sw.vis>=150,T+'icon switch shows the '+other,sw);
  // play a moment: layout must not jump
  const before=await p.evaluate(()=>Math.round(document.querySelector('#talaPv .tpv-bar').getBoundingClientRect().top));
- await p.tap('#pvStop'); await p.waitForTimeout(1500);
+ await p.tap('#pvPause'); await p.waitForTimeout(1500);
  const aft=await p.evaluate(()=>({top:Math.round(document.querySelector('#talaPv .tpv-bar').getBoundingClientRect().top), sc:document.querySelector('#talaPv .tpv-main').scrollHeight-document.querySelector('#talaPv .tpv-main').clientHeight}));
  ok(Math.abs(aft.top-before)<=1&&aft.sc<=1,T+'layout steady while playing',[before,aft]);
  await p.screenshot({path:`/tmp/rt/fs-${app}-${W}-${view}-play.png`});
