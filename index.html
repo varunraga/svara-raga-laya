@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19q -->
+<!-- Build: 2026-12-19r -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1347,8 +1347,8 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   /* Sliders: a touch area of about 40 px tall (the track and thumb look the same); rows keep space so two sliders never overlap */
   input[type=range]{height:40px !important;min-height:40px !important;margin-top:4px !important;margin-bottom:4px !important}
 /* ---- Tala tab on phones: the picker and "Build your own tala" share one row, the Hand/Circle switch is two icons beside the status, and the label and help line above the picker are read aloud but no longer take room ---- */
-.tala-viewsw button svg{display:none}
-.tpv-vsw button svg{display:block}
+.vsw-ic{display:none;width:28px;height:28px;object-fit:contain;pointer-events:none}
+.tpv-vsw button .vsw-ic{display:block}
 .tpv-vsw button .lbl{display:none}
 @media (max-width:760px){
   .tala-layout .tala-builder{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;padding:12px 14px 0}
@@ -1370,7 +1370,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
   .tala-layout .tala-stage .tala-status .st-num{font-size:34px} .tala-layout .tala-stage .tala-status .st-num small{font-size:15px}
   .tala-layout .tala-stage .tala-status .st-anga{font-size:15px;padding:2px 8px} .tala-layout .tala-stage .tala-status .st-cyc{font-size:10.5px;margin-top:3px;white-space:nowrap}
   .tala-layout .tala-stage .tala-status .st-bpm b{font-size:18px}
-  .tala-layout .tala-viewsw button svg{display:block}
+  .tala-layout .tala-viewsw button .vsw-ic{display:block}
   .tala-layout .tala-viewsw button .lbl{display:none}
 }
 </style>
@@ -1603,7 +1603,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
                   </optgroup>
                   <optgroup label="Nadai and jaati variations">
                     <option value="adiTishra">Adi &mdash; Tishra Nadai</option>
-                    <option value="ataKhanda">Ata Tala (Khanda Jathi)</option>
+                    <option value="ataKhanda">Ata Tala (Khanda Jathi) — 2 kalai</option>
                   </optgroup>
                   <optgroup label="Chapu talas">
                     <option value="khandaChapu">Khanda Chapu</option>
@@ -1748,7 +1748,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
           </div>
 
           <div class="tala-stage">
-            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5v-1a1.5 1.5 0 0 1 3 0V10m0-5a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15c0 3.5-2.5 6-6 6h-1.5c-2 0-3.3-.9-4.4-2.5L4.3 14.5a1.5 1.5 0 0 1 2.4-1.8L7 13.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Circle</span></button></div>
+            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v1.webp" alt=""><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""><span class="lbl">Circle</span></button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
             <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
             <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="tc-name" id="tcName"></div><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
@@ -1957,7 +1957,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </div>
 <div class="tpv" id="talaPv" role="dialog" aria-label="Tala play view" aria-hidden="true">
   <div class="tpv-top"><button type="button" class="tpv-x" id="pvClose" aria-label="Close the play view (the tala keeps playing)">&#10005;</button><div class="tpv-ttl"><h2 id="pvName">Tala</h2><div id="pvSub"></div></div><span class="tpv-tpw" id="pvTpW"><button type="button" class="tpv-tp" id="pvTp" aria-pressed="false" aria-label="Play the Tanpura with the tala">&#9834; Tanpura</button><button type="button" class="tpv-tps" id="pvTpScale" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose the Tanpura scale">C &#9662;</button></span></div>
-  <div class="tpv-main"><div class="tpv-strow"><div id="pvStatusSlot"></div><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" aria-label="Show the hand" title="Hand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5v-1a1.5 1.5 0 0 1 3 0V10m0-5a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15c0 3.5-2.5 6-6 6h-1.5c-2 0-3.3-.9-4.4-2.5L4.300 14.500a1.500 1.500 0 0 1 2.400-1.800L7 13.200z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
+  <div class="tpv-main"><div class="tpv-strow"><div id="pvStatusSlot"></div><div class="tala-viewsw tpv-vsw" id="pvViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v1.webp" alt=""></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""></button></div></div><div class="tpv-stage" id="pvHandSlot"></div><div class="tpv-strip" id="pvStrip"></div>
     <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span>Tanpura</span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
   <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm"><input id="pvBpmIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Tempo in BPM" value="80"><span>BPM</span></b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvStop">&#9632; Stop</button></div>
 </div>
@@ -4281,7 +4281,7 @@ $('#sndMjLevel').addEventListener('input', e=>{
    a wave turns the palm up, rests (50%) and turns back; a wave of two or more strikes turns up first, touches the left palm once per strike
    and then turns back. The live hand and the video export use the same picker (talaHandChoose), so they always agree. */
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
-const TALA_HAND_W = 720, TALA_HAND_H = 792;
+const TALA_HAND_W = 1195, TALA_HAND_H = 1316;
 const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8};
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
@@ -4311,7 +4311,7 @@ function talaHandEnsure(beats){
   const want = new Set(); need.forEach(g=>talaHandGroupKeys(g).forEach(k=>want.add(k)));
   Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)) delete talaHandFrames[k]; });   // frames the tala doesn't use are let go, to spare the phone's memory
   const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
-    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>res(); im.src = 'img/hand2/'+k+'.webp';
+    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>res(); im.src = 'img/hand3/'+k+'.webp';
   }));
   return (talaHandLoading = Promise.all(jobs).then(()=>talaHandFrames));
 }
@@ -5016,7 +5016,7 @@ const TALA_PRESETS = (function(){
     khandaChapu: mk('Khanda Chapu',{type:'chapu',chapuPreset:'khanda'}),
     mishraChapu: mk('Mishra Chapu',{type:'chapu',chapuPreset:'mishra'}),
     vilomaChapu: mk('Viloma Chapu',{type:'chapu',chapuPreset:'viloma'}),
-    ataKhanda: mk('Ata Tala (Khanda Jathi)',{angas:['laghu','laghu','dhruta','dhruta'],jaati:'khanda'})
+    ataKhanda: mk('Ata Tala (Khanda Jathi) — 2 kalai',{angas:['laghu','laghu','dhruta','dhruta'],jaati:'khanda',kalai:2})
   };
 })();
 let talaPicked = null;   // the preset you chose from the box: kept on show while the pattern is untouched (Triputa is the same pattern as Adi)
