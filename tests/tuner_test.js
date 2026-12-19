@@ -112,14 +112,22 @@ async function run(name, ctxOpts) {
   // ----- string helper -----
   await page.evaluate(() => T.tone(T.at(-498 - 18))); s = await settle(page, 1000);
   let adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 0 && /Low Pa string is (a little )?flat\. Tighten it (slowly|gently)\./.test(adv), name + ': low Pa string 18 cents flat says Tighten', [s.string, adv]);
+  ok(s.string === 0 && /Fine tuner.*Low Pa string is a little flat\.Turn it clockwise\./.test(adv), name + ': low Pa string 18 cents flat says fine tuner, clockwise', [s.string, adv]);
   await page.evaluate(() => T.tone(T.at(1200 + 9))); s = await settle(page, 1000);
   adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 3 && /High Sa string is a little sharp\. Loosen it gently\./.test(adv), name + ': high Sa string 9 cents sharp says Loosen a little', [s.string, adv]);
+  ok(s.string === 3 && /Fine tuner.*High Sa string is a little sharp\.Turn it anticlockwise\./.test(adv), name + ': high Sa string 9 cents sharp says fine tuner, anticlockwise', [s.string, adv]);
+  await page.evaluate(() => T.tone(T.at(-498 - 55))); s = await settle(page, 1000);
+  adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
+  ok(s.string === 0 && /Peg, then fine tuner.*Low Pa string is flat\.Tighten the peg first, then finish with the fine tuner\./.test(adv), name + ': 55 cents flat says peg first, then the fine tuner', [s.string, adv]);
+  await page.evaluate(() => T.tone(T.at(702 + 50))); s = await settle(page, 1000);
+  adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
+  ok(s.string === 2 && /Pa string is sharp\.Loosen the peg first/.test(adv), name + ': 50 cents sharp says loosen the peg first', [s.string, adv]);
   await page.evaluate(() => T.tone(T.at(702 + 2))); s = await settle(page, 1000);
   ok(s.string === 2 && /Pa string: exactly in tune/.test(await page.evaluate(() => $('#tuStrAdvice').textContent)), name + ': Pa string in tune');
   await page.evaluate(() => T.tone(T.at(702))); await settle(page);
-  await page.locator('#tuStrings').scrollIntoViewIfNeeded();
+  ok(await page.isVisible('#tuTuneBtn') && !(await page.isVisible('#tuStrings')), name + ': Violin shows the Tune your strings card; the strings are in the sheet');
+  await page.click('#tuTuneBtn'); await wait(300);
+  ok(await page.isVisible('#tuStrings') && await page.isVisible('#stStart') && await page.isVisible('#tuTp'), name + ': the card opens the sheet with the strings, Start listening and the Tanpura');
   await page.screenshot({ path: `${out}/${name}_strings.png` });
   // tap a string: it plays the reference and locks the helper
   await page.click('#tuStrRow .tu-str:nth-child(2)'); s = await st(page);
@@ -129,6 +137,8 @@ async function run(name, ctxOpts) {
   await page.click('#tuStrRow .tu-str:nth-child(2)');
   ok(await page.evaluate(() => tuLockString === -1), name + ': tapping again lets go');
   await wait(1800);
+  await page.click('#mdStrings [data-close]'); await wait(200);
+  ok(await page.evaluate(() => tuOn && $('#tuTp').parentNode.id !== 'stTpSlot'), name + ': closing the sheet keeps a listening Tuner on and puts the Tanpura back');
 
   // ----- raga filter -----
   await page.click('#tuRagaBtn'); await wait(200);
@@ -259,7 +269,7 @@ async function run(name, ctxOpts) {
   // ----- Voice mode -----
   await page.evaluate(() => { tuPrefs().raga = 'all'; tuLoadRaga(); tuRender(); });
   await page.click('#tuModeSeg button[data-mode="voice"]'); await wait(100);
-  ok(await page.evaluate(() => $('#tuStrings').style.display === 'none' && Math.abs(tuSaHz() - 130.81) < 0.1), name + ': Voice hides the string helper; middle Sa is one octave below (C3)');
+  ok(await page.evaluate(() => $('#tuTuneBtn').style.display === 'none' && Math.abs(tuSaHz() - 130.81) < 0.1), name + ': Voice hides the Tune your strings card; middle Sa is one octave below (C3)');
   await page.evaluate(() => T.tone(T.at(702 + 18))); await settle(page, 1000);
   ok(await page.evaluate(() => $('#tuPill').className === 'tu-pill tu-near'), name + ': Voice bands are wider (18 cents is amber)');
   await page.evaluate(() => T.tone(T.at(-498))); s = await settle(page, 600);
