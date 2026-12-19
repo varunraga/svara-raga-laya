@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19o -->
+<!-- Build: 2026-12-19p -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2111,12 +2111,16 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-19o';
+const BUILD = '2026-12-19p';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 function debugLog(...a){ try{ if(localStorage.getItem('srl_debug')==='1') console.log('[SRL]', ...a); }catch(e){} }
+function dbgCatch(tag, e){   // a caught error, written to the console when srl_debug=1 (the same error at most once in 10 seconds)
+  try{ const seen = dbgCatch.seen || (dbgCatch.seen = {}), k = tag+'|'+(e && e.message || e), now = Date.now();
+    if(seen[k] && now - seen[k] < 10000) return; seen[k] = now; debugLog('caught in '+tag+':', e); }catch(_){}
+}
 
 /* ---------- local store (replaces RAGA's S / persist; every key starts with srl_) ---------- */
 const STORE_KEY = 'srl_state';
@@ -2152,9 +2156,9 @@ function sanitizeState(raw){
 }
 const S = (()=>{
   let s = null, raw = null;
-  try{ raw = localStorage.getItem(STORE_KEY); s = JSON.parse(raw || 'null'); S_FOUND = !!s; }catch(e){ if(raw){ S_BAD = true; try{ localStorage.setItem('srl_state_unreadable', raw.slice(0, 200000)); }catch(_){} } }
+  try{ raw = localStorage.getItem(STORE_KEY); s = JSON.parse(raw || 'null'); S_FOUND = !!s; }catch(e){ if(raw){ S_BAD = true; try{ localStorage.setItem('srl_state_unreadable', raw.slice(0, 200000)); }catch(_){ dbgCatch('sanitizeState', _); } } }
   const r = sanitizeState(s); if(S_FOUND && r.bad) S_BAD = true; S_DROPPED = r.dropped;
-  if(S_FOUND && (r.bad || r.dropped)){ try{ localStorage.setItem('srl_state_unreadable', raw.slice(0, 200000)); }catch(_){} }   // the original is kept, never deleted
+  if(S_FOUND && (r.bad || r.dropped)){ try{ localStorage.setItem('srl_state_unreadable', raw.slice(0, 200000)); }catch(_){ dbgCatch('sanitizeState', _); } }   // the original is kept, never deleted
   return r.s;
 })();
 // What went wrong with the microphone, in words: not found, not allowed, or busy
@@ -2181,7 +2185,7 @@ function mirrorSave(json){
     // Never overwrite the second copy before the start-up check has had the chance to restore from it.
     if(!_mirrorReady){ _mirrorT = setTimeout(write, 500); return; }
     try{ if(!window.caches) return; const c = await caches.open(MIRROR_STORE);
-      await c.put(MIRROR_KEY, new Response(_mirrorJson, {headers:{'content-type':'application/json','x-saved':String(Date.now())}})); }catch(e){}
+      await c.put(MIRROR_KEY, new Response(_mirrorJson, {headers:{'content-type':'application/json','x-saved':String(Date.now())}})); }catch(e){ dbgCatch('write', e); }
   }, 800);
 }
 async function mirrorRestoreIfNeeded(){
@@ -2197,16 +2201,16 @@ async function mirrorRestoreIfNeeded(){
     const lost = !S_FOUND || (S_BAD && !live(S.talaPatterns)) || (!live(S.talaPatterns) && live(m.talaPatterns) > 0);
     const settingsLost = !lost && S_BAD && live(m.talaPatterns) >= 0;
     if(!lost && !settingsLost){ _mirrorReady = true; return; }
-    let again = ''; try{ again = sessionStorage.getItem('srl_restored'); }catch(e){}
+    let again = ''; try{ again = sessionStorage.getItem('srl_restored'); }catch(e){ dbgCatch('mirrorRestoreIfNeeded', e); }
     if(again){ _mirrorReady = true; return; }           // only once per session, never a loop
     localStorage.setItem(STORE_KEY, JSON.stringify(lost ? m : Object.assign({}, S, {meta: m.meta})));
-    try{ sessionStorage.setItem('srl_restored', '1'); }catch(e){}
+    try{ sessionStorage.setItem('srl_restored', '1'); }catch(e){ dbgCatch('mirrorRestoreIfNeeded', e); }
     location.reload();
   }catch(e){ debugLog('mirror restore failed', e); _mirrorReady = true; }
 }
 // Ask the browser to keep this app's storage even when the phone runs low on space.
 // Installed apps usually get this automatically; nothing is shown to the user.
-function keepStorage(){ try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist().catch(()=>{}); }).catch(()=>{}); }catch(e){} }
+function keepStorage(){ try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist().catch(()=>{}); }).catch(()=>{}); }catch(e){ dbgCatch('keepStorage', e); } }
 let _persistT = 0;
 function persistLazy(){ clearTimeout(_persistT); _persistT = setTimeout(()=>{ _persistT = 0; persist(); }, 400); }
 // save anything still waiting when the app is closed or sent to the background
@@ -2214,7 +2218,7 @@ function persistNow(){ if(_persistT){ clearTimeout(_persistT); _persistT = 0; pe
 window.addEventListener('pagehide', persistNow);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) persistNow(); });
 function lsGet(k, d=null){ try{ const v = localStorage.getItem('srl_'+k); return v===null ? d : v; }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem('srl_'+k, v); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem('srl_'+k, v); }catch(e){ dbgCatch('lsSet', e); } }
 
 /* ---------- toast and modals ---------- */
 function toast(msg){
@@ -2226,7 +2230,7 @@ function undoToast(msg, undo){
   const t = $('#toast'); t.textContent = '';
   const sp = document.createElement('span'); sp.textContent = msg;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-undo'; b.textContent = 'Undo';
-  b.addEventListener('click', ()=>{ t.classList.remove('show','act'); try{ undo(); }catch(e){} if(typeof renderAll==='function') renderAll(); });
+  b.addEventListener('click', ()=>{ t.classList.remove('show','act'); try{ undo(); }catch(e){ dbgCatch('undoToast', e); } if(typeof renderAll==='function') renderAll(); });
   t.append(sp, b); t.classList.add('show','act');
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show','act'), 6000);
 }
@@ -2366,7 +2370,7 @@ function unlockAudioOnce(){
 /* Engines (tanpura, tala) register here; when the page comes back or is tapped, a playing engine's context is resumed. */
 let mtPlaying = false;   // the Tanpura tab's metronome (declared early: the Tala's bars and restore look at it)
 const audioUsers = new Set();   // functions returning true while that engine is playing
-function audioNeeded(){ for(const f of audioUsers){ try{ if(f()) return true; }catch(e){} } return false; }
+function audioNeeded(){ for(const f of audioUsers){ try{ if(f()) return true; }catch(e){ dbgCatch('audioNeeded', e); } } return false; }
 function resumeAudioIfNeeded(){
   if(sharedAudioCtx && sharedAudioCtx.state!=='running' && audioNeeded()) sharedAudioCtx.resume().catch(()=>{});
 }
@@ -2953,7 +2957,7 @@ function tpHandover(v, entry){
 const tpSynthCache = new Map(), tpSynthPending = new Map();
 const TP_SYNTH_VER = 3, TP_LOOP_STORE = 'srl-tanpura-loops-v3';   // kept separate from the app cache (srl-<build>)
 let tpRenderChain = Promise.resolve();
-try{ if(window.caches){ caches.delete('srl-tanpura-loops-v1'); caches.delete('srl-tanpura-loops-v2'); } }catch(e){}   // loops made with the earlier voice / speeds
+try{ if(window.caches){ caches.delete('srl-tanpura-loops-v1'); caches.delete('srl-tanpura-loops-v2'); } }catch(e){ dbgCatch('tpHandover', e); }   // loops made with the earlier voice / speeds
 // Finished loops are kept in the browser's cache storage so the scales you use are instant next time. Last 8 kept.
 function tpStoreKeyUrl(key){ return 'https://srl-tanpura-loops.invalid/v'+TP_SYNTH_VER+'/'+encodeURIComponent(key); }  // a key only, never fetched
 async function tpLoadStoredLoop(key){
@@ -2979,11 +2983,11 @@ async function tpSaveStoredLoop(key, e){
     const meta = {sr:e.buffer.sampleRate, n:d.length, ls:e.loopStart, le:e.loopEnd, fp:e.firstPluck};
     const c = await caches.open(TP_LOOP_STORE);
     await c.put(tpStoreKeyUrl(key), new Response(pcm.buffer, {headers:{'content-type':'application/octet-stream','x-tp-meta':JSON.stringify(meta)}}));
-    let list = []; try{ list = JSON.parse(lsGet('tpLoops','[]')); }catch(x){}
+    let list = []; try{ list = JSON.parse(lsGet('tpLoops','[]')); }catch(x){ dbgCatch('tpSaveStoredLoop', x); }
     list = list.filter(k=>k!==key); list.push(key);
-    while(list.length > 8){ const old = list.shift(); try{ await c.delete(tpStoreKeyUrl(old)); }catch(x){} }
+    while(list.length > 8){ const old = list.shift(); try{ await c.delete(tpStoreKeyUrl(old)); }catch(x){ dbgCatch('tpSaveStoredLoop', x); } }
     lsSet('tpLoops', JSON.stringify(list));
-  }catch(x){}
+  }catch(x){ dbgCatch('tpSaveStoredLoop', x); }
 }
 // Only prepare what is still wanted, one at a time, so quickly changing settings never piles up work.
 function tpLoopWanted(key){ return tpSynthCfg($('#tpPitch').value, $('#tpTuning').value).key === key; }
@@ -3193,13 +3197,13 @@ function tpMediaSessionUpdate(){
     navigator.mediaSession.metadata = new MediaMetadata({title:tpMediaTitle(), artist:'Svara Raga Laya', album:'Tanpura',
       artwork:[{src:'icons/srl-app-192-v3.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v3.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
-    const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
+    const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('tpMediaSessionUpdate', e); } };
     H('play', ()=>{ if(!tpPlaying) tpStart(); else if(tpHeld) tpResumeNow(); });
     H('pause', ()=>{ if(tpPlaying){ tpMsPauseFromNotif = true; tpStop(); } });
     H('stop', ()=>{ tpMsPauseFromNotif = false; tpStop(); });
     H('nexttrack', ()=>tpPitchStep(1));
     H('previoustrack', ()=>tpPitchStep(-1));
-  }catch(e){}
+  }catch(e){ dbgCatch('tpMediaSessionUpdate', e); }
 }
 function tpMediaSessionAfterStop(){
   if(!('mediaSession' in navigator)) return;
@@ -3292,8 +3296,8 @@ function tpSyncUI(){
   const bar = $('#tpFloatBar');
   bar.style.display = tpPlaying && !tpOnTanpuraPage() ? 'flex' : 'none';
   $('#tpFloatLabel').textContent = tpHeld ? 'Tanpura paused by the phone · tap to resume' : 'Tanpura · '+pitch+' · '+TP_STR_LABEL[tuning];
-  try{ updateTalaFloatBar(); }catch(e){}
-  if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){} }
+  try{ updateTalaFloatBar(); }catch(e){ dbgCatch('tpSyncUI', e); }
+  if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){ dbgCatch('tpSyncUI', e); } }
 }
 function tpSetPreparing(v){ if(tpPreparing!==v){ tpPreparing = v; tpSyncUI(); } }
 function tpApplyFine(){
@@ -3442,7 +3446,7 @@ let talaExportDest = null;          // export is not part of this app; kept so t
 function talaUpdateExportEst(){}    // (export estimate) not used here
 function pad(n){ return String(n); }
 function uniqueSuffix(){ return Math.random().toString(36).slice(2,6); }
-function renderAll(){ persist(); renderTalaSavedRow(); talaRenderLoadedLine(); try{ talaCircleIdleText(); }catch(e){} }
+function renderAll(){ persist(); renderTalaSavedRow(); talaRenderLoadedLine(); try{ talaCircleIdleText(); }catch(e){ dbgCatch('renderAll', e); } }
 const TALA_JAATI_COUNTS = {tishra:3, chatushra:4, khanda:5, mishra:7, sankeerna:9};
 const TALA_ANGA_SYMBOL = {laghu:'|', dhruta:'O', anudhruta:'U'}; // the traditional shorthand — shown alongside the anga name wherever it appears
 const SULADI_TALA_PRESETS = {
@@ -3548,7 +3552,7 @@ function talaBeatCount(strikes){ return strikes.length ? strikes[strikes.length-
 function talaTotalAksharas(strikes){ return strikes.reduce((a,st)=>a+(st.sub===0 ? (st.aks||0) : 0), 0); }
 function talaAngaAkList(){   // aksharas in each anga of the cycle, counted from its real beats (follows Kalai, Nadai, Dwi Nadai and Mukhi)
   const out = talaAngas.map(()=>0);
-  try{ talaFullBeatSequence(talaAngas, talaJaati).forEach(st=>{ if(st.sub===0 && st.angaIdx!==undefined) out[st.angaIdx] += st.aks; }); }catch(e){}
+  try{ talaFullBeatSequence(talaAngas, talaJaati).forEach(st=>{ if(st.sub===0 && st.angaIdx!==undefined) out[st.angaIdx] += st.aks; }); }catch(e){ dbgCatch('talaAngaAkList', e); }
   return out;
 }
 
@@ -3574,8 +3578,8 @@ function talaBeatText(beat, count, total){
 }
 let talaTlStrikes = [];
 function renderTalaTimeline(){
-  try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen){ talaPvBuildStrip(); talaPvFit(); } }catch(e){}
-  try{ renderTalaCircle(); }catch(e){}   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
+  try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen){ talaPvBuildStrip(); talaPvFit(); } }catch(e){ dbgCatch('renderTalaTimeline', e); }
+  try{ renderTalaCircle(); }catch(e){ dbgCatch('renderTalaTimeline', e); }   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const strikes = talaCurrentBeats(), bl = talaBeatList(strikes);
   talaTlStrikes = strikes;
@@ -3614,8 +3618,8 @@ function talaSetTimelineActive(idx){   // idx is the strike that is sounding; th
     el.classList.toggle('active', on);
     el.querySelectorAll('.tk i').forEach(t=>t.classList.toggle('on', on && +t.dataset.s<=sub));
   });
-  try{ talaCircleActive(idx); }catch(e){}
-  try{ talaPvStripActive(idx); }catch(e){}
+  try{ talaCircleActive(idx); }catch(e){ dbgCatch('talaSetTimelineActive', e); }
+  try{ talaPvStripActive(idx); }catch(e){ dbgCatch('talaSetTimelineActive', e); }
 }
 let talaMoreOpen = false;   // closed on every visit; only a tap opens it (the button's summary line still shows what is set)
 function talaMoreIsDefault(){ return talaKalai===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off' && talaAngas.every(a=>(a.kalai||1)===1 && (a.nadai||'normal')==='normal'); }
@@ -3655,7 +3659,7 @@ function tbSumName(){
 function tbRenderSummary(){
   const t = $('#tbSumT'), rib = $('#tbRib'); if(!t) return;
   if(talaType==='chapu'){
-    let n = 0, ak = 0; try{ const b = talaCurrentBeats(); n = talaBeatCount(b); ak = talaTotalAksharas(b); }catch(e){}
+    let n = 0, ak = 0; try{ const b = talaCurrentBeats(); n = talaBeatCount(b); ak = talaTotalAksharas(b); }catch(e){ dbgCatch('tbRenderSummary', e); }
     t.innerHTML = '<b>'+esc(tbSumName())+'</b> · '+ak+' aksharas · '+n+' beats per cycle'; rib.innerHTML = ''; return;
   }
   if(!talaAngas.length){ t.innerHTML = '<b>Empty tala</b> · add an anga below'; rib.innerHTML = ''; return; }
@@ -4426,8 +4430,8 @@ function talaStatusSet(num, total, angaText, hot, cycleText){
 }
 // before play / after stop: the card shows the first anga and the cycle length, the hand rests closed
 function talaStatusIdle(){
-  let beats = []; try{ beats = talaCurrentBeats(); }catch(e){}
-  try{ talaHandEnsure(beats).then(()=>{ if(!talaPlaying) talaHandRest(); }); }catch(e){}
+  let beats = []; try{ beats = talaCurrentBeats(); }catch(e){ dbgCatch('talaStatusIdle', e); }
+  try{ talaHandEnsure(beats).then(()=>{ if(!talaPlaying) talaHandRest(); }); }catch(e){ dbgCatch('talaStatusIdle', e); }
   talaStatusSet('–', talaBeatCount(beats), beats.length ? talaAngaWord(beats[0]) : '–', false, 'CYCLE –');
   talaUpdateBpmLabel();
 }
@@ -4515,7 +4519,7 @@ function talaPvOpenView(){
   talaPvMoved = [['#talaStatus','#pvStatusSlot'], ['#talaCircleWrap','#pvHandSlot'], ['#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false'); document.body.classList.add('tpv-lock');
   talaPvViewSync(); talaPvFit(); requestAnimationFrame(talaPvFit);
-  try{ history.pushState({t:'tpv'}, ''); }catch(e){}
+  try{ history.pushState({t:'tpv'}, ''); }catch(e){ dbgCatch('talaPvOpenView', e); }
   if(talaPlaying && talaBeatIdx>0) talaPvStripActive(talaBeatIdx-1);
 }
 function talaPvClose(fromPop){
@@ -4526,8 +4530,8 @@ function talaPvClose(fromPop){
   const cw = $('#talaCircleWrap'); if(cw) cw.style.width = '';
   const hm = $('#talaHandPhoto .hand-med'); if(hm) hm.style.width = '';
   const pv = $('#talaPv'); pv.classList.remove('open'); pv.setAttribute('aria-hidden','true'); document.body.classList.remove('tpv-lock');
-  if(!fromPop){ try{ if(history.state && history.state.t==='tpv') history.back(); }catch(e){} }
-  try{ updateTalaFloatBar(); }catch(e){}
+  if(!fromPop){ try{ if(history.state && history.state.t==='tpv') history.back(); }catch(e){ dbgCatch('talaPvClose', e); } }
+  try{ updateTalaFloatBar(); }catch(e){ dbgCatch('talaPvClose', e); }
 }
 window.addEventListener('popstate', e=>{ if(talaPvIsOpen && !(e.state && e.state.t==='tpv')) talaPvClose(true); });
 $('#pvClose').addEventListener('click', ()=>talaPvClose(false));
@@ -4537,7 +4541,7 @@ function talaPvViewSync(){
   const slot = $('#pvHandSlot'); if(slot){ slot.classList.toggle('v-circle', talaView==='circle'); slot.classList.toggle('v-hand', talaView!=='circle'); }
   $$('#pvViewSw button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===talaView); b.setAttribute('aria-pressed', b.dataset.v===talaView ? 'true' : 'false'); });
 }
-$('#pvViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===talaView) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){} talaViewApply(); talaPvViewSync(); talaPvFit(); });
+$('#pvViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===talaView) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){ dbgCatch('talaPvViewSync', err); } talaViewApply(); talaPvViewSync(); talaPvFit(); });
 // the circle takes all the height the other parts leave free (measured, not guessed), up to 600 px
 const talaPvWideMQ = window.matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)');
 function talaPvFit(){
@@ -4566,7 +4570,7 @@ function talaPvFitHand(main, hm){
   used += extra + 6 * (main.children.length - 1) + 16;
   hm.style.width = Math.max(160, Math.floor(Math.min(main.clientHeight - used, main.clientWidth - 16, 560))) + 'px';
 }
-window.addEventListener('resize', ()=>{ try{ talaPvFit(); }catch(e){} });
+window.addEventListener('resize', ()=>{ try{ talaPvFit(); }catch(e){ dbgCatch('talaPvFitHand', e); } });
 function talaPvSyncPlay(){ const b = $('#pvStop'); if(!b) return; b.innerHTML = talaPlaying ? '&#9632; Stop' : '&#9654; Play'; }
 $('#pvStop').addEventListener('click', ()=>{ if(talaPlaying){ talaStop(); talaPvClose(false); } else { talaStart(); talaPvSyncPlay(); } });
 // tap (or click) the hand or the circle to open the full-screen view; the ✕ or Back returns here
@@ -4583,8 +4587,8 @@ $('#pvClickVol').addEventListener('input', ()=>{ const s = $('#talaVol'); s.valu
 $('#talaVol').addEventListener('input', ()=>{ $('#pvClickVol').value = $('#talaVol').value; });
 $('#pvTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#pvTpVol').value; t.dispatchEvent(new Event('input',{bubbles:true})); });
 $('#tpVol').addEventListener('input', ()=>{ $('#pvTpVol').value = $('#tpVol').value; });
-{ const _s = talaTpStripSync; talaTpStripSync = function(){ const r = _s.apply(this, arguments); try{ talaPvSyncTp(); }catch(e){} return r; }; }
-{ const _c = talaChipSync; talaChipSync = function(){ const r = _c.apply(this, arguments); try{ talaPvSyncTp(); }catch(e){} return r; }; }
+{ const _s = talaTpStripSync; talaTpStripSync = function(){ const r = _s.apply(this, arguments); try{ talaPvSyncTp(); }catch(e){ dbgCatch('talaPvTap', e); } return r; }; }
+{ const _c = talaChipSync; talaChipSync = function(){ const r = _c.apply(this, arguments); try{ talaPvSyncTp(); }catch(e){ dbgCatch('talaPvTap', e); } return r; }; }
 // Manual single-step (used for the shared 'talaTick' name elsewhere and for testing) —
 // real playback below uses precise audio-clock scheduling instead of this directly.
 // a short two-note chime and a flash of the new tempo, so a student hears the speed change without looking at the screen
@@ -4768,7 +4772,7 @@ function talaStart(){
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
   talaPlaying = true; talaRunId++;
-  try{ talaPvSyncPlay(); }catch(e){}
+  try{ talaPvSyncPlay(); }catch(e){ dbgCatch('talaStart', e); }
   talaBeatIdx = 0;
   talaSchedCycle = 0; talaSchedCycleSeen = -1; talaTrainEnding = false; talaCountingNow = false;
   talaTrainBegin();
@@ -4779,21 +4783,21 @@ function talaStart(){
   talaSchedTimer = setInterval(talaScheduler, TALA_SCHED_CHECK_MS);
   talaStartKeepalive();
   updateTalaFloatBar();
-  if(talaPaneVisible()){ try{ talaPvOpenView(); }catch(e){} }   // phones, tablets and laptops alike
+  if(talaPaneVisible()){ try{ talaPvOpenView(); }catch(e){ dbgCatch('talaStart', e); } }   // phones, tablets and laptops alike
 }
 function talaStop(){
   const wasPlaying = talaPlaying;
   talaPlaying = false;
-  try{ talaVoicesCancel(); }catch(e){}
+  try{ talaVoicesCancel(); }catch(e){ dbgCatch('talaStop', e); }
   if(wasPlaying) releaseWakeLock();
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
-  if(wasPlaying && talaTpFromHere && typeof tpPlaying!=='undefined' && tpPlaying){ try{ tpStop(); }catch(e){} }
+  if(wasPlaying && talaTpFromHere && typeof tpPlaying!=='undefined' && tpPlaying){ try{ tpStop(); }catch(e){ dbgCatch('talaStop', e); } }
   talaCountingNow = false; talaTrainEnd();
   talaStopKeepalive();
   if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
   if($('#talaBeatLabel')) $('#talaBeatLabel').textContent = 'Tap Play to begin';
   talaSetTimelineActive(-1);
-  try{ talaHandReset(); talaStatusIdle(); }catch(e){}
+  try{ talaHandReset(); talaStatusIdle(); }catch(e){ dbgCatch('talaStop', e); }
   if(talaPvIsOpen) talaPvClose(false);
   updateTalaFloatBar();
 }
@@ -4822,8 +4826,8 @@ function updateTalaFloatBar(){
   const mt = $('#mtFloatBar'), tpBar = $('#tpFloatBar');
   const off = !tpOnTanpuraPage();
   // the metronome variables are declared further down the page; this can run (from the Tala restore) before they exist
-  let mtIsOn = false, mtBpmNow = 80; try{ mtIsOn = !!mtPlaying; mtBpmNow = mtBpmVal; }catch(e){}
-  let tpIsOn = false; try{ tpIsOn = !!tpPlaying; }catch(e){}
+  let mtIsOn = false, mtBpmNow = 80; try{ mtIsOn = !!mtPlaying; mtBpmNow = mtBpmVal; }catch(e){ dbgCatch('updateTalaFloatBar', e); }
+  let tpIsOn = false; try{ tpIsOn = !!tpPlaying; }catch(e){ dbgCatch('updateTalaFloatBar', e); }
   const mtOn = !!mt && mtIsOn && off, tpOn = !!tpBar && tpIsOn && off, pair = mtOn && tpOn;
   if(mt) mt.style.display = mtOn ? 'flex' : 'none';
   if(tpBar){ tpBar.style.display = tpOn ? 'flex' : 'none'; tpBar.classList.toggle('has-tala-too', lvl>0); }
@@ -4845,9 +4849,9 @@ function updateTalaFloatBar(){
   if('IntersectionObserver' in window && $('#talaPlay')) new IntersectionObserver(kick).observe($('#talaPlay')); }
 // switching tabs / screens changes whether the Tala tab is on screen, so the bars are re-checked then too
 let talaView = 'hand'; try{ const v = localStorage.getItem('srl_tala_view'); if(v==='circle' || v==='boxes') talaView = 'circle'; }catch(e){}   // the old Boxes view is now the Circle
-function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('circle-view', talaView==='circle'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); if(talaView==='circle') talaCircleKick(); try{ talaPvViewSync(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 60); }
+function talaViewApply(){ const st = $('.tala-stage'); if(st) st.classList.toggle('circle-view', talaView==='circle'); $$('#talaViewSw button').forEach(b=>b.classList.toggle('on', b.dataset.v===talaView)); if(talaView==='circle') talaCircleKick(); try{ talaPvViewSync(); }catch(e){ dbgCatch('talaViewApply', e); } setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){ dbgCatch('talaViewApply', e); } }, 60); }
 $('#talaQuick').addEventListener('click', e=>{ const b = e.target.closest('[data-q]'); if(!b) return; const sel = $('#talaPresetSel'); sel.value = b.dataset.q; sel.dispatchEvent(new Event('change', {bubbles:true})); });
-$('#talaViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){} talaViewApply(); });
+$('#talaViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){ dbgCatch('talaViewApply', err); } talaViewApply(); });
 talaViewApply();   // show the remembered view on load, not just after a tap
 $('#talaDockPlay').addEventListener('click', ()=>$('#talaPlay').click());
 $('#talaDockMinus').addEventListener('click', ()=>talaNudgeBpm(-1));
@@ -4856,7 +4860,7 @@ $('#talaPlay').addEventListener('click',()=>{ talaPlaying ? talaStop() : talaSta
 if($('#talaFloatStop')) $('#talaFloatStop').addEventListener('click', talaStop);
 $('#talaTempo').addEventListener('input',()=>{ talaUpdateBpmLabel(); talaUpdateBeatAnimDuration(); });
 talaUpdateBpmLabel();
-talaHandBuild(); try{ talaStatusIdle(); }catch(e){}
+talaHandBuild(); try{ talaStatusIdle(); }catch(e){ dbgCatch('talaViewApply', e); }
 
 let talaRenameId = null, talaLoadedId = null;
 $('#talaSaveBtn').addEventListener('click',()=>{
@@ -4900,7 +4904,7 @@ function talaLoadPattern(p){
   renderTalaSequence();
   if(p.bpm) talaSetBpm(p.bpm);
   if(p.tick && p.tick!==talaTickSound) talaSetTickSound(p.tick);
-  talaLoadedId = p.id; try{ talaSyncPresetSelect(); }catch(e){} talaRenderLoadedLine(); renderTalaSavedRow();   // after the id is set, so a fixed card matches its own preset
+  talaLoadedId = p.id; try{ talaSyncPresetSelect(); }catch(e){ dbgCatch('talaLoadPattern', e); } talaRenderLoadedLine(); renderTalaSavedRow();   // after the id is set, so a fixed card matches its own preset
   toast('Loaded \u2014 '+p.name);
 }
 function talaOpenRename(p){ talaRenameId = p.id; $('#talaSaveTitle').textContent = 'Rename this tala'; $('#talaSaveName').value = p.name; openModal('mdTalaSave'); $('#talaSaveName').focus(); }
@@ -4930,7 +4934,7 @@ function renderTalaFixedRow(){
   });
 }
 function renderTalaSavedRow(){
-  try{ renderTalaFixedRow(); }catch(e){}
+  try{ renderTalaFixedRow(); }catch(e){ dbgCatch('renderTalaSavedRow', e); }
   const wrap = $('#talaSavedRow'); if(!wrap) return;
   const hadFocus = document.activeElement && document.activeElement.id==='talaSavedSearch';
   wrap.innerHTML = '';
@@ -5045,7 +5049,7 @@ function talaApplyPresetState(p){
   $('#talaJaati').value = talaJaati; $('#talaKalai').value = talaKalai; $('#talaNadai').value = talaNadai;
   $('#talaType').value = talaType; $('#talaChapuPreset').value = talaChapuPreset;
   $('#talaDwiNadaiBtn').value = talaDwiNadai ? 'yes' : 'no'; $('#talaMukhi').value = talaMukhi;
-  talaLoadedId = null; try{ talaRenderLoadedLine(); renderTalaSavedRow(); }catch(e){}
+  talaLoadedId = null; try{ talaRenderLoadedLine(); renderTalaSavedRow(); }catch(e){ dbgCatch('talaApplyPresetState', e); }
   talaUpdateTypeVisibility();
   renderTalaSequence();
 }
@@ -5070,7 +5074,7 @@ function talaCircleCenter(main, sub){
 }
 function talaCircleIdleText(){
   const nm = $('#tcName'); if(nm) nm.textContent = talaPatternName();
-  let n = 0; try{ n = talaBeatCount(talaCurrentBeats()); }catch(e){}
+  let n = 0; try{ n = talaBeatCount(talaCurrentBeats()); }catch(e){ dbgCatch('talaCircleIdleText', e); }
   talaCircleCenter(n ? n+' beats' : '', (+$('#talaTempo').value)+' BPM');
 }
 const TALA_CIRCLE_R = 122;
@@ -5205,7 +5209,7 @@ function tpScaleListClose(){
 function tpScaleListPick(p){
   const sel = $('#tpPitch');
   if(sel && sel.value!==p){ if(typeof tpTempShruti!=='undefined') tpTempShruti = false; sel.value = p; sel.dispatchEvent(new Event('change')); }   // the same change the arrows make, live while it plays
-  try{ talaTpStripSync(); }catch(e){}
+  try{ talaTpStripSync(); }catch(e){ dbgCatch('tpScaleListPick', e); }
   tpScaleListClose();
 }
 function tpScaleListOpen(anchor){
@@ -5240,15 +5244,15 @@ $('#talaTpPlay').addEventListener('click', ()=>{
   if(tpPlaying){ tpStop(); return; }
   tpStart(); talaTpFromHere = true; talaTpStripSync();
 });
-{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ talaTpStripSync(); }catch(e){} return r; }; }   // stays in step when the Tanpura starts, stops or changes scale anywhere
+{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ talaTpStripSync(); }catch(e){ dbgCatch('tpScaleListOpen', e); } return r; }; }   // stays in step when the Tanpura starts, stops or changes scale anywhere
 function talaChipSync(){
-  try{ talaTpStripSync(); }catch(e){}
+  try{ talaTpStripSync(); }catch(e){ dbgCatch('talaChipSync', e); }
   $('#talaCountInBtn').setAttribute('aria-pressed', talaCountIn?'true':'false');
   $('#talaTrainBtn').setAttribute('aria-pressed', talaTrain.on?'true':'false');
   $('#talaTrainBox').style.display = talaTrain.on ? '' : 'none';
   const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Tempo plan '+(talaTrain.on?'on':'off');
 }
-$('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('srl_tala_countin', talaCountIn?'1':'0'); }catch(e){} talaChipSync(); });
+$('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('srl_tala_countin', talaCountIn?'1':'0'); }catch(e){ dbgCatch('talaChipSync', e); } talaChipSync(); });
 /* ---------- Tempo plan: steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
 let talaPlan = {kind:'ramp', steps:[], custom:null, ramp:{from:60,to:100,rounds:2,by:10,start:'low'}, finish:'stop', saved:false};
 try{ const j = JSON.parse(localStorage.getItem('srl_tala_plan')||'null');
@@ -5259,9 +5263,9 @@ try{ const j = JSON.parse(localStorage.getItem('srl_tala_plan')||'null');
     if(j.ramp) talaPlan.ramp = {from:+j.ramp.from||60, to:+j.ramp.to||100, rounds:+j.ramp.rounds||2, by:+j.ramp.by||10, start:j.ramp.start==='high'?'high':'low'};
     talaPlan.finish = ['stop','repeat','hold'].includes(j.finish) ? j.finish : 'stop'; talaPlan.saved = true;
     if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps;
-  } }catch(e){}
+  } }catch(e){ dbgCatch('talaChipSync', e); }
 function talaPlanClamp(){ talaPlan.steps.forEach(x=>{ x[0] = Math.max(1, Math.min(50, Math.round(+x[0]||1))); x[1] = Math.max(1, Math.min(500, Math.round(+x[1]||80))); }); }
-function talaPlanSave(){ if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps; try{ localStorage.setItem('srl_tala_plan', JSON.stringify({kind:talaPlan.kind, steps:talaPlan.steps, custom:talaPlan.custom, ramp:talaPlan.ramp, finish:talaPlan.finish})); }catch(e){} talaPlan.saved = true; }
+function talaPlanSave(){ if(talaPlan.kind==='mixed') talaPlan.custom = talaPlan.steps; try{ localStorage.setItem('srl_tala_plan', JSON.stringify({kind:talaPlan.kind, steps:talaPlan.steps, custom:talaPlan.custom, ramp:talaPlan.ramp, finish:talaPlan.finish})); }catch(e){ dbgCatch('talaPlanSave', e); } talaPlan.saved = true; }
 // Builds a ramp. If the range doesn't divide evenly the last step is rounded to the next whole step (60 to 100 by 30 gives 60, 90, 120),
 // unless that would leave 1-500 BPM, in which case it is rounded the other way. Returns {tempos, note} or {err}.
 function talaRampBuild(kind, from, to, by, startHigh){
@@ -5294,7 +5298,7 @@ function talaPlanRenderBars(now){
   const el = $('#talaPlanBars'); if(!el) return;
   const mx = Math.max.apply(null, talaPlan.steps.map(x=>x[1]));
   el.innerHTML = talaPlan.steps.map((x,i)=>'<div class="'+(i===now?'now':'')+'" style="flex:'+x[0]+';height:'+Math.round(22+48*x[1]/mx)+'px">'+x[1]+'</div>').join('');
-  let rounds = 0, secs = 0, f = 8; try{ f = talaCurrentBeats().reduce((a,b)=>a+(b.durationFrac||1),0) || 8; }catch(e){}
+  let rounds = 0, secs = 0, f = 8; try{ f = talaCurrentBeats().reduce((a,b)=>a+(b.durationFrac||1),0) || 8; }catch(e){ dbgCatch('talaPlanRenderBars', e); }
   talaPlan.steps.forEach(x=>{ rounds += x[0]; secs += x[0]*f*60/x[1]; });
   $('#talaPlanTot').textContent = rounds+' round'+(rounds===1?'':'s')+' · about '+(secs<90 ? Math.round(secs)+' s' : Math.max(1,Math.round(secs/60))+' min');
 }
@@ -5479,7 +5483,7 @@ let talaIncoming = null;
 function talaCheckSharedLink(){
   const h = location.hash || '', pre = '#' + TALA_SHARE_KEY + '=';
   if(!h.startsWith(pre)) return;
-  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ dbgCatch('talaCheckSharedLink', e); }
   try{ talaIncoming = talaParseShared(h.slice(pre.length)); }
   catch(e){ toast('This tala link could not be read'); return; }
   go('laya');
@@ -5504,7 +5508,7 @@ $('#talaImportAdd').addEventListener('click', ()=>{
 });
 window.addEventListener('hashchange', talaCheckSharedLink);
 setTimeout(talaCheckSharedLink, 0);
-document.addEventListener('srl:tab', ()=>{ try{ updateTalaFloatBar(); }catch(e){} setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){} }, 380); });
+document.addEventListener('srl:tab', ()=>{ try{ updateTalaFloatBar(); }catch(e){ dbgCatch('talaCheckSharedLink', e); } setTimeout(()=>{ try{ updateTalaFloatBar(); }catch(e){ dbgCatch('talaCheckSharedLink', e); } }, 380); });
 renderTalaSavedRow();
 
 /* ---------- Tanpura volume in the Tala tab's Tanpura strip: the very same volume as the Tanpura tab ---------- */
@@ -5528,7 +5532,7 @@ function mtSync(){
   $('#mtDown').disabled = mtBpmVal<=1; $('#mtUp').disabled = mtBpmVal>=500;
   $('#mtVolVal').textContent = $('#mtVol').value+'%';
   $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmVal+' BPM';
-  try{ updateTalaFloatBar(); }catch(e){}
+  try{ updateTalaFloatBar(); }catch(e){ dbgCatch('mtSync', e); }
 }
 function mtCancelPending(all){
   if(!mtCtx) return; const now = mtCtx.currentTime;
@@ -6166,7 +6170,7 @@ function tuPaint(){
   const headLetter = (big && big!=='–') ? big.charAt(0) : '';
   const key = [big, full, octTxt, dotsUp, dotsDown, pill, pillCls, Math.round(needleDeg*4), needleCls, hit, outRaga, s.listening, s.state, s.string, tuStrAdvKey(s)].join('|');
   if(tuOn && window.prReady) prTick();
-  try{ vbFeedTu(); }catch(_){}
+  try{ vbFeedTu(); }catch(_){ dbgCatch('tuPaint', _); }
   tuLevelPaint();
   tuGaugePaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null, headLetter);
   if(key === tuLastPaint) return; tuLastPaint = key;
@@ -6232,7 +6236,7 @@ function tuRender(){
   const b = $('#tuStart'); b.textContent = tuOn ? 'Stop listening' : 'Start listening'; b.classList.toggle('on', tuOn); b.setAttribute('aria-pressed', tuOn?'true':'false');
   tuDrawBands(); tuRenderLadder(); if(tuMode==='violin') tuRenderStrings();
   tuTpSync();
-  try{ vbSync(); }catch(_){}
+  try{ vbSync(); }catch(_){ dbgCatch('tuRender', _); }
   tuLastPaint = ''; tuPaint();
   if(window.prReady && tuView==='practice' && !$('#prHome').hidden) prRenderHome();
 }
@@ -6264,7 +6268,7 @@ function vbCreate(host, o){
   I.el = host.firstChild; I.svg = I.el.querySelector('.vb-svg');
   I.el.querySelector('.vb-tg').addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.shut = vbShown(); persistLazy(); vbAll.forEach(x=>{ if(x.host.classList.contains('vb-sheet')) return; x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); }); });
   I.el.classList.toggle('shut', !vbShown() && !host.classList.contains('vb-sheet'));
-  try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){}
+  try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){ dbgCatch('vbCreate', _); }
   const pb = I.el.querySelector('.vb-play:not(.vb-play-up)'), pu = I.el.querySelector('.vb-play-up'); if(pb) pb.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, false); }); if(pu) pu.addEventListener('click', ()=>{ I.playing ? vbScaleStop(I) : vbScaleStart(I, true); });
   vbDrag(I);
   vbAll.push(I); vbDraw(I); return I;
@@ -6305,7 +6309,7 @@ function vbScaleStart(I, upper){
   vbAll.forEach(x=>{ if(x.playing) vbScaleStop(x); });
   const seq = vbScaleSeq(I, upper); if(!seq.length) return;
   const r = I.o.raga ? I.o.raga() : tuRaga, id = (I.scId||0)+1; I.scId = id; I.playing = true;
-  try{ if(tuOn) tuStop(); }catch(_){}
+  try{ if(tuOn) tuStop(); }catch(_){ dbgCatch('vbScaleStart', _); }
   const b = I.el.querySelector('.vb-play:not(.vb-play-up)'), u = I.el.querySelector('.vb-play-up'), on = upper ? u : b, off = upper ? b : u;
   if(on){ on.textContent = 'Stop'; on.setAttribute('aria-pressed', 'true'); } if(off) off.disabled = true;
   let i = 0;
@@ -6588,7 +6592,7 @@ $('#tuTpPlay').addEventListener('click', ()=>{
 });
 { let vt = 0; $('#tuTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#tuTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); clearTimeout(vt); if(tuOn && tpPlaying) vt = setTimeout(()=>tuCalibrate(0), 500); }); }
 { let vt2 = 0; $('#tpVol').addEventListener('input', ()=>{ const v = $('#tuTpVol'); if(v) v.value = $('#tpVol').value; clearTimeout(vt2); if(tuOn && tpPlaying) vt2 = setTimeout(()=>tuCalibrate(0), 500); }); }
-{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ tuRender(); }catch(e){} return r; }; }
+{ const prevRC = tpRenderControls; tpRenderControls = function(){ const r = prevRC.apply(this, arguments); try{ tuRender(); }catch(e){ dbgCatch('tuTpStep', e); } return r; }; }
 $('#tuRecal').addEventListener('click', ()=>{ if(tuOn && tpPlaying) tuCalibrate(0); });
 
 /* ---------- controls ---------- */
@@ -7055,7 +7059,7 @@ function prTick(){
 function prShow(which){
   $('#prHome').hidden = which!=='home'; $('#prRun').hidden = which!=='run'; $('#prSum').hidden = which!=='sum';
   if(pr && pr.kind) $('#prRunIc').innerHTML = PR_ICON[pr.kind] || '';
-  try{ prPlaceTp(); }catch(e){}
+  try{ prPlaceTp(); }catch(e){ dbgCatch('prShow', e); }
 }
 function prDots(c){ $('#prDotsUp').textContent = c && c.oct>0 ? '•'.repeat(c.oct) : ''; $('#prDotsDown').textContent = c && c.oct<0 ? '•'.repeat(-c.oct) : ''; }
 function prRel(played, target){
@@ -7100,7 +7104,7 @@ function prRenderLive(){
     mark.style.visibility = 'hidden';
     you.textContent = pr.phase==='right' || pr.phase==='missed' ? '' : on ? 'You: '+TU_SHORT[tuRagaTokenAt(((tuCur%12)+12)%12) || TU_DEFAULT_TOKEN[((tuCur%12)+12)%12]] : (s.state==='masked' || s.state==='quiet' || s.state==='paused' ? $('#tuFull').textContent : 'Listening…');
   }
-  try{ vbFeedPr(); }catch(_){}
+  try{ vbFeedPr(); }catch(_){ dbgCatch('prRenderLive', _); }
 }
 function prRenderLine(){
   const host = $('#prLine'), M = TU_MODES[tuMode], play = prPrefs().call==='play'; host.innerHTML = '';
@@ -7229,7 +7233,7 @@ function prRenderHold(){
     you.textContent = on ? '' : 'Back to '+prShort(c)+'…';
     tr.toggleAttribute('hidden', false); prTraceDraw(tr, pr.samples, pr.len);
   }
-  try{ vbFeedPr(); }catch(_){}
+  try{ vbFeedPr(); }catch(_){ dbgCatch('prRenderHold', _); }
 }
 function prFinishHold(){
   const st = prHoldStats(), M = TU_MODES[tuMode], c = pr.target, r = Math.round(st.avg), w = Math.round(st.wob);
@@ -7322,7 +7326,7 @@ function tuSetView(v, save){
   $('#tuView').hidden = v!=='tuner'; $('#prView').hidden = v!=='practice'; deepSync();
   if(v==='practice'){ if(!pr) { prShow('home'); prRenderHome(); } }
   else if(pr && pr.phase!=='done'){ prStopRound(); }
-  try{ prPlaceTp(); }catch(e){}
+  try{ prPlaceTp(); }catch(e){ dbgCatch('tuSetView', e); }
 }
 
 /* ---------- controls ---------- */
@@ -8250,14 +8254,14 @@ window.addEventListener('resize', ()=>{ if(abView==='practice') abSplitRows(); }
 (function(){   // the lesson's name sits in the hand-gesture card (the title bar folds away while the board is on)
   const t = $('#abLessonTitle'), u = $('#abLessonSub'), n = $('#abPinNameTx');
   const sync = ()=>{ n.textContent = t.textContent + (u.textContent ? ' \u00b7 '+u.textContent : ''); };
-  try{ const mo = new MutationObserver(sync); [t, u].forEach(x=>mo.observe(x, {childList:true, characterData:true, subtree:true})); }catch(_){}
+  try{ const mo = new MutationObserver(sync); [t, u].forEach(x=>mo.observe(x, {childList:true, characterData:true, subtree:true})); }catch(_){ dbgCatch('abSplitRows', _); }
   sync(); $('#abPinName').addEventListener('click', ()=>$('#abHead').click());
 })();
 
 /* ---------- the bar at the bottom: Tanpura, its volume, and Open / Play-Pause + Stop ---------- */
 function deepSync(){   // a tab's banner folds away inside a lesson or a Sadhana page
   let a = false, r = false;
-  try{ a = abOnTab() && abStage==='lesson'; }catch(_){}
+  try{ a = abOnTab() && abStage==='lesson'; }catch(_){ dbgCatch('deepSync', _); }
   try{ r = !!$('#paneRaga') && $('#paneRaga').classList.contains('on') && tuView==='practice' && prStage!=='pick'; }catch(_){}
   document.body.classList.toggle('deep-abhyasa', a); document.body.classList.toggle('deep-raga', r);
 }
@@ -8267,7 +8271,7 @@ function abBarSync(){
   document.body.classList.toggle('ab-lesson', on);
   document.body.classList.toggle('ab-prac', on && abView==='practice');
   document.body.classList.toggle('ab-running', on && !!abRun);
-  if(!on){ try{ vbSync(); }catch(_){} return; }
+  if(!on){ try{ vbSync(); }catch(_){ dbgCatch('abBarSync', _); } return; }
   const tp = $('#abTpBtn'), playing = tpPlaying;
   tp.innerHTML = (playing ? TALA_TP_STOP_SVG : TALA_TP_PLAY_SVG)+'<span>Tanpura<small>'+esc($('#tpPitch').value)+'</small></span>';
   tp.setAttribute('aria-pressed', String(playing)); tp.setAttribute('aria-label', playing ? 'Stop the Tanpura' : 'Play the Tanpura');
@@ -8276,7 +8280,7 @@ function abBarSync(){
   pb.innerHTML = !prac ? esc(AB_MODES.find(m=>m.id===abMode()).label)+' <span aria-hidden="true">&rsaquo;</span>' : abRun ? '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1" fill="currentColor"/></svg> Pause' : '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg> Play';
   pb.setAttribute('aria-label', !prac ? 'Open '+AB_MODES.find(m=>m.id===abMode()).label : abRun ? 'Pause' : 'Play');
   $('#abStop').hidden = !prac;
-  try{ vbSync(); abRunLayout(); }catch(_){}
+  try{ vbSync(); abRunLayout(); }catch(_){ dbgCatch('abBarSync', _); }
 }
 
 /* ---------- raga picker ---------- */
@@ -8389,7 +8393,7 @@ function abMarkStart(){
   if(!abSess || abRun || abView!=='practice') return;
   const e = abEvAt(abSess.startAt); if(!e) return;
   const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('start');
-  try{ abRunIdle(e.i); }catch(_){}
+  try{ abRunIdle(e.i); }catch(_){ dbgCatch('abMarkStart', _); }
 }
 /* ---------- the running line: the whole lesson as one row of svaras. It follows the playing svara, and sliding it
    (finger, mouse or a tap on a svara or a line) chooses where to play from ---------- */
@@ -8532,7 +8536,7 @@ async function abPlay(fromAt, countBeats){
   const loop = ()=>{ if(abRun!==S) return; abPaint(); S.raf = requestAnimationFrame(loop); }; loop();
 }
 function abPause(silent){   // stop the sound and hold the point: the next Play continues from the svara that was playing
-  const R = abRun; if(!R) return; abRun = null; tpDuck(false); abRecStop(); try{ vbFeed(vbAb, null, null, null, null, 'ab'); }catch(_){}
+  const R = abRun; if(!R) return; abRun = null; tpDuck(false); abRecStop(); try{ vbFeed(vbAb, null, null, null, null, 'ab'); }catch(_){ dbgCatch('abPause', _); }
   clearInterval(R.timer); cancelAnimationFrame(R.raf);
   const ctx = getSharedAudioCtx(); try{ R.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); const g = R.gain; setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 300); }catch(e){}
   const el = ctx.currentTime - R.t0; let e = null; for(const x of R.plan.ev){ if(x.ts > el + 1e-6) break; e = x; }
@@ -8668,8 +8672,8 @@ function abPaint(){
     const el = $('#abNotes [data-i="'+e.i+'"]'); if(el) el.classList.add('cur');
     const ob = $('#abNotes .ab-bt.beat'), nb2 = el && el.closest('.ab-bt'); if(ob && ob!==nb2) ob.classList.remove('beat'); if(nb2) nb2.classList.add('beat');
     R.cur = e.i;
-    try{ abRunFollow(e.i, e.td); }catch(_){}
-    try{ vbFeedAb(R, e); }catch(_){}
+    try{ abRunFollow(e.i, e.td); }catch(_){ dbgCatch('abPaint', _); }
+    try{ vbFeedAb(R, e); }catch(_){ dbgCatch('abPaint', _); }
     if(e.line !== R.line){
       R.line = e.line; const old2 = $('#abNotes .ab-nl.now'); if(old2) old2.classList.remove('now','echo-app');
       const row = $('#abNotes .ab-nl[data-line="'+e.line+'"]');
@@ -8855,7 +8859,7 @@ $('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button')
 $('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); $('#paneAbhyasa').dataset.size = abPrefs().size; abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], b.dataset.v); });
 $('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
 $('#abRep').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().rep = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
-$('#abInst').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){} abRenderLesson(); });
+$('#abInst').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){ dbgCatch('abRtAbort', _); } abRenderLesson(); });
 $('#abSound').addEventListener('click', async e=>{ const b = e.target.closest('button'); if(!b) return; const v = b.dataset.v; abPrefs().sound = v; persistLazy(); abRenderLesson();
   if(v!=='pianosyn') await tuLoadSound(v); const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(_){} tuNoteTo('S', ctx.currentTime+0.05, 0.8, ctx.destination, v); });
 { const bi = $('#abBpm'); const commit = ()=>{ const v = Math.round(+bi.value); if(bi.value!=='' && isFinite(v)){ const p = abPrefs(); p.bpm = Math.max(1, Math.min(500, v)); persistLazy(); bi.value = p.bpm; } abRenderLesson(); };
@@ -8863,7 +8867,7 @@ $('#abSound').addEventListener('click', async e=>{ const b = e.target.closest('b
 [['#abBpmDown',-1],['#abBpmUp',1]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.bpm = Math.max(1, Math.min(500, p.bpm + d)); persistLazy(); abRenderLesson(); }));
 $('#abRagaBtn').addEventListener('click', ()=>{ if(abIsPiece()) return; $('#abRagaSearch').value = ''; abPickerRender(); openModal('mdAbRaga'); const sel = $('#abRagaList [aria-checked="true"]'); if(sel) sel.scrollIntoView({block:'center'}); });
 $('#abRagaSearch').addEventListener('input', abPickerRender);
-$('#abSaSel').addEventListener('change', ()=>{ const tp = $('#tpPitch'); tp.value = $('#abSaSel').value; tp.dispatchEvent(new Event('change')); try{ tuRender(); }catch(e){} abSaSync(); abBarSync(); });
+$('#abSaSel').addEventListener('change', ()=>{ const tp = $('#tpPitch'); tp.value = $('#abSaSel').value; tp.dispatchEvent(new Event('change')); try{ tuRender(); }catch(e){ dbgCatch('abRtAbort', e); } abSaSync(); abBarSync(); });
 $('#abPlay').addEventListener('click', ()=>{ if(abView!=='practice') abOpenPractice(); else if(abRun) abPause(); else abPlay(); });
 $('#abStop').addEventListener('click', ()=>{
   if(abRoutine){ abRtAbort(); return; }
@@ -8896,7 +8900,7 @@ document.addEventListener('srl:tab', e=>{ if(e.detail!=='abhyasa' && abRun) abPa
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden && abRun) abPause(); });
 $('#tpPitch').addEventListener('change', ()=>{ if(abStage==='lesson'){ abSaSync(); abBarSync(); } });
 $('#tpVol').addEventListener('input', ()=>{ const v = $('#abTpVol'); if(v) v.value = $('#tpVol').value; });
-{ const prev = tpSyncUI; tpSyncUI = function(){ const r = prev.apply(this, arguments); try{ abBarSync(); }catch(e){} return r; }; }
+{ const prev = tpSyncUI; tpSyncUI = function(){ const r = prev.apply(this, arguments); try{ abBarSync(); }catch(e){ dbgCatch('abRtAbort', e); } return r; }; }
 // keep the tala panel just below the app's top bar (which stays on screen on phones), never under it
 function abPinTop(){ const pin = $('#abPin'); if(!pin || pin.hidden) return; const bar = $('.appbar'), b = bar ? bar.getBoundingClientRect().bottom : 0; pin.style.top = (Math.max(0, b) + 4)+'px'; }
 window.addEventListener('scroll', abPinTop, {passive:true}); window.addEventListener('resize', abPinTop);
@@ -8911,7 +8915,7 @@ window.abReady = true;
    the app", and a second Back within 2.5 s closes it. Tab changes add no steps. One "catch" entry sits on top of the
    app's history entry: every Back lands on the app's entry, the app does one of the above and puts the catch back.
    ===================================================== */
-function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){} } }
+function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){ dbgCatch('navGuard', _); } } }
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
   if(tourIsOpen()){ tourClose(); return true; }
   const m = [...$$('.modal-bg.show')].pop(); if(m){ closeModal(m.id); return true; }
@@ -8919,7 +8923,7 @@ function navBackStep(){   // what one Back does now; true = something was done, 
   const tab = ($('.pane.on')||{dataset:{}}).dataset.pane;
   if(tab==='abhyasa' && abStage==='lesson'){ abHeadBack(); return true; }   // practice view -> settings -> lesson numbers
   if(tab==='raga' && tuView==='practice' && prStage!=='pick'){
-    try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){}
+    try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){ dbgCatch('navBackStep', _); }
     prStage = 'pick'; prRenderHome(); return true;
   }
   if(tab!=='svara'){ go('svara'); return true; }
@@ -8938,10 +8942,10 @@ window.addEventListener('popstate', ev=>{
 $$('.tab').forEach(b=>b.addEventListener('click', ()=>{
   if(!b.classList.contains('was-on')) return;
   if(b.dataset.tab==='abhyasa' && abStage==='lesson'){ abLeaveLesson(); }
-  if(b.dataset.tab==='raga' && tuView==='practice' && prStage!=='pick'){ try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){} prStage = 'pick'; prRenderHome(); }
+  if(b.dataset.tab==='raga' && tuView==='practice' && prStage!=='pick'){ try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){ dbgCatch('navBackStep', _); } prStage = 'pick'; prRenderHome(); }
 }));
 $$('.tab').forEach(b=>b.addEventListener('pointerdown', ()=>b.classList.toggle('was-on', b.getAttribute('aria-selected')==='true')));
-try{ history.replaceState({srl:-1}, ''); }catch(_){}
+try{ history.replaceState({srl:-1}, ''); }catch(_){ dbgCatch('navBackStep', _); }
 navGuard();
 NAV.ready = true;
 
@@ -8961,8 +8965,8 @@ function strSegSync(){ $$('#strSeg button').forEach(b=>b.setAttribute('aria-pres
 $('#strSeg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   tuPrefs().strings = b.dataset.str; persist(); tuApplyStrings(); tuLockString = -1; strSegSync();
-  try{ tuLastPaint = ''; tuRenderStrings(); tuPaint(); }catch(_){}
-  try{ vbSync(); }catch(_){}
+  try{ tuLastPaint = ''; tuRenderStrings(); tuPaint(); }catch(_){ dbgCatch('strSegSync', _); }
+  try{ vbSync(); }catch(_){ dbgCatch('strSegSync', _); }
 });
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
 
@@ -9079,7 +9083,7 @@ function gdClose(){ const g = $('#guide'); if(!g.classList.contains('show')) ret
 function gdBack(){ if(gdSec){ gdSec = null; gdRender(); } else gdClose(); }
 function gdTry(c){   // "Try it": go to the tab (and the part) the card talks about, and close the Guide
   gdClose(); closeModal('mdSettings');
-  if(c.tab){ try{ go(c.tab); }catch(_){} }
+  if(c.tab){ try{ go(c.tab); }catch(_){ dbgCatch('gdTry', _); } }
   setTimeout(()=>{
     try{
       if(c.fn==='settings'){ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); }
@@ -9087,7 +9091,7 @@ function gdTry(c){   // "Try it": go to the tab (and the part) the card talks ab
       else if(c.fn==='build'){ const d = $('#talaBuildFold'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
       else if(c.fn==='practice'){ const d = $('#talaPracticeFold'); if(d){ d.open = true; d.scrollIntoView({block:'center'}); } }
       else if(c.fn==='tuner' || c.fn==='sadhana'){ const b = $('#tuViewSeg button:nth-child('+(c.fn==='tuner'?1:2)+')'); if(b) b.click(); window.scrollTo(0,0); }
-    }catch(_){}
+    }catch(_){ dbgCatch('gdTry', _); }
   }, 80);
 }
 $('#btnGuide').addEventListener('click', ()=>gdOpen());
