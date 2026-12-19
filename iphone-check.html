@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="iPhone check">
+<title>iPhone check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px 14px 80px;font:16px/1.45 -apple-system,system-ui,sans-serif;background:#f4f1ea;color:#222;
+  padding-top:max(16px,env(safe-area-inset-top))}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 6px}
+p{margin:6px 0}
+.small{font-size:14px;color:#555}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button{font:inherit;font-size:16px;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:#1d5c4a;color:#fff;margin:6px 6px 0 0;touch-action:manipulation}
+button.alt{background:#e4e0d4;color:#222}
+button.bad{background:#a33b2c}
+button:disabled{opacity:.4}
+.out{white-space:pre-wrap;font:14px/1.4 ui-monospace,Menlo,monospace;background:#f4f1ea;border-radius:8px;padding:8px;margin-top:8px;word-break:break-word}
+.row{display:flex;flex-wrap:wrap}
+input,select,textarea{font-family:inherit;width:100%;margin:6px 0;padding:10px;border:1px solid #bbb;border-radius:10px;background:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:#1d5c4a;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px}
+.note{background:#fff4d6;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+#sum{height:260px;font:13px/1.4 ui-monospace,Menlo,monospace}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#222;color:#fff;border-radius:12px;padding:12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<h1>iPhone check</h1>
+<p class="small">Open this on the iPhone in <b>Safari</b>. Do the steps from top to bottom, then copy the summary at the bottom and send it to Varun. It takes about 5 minutes. Nothing is installed or saved anywhere except on this phone.</p>
+
+<div class="card" id="c-info">
+  <h2>1. This phone</h2>
+  <p class="small">Also check yourself: Settings, General, About, then read the iOS version number and the model name.</p>
+  <div class="out" id="info">Reading…</div>
+</div>
+
+<div class="card" id="c-audio">
+  <h2>2. Sound with the silent switch ON</h2>
+  <div class="note"><b>First:</b> flip the small switch on the side of the iPhone so the <b>orange</b> shows (silent). Turn the volume up with the side buttons. Keep the switch on silent for tests A to D.</div>
+  <p class="small">Each test plays a short beep of a different pitch. Tap Play, listen, then say whether you heard it. After each test tap <b>Reload for next test</b> so the tests don't affect one another.</p>
+  <div id="audioTests"></div>
+  <button class="alt" id="reloadBtn" style="display:none">Reload for next test</button>
+</div>
+
+<div class="card" id="c-bg">
+  <h2>3. Sound when the app goes away</h2>
+  <p class="small">Switch the silent switch OFF (no orange) for this one, so it only tests going away.</p>
+  <button id="bgStart">Start a 40 second tone</button>
+  <div class="note">After it starts: press the side button to <b>lock the phone</b>, wait 10 seconds, then unlock and come back to this page. Next, do it again but press the Home gesture to go to the Home Screen instead of locking.</div>
+  <div class="out" id="bgLog">Not started</div>
+  <p class="small">Did the tone keep playing while the phone was locked?</p>
+  <div class="row"><button class="alt" data-q="Tone kept playing when locked" data-a="yes">Yes</button><button class="alt" data-q="Tone kept playing when locked" data-a="no">No, it stopped</button></div>
+  <p class="small">After coming back, tap the button below. Do you hear a beep?</p>
+  <button id="bgBack" class="alt">Try a beep now</button>
+  <div class="row"><button class="alt" data-q="Beep works after coming back" data-a="yes">Heard it</button><button class="alt" data-q="Beep works after coming back" data-a="no">Silent</button></div>
+</div>
+
+<div class="card" id="c-wake">
+  <h2>4. Screen stays awake</h2>
+  <p class="small">Tap Start, then <b>do not touch the phone for 75 seconds</b>. Normally the screen would dim and lock after 30 seconds.</p>
+  <button id="wkStart">Start</button>
+  <div class="out" id="wkOut">Not started</div>
+  <div class="row"><button class="alt" data-q="Screen stayed on for 75 s" data-a="yes">Screen stayed on</button><button class="alt" data-q="Screen stayed on for 75 s" data-a="no">It dimmed or locked</button></div>
+</div>
+
+<div class="card" id="c-zoom">
+  <h2>5. Does the page zoom when you tap a box?</h2>
+  <p class="small">Tap each box once. The page reports if it zoomed. If it zooms in, pinch with two fingers to zoom back out before the next box.</p>
+  <label class="small">Dropdown, text 14 px</label>
+  <select id="z1" style="font-size:14px"><option>Option one</option><option>Option two</option></select>
+  <label class="small">Number box, text 14 px</label>
+  <input id="z2" type="number" value="4" style="font-size:14px">
+  <label class="small">Text box, text 16 px (control)</label>
+  <input id="z3" type="text" value="Hello" style="font-size:16px">
+  <div class="out" id="zOut">Tap a box</div>
+</div>
+
+<div class="card" id="c-mic">
+  <h2>6. Microphone</h2>
+  <p class="small">Tap the button and allow the microphone when asked. Hum or clap for 4 seconds.</p>
+  <button id="micStart">Test microphone</button>
+  <div class="out" id="micOut">Not started</div>
+</div>
+
+<div class="card" id="c-sum">
+  <h2>7. Summary</h2>
+  <p class="small">Tap Copy summary, then paste it into a message to Varun. If copying fails, press and hold in the box, choose Select All, then Copy.</p>
+  <textarea id="sum" readonly></textarea>
+  <button id="copyBtn">Copy summary</button>
+  <button id="clearBtn" class="alt bad">Clear all results</button>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var R = {};
+try{ R = JSON.parse(localStorage.getItem('ipcheck') || '{}') || {}; }catch(e){ R = {}; }
+function toast(t){ var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ el.style.display = 'none'; }, 3500); }
+function put(k, v){
+  R[k] = v;
+  try{ localStorage.setItem('ipcheck', JSON.stringify(R)); }catch(e){}
+  renderSum();
+}
+function renderSum(){
+  var keys = Object.keys(R);
+  $('sum').value = keys.length ? keys.map(function(k){ return k + ': ' + R[k]; }).join('\n') : '(nothing yet)';
+}
+
+/* ---------- 1. info ---------- */
+var AS = navigator.audioSession;
+var asAtLoad = AS ? AS.type : 'not available';
+var probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+document.body.appendChild(probe);
+var cs = getComputedStyle(probe);
+var safe = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].join(' / ');
+var ua = navigator.userAgent;
+var m = /OS (\d+)[_.](\d+)(?:[_.](\d+))?/.exec(ua);
+var v = /Version\/([\d.]+)/.exec(ua);
+var standalone = (navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+var facts = {
+  'iOS (from browser, can be frozen at newer versions)': m ? m[1] + '.' + m[2] + (m[3] ? '.' + m[3] : '') : 'not an iPhone? ' + ua.slice(0, 60),
+  'Safari version': v ? v[1] : 'unknown',
+  'Running as': standalone ? 'installed Home Screen app' : 'Safari tab',
+  'Screen': screen.width + 'x' + screen.height + ' @' + devicePixelRatio + 'x, window ' + innerWidth + 'x' + innerHeight,
+  'Safe area (top/right/bottom/left)': safe,
+  'audioSession API': AS ? 'yes, type at load = ' + AS.type : 'no',
+  'Web Audio': (window.AudioContext ? 'AudioContext' : (window.webkitAudioContext ? 'webkitAudioContext only' : 'none')),
+  'Wake Lock API': ('wakeLock' in navigator) ? 'yes' : 'no',
+  'Media Session': ('mediaSession' in navigator) ? 'yes' : 'no',
+  'Microphone API': (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'yes' : 'no',
+  'Service worker': ('serviceWorker' in navigator) ? 'yes' : 'no'
+};
+$('info').textContent = Object.keys(facts).map(function(k){ return k + ': ' + facts[k]; }).join('\n');
+Object.keys(facts).forEach(function(k){ R['Info - ' + k] = facts[k]; });
+try{ localStorage.setItem('ipcheck', JSON.stringify(R)); }catch(e){}
+
+/* ---------- audio helpers ---------- */
+function newCtx(){
+  var C = window.AudioContext || window.webkitAudioContext;
+  return new C({latencyHint: 'playback'});
+}
+function beep(ctx, f, dur){
+  var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.35, t + 0.05);
+  g.gain.setValueAtTime(0.35, t + dur - 0.15);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function wavUrl(freq, sec){
+  var sr = 8000, n = Math.round(sr * sec), buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+  function s(o, t){ for(var i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); }
+  s(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true);
+  d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, n * 2, true);
+  for(var i = 0; i < n; i++){
+    var e = Math.min(1, i / 400, (n - i) / 400);
+    d.setInt16(44 + i * 2, freq ? Math.round(Math.sin(2 * Math.PI * freq * i / sr) * 9000 * e) : 0, true);
+  }
+  return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+}
+
+/* ---------- 2. audio tests A-D ---------- */
+var used = false;
+var tests = [
+  {id: 'A', title: 'Plain Web Audio, no fix', desc: 'How the app sounds today for Tala, Metronome and lessons.', run: function(){
+      var c = newCtx(); c.resume(); beep(c, 440, 1.5); return 'context ' + c.state; }},
+  {id: 'B', title: 'Web Audio with the audioSession "playback" fix', desc: 'The proposed fix for the silent switch.', run: function(){
+      if(!AS) return 'audioSession not available on this iOS';
+      AS.type = 'playback';
+      var c = newCtx(); c.resume(); beep(c, 523, 1.5); return 'audioSession.type = ' + AS.type + ', context ' + c.state; }},
+  {id: 'C', title: 'Web Audio plus a silent audio file playing', desc: 'How the Tanpura keeps itself audible today.', run: function(){
+      var k = new Audio(wavUrl(0, 2)); k.loop = true; k.setAttribute('playsinline', ''); var p = k.play();
+      if(p && p.catch) p.catch(function(){});
+      var c = newCtx(); c.resume(); beep(c, 659, 1.5);
+      setTimeout(function(){ try{ k.pause(); }catch(e){} }, 3000);
+      return 'context ' + c.state; }},
+  {id: 'D', title: 'Ordinary audio element (control)', desc: 'This one is expected to play even on silent.', run: function(){
+      var a = new Audio(wavUrl(784, 1.5)); a.setAttribute('playsinline', ''); var p = a.play();
+      if(p && p.catch) p.catch(function(e){ toast('Could not play: ' + e.name); });
+      return 'audio element started'; }}
+];
+var holder = $('audioTests');
+tests.forEach(function(t){
+  var box = document.createElement('div');
+  box.style.cssText = 'border-top:1px solid #e4e0d4;padding-top:8px;margin-top:8px';
+  box.innerHTML = '<p><span class="tag">' + t.id + '</span><b>' + t.title + '</b></p><p class="small">' + t.desc + '</p>' +
+    '<div class="row"><button data-play="' + t.id + '">Play</button>' +
+    '<button class="alt" data-heard="' + t.id + '" disabled>I heard it</button>' +
+    '<button class="alt" data-silent="' + t.id + '" disabled>Silent</button></div>' +
+    '<div class="out" id="o' + t.id + '">' + (R['Sound ' + t.id + ' (' + t.title + ')'] ? 'Saved: ' + R['Sound ' + t.id + ' (' + t.title + ')'] : 'Not tested') + '</div>';
+  holder.appendChild(box);
+});
+function keyOf(id){ var t = tests.filter(function(x){ return x.id === id; })[0]; return 'Sound ' + id + ' (' + t.title + ')'; }
+holder.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  var id = b.getAttribute('data-play') || b.getAttribute('data-heard') || b.getAttribute('data-silent');
+  if(!id) return;
+  var t = tests.filter(function(x){ return x.id === id; })[0];
+  if(b.hasAttribute('data-play')){
+    if(used){ toast('Tap "Reload for next test" first'); return; }
+    used = true;
+    var info;
+    try{ info = t.run(); }catch(err){ info = 'error: ' + err.name + ' ' + err.message; }
+    $('o' + id).textContent = 'Played. ' + info;
+    holder.querySelectorAll('[data-heard="' + id + '"],[data-silent="' + id + '"]').forEach(function(x){ x.disabled = false; });
+    b.disabled = true;
+    t._info = info;
+  }else{
+    var heard = b.hasAttribute('data-heard');
+    put(keyOf(id), (heard ? 'HEARD' : 'SILENT') + (t._info ? ' [' + t._info + ']' : ''));
+    $('o' + id).textContent = 'Saved: ' + R[keyOf(id)];
+    holder.querySelectorAll('[data-heard="' + id + '"],[data-silent="' + id + '"]').forEach(function(x){ x.disabled = true; });
+    $('reloadBtn').style.display = 'inline-block';
+  }
+});
+$('reloadBtn').addEventListener('click', function(){ location.reload(); });
+
+/* ---------- 3. background ---------- */
+var bgCtx = null, bgLines = [], bgStartAt = 0;
+function bgLog(t){
+  var s = bgStartAt ? ((Date.now() - bgStartAt) / 1000).toFixed(1) + 's ' : '';
+  bgLines.push(s + t);
+  $('bgLog').textContent = bgLines.slice(-14).join('\n');
+  put('Background log', bgLines.slice(-14).join(' | '));
+}
+document.addEventListener('visibilitychange', function(){ if(bgStartAt) bgLog('page ' + document.visibilityState + (bgCtx ? ', audio ' + bgCtx.state : '')); });
+$('bgStart').addEventListener('click', function(){
+  try{
+    if(AS) AS.type = 'playback';
+    bgCtx = newCtx(); bgCtx.resume(); bgStartAt = Date.now(); bgLines = [];
+    bgCtx.addEventListener('statechange', function(){ bgLog('audio state -> ' + bgCtx.state); });
+    var o = bgCtx.createOscillator(), g = bgCtx.createGain(), lfo = bgCtx.createOscillator(), lg = bgCtx.createGain();
+    o.frequency.value = 330; g.gain.value = 0.2; lfo.frequency.value = 2; lg.gain.value = 0.15;
+    lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(bgCtx.destination);
+    o.start(); lfo.start(); o.stop(bgCtx.currentTime + 40); lfo.stop(bgCtx.currentTime + 40);
+    bgLog('started, audioSession ' + (AS ? AS.type : 'n/a') + ', state ' + bgCtx.state);
+  }catch(e){ bgLog('error ' + e.name); }
+});
+$('bgBack').addEventListener('click', function(){
+  if(!bgCtx){ toast('Start the tone first'); return; }
+  bgLog('state before resume: ' + bgCtx.state);
+  var p = bgCtx.resume();
+  (p && p.then ? p : Promise.resolve()).then(function(){ bgLog('state after resume: ' + bgCtx.state); beep(bgCtx, 880, 1); }).catch(function(e){ bgLog('resume failed ' + e.name); });
+});
+
+/* generic yes/no buttons */
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button[data-q]'); if(!b) return;
+  put(b.getAttribute('data-q'), b.getAttribute('data-a').toUpperCase());
+  toast('Saved: ' + b.getAttribute('data-q') + ' = ' + b.getAttribute('data-a'));
+});
+
+/* ---------- 4. wake lock ---------- */
+var wl = null;
+$('wkStart').addEventListener('click', function(){
+  var out = $('wkOut');
+  if(!('wakeLock' in navigator)){ out.textContent = 'Wake Lock not supported on this iOS'; put('Wake lock', 'NOT SUPPORTED'); return; }
+  navigator.wakeLock.request('screen').then(function(l){
+    wl = l; var t0 = Date.now();
+    put('Wake lock', 'granted' + (standalone ? ' (installed app)' : ' (Safari tab)'));
+    l.addEventListener('release', function(){ out.textContent += '\nreleased by the system after ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s'; put('Wake lock released', ((Date.now() - t0) / 1000).toFixed(0) + ' s'); });
+    var iv = setInterval(function(){
+      var s = Math.round((Date.now() - t0) / 1000);
+      out.textContent = 'Lock granted. Do not touch the phone. ' + s + ' / 75 s';
+      if(s >= 75){ clearInterval(iv); out.textContent = 'Done. Did the screen stay on?'; try{ l.release(); }catch(e){} }
+    }, 1000);
+  }).catch(function(e){ out.textContent = 'Refused: ' + e.name + ' ' + e.message; put('Wake lock', 'REFUSED ' + e.name); });
+});
+
+/* ---------- 5. zoom ---------- */
+function vv(){ return window.visualViewport ? visualViewport.scale : 1; }
+['z1', 'z2', 'z3'].forEach(function(id){
+  var el = $(id), names = {z1: 'Dropdown 14px', z2: 'Number box 14px', z3: 'Text box 16px'};
+  el.addEventListener('focus', function(){
+    var before = vv();
+    setTimeout(function(){
+      var s = vv(), z = s > before + 0.01;
+      var line = names[id] + ': ' + (z ? 'ZOOMED IN (scale ' + s.toFixed(2) + ')' : 'no zoom');
+      $('zOut').textContent = line + (z ? '\nPinch to zoom out again.' : '');
+      put('Zoom on tap - ' + names[id], z ? 'ZOOMED (' + s.toFixed(2) + ')' : 'no zoom');
+    }, 600);
+  });
+});
+
+/* ---------- 6. mic ---------- */
+$('micStart').addEventListener('click', function(){
+  var out = $('micOut');
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ out.textContent = 'Microphone API missing'; put('Microphone', 'API MISSING'); return; }
+  out.textContent = 'Waiting for permission…';
+  navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}).then(function(st){
+    var c = newCtx(), src = c.createMediaStreamSource(st), an = c.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    var buf = new Float32Array(an.fftSize), peak = 0, t0 = Date.now();
+    var iv = setInterval(function(){
+      an.getFloatTimeDomainData(buf);
+      var m = 0; for(var i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
+      peak = Math.max(peak, m);
+      out.textContent = 'Listening… level ' + '#'.repeat(Math.min(30, Math.round(m * 60))) + '\ncontext ' + c.state;
+      if(Date.now() - t0 > 4000){
+        clearInterval(iv); st.getTracks().forEach(function(t){ t.stop(); });
+        out.textContent = 'Done. Loudest level ' + peak.toFixed(2) + (peak < 0.01 ? ' (heard nothing)' : '');
+        put('Microphone', 'works, loudest ' + peak.toFixed(2) + ', context ' + c.state);
+        try{ c.close(); }catch(e){}
+      }
+    }, 100);
+  }).catch(function(e){ out.textContent = 'Refused: ' + e.name; put('Microphone', 'REFUSED ' + e.name); });
+});
+
+/* ---------- 7. summary ---------- */
+$('copyBtn').addEventListener('click', function(){
+  var ta = $('sum');
+  function fallback(){ ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setSelectionRange(0, 99999);
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(e){} ta.setAttribute('readonly', ''); toast(ok ? 'Copied' : 'Press and hold in the box, then Select All and Copy'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(function(){ toast('Copied'); }, fallback); }
+  else fallback();
+});
+$('clearBtn').addEventListener('click', function(){
+  try{ localStorage.removeItem('ipcheck'); }catch(e){} location.reload();
+});
+renderSum();
+})();
+</script>
+</body>
+</html>
