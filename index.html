@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-19k -->
+<!-- Build: 2026-12-19l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1337,6 +1337,31 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 
   /* Sliders: a touch area of about 40 px tall (the track and thumb look the same); rows keep space so two sliders never overlap */
   input[type=range]{height:40px !important;min-height:40px !important;margin-top:4px !important;margin-bottom:4px !important}
+/* ---- Tala tab on phones: the picker and "Build your own tala" share one row, the Hand/Circle switch is two icons beside the status, and the label and help line above the picker are read aloud but no longer take room ---- */
+.tala-viewsw button svg{display:none}
+@media (max-width:760px){
+  .tala-layout .tala-builder{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;padding:12px 14px 0}
+  .tala-layout .tala-builder>*{grid-column:1/-1;min-width:0;margin-top:0;margin-bottom:0}
+  .tala-layout .tala-builder>.tala-preset-field{grid-column:1;grid-row:1}
+  .tala-layout .tala-builder>.tala-fold{grid-column:2;grid-row:1;align-self:start}
+  .tala-layout .tala-builder:has(#tselList:not([hidden]),#talaBuildFold[open])>.tala-preset-field,
+  .tala-layout .tala-builder:has(#tselList:not([hidden]),#talaBuildFold[open])>.tala-fold{grid-column:1/-1;grid-row:auto}
+  .tala-layout .tala-preset-field>label,.tala-layout .tala-preset-field>.tb-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tala-layout .tsel-btn{min-height:42px;padding:0 10px}
+  .tala-layout .tala-fold>summary{min-height:42px;padding:0 10px}
+  .tala-layout .tala-fold-hint{display:none}
+  .tala-layout .tala-stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 6px;align-items:center;justify-items:center;padding:8px 10px 10px}
+  .tala-layout .tala-stage>*{grid-column:1/-1}
+  .tala-layout .tala-stage>.tala-status{grid-column:1;grid-row:1;justify-self:stretch;width:auto;max-width:none}
+  .tala-layout .tala-stage>.tala-viewsw{grid-column:2;grid-row:1;align-self:stretch;justify-self:end;margin:0}
+  .tala-layout .tala-viewsw button{display:flex;align-items:center;justify-content:center;padding:0 9px;min-height:0}
+  .tala-layout .tala-stage>.tala-status{padding:8px 10px;gap:8px}
+  .tala-layout .tala-stage .tala-status .st-num{font-size:34px} .tala-layout .tala-stage .tala-status .st-num small{font-size:15px}
+  .tala-layout .tala-stage .tala-status .st-anga{font-size:15px;padding:2px 8px} .tala-layout .tala-stage .tala-status .st-cyc{font-size:10.5px;margin-top:3px;white-space:nowrap}
+  .tala-layout .tala-stage .tala-status .st-bpm b{font-size:18px}
+  .tala-layout .tala-viewsw button svg{display:block}
+  .tala-layout .tala-viewsw button .lbl{display:none}
+}
 </style>
 </head>
 <body>
@@ -1712,7 +1737,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
           </div>
 
           <div class="tala-stage">
-            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on">Hand</button><button type="button" data-v="circle">Circle</button></div>
+            <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5v-1a1.5 1.5 0 0 1 3 0V10m0-5a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15c0 3.5-2.5 6-6 6h-1.5c-2 0-3.3-.9-4.4-2.5L4.3 14.5a1.5 1.5 0 0 1 2.4-1.8L7 13.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Circle</span></button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
             <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
             <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="tc-name" id="tcName"></div><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
