@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20o -->
+<!-- Build: 2026-12-20p -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -108,6 +108,11 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .modal{background:var(--card);color:var(--tx);width:100%;max-width:var(--maxW);border-radius:18px 18px 0 0;
   padding:16px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:85vh;overflow:auto}
 @media (min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px;max-width:440px}}
+/* Raga searches open from the top on phones, so the matches stay above the keyboard */
+@media (max-width:699px){#mdRaga,#mdAbRaga{align-items:flex-start}
+  #mdRaga .modal,#mdAbRaga .modal{border-radius:0 0 18px 18px;max-height:52vh!important;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:12px;animation:modalDrop .2s ease-out}}
+.tu-search .tu-btn{white-space:nowrap}
+@keyframes modalDrop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
 .snd-ic{width:28px;height:28px;object-fit:contain;flex:0 0 auto}
 .snd-ico{width:50px;height:50px;object-fit:contain;flex:0 0 auto}
 .snd-opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--bd);background:var(--card);border-radius:12px;padding:8px 10px;margin-bottom:8px}
@@ -363,6 +368,18 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .pr-head .pr-ic.sm{background:color-mix(in srgb,var(--acc) 20%,var(--bar))}
 .pr-back{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--barTx);font-size:22px;line-height:1}
 .pr-back:active{background:rgba(255,255,255,.1)}
+/* Sadhana: the whole heading is the Back button */
+button.pr-head{width:100%;min-height:56px;border:0;font:inherit;text-align:left;cursor:pointer}
+button.pr-head:active{filter:brightness(1.15)}
+button.pr-head .pr-arrow{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--bar);font-size:22px;font-weight:800;line-height:1}
+button.pr-head b{flex:1;font-size:18px;color:var(--acc)}
+button.pr-head small{font-size:13px;font-weight:600;color:var(--barTx);opacity:.85}
+#prPickSlot{margin-top:12px}
+.pr-sndrow{margin:4px 0 8px}.pr-sndlab{font-size:13px;font-weight:700;color:var(--mut);margin:0 2px 6px}
+.pr-sndchips{display:flex;gap:8px;flex-wrap:wrap}
+.pr-sndchips button{display:flex;align-items:center;gap:6px;min-height:46px;padding:5px 14px 5px 8px;border-radius:24px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-weight:700}
+.pr-sndchips button[aria-pressed="true"]{background:var(--gold-bg-subtle);border:2px solid var(--on)}
+.pr-sndchips .snd-ic{width:30px;height:30px}
 .pr-ttl{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--tx)}
 .pr-set{margin-top:6px}
 .pr-row.chipped{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0}
@@ -1576,11 +1593,12 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
     <div class="tab-ttl"><b>Tuner and Sadhana</b><span>Check your pitch live, or practise swaras one by one</span></div>
     <div class="pad">
       <div class="card tu" id="tuHost">
-        <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><b>Start here: tune your strings</b><small>Do this before each practice</small></span><span class="go">Tune now</span></button>
-        <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
+                <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
           <button type="button" data-view="tuner" aria-pressed="true">Tuner</button>
           <button type="button" data-view="practice" aria-pressed="false">Sadhana</button>
         </div>
+        <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><b>Start here: tune your strings</b><small>Do this before each practice</small></span><span class="go">Tune now</span></button>
+        <div id="tuPick">
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
           <span class="tu-seglab" aria-hidden="true">Listening to</span>
           <button type="button" data-mode="violin" aria-pressed="true"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span>Violin</span><span class="tick" aria-hidden="true">&#10003;</span></button>
@@ -1589,6 +1607,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
         <div class="tu-meta">
           <span class="sa" id="tuSaLine">Sa = C</span>
           <button type="button" class="tu-raga" id="tuRagaBtn" aria-haspopup="dialog"><small>Raga:</small><span id="tuRagaName">All 12 notes</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
         </div>
         <div id="tuView">
         <div class="tu-note" aria-live="polite">
@@ -1620,7 +1639,14 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
             </div>
             </div>
             <div id="prSetup" hidden>
-            <div class="pr-head"><button type="button" class="pr-back" id="prBack" aria-label="Back to the Sadhana types">&#8592;</button><span class="pr-ic sm" id="prHeadIc"></span><b id="prHeadTitle">Svara call</b></div>
+            <button type="button" class="pr-head" id="prBack" aria-label="Back to the Sadhana types"><span class="pr-arrow" aria-hidden="true">&#8592;</span><span class="pr-ic sm" id="prHeadIc"></span><b id="prHeadTitle">Svara call</b><small>Back</small></button>
+            <div id="prPickSlot"></div>
+            <div class="pr-sndrow" id="prSndRow"><div class="pr-sndlab">Play the notes on</div>
+              <div class="pr-sndchips" id="prSndChips" role="group" aria-label="Play the notes on">
+                <button type="button" data-snd="piano" aria-pressed="true"><img class="snd-ic" src="img/ic-piano-v1.webp" alt="">Piano</button>
+                <button type="button" data-snd="pianosyn" aria-pressed="false"><img class="snd-ic" src="img/ic-synth-v1.webp" alt="">Piano (synth.)</button>
+                <button type="button" data-snd="violin" aria-pressed="false"><img class="snd-ic" src="img/ic-violin-v1.webp" alt="">Violin</button>
+              </div></div>
             <div class="pr-set">
               <label class="pr-row" data-for="call walk hold"><span id="prCallLab">How it calls</span><select id="prCall"><option value="both" data-desc="The svara is shown on screen and played, so you see it and hear it.">Show and play</option><option value="show" data-desc="The svara is only shown. Nothing is played: find it yourself.">Show only</option><option value="play" data-desc="The svara is only played, not shown: find it by ear (ear training).">Play only (ear training)</option></select></label>
               <label class="pr-row" data-for="walk"><span>Direction</span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option></select></label>
@@ -2241,7 +2267,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20o';
+const BUILD = '2026-12-20p';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6657,6 +6683,7 @@ function tuRender(){
   try{ vbSync(); }catch(_){ dbgCatch('tuRender', _); }
   tuLastPaint = ''; tuPaint();
   if(window.prReady && tuView==='practice' && !$('#prHome').hidden) prRenderHome();
+  if(window.prReady) tuPlacePick();
 }
 
 /* ---------- Violin board: where each svara falls on the violin (Tuner, Sadhana and Abhyasa; Violin mode only) ----------
@@ -7371,6 +7398,7 @@ function prPrefs(){ const t = tuPrefs(); t.pr = t.pr || {}; const p = t.pr;
   if(!['call','walk','hold'].includes(p.mode)) p.mode = 'call';
   if(!['both','up','down'].includes(p.dir)) p.dir = 'both';
   if(![5,8,10].includes(p.holdLen)) p.holdLen = 8;
+  if(!['piano','pianosyn','violin'].includes(p.sound)) p.sound = 'piano';
   if(typeof p.holdTok !== 'string') p.holdTok = 'P';
   p.anyOct = !!p.anyOct; return p; }
 let tuView = (S.tuner && S.tuner.view==='practice') ? 'practice' : 'tuner';
@@ -7441,10 +7469,13 @@ function prNext(){
   prRenderRun();
   if(prPrefs().call !== 'show') prPlayTarget();
 }
+/* the sound Sadhana plays its notes in: Violin when you are practising on a violin, otherwise your choice (Piano unless changed) */
+function prVoice(){ return tuMode==='violin' ? 'violin' : prPrefs().sound; }
 function prPlayTarget(){
   if(!pr || !pr.cur) return;
   const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
-  tuSoftNote(prTokOct(pr.cur.c), ctx.currentTime + 0.05, 0.9);   // the tuner ignores the app's own note while it plays
+  const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v);
+  tuNoteTo(prTokOct(pr.cur.c), ctx.currentTime + 0.05, 0.9, ctx.destination, v);   // the tuner ignores the app's own note while it plays
 }
 function prAnswer(idx, dev){
   const c = pr.cur.c, p = prPrefs();
@@ -7755,6 +7786,16 @@ function prPreviews(){
   const w = $('#prPvWalk');
   w.innerHTML = toks ? toks.slice(0,6).map((t,k)=>'<span'+(k<3?' class="on"':'')+'>'+esc(prShort({tok:tuBase(t), oct:tuOct(t)}))+'</span>').join('') : '<small>Choose a raga first</small>';
 }
+/* Violin / Voice and the raga sit under the switch in the Tuner, and under the heading of an open Sadhana type */
+function tuPlacePick(){
+  const pick = $('#tuPick'); if(!pick) return;
+  const inSetup = tuView==='practice' && prStage==='setup';
+  if(inSetup){ if(pick.parentNode!==$('#prPickSlot')) $('#prPickSlot').append(pick); }
+  else if(pick.parentNode!==$('#tuHost')) $('#tuHost').insertBefore(pick, $('#tuView'));
+  pick.hidden = tuView==='practice' && !inSetup;
+  $('#tuTuneBtn').hidden = !(tuView==='tuner' && tuMode==='violin');
+  const row = $('#prSndRow'); if(row){ row.hidden = tuMode==='violin'; const v = prPrefs().sound; $$('#prSndChips button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.snd===v ? 'true' : 'false')); }
+}
 function prRenderHome(){
   const p = prPrefs();
   $$('.pr-mode').forEach(b=>b.setAttribute('aria-current', b.dataset.pmode===p.mode ? 'true' : 'false'));
@@ -7765,7 +7806,7 @@ function prRenderHome(){
   $('#prCallLab').textContent = p.mode==='call' ? 'How it calls' : p.mode==='walk' ? 'How each note is given' : 'How the svara is given';
   $('#prDir').value = p.dir; $('#prHoldLen').value = String(p.holdLen); prHoldOptions();
   $('#prCall').value = p.call; $('#prNotes').value = tuRaga ? p.notes : 'all'; $('#prOct').value = p.oct; $('#prRound').value = String(p.round); $('#prAnyOct').checked = p.anyOct;
-  prHomeNote(); prChipsAll(); prPlaceTp(); deepSync();
+  prHomeNote(); prChipsAll(); prPlaceTp(); tuPlacePick(); deepSync();
 }
 function tuSetView(v, save){
   tuView = v; if(save){ tuPrefs().view = v; persistLazy(); }
@@ -7773,7 +7814,7 @@ function tuSetView(v, save){
   $('#tuView').hidden = v!=='tuner'; $('#prView').hidden = v!=='practice'; deepSync();
   if(v==='practice'){ if(!pr) { prShow('home'); prRenderHome(); } }
   else if(pr && pr.phase!=='done'){ prStopRound(); }
-  try{ prPlaceTp(); }catch(e){ dbgCatch('tuSetView', e); }
+  try{ prPlaceTp(); tuPlacePick(); }catch(e){ dbgCatch('tuSetView', e); }
 }
 
 /* ---------- controls ---------- */
@@ -7788,6 +7829,11 @@ $('#prDir').addEventListener('change', ()=>{ prPrefs().dir = $('#prDir').value; 
 $('#prHoldTok').addEventListener('change', ()=>{ prPrefs().holdTok = $('#prHoldTok').value; persistLazy(); });
 $('#prHoldLen').addEventListener('change', ()=>{ prPrefs().holdLen = +$('#prHoldLen').value; persistLazy(); });
 $('#prHear').addEventListener('click', prPlayTarget);
+$('#prSndChips').addEventListener('click', e=>{ const b = e.target.closest('button[data-snd]'); if(!b) return;
+  prPrefs().sound = b.dataset.snd; persistLazy(); tuPlacePick();
+  if(b.dataset.snd!=='pianosyn') tuLoadSound(b.dataset.snd);
+  try{ const ctx = getSharedAudioCtx(); ctx.resume(); tuNoteTo('S', ctx.currentTime+0.05, 0.7, ctx.destination, b.dataset.snd); }catch(_){ }   // a short Sa so you hear the choice
+});
 $('#prSkip').addEventListener('click', prSkip);
 $('#prStop').addEventListener('click', prStopRound);
 $('#prAgain').addEventListener('click', ()=>{ pr = null; prStart(); });
@@ -7796,6 +7842,7 @@ $('#prDone').addEventListener('click', ()=>{ pr = null; prShow('home'); prRender
 document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && pr && pr.phase!=='done') prStopRound(); });
 tuSetView(tuView);
 window.prReady = true;
+tuPlacePick();
 
 window.prReady = true;
 

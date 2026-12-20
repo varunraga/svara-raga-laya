@@ -13,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await p.goto(URL); await wait(1200);
     await p.evaluate(() => document.querySelector('.tab[data-tab="raga"]').click()); await wait(500);
     ok(await p.isVisible('#tuTuneBtn') && /Start here: tune your strings/.test(await p.textContent('#tuTuneBtn')) && /Tune now/.test(await p.textContent('#tuTuneBtn')), T + 'Violin: the Start here card shows at the top');
-    ok(await p.evaluate(() => { const c = document.getElementById('tuTuneBtn').getBoundingClientRect(), s = document.getElementById('tuViewSeg').getBoundingClientRect(); return c.bottom <= s.top + 1 && c.height >= 44; }), T + 'it sits above the Tuner / Sadhana switch and is 44 px or more');
+    ok(await p.evaluate(() => { const c = document.getElementById('tuTuneBtn').getBoundingClientRect(), s = document.getElementById('tuViewSeg').getBoundingClientRect(); return c.top >= s.bottom - 1 && c.height >= 44; }), T + 'it sits below the Tuner / Sadhana switch and is 44 px or more');
     ok(!(await p.isVisible('#tuStrings')), T + 'the strings are not in the Tuner any more');
     await p.screenshot({ path: out + '/' + (dark ? 'd' : 'l') + '1-card.png' });
     await p.click('#tuTuneBtn'); await wait(400);
@@ -44,7 +44,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await p.click('#tuModeSeg button[data-mode="violin"]'); await wait(300);
     // Sadhana
     await p.click('#tuViewSeg button[data-view="practice"]'); await wait(500);
-    ok(await p.isVisible('#tuTuneBtn'), T + 'Sadhana list of types: the card shows');
+    ok(!(await p.isVisible('#tuTuneBtn')), T + 'Sadhana: the card is not shown (it is for the Tuner only)');
     await p.screenshot({ path: out + '/' + (dark ? 'd' : 'l') + '3-sadhana.png' });
     await p.click('#prPick .pr-mode'); await wait(500);
     ok(!(await p.isVisible('#tuTuneBtn')), T + 'inside a practice: the card is hidden');

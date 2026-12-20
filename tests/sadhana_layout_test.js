@@ -1,0 +1,32 @@
+// Sadhana page layout: Start here card (Tuner + Violin only), Violin/Voice and raga inside an open type, sound row, whole-heading Back, raga search from the top
+const { chromium, devices } = require('playwright');
+const PORT = process.argv[2] || '8765', URL = 'http://localhost:' + PORT + '/index.html';
+let bad = 0; const ok = (c, m, x) => { if (!c) { bad++; console.log('FAIL', m, x === undefined ? '' : JSON.stringify(x)); } else console.log('PASS', m); };
+(async () => {
+  const b = await chromium.launch(); const c = await b.newContext({ ...devices['Pixel 7'] }); const p = await c.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); } catch (e) {} });
+  await p.goto(URL); await p.waitForTimeout(1200);
+  await p.evaluate(() => document.querySelector('.nav [data-tab="raga"]').click()); await p.waitForTimeout(400);
+  const vis = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && !e.hidden && e.offsetHeight > 0; }, s);
+  ok(await p.evaluate(() => document.querySelector('#tuTuneBtn').getBoundingClientRect().top >= document.querySelector('#tuViewSeg').getBoundingClientRect().bottom - 1), 'Start here card is below the Tuner / Sadhana switch');
+  ok(await vis('#tuTuneBtn'), 'Tuner + Violin: Start here card shows');
+  await p.click('#tuModeSeg [data-mode=voice]'); ok(!(await vis('#tuTuneBtn')), 'Tuner + Voice: no Start here card');
+  await p.click('#tuViewSeg [data-view=practice]'); await p.waitForTimeout(300);
+  ok(!(await vis('#tuPick')) && !(await vis('#tuTuneBtn')), 'Sadhana list: no Violin/Voice, raga or Start here card');
+  await p.click('.pr-mode[data-pmode=call]'); await p.waitForTimeout(300);
+  ok(await vis('#tuPick') && await p.evaluate(() => document.querySelector('#tuPick').parentNode.id) === 'prPickSlot', 'inside a type: Violin/Voice and raga show under the heading');
+  ok(await p.evaluate(() => { const h = document.querySelector('#prBack'); return h.tagName === 'BUTTON' && h.contains(document.querySelector('#prHeadTitle')) && h.getBoundingClientRect().height >= 44; }), 'the whole heading is the Back button');
+  ok(await vis('#prSndRow'), 'Voice: the sound row shows');
+  await p.click('#prSndChips [data-snd=pianosyn]');
+  ok(await p.evaluate(() => prVoice()) === 'pianosyn', 'Voice: the chosen sound is used');
+  await p.click('#tuModeSeg [data-mode=violin]');
+  ok(!(await vis('#prSndRow')) && await p.evaluate(() => prVoice()) === 'violin', 'Violin: sound row hidden and Violin only');
+  await p.click('#tuRagaBtn'); await p.waitForTimeout(400); await p.fill('#tuRagaSearch', 'ma'); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const m = document.querySelector('#mdRaga .modal').getBoundingClientRect(); return { top: Math.round(m.top), h: Math.round(m.height), vh: innerHeight }; });
+  ok(r.top <= 1 && r.h <= r.vh * 0.55, 'raga search opens from the top, in the top half', r);
+  await p.keyboard.press('Escape'); await p.click('#prBack'); await p.waitForTimeout(300);
+  ok(!(await vis('#tuPick')) && await vis('.pr-mode'), 'Back returns to the list of types');
+  ok(errs.length === 0, 'no page errors', errs);
+  await b.close(); console.log(bad ? 'FAILED ' + bad : 'ALL PASSED'); process.exit(bad ? 1 : 0);
+})();
