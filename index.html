@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20n -->
+<!-- Build: 2026-12-20o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -154,6 +154,17 @@ body.ab-lesson .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 14
 .toast-undo{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:2px 4px}
 /* ---------- Tanpura ---------- */
 .tp-card{padding:14px 14px 16px}
+/* PC: the Svara tab opens wider, with the Tanpura on the left and the Metronome on the right */
+.appbar-in,main,.nav-in{transition:max-width .18s ease}
+@media (min-width:1000px){
+  body:has(#paneSvara.on){--maxW:960px}
+  #tpHost{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+  #tpHost>*{grid-column:1}
+  #tpHost>.tp-top,#tpHost>.tp-chips,#tpHost>.tp-sl:nth-child(2),#tpHost>.tp-more{grid-column:1/-1}
+  #tpHost>.mt-box{grid-column:2;grid-row:4/span 6;margin-top:0}
+  #tpHost>.tp-more{grid-row:10}
+  #paneSvara .banner{aspect-ratio:auto;height:215px;object-fit:cover;object-position:center 40%}
+}
 .tp-sl{font-size:12px;color:var(--mut);margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .tp-card>.tp-sl:first-child{margin-top:0}
 .tp-sl b{color:var(--tx);font-weight:600;font-size:13px}
@@ -1537,6 +1548,10 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
             <div class="tp-set-text"><div class="tp-set-title">Pause placement</div><div class="tp-set-sub" data-synthnote>Where the synthesized tanpura takes its breath</div></div>
             <div class="tp-set-ctl"><div class="tp-seg" id="tpPauseSeg" role="group" aria-label="Pause placement"><button type="button" data-v="last">After last</button><button type="button" data-v="first">After first</button><button type="button" data-v="both">Both</button></div></div>
           </div>
+          <div class="tp-set-row tp-seg-row" id="tpSleepField">
+            <div class="tp-set-text"><div class="tp-set-title">Sleep timer</div><div class="tp-set-sub" id="tpSleepSub">Stops the Tanpura after the time you choose</div></div>
+            <div class="tp-set-ctl"><div class="tp-seg" id="tpSleepSeg" role="group" aria-label="Sleep timer"><button type="button" data-v="0">Off</button><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">60 min</button></div></div>
+          </div>
         </details>
         <div hidden>
           <select id="tpPitch" aria-hidden="true" tabindex="-1">
@@ -2226,7 +2241,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20n';
+const BUILD = '2026-12-20o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3530,6 +3545,7 @@ function tpRenderControls(){
       : tpStudioFailed[tpStudioLoopKey(pitch,tuning)] ? 'The studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' could not be loaded, so the synthesized tanpura plays.'
       : 'There is no studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+', so the synthesized tanpura plays.';
   }
+  if(!note && pref==='studio' && studioManifest && avail) note = 'The Sa string needs the Synth sound. Studio recordings are for Pa and Ma.';
   $('#tpSrcNote').textContent = note;
   $('#tpTempoField').style.display = studio ? 'none' : '';
   [['#tpToneSeg','#tpCharacterSel'],['#tpPauseSeg','#tpPause']].forEach(([seg,sel])=>{ const v = $(sel).value; $$(seg+' button').forEach(b=>{ const on = b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); });
@@ -3645,6 +3661,45 @@ async function tpMicMatch(){
 }
 
 let tpFading = null;   // the voice still ringing down after a gentle Stop
+/* While the Tanpura plays, quietly load the scales next to the current one, so stepping up or down a scale starts the studio
+   recording straight away instead of a synthesized bridge first. One at a time, with pauses, so it never competes with the sound. */
+let tpNbrBusy = false;
+async function tpPrewarmNeighbours(){
+  if(tpNbrBusy || !tpPlaying) return;
+  const cfg = tpCurrentCfg(); if(cfg.kind!=='studio') return;
+  tpNbrBusy = true;
+  try{
+    const i = TP_SCALE_ORDER.indexOf(cfg.pitch), n = TP_SCALE_ORDER.length;
+    for(const d of [1,-1,2,-2]){
+      if(!tpPlaying) break;
+      const sc = TP_SCALE_ORDER[(i+d+n)%n];
+      if(!tpStudioBufferFor(sc, cfg.tuning) && tpStudioAvailableFor(sc, cfg.tuning)) await tpEnsureStudioLoaded(sc, cfg.tuning);
+      await new Promise(r=>setTimeout(r, 600));
+    }
+  }catch(e){ dbgCatch('tpPrewarmNeighbours', e); }
+  tpNbrBusy = false;
+}
+/* ---- sleep timer (More settings): stops the Tanpura after 15 / 30 / 60 minutes ---- */
+let tpSleepMin = 0, tpSleepEnd = 0, tpSleepT = null;
+function tpSleepSync(){
+  $$('#tpSleepSeg button').forEach(b=>{ const on = (+b.dataset.v)===tpSleepMin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const left = tpSleepEnd ? Math.max(1, Math.ceil((tpSleepEnd-Date.now())/60000)) : 0;
+  $('#tpSleepSub').textContent = !tpSleepMin ? 'Stops the Tanpura after the time you choose'
+    : (tpSleepEnd ? 'The Tanpura stops in about '+left+' min' : 'Starts counting when you press Play');
+}
+function tpSleepArm(){
+  clearTimeout(tpSleepT); tpSleepEnd = 0;
+  if(tpSleepMin && tpPlaying){
+    tpSleepEnd = Date.now()+tpSleepMin*60000;
+    const tick = ()=>{
+      if(!tpPlaying){ tpSleepEnd = 0; tpSleepSync(); return; }
+      if(Date.now()>=tpSleepEnd){ tpSleepEnd = 0; tpStop(); tpSleepSync(); toast('Tanpura stopped by the sleep timer'); return; }
+      tpSleepSync(); tpSleepT = setTimeout(tick, Math.min(30000, Math.max(500, tpSleepEnd-Date.now())));
+    };
+    tpSleepT = setTimeout(tick, Math.min(30000, tpSleepEnd-Date.now()));
+  }
+  tpSleepSync();
+}
 function tpStart(){
   if(tpPlaying) return;
   acquireWakeLock();
@@ -3656,6 +3711,7 @@ function tpStart(){
   tpPlayCurrent(true);
   tpRenderControls();
   tpMediaSessionUpdate();
+  tpSleepArm(); setTimeout(tpPrewarmNeighbours, 1500);
 }
 // quick=true stops at once; otherwise the strings ring down over about a second and a half.
 function tpStop(quick){
@@ -3669,6 +3725,7 @@ function tpStop(quick){
     if(quick!==true){ tpFading = {gain:v.gain, src:v.src, prev}; setTimeout(()=>{ if(tpFading && tpFading.gain===v.gain) tpFading = null; }, 1700); }
   }
   tpVoice = null;
+  clearTimeout(tpSleepT); tpSleepEnd = 0; tpSleepSync();
   tpRenderControls();
   tpMediaSessionAfterStop();
 }
@@ -3679,7 +3736,7 @@ $('#tpNow').addEventListener('click', ()=>{ if(tpPlaying && tpHeld) tpResumeNow(
 $('#tpFloatStop').addEventListener('click', e=>{ e.stopPropagation(); tpStop(); });
 $('#tpFloatBar').addEventListener('click', e=>{ if(e.target.closest('#tpFloatStop')) return; if(tpPlaying && tpHeld) tpResumeNow(); else go('svara'); });
 {
-  const onChange = ()=>{ tpRenderControls(); tpSavePrefs(); if(tpPlaying) tpPlayCurrent(false); else tpPrewarmSoon(250); };
+  const onChange = ()=>{ tpRenderControls(); tpSavePrefs(); if(tpPlaying){ tpPlayCurrent(false); setTimeout(tpPrewarmNeighbours, 1800); } else tpPrewarmSoon(250); };
   $('#tpPitch').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
   $('#tpTuning').addEventListener('change', ()=>{ onChange(); tpMediaSessionUpdate(); });
   $('#tpSource').addEventListener('change', onChange);
@@ -3697,6 +3754,8 @@ $('#tpFloatBar').addEventListener('click', e=>{ if(e.target.closest('#tpFloatSto
     $('#tpSource').value = b.dataset.v; $('#tpSource').dispatchEvent(new Event('change')); });
   segPick('#tpToneSeg', '#tpCharacterSel');
   segPick('#tpPauseSeg', '#tpPause');
+  $('#tpSleepSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; tpSleepMin = +b.dataset.v; tpSleepArm(); if(tpSleepMin && !tpPlaying) toast('The timer starts when you press Play'); });
+  tpSleepSync();
   $('#tpFineDown').addEventListener('click', ()=>tpSetFine(tpFineCents()-5));
   $('#tpFineUp').addEventListener('click', ()=>tpSetFine(tpFineCents()+5));
   $('#tpFineReset').addEventListener('click', ()=>tpSetFine(0));
@@ -9391,7 +9450,7 @@ const GUIDE = [
     ['Match scale from mic.','For when you already know your Sa. Sing or play your Sa, and the app picks the nearest scale. The app asks permission to use the microphone the first time.']], go:{label:'Open the Svara tab', tab:'svara'}},
   {t:'Synth: tempo', img:'svara-synth', alt:'The Synth sound with its tempo slider', legend:[['Synth.',''],['Tempo.','How quickly the strings are plucked.'],['Volume.','How loud the Tanpura is.']]},
   {t:'Metronome', img:'svara-metronome', alt:'The metronome card', p:'An even beat with no tala. For a tala, use the Laya tab.', legend:[['Play','starts and stops the beat.'],['Minus','makes it slower.'],['BPM.','Type the beats a minute.'],['Plus','makes it faster.'],['Volume','of the metronome.']]},
-  {t:'More settings', img:'svara-more', alt:'More settings opened', legend:[['Fine tune.','Nudges Sa up or down in cents. It shows the exact Sa in Hz and is remembered for each scale.'],['Minus','lowers Sa a little. Reset puts it back to 0.'],['Plus','raises Sa a little.'],['Tone (Synth only).','Classic, Bright or Mellow.'],['Pause placement (Synth only).','Where the Tanpura takes its breath: after the last string, after the first, or both.']], go:{label:'Show it', tab:'svara', fn:'more'}},
+  {t:'More settings', img:'svara-more', alt:'More settings opened', legend:[['Fine tune.','Nudges Sa up or down in cents. It shows the exact Sa in Hz and is remembered for each scale.'],['Minus','lowers Sa a little. Reset puts it back to 0.'],['Plus','raises Sa a little.'],['Tone (Synth only).','Classic, Bright or Mellow.'],['Pause placement (Synth only).','Where the Tanpura takes its breath: after the last string, after the first, or both.'],['Sleep timer.','Stops the Tanpura after 15, 30 or 60 minutes, so you can fall asleep or leave it running safely. It starts counting when the Tanpura plays.']], go:{label:'Show it', tab:'svara', fn:'more'}},
  ]},
  {id:'raga', tab:'raga', t:'Raga', sub:'Tuner and Sadhana', lead:'The Raga tab has two parts, switched at the top: Tuner and Sadhana. Both listen through the microphone and both work relative to your Sa, so the Tanpura\'s Sa is the reference.', cards:[
   {t:'Tuner', img:'raga-tuner', alt:'The Tuner', p:'Play or sing a note. The tuner shows which svara it is and whether you are flat, close or in tune.', legend:[

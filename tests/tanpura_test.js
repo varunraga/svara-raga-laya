@@ -73,7 +73,7 @@ async function run(name, ctxOpts, full) {
   await page.screenshot({ path: `${out}/${name}_sa_synth.png`, fullPage: true });
   await page.click('#tpSourceSeg [data-v="studio"]');
   await page.waitForFunction(() => tpVoice && tpVoice.cfg.kind === 'studio' && tpVoice.cfg.tuning === 'pa', null, { timeout: 20000 });
-  ok(await page.evaluate(() => $('#tpTuning').value === 'pa' && $('#tpStringSeg [data-v="pa"]').classList.contains('on') && $('#tpStringSeg [data-v="sa"]').disabled && $('#tpSrcNote').textContent === ''), name + ': Studio from Sa goes straight to Studio Pa, Sa blocked');
+  ok(await page.evaluate(() => $('#tpTuning').value === 'pa' && $('#tpStringSeg [data-v="pa"]').classList.contains('on') && $('#tpStringSeg [data-v="sa"]').disabled && /^The Sa string needs the Synth sound/.test($('#tpSrcNote').textContent)), name + ': Studio from Sa goes straight to Studio Pa, Sa blocked');
   await page.screenshot({ path: `${out}/${name}_sa_to_studio.png`, fullPage: true });
 
   // Synth: live first, then seamless handover to a rendered loop
