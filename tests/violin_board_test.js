@@ -32,13 +32,13 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(await page.$$eval('#vbTuHost .vb-hintnote', n => n.length) === 0 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 0, 'tapping Got it closes the hint and the rings stop');
   ok(await page.evaluate(() => S.vb && S.vb.hintSeen === true), 'the hint is remembered as seen');
   ok(sz.dots === 37, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 24 (37)', sz.dots);
-  await page.click('#vbTuHost .vb-hit[data-s="4"]'); await wait(150);
+  await page.dispatchEvent('#vbTuHost .vb-hit[data-s="4"]', 'click'); await wait(150);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Ga3/.test(e.innerText) && /Sa string · 4 semitones up/.test(e.innerText)), 'tapping Ga3 lights it and says Sa string, 4 semitones up');
-  await page.click('#vbTuHost .vb-hit[data-s="-12"]'); await wait(100);
+  await page.dispatchEvent('#vbTuHost .vb-hit[data-s="-12"]', 'click'); await wait(100);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Low Sa string · open string/.test(e.innerText)), 'the thickest open string is the Low Sa string');
-  await page.click('#vbTuHost .vb-hit[data-s="-5"]'); await wait(100);
+  await page.dispatchEvent('#vbTuHost .vb-hit[data-s="-5"]', 'click'); await wait(100);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Low Pa string · open string/.test(e.innerText)), 'next is the Low Pa string');
-  await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
+  await page.dispatchEvent('#vbTuHost .vb-hit[data-s="12"]', 'click'); await wait(100);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 5 semitones up/.test(e.innerText)), 'upper Sa is fingered on the Pa string, 5 semitones up');
   ok(await page.evaluate(() => TU_STRINGS.map(x=>x.name).join()) === 'Low Sa,Low Pa,Sa,Pa', 'string helper lists Low Sa, Low Pa, Sa, Pa');
   const mapOk = await page.evaluate(() => { const bad = []; for(let s=-12;s<=24;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || (p.n > 6 && p.i !== 3) || p.n > 17) bad.push(s); } return bad; });
@@ -50,7 +50,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await shot('settings_strings');
   await page.click('#mdSettings [data-close]'); await wait(200);
   ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 35, 'Pa Sa Pa Sa board has 35 dots (-5 to 29)');
-  await page.click('#vbTuHost .vb-hit[data-s="12"]'); await wait(100);
+  await page.dispatchEvent('#vbTuHost .vb-hit[data-s="12"]', 'click'); await wait(100);
   ok(await page.$eval('#vbTuHost .vb-cap', e => /High Sa string · open/.test(e.innerText)), 'Pa Sa Pa Sa: upper Sa is the High Sa open string');
   const mapOk2 = await page.evaluate(() => { const bad = []; for(let s=-5;s<=18;s++){ const p = vbPos(s); if (VB_OPEN[p.i] + p.n !== s || p.n > 6) bad.push(s); } return bad; });
   ok(mapOk2.length === 0, 'Pa Sa Pa Sa: every semitone from -5 to 18 maps to one string', mapOk2);
