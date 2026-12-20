@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20l -->
+<!-- Build: 2026-12-20m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -135,7 +135,9 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .netbar{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:60;display:none;align-items:center;gap:8px;background:var(--tx);color:var(--bg);padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:var(--shadow)}
 .netbar.show{display:flex}
 /* the floating Play bar sits in the same spot: lift this message above it so it is never hidden */
-body:has(#talaDock[style*="flex"]) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 72px)}
+body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 72px)}
+/* same for the short pop-up messages (toasts): never over the Play bar or other floating bars */
+body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 76px)}
 .netbar span{flex:1;min-width:0}
 .netbar button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:700}
 .netbar button.pri{background:var(--bg);color:var(--tx);border-color:var(--bg)}
@@ -2221,7 +2223,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20l';
+const BUILD = '2026-12-20m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
