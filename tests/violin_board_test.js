@@ -20,16 +20,16 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.goto(URL); await page.waitForLoadState('networkidle');
   const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
   await page.click('.tab[data-tab="raga"]'); await wait(300);
-  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); });
+  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); vbSetOpen(true); }); await wait(300);   // the board card starts closed: open it
 
   // ---- Tuner ----
   const sz = await page.evaluate(() => { const h = document.querySelector('#vbTuHost'); return { hidden: h.hidden, h: Math.round(h.getBoundingClientRect().height), dots: h.querySelectorAll('.vb-hit').length }; });
   ok(!sz.hidden && sz.h > 300, 'board shown in Violin mode on the Tuner', sz);
   // ---- one-time hint about the arrows ----
-  ok(await page.$$eval('#vbTuHost .vb-hint', n => n.length) === 1 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 2, 'first time: the hint bubble and two pulsing rings are shown');
+  ok(await page.$$eval('#vbTuHost .vb-hintnote', n => n.length) === 1 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 2, 'first time: the hint note and two pulsing rings are shown');
   await shot('tuner_hint');
-  await page.evaluate(() => document.querySelector('#vbTuHost .vb-hint').dispatchEvent(new MouseEvent('click', {bubbles:true}))); await wait(200);
-  ok(await page.$$eval('#vbTuHost .vb-hint', n => n.length) === 0 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 0, 'tapping the hint closes it and the rings stop');
+  await page.click('#vbTuHost .vb-hintnote button'); await wait(200);
+  ok(await page.$$eval('#vbTuHost .vb-hintnote', n => n.length) === 0 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 0, 'tapping Got it closes the hint and the rings stop');
   ok(await page.evaluate(() => S.vb && S.vb.hintSeen === true), 'the hint is remembered as seen');
   ok(sz.dots === 37, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 24 (37)', sz.dots);
   await page.click('#vbTuHost .vb-hit[data-s="4"]'); await wait(150);
@@ -71,12 +71,12 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.click('#vbTuHost .vb-play'); await wait(150);
   ok(await page.evaluate(() => vbTu.cur === null && !vbTu.playing), 'Stop clears the dot');
   await page.click('#vbTuHost .vb-play'); await wait(14500);
-  ok(await page.evaluate(() => !vbTu.playing && vbTu.cur === null) && await page.$eval('#vbTuHost .vb-play', e => /Play the scale/.test(e.textContent)), 'scale ends by itself after the descent');
+  ok(await page.evaluate(() => !vbTu.playing && vbTu.cur === null) && await page.$eval('#vbTuHost .vb-play', e => /Play scale/.test(e.textContent)), 'scale ends by itself after the descent');
 
   // ---- Play into the upper octave: Tara Sa up to the Ati tara Sa and back down ----
   await page.evaluate(() => { window._toks = []; const o = tuNoteTo; window._o = o; window.tuNoteTo = function(tok){ window._toks.push(tok); return o.apply(this, arguments); }; });
-  await page.click('#vbTuHost .vb-play-up'); await wait(300);
-  ok(await page.$eval('#vbTuHost .vb-play-up', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)) && await page.$eval('#vbTuHost .vb-play:not(.vb-play-up)', e => e.disabled), 'upper-octave scale: its button becomes Stop and the plain one is disabled');
+  await page.click('#vbTuHost .vb-oct [data-up="1"]'); await page.click('#vbTuHost .vb-play'); await wait(300);
+  ok(await page.$eval('#vbTuHost .vb-play', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)) && await page.$eval('#vbTuHost .vb-oct [data-up="1"]', e => e.getAttribute('aria-pressed') === 'true'), 'upper-octave scale: Into upper is picked and the button becomes Stop');
   ok(await page.evaluate(() => vbTu.cur === 12), 'it starts on the Tara Sa');
   let top = false; for(let k=0;k<30 && !top;k++){ await wait(500); top = await page.evaluate(() => vbTu.cur === 24); }
   ok(top, 'it reaches the Ati tara Sa');
