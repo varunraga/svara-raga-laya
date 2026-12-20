@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20i -->
+<!-- Build: 2026-12-20j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2020,6 +2020,11 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
     <div class="lbl">Violin strings</div>
     <div class="seg" id="strSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-str="spsp">Sa Pa Sa Pa</button><button type="button" data-str="psps">Pa Sa Pa Sa</button></div>
     <p class="set-credit" style="margin-top:8px">Open strings from the thickest to the thinnest. Used by the string helper in the Tuner and by the violin board.</p>
+    <div class="lbl">Tala: sound and picture sync</div>
+    <div class="row"><span>Hand compared with the tick</span><span id="syncOut">Auto</span></div>
+    <input type="range" id="syncRange" min="-300" max="300" step="10" value="0" aria-label="Sound and picture sync in milliseconds" style="width:100%">
+    <div class="seg" id="syncSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" id="syncAuto" aria-pressed="true" style="min-height:44px">Auto</button><button type="button" id="syncReset" style="min-height:44px">Reset</button></div>
+    <p class="set-credit" style="margin-top:8px">If the hand moves before you hear the tick (for example with Bluetooth earphones), move the slider towards +. Auto uses the delay your phone reports. Reset goes back to Auto.</p>
     <div class="lbl" id="instLbl">Install</div>
     <p class="set-credit inst-note" id="instTxt"></p>
     <div class="set-btns" id="instBtns"><button type="button" class="go" id="btnInstall" hidden>Install the app</button></div>
@@ -2212,7 +2217,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20i';
+const BUILD = '2026-12-20j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4564,6 +4569,8 @@ function talaHandEnsure(beats){
   if(sig===talaHandSig && talaHandLoading) return talaHandLoading;
   talaHandSig = sig;
   const want = new Set(); need.forEach(g=>talaHandGroupKeys(g).forEach(k=>want.add(k)));
+  Object.keys(talaHandMasks).forEach(k=>{ if(!want.has(k)) delete talaHandMasks[k]; });
+  want.forEach(k=>{ if(k.charAt(0)==='g' && !talaHandMasks[k]){ const mi = new Image(); mi.onload = ()=>{ if(want.has(k)) talaHandMasks[k] = mi; }; mi.src = 'img/hand3/m_'+k.slice(2)+'.png'; } });   // finger shapes: a missing one just means no colour change
   Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)) delete talaHandFrames[k]; });   // frames the tala doesn't use are let go, to spare the phone's memory
   const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
     const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = 'img/hand3/'+k+'.webp?r='+im._try; },300*im._try); } else res(); }; im.src = 'img/hand3/'+k+'.webp';
@@ -4635,7 +4642,7 @@ function talaHandChoose(beats, idx, u){
   return 'pb_00';
 }
 // draws one picture on a canvas (w x h); if the picture belongs to another group than the last one it fades in over the first part of the window
-function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn){
+function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   const F = talaHandFrames; if(!F) return key;
   let im = F[key];
   if(!im){                                                      // a picture that is not here (yet): show the nearest one of the same set instead of freezing the hand
@@ -4650,11 +4657,42 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn){
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
   ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
+  if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
   return key;
+}
+// ---- the touch lands on the sound ----
+// A clap, a finger or a wave touches at a fixed point of its picture window (34%; 25% for a single wave's turn), so each window starts a little EARLY (its lead)
+// and that touch falls exactly on the tick. The part before the touch is stretched over the lead, the rest over what is left until the next window starts.
+const TALA_FINGER_GLOW = .5;           // how strongly the finger deepens in colour on its tick (0 = off, 1 = full)
+function talaHandTouchU(beats, idx){ const b = beats[idx]; return (b.gesture==='wave' && talaHandGroup(beats, idx).n<2) ? (1-TALA_HAND_REST)/2 : .34; }
+function talaHandLead(e){ return Math.max(.001, Math.min(talaHandTouchU(e.beats, e.idx)*e.d, .5*(e.pd||e.d), .45)); }
+// arr: windows {beats, idx, t (the sound, in seconds), d, pd (the previous window's length)}; th: the hand's own time. Returns the window, how far through its picture, and the finger glow.
+function talaHandPick(arr, i, th){
+  if(!arr.length) return {i:0, u:0, gl:0, wait:true};
+  while(i+1<arr.length && arr[i+1].t - talaHandLead(arr[i+1]) <= th) i++;
+  const e = arr[i], lead = talaHandLead(e), st = e.t - lead, tu = talaHandTouchU(e.beats, e.idx);
+  const near = Math.min(Math.abs(th-e.t), i+1<arr.length ? Math.abs(th-arr[i+1].t) : 9), gl = Math.max(0, 1-near/.16);
+  if(th<st) return {i, u:0, gl, wait:true};
+  if(th<e.t) return {i, u:tu*(th-st)/lead, gl, wait:false};
+  const nx = i+1<arr.length ? arr[i+1].t - talaHandLead(arr[i+1]) : e.t + e.d - Math.min(tu*e.d, .5*e.d, .45);
+  return {i, u:tu+(1-tu)*(th-e.t)/Math.max(.001, nx-e.t), gl, wait:false};
+}
+// Settings: sound and picture sync. Auto uses the delay the phone reports for its sound output; or a number of milliseconds (+ = the picture later).
+function talaSyncGet(){ const v = lsGet('tala_sync','auto'); return v==='auto' ? {auto:true, ms:0} : {auto:false, ms:Math.max(-300, Math.min(300, Math.round(+v||0)))}; }
+function talaSyncSet(v){ lsSet('tala_sync', v); }
+function talaAutoSyncMs(){ const l = (typeof talaCtx!=='undefined' && talaCtx) ? +talaCtx.outputLatency : 0; return (l>0 && l<.5) ? Math.round(l*100)*10 : 0; }
+function talaHandSyncSec(){ const s = talaSyncGet(); return (s.auto ? talaAutoSyncMs() : s.ms)/1000; }
+let talaHandMasks = {}, talaHandTC = null;     // finger shapes (pictures m_<finger>_NN.png) used to deepen the colour of the finger on its tick
+function talaHandTint(m){
+  if(!talaHandTC) talaHandTC = document.createElement('canvas');
+  const c = talaHandTC; if(c.width!==m.width || c.height!==m.height){ c.width = m.width; c.height = m.height; }
+  const x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#bf2a0a'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
+  return c;
 }
 // ---- live hand (Tala tab): the scheduler queues each window with its time on the audio clock; the hand reads that clock every frame ----
 let talaHandQ = [], talaHandRaf = 0, talaHandCur = null;
 let talaHandFading = false;   // the picture is only redrawn when it changes (or while fading, or every 250 ms as a safety), not on every screen refresh
+let talaHandLastD = 0;   // length of the window pushed last (a window's start is brought forward by up to half of the one before it)
 function talaHandBuild(cv){
   const c = cv || $('#talaHandCanvas'); if(!c || c.dataset.built) return; c.dataset.built = '1';
   c.innerHTML = '<canvas width="'+TALA_HAND_W+'" height="'+TALA_HAND_H+'"></canvas>';
@@ -4662,21 +4700,22 @@ function talaHandBuild(cv){
 }
 function talaHandCtx(cv){ const c = (cv || $('#talaHandCanvas')); const k = c && c.querySelector('canvas'); return k ? k.getContext('2d') : null; }
 function talaHandRest(cv){ const c = cv || $('#talaHandCanvas'), x = talaHandCtx(c); if(!x) return; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, 'h_00', null, 1, false); }
-function talaHandPush(beats, idx, whenSec, durSec){ talaHandEnsure(beats); talaHandQ.push({beats, idx, t:whenSec, d:Math.max(.02,durSec)}); if(!talaHandRaf) talaHandRaf = requestAnimationFrame(talaHandLoop); }
+function talaHandPush(beats, idx, whenSec, durSec){ talaHandEnsure(beats); talaHandQ.push({beats, idx, t:whenSec, d:Math.max(.02,durSec), pd:talaHandLastD}); talaHandLastD = Math.max(.02,durSec); if(!talaHandRaf) talaHandRaf = requestAnimationFrame(talaHandLoop); }
 function talaHandLoop(){
   talaHandRaf = 0;
   if(!talaPlaying || !talaCtx){ return; }
-  const now = talaCtx.currentTime;
-  while(talaHandQ.length>1 && talaHandQ[1].t<=now) talaHandQ.shift();
+  const now = talaCtx.currentTime, th = now - talaHandSyncSec();
+  const r = talaHandPick(talaHandQ, 0, th);
+  if(r.i>0) talaHandQ.splice(0, r.i);
   const e = talaHandQ[0];
-  if(e && e.t<=now){
-    const c = $('#talaHandCanvas'), u = (now-e.t)/e.d, key = talaHandChoose(e.beats, e.idx, u), x = talaHandCtx(c);
+  if(e && !r.wait){
+    const c = $('#talaHandCanvas'), key = talaHandChoose(e.beats, e.idx, r.u), x = talaHandCtx(c), gl = key.charAt(0)==='g' ? r.gl : 0;
     talaHandCur = e;
-    if(x && c && (key!==c._lk || talaHandFading || now-(c._ld||0)>.25)){ c._ld = now; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, c._lk, Math.min(1,u), true); }
+    if(x && c && (key!==c._lk || talaHandFading || gl>0 || c._lgl>0 || now-(c._ld||0)>.25)){ c._ld = now; c._lgl = gl; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, c._lk, Math.min(1,r.u), true, gl); }
   }
   talaHandRaf = requestAnimationFrame(talaHandLoop);
 }
-function talaHandReset(){ talaHandQ = []; talaHandCur = null; if(talaHandRaf){ cancelAnimationFrame(talaHandRaf); talaHandRaf = 0; } talaHandRest(); }
+function talaHandReset(){ talaHandQ = []; talaHandLastD = 0; talaHandCur = null; if(talaHandRaf){ cancelAnimationFrame(talaHandRaf); talaHandRaf = 0; } talaHandRest(); }
 function talaAngaWord(beat){
   if(!beat) return '';
   if(beat.anga==='laghu') return 'Laghu';
@@ -4840,7 +4879,7 @@ function talaPause(){
   try{ talaVoicesCancel(); }catch(e){ dbgCatch('talaPause', e); }
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer = null; }
   talaRunId++;                                                   // the screen updates already waiting for their time are dropped
-  talaHandQ = []; if(talaHandRaf){ cancelAnimationFrame(talaHandRaf); talaHandRaf = 0; }
+  talaHandQ = []; talaHandLastD = 0; if(talaHandRaf){ cancelAnimationFrame(talaHandRaf); talaHandRaf = 0; }
   if(talaBeatIdx <= talaShownIdx && talaSchedCycle>0) talaSchedCycle--;   // the scheduler had already stepped into the next cycle
   talaBeatIdx = talaShownIdx; talaSchedCycleSeen = talaSchedCycle;
 }
@@ -8973,8 +9012,10 @@ function abPaint(){
   }
   if(bt0 && hc && talaHandFrames){   // the hand follows this beat's own time on the lesson plan (to the next beat of the plan)
     if(!P.hb) P.hb = P.beats.map((q,k)=>({gesture:R.B.beats[q.n].g, sub:0, subCount:1, durationFrac:1, aks:4, beatNo:k}));
-    const nx = P.beats[R.pb+1], dur = Math.max(.05, nx ? nx.ts-bt0.ts : 60/bt0.bpm), u = (el-bt0.ts)/dur, x = talaHandCtx(hc);
-    if(x) hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, talaHandChoose(P.hb, R.pb, u), hc._lk, Math.min(1,Math.max(0,u)), true);
+    if(!P.hw){ P.hw = P.beats.map((q,k)=>{ const nq = P.beats[k+1]; return {beats:P.hb, idx:k, t:q.ts, d:Math.max(.05, nq ? nq.ts-q.ts : 60/q.bpm), pd:0}; }); P.hw.forEach((w,k)=>{ w.pd = k ? P.hw[k-1].d : w.d; }); }
+    const pk = talaHandPick(P.hw, R.hi||0, el - talaHandSyncSec()), x = talaHandCtx(hc);    // the touch lands on the beat (same as the Tala tab)
+    R.hi = pk.i;
+    if(x && !pk.wait){ const key = talaHandChoose(P.hb, pk.i, pk.u), gl = key.charAt(0)==='g' ? pk.gl : 0; hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, hc._lk, Math.min(1,Math.max(0,pk.u)), true, gl); }
   }
   while(R.pe+1 < P.ev.length && P.ev[R.pe+1].ts <= el + 1e-6) R.pe++;
   const e = P.ev[R.pe] || null;
@@ -9280,6 +9321,15 @@ keepStorage();
 
 /* ---------- settings ---------- */
 $('#buildId').textContent = BUILD;
+function syncUi(){
+  const g = talaSyncGet(), am = talaAutoSyncMs();
+  $('#syncAuto').setAttribute('aria-pressed', String(g.auto));
+  $('#syncRange').value = g.auto ? am : g.ms;
+  $('#syncOut').textContent = g.auto ? (am ? 'Auto ('+am+' ms)' : 'Auto') : (g.ms>0 ? '+' : '')+g.ms+' ms';
+}
+$('#syncRange').addEventListener('input', ()=>{ talaSyncSet($('#syncRange').value); syncUi(); });
+$('#syncAuto').addEventListener('click', ()=>{ talaSyncSet('auto'); syncUi(); });
+$('#syncReset').addEventListener('click', ()=>{ talaSyncSet('auto'); syncUi(); });
 function strSegSync(){ $$('#strSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.str===tuStringsMode()))); }
 $('#strSeg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
@@ -9287,7 +9337,7 @@ $('#strSeg').addEventListener('click', e=>{
   try{ tuLastPaint = ''; tuRenderStrings(); tuPaint(); }catch(_){ dbgCatch('strSegSync', _); }
   try{ vbSync(); }catch(_){ dbgCatch('strSegSync', _); }
 });
-$('#btnSettings').addEventListener('click', ()=>{ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); });
+$('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
 const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v5","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,238],"svara-more":[390,429],"raga-tuner":[390,723],"raga-board":[390,700],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
@@ -9405,7 +9455,7 @@ function gdTry(c){   // "Try it": go to the tab (and the part) the card talks ab
   if(c.tab){ try{ go(c.tab); }catch(_){ dbgCatch('gdTry', _); } }
   setTimeout(()=>{
     try{
-      if(c.fn==='settings'){ strSegSync(); openModal('mdSettings'); renderOfflineStatus(); }
+      if(c.fn==='settings'){ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); }
       else if(c.fn==='more'){ const d = $('#tpMore'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
       else if(c.fn==='build'){ const d = $('#talaBuildFold'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
       else if(c.fn==='practice'){ const d = $('#talaPracticeFold'); if(d){ d.open = true; d.scrollIntoView({block:'center'}); } }

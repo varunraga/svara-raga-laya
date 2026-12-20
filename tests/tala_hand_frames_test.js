@@ -45,7 +45,7 @@ ok(!has(k2.n[1],/^wu_/)&&has(k2.n[1],/^wd_/)&&has(k2.n[1],/^pb_07/),'2 kalai wav
 ok(k2.g.n===4&&Math.abs(k2.g.D-6)<1e-9,'2 kalai + Tishra: one wave of 4 strikes over 6 aksharas',k2.g);
 // timing: real playback follows the beat list on the audio clock
 await p.evaluate(()=>{ talaAngas=[{type:'laghu',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'}]; talaType='suladi'; talaSetBpm(120); });
-await p.evaluate(()=>{ window.__log=[]; });
+await p.evaluate(()=>{ talaSyncSet('0'); window.__log=[]; });   // no sound-output delay allowance: measure against the scheduled sound
 await p.evaluate(()=>{ document.getElementById('talaPlay').click(); }); 
 const t0=Date.now(); const samples=[];
 while(Date.now()-t0<9000){ samples.push(await p.evaluate(()=>talaHandCur?{i:talaHandCur.idx,g:talaHandCur.beats[talaHandCur.idx].gesture,t:talaHandCur.t,now:talaCtx.currentTime,d:talaHandCur.d,key:document.getElementById('talaHandCanvas')._lk}:null)); if(Date.now()-t0>3100&&Date.now()-t0<3200) await p.screenshot({path:'/tmp/rt/hand-play.png'}); await p.waitForTimeout(40); }
@@ -53,6 +53,8 @@ await p.evaluate(()=>{ document.getElementById('talaPlay').click(); });
 const seen=[...new Set(samples.filter(Boolean).map(s=>s.i))];
 ok(seen.length>=8&&seen.slice(0,8).join()==='0,1,2,3,4,5,6,7','playback walks the beats in order',seen.slice(0,12));
 const ds=[...new Set(samples.filter(Boolean).map(s=>Math.round(s.d*1000)))]; ok(ds.length===1&&ds[0]===500,'each window lasts the app\'s beat time (500 ms at 120 BPM)',ds);
-const late=samples.filter(Boolean).filter(s=>s.now<s.t-0.001); ok(late.length===0,'the hand never shows a beat before its audio time');
+const early=samples.filter(Boolean).map(s=>s.t-s.now).filter(x=>x>0); ok(Math.max(0,...early)<=0.2,'a beat\'s picture starts at most its lead (34% of the beat, 170 ms at 120 BPM) before the sound',Math.max(0,...early));
+const touch={}; samples.filter(Boolean).forEach(s=>{ if(s.g==='clap' && s.key==='h_00' && touch[s.t]===undefined) touch[s.t]=s.now-s.t; });
+const tv=Object.values(touch); ok(tv.length>=2&&tv.every(x=>x>-0.08&&x<0.12),'the clap touches (h_00) within about one frame of the sound',tv.map(x=>Math.round(x*1000)));
 ok(errs.length===0,'no page errors / missing frames',errs);
 await b.close(); process.exit(bad); })();
