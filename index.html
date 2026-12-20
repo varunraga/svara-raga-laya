@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20j -->
+<!-- Build: 2026-12-20k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -801,6 +801,8 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 #paneLaya .tala-viewsw{display:flex;margin:0 0 8px}
 #paneLaya .tala-viewsw button{flex:1;min-height:44px;font-size:14px;font-weight:400;padding:0 10px;background:var(--paper);color:var(--ink);border-color:var(--line)}
 #paneLaya .tala-viewsw button.on{background:var(--on);border-color:var(--on);color:var(--onTx)}
+/* Hand/Circle switch on wide screens (PC, tablet): picture and word side by side, both always readable */
+@media (min-width:761px){#paneLaya .tala-viewsw button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 12px}#paneLaya .tala-viewsw button .vsw-ic{display:block;width:34px;height:34px}#paneLaya .tala-viewsw button .lbl{display:inline;color:inherit}#paneLaya .tala-viewsw button.on .lbl{color:var(--onTx)}}
 #paneLaya .tala-tempo-row{gap:6px}
 #paneLaya .tala-tempo-row .btn.tiny{width:44px;height:44px;border-radius:10px;font-size:1.15rem}
 #paneLaya .tala-tempo-row #talaTap{width:auto;min-width:56px;padding:0 12px;font-size:14px}
@@ -2217,7 +2219,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20j';
+const BUILD = '2026-12-20k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4347,6 +4349,27 @@ async function talaEnsureMridangamLoaded(quiet){
     toast('Could not load Mridangam sounds: '+(e && e.message ? e.message : e));
   }
   talaMriLoading[id] = false; talaMriLabel(false);
+  talaMriPreloadRest();
+}
+// Once the Mridangam is in use, quietly load the other five shruti files too, so changing the scale never waits for a download.
+let talaMriPreloading = false;
+async function talaMriPreloadRest(){
+  if(talaMriPreloading) return; talaMriPreloading = true;
+  try{
+    await new Promise(r=>setTimeout(r, 400));
+    try{ talaEnsureManjiraLoaded(true); }catch(e){}
+    for(const id of Object.keys(TALA_MRI_NOM)){
+      if(talaMriBuf[id] || talaMriLoading[id]) continue;
+      talaMriLoading[id] = true;
+      try{
+        if(!talaCtx) talaCtx = getSharedAudioCtx();
+        const ab = await (await fetch('audio/mridangam-'+id+'-v1.mp3')).arrayBuffer();
+        if(!talaMriBuf[id]) talaMriBuf[id] = await talaDecodeAudioDataCompat(talaCtx, ab);
+      }catch(e){ dbgCatch && dbgCatch('talaMriPreload', e); }
+      talaMriLoading[id] = false;
+      await new Promise(r=>setTimeout(r, 150));
+    }
+  }finally{ talaMriPreloading = false; }
 }
 function talaEnsureSoundsLoaded(quiet){
   const snd = talaSndGet();
@@ -4665,7 +4688,7 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
 // and that touch falls exactly on the tick. The part before the touch is stretched over the lead, the rest over what is left until the next window starts.
 const TALA_FINGER_GLOW = .5;           // how strongly the finger deepens in colour on its tick (0 = off, 1 = full)
 function talaHandTouchU(beats, idx){ const b = beats[idx]; return (b.gesture==='wave' && talaHandGroup(beats, idx).n<2) ? (1-TALA_HAND_REST)/2 : .34; }
-function talaHandLead(e){ return Math.max(.001, Math.min(talaHandTouchU(e.beats, e.idx)*e.d, .5*(e.pd||e.d), .45)); }
+function talaHandLead(e){ return Math.max(.001, Math.min(.34*(e.pd||e.d), .45)); }   // depends only on the window BEFORE (known already), so a window's end never moves when the next one arrives
 // arr: windows {beats, idx, t (the sound, in seconds), d, pd (the previous window's length)}; th: the hand's own time. Returns the window, how far through its picture, and the finger glow.
 function talaHandPick(arr, i, th){
   if(!arr.length) return {i:0, u:0, gl:0, wait:true};
@@ -4674,7 +4697,7 @@ function talaHandPick(arr, i, th){
   const near = Math.min(Math.abs(th-e.t), i+1<arr.length ? Math.abs(th-arr[i+1].t) : 9), gl = Math.max(0, 1-near/.16);
   if(th<st) return {i, u:0, gl, wait:true};
   if(th<e.t) return {i, u:tu*(th-st)/lead, gl, wait:false};
-  const nx = i+1<arr.length ? arr[i+1].t - talaHandLead(arr[i+1]) : e.t + e.d - Math.min(tu*e.d, .5*e.d, .45);
+  const nx = i+1<arr.length ? arr[i+1].t - talaHandLead(arr[i+1]) : e.t + e.d - Math.min(.34*e.d, .45);
   return {i, u:tu+(1-tu)*(th-e.t)/Math.max(.001, nx-e.t), gl, wait:false};
 }
 // Settings: sound and picture sync. Auto uses the delay the phone reports for its sound output; or a number of milliseconds (+ = the picture later).

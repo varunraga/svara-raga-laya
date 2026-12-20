@@ -23,6 +23,9 @@ const ok = (c, m, x)=>{ console.log((c?'PASS ':'FAIL ')+m+(c?'':' '+JSON.stringi
     const wb = [mk('wave',0,1,1,4,0)], wa = [0,1].map(i=>({beats:wb,idx:0,t:3+i,d:1,pd:1}));
     const q = talaHandPick(wa,0,3); out.wave = talaHandChoose(wb,0,q.u);
     // sync: +100 ms moves the picture 100 ms later
+    // the picture of a window must not jump when the NEXT window arrives in the queue
+    out.jump = 0; { const aa = [{beats:tb,idx:0,t:5,d:1.5,pd:.4},{beats:tb,idx:1,t:6.5,d:3,pd:1.5},{beats:tb,idx:0,t:9.5,d:1.5,pd:3}];
+      for(let th=6.5; th<9.0; th+=.05){ const a1 = talaHandPick(aa.slice(0,2),1,th).u, a2 = talaHandPick(aa,1,th).u; out.jump = Math.max(out.jump, Math.abs(a1-a2)); } }
     out.sync = (()=>{ talaSyncSet('100'); const s1 = talaHandSyncSec(); talaSyncSet('auto'); return s1; })();
     return out;
   });
@@ -33,6 +36,7 @@ const ok = (c, m, x)=>{ console.log((c?'PASS ':'FAIL ')+m+(c?'':' '+JSON.stringi
   ok(r.lead.every(l=>l<=0.45), 'each window starts early by no more than 0.45 s', r.lead);
   ok(r.lead[1] <= .5*0.2+1e-9, 'a long strike after a short one only starts half the short one early (time to lift first)', r.lead);
   ok(/^wu_23$/.test(r.wave), 'a single wave is fully turned up on its sound', r.wave);
+  ok(r.jump<1e-9, 'a window\'s picture does not jump when the next window arrives in the queue (the wave glitch)', r.jump);
   ok(Math.abs(r.sync-0.1)<1e-9, 'a sync of +100 ms delays the picture by 100 ms', r.sync);
   // 2. finger colour pictures
   const m = await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'ring',beatNo:0}]); await new Promise(r=>setTimeout(r,1500)); return Object.keys(talaHandMasks).length; });
