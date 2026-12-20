@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-20m -->
+<!-- Build: 2026-12-20n -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -138,6 +138,9 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 72px)}
 /* same for the short pop-up messages (toasts): never over the Play bar or other floating bars */
 body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 76px)}
+/* on a lesson page the Tanpura / Violin / Play bar is two rows tall: lift the messages above all of it */
+body.ab-lesson .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 138px)}
+body.ab-lesson .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 142px)}
 .netbar span{flex:1;min-width:0}
 .netbar button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:700}
 .netbar button.pri{background:var(--bg);color:var(--tx);border-color:var(--bg)}
@@ -2223,7 +2226,7 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-20m';
+const BUILD = '2026-12-20n';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
