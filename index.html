@@ -6844,7 +6844,7 @@ function vbMinisFill(el){
   h += '<span class="vb-mini b"><svg viewBox="'+XA+' '+YA+' '+(XB-XA)+' '+(YB-YA)+'" width="'+mw+'" height="'+mh+'" preserveAspectRatio="none"><image href="'+vbUrl('pf', VB_PF_IMG)+'" width="'+VB_PF.w+'" height="'+VB_PF.h+'" preserveAspectRatio="none"/>';
   for(let i=0;i<4;i++){ const y2 = YB, y1 = VB_PF.nut; h += '<line x1="'+(vbPvCx(y1)+fr[i]*vbPvHw(y1))+'" y1="'+y1+'" x2="'+(vbPvCx(y2)+fr[i]*vbPvHw(y2))+'" y2="'+y2+'" stroke="'+strokeC[i]+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'; }
   h += '</svg>';
-  pts.forEach((p, k)=>{ const y = VB_PF.nut + (p.n ? vbD(p.n) : 0)*VB_PF.K, x = vbPvCx(y) + fr[p.i]*vbPvHw(y); const cx = (x-XA)*sx, cy = (y-YA)*sy; h += '<i style="left:'+(cx-5).toFixed(1)+'px;top:'+(cy-5).toFixed(1)+'px"></i><b style="top:'+(cy-8).toFixed(1)+'px;'+(p.i===2 ? 'left:'+(cx+8).toFixed(1)+'px' : 'right:'+(84-cx+8).toFixed(1)+'px')+'">'+VB_MINI_N[k]+'</b>'; });
+  pts.forEach((p, k)=>{ const y = VB_PF.nut + (p.n ? vbD(p.n) : 0)*VB_PF.K, x = vbPvCx(y) + fr[p.i]*vbPvHw(y); const cx = (x-XA)*sx, cy = (y-YA)*sy; h += '<i style="left:'+(cx-5).toFixed(1)+'px;top:'+(cy-5).toFixed(1)+'px"></i>'; });
   h += '</span>';
   if(m.dataset.k !== h){ m.dataset.k = h; m.innerHTML = h; }
 }
