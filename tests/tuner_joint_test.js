@@ -64,7 +64,7 @@ let fails = 0; const ok = (n, c, x)=>{ console.log((c ? 'PASS ' : 'FAIL ')+n+(c 
     // 5 board card
     await p.evaluate(()=>document.querySelector('#vbTuHost').scrollIntoView({block:'center'}));
     const closed = await p.evaluate(()=>({minis:document.querySelectorAll('#vbTuHost .vb-mini').length, dots:document.querySelectorAll('#vbTuHost .vb-mini i').length, act:!!document.querySelector('#vbTuHost .vb-act') && document.querySelector('#vbTuHost .vb-act').offsetParent!==null, names:[...document.querySelectorAll('#vbTuHost .vb-names i')].map(x=>x.textContent).join('|')}));
-    ok(nm+': closed board card shows both miniatures with 5 notes and no Play scale', closed.minis===2 && closed.dots===5 && !closed.act && closed.names==='S|R1|G3|M1|P', closed);
+    ok(nm+': closed board card shows both miniatures with 5 notes and no Play scale', closed.minis===2 && closed.dots===5 && !closed.act && closed.names==='', closed);
     await p.click('#vbTuHost .vb-tg'); await p.waitForTimeout(800);
     const open = await p.evaluate(()=>{ const a = document.querySelector('#vbTuHost .vb-act'), body = document.querySelector('#vbTuHost .vb-body'), img = document.querySelector('#vbTuHost .vb-svg image'); return {inBody:body.contains(a), vis:a.offsetParent!==null, labels:[...a.querySelectorAll('.vb-oct button')].map(x=>x.textContent), svgH:Math.round(document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect().height)}; });
     ok(nm+': Play scale sits inside the open card with Middle octave / Upper octave', open.inBody && open.vis && open.labels.join('|')==='Middle octave|Upper octave', open);

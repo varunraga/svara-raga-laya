@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21c -->
+<!-- Build: 2026-12-21d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2370,7 +2370,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21c';
+const BUILD = '2026-12-21d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6852,7 +6852,7 @@ let vbUid = 0;
 function vbCreate(host, o){
   const I = {uid:++vbUid, host, o:o||{}, cur:null, next:null, you:null, dev:null, key:'', manual:null, w:0};
   const CH = '<svg class="ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span class="vb-minis" aria-hidden="true"></span><span class="vb-tt"><b>Violin board</b><small>See exactly where each svara of this raga is pressed on the strings</small><span class="vb-names" aria-label="Svaras marked on the small pictures">'+VB_MINI_N.map(n=>'<i>'+n+'</i>').join('')+'</span><span class="vb-pill"><span class="po">Open the board</span><span class="pc">Close the board</span>'+CH+'</span></span></button>'
+  host.innerHTML = '<div class="vb"><button type="button" class="vb-tg" aria-expanded="true"><span class="vb-minis" aria-hidden="true"></span><span class="vb-tt"><b>Violin board</b><small>See exactly where each svara of this raga is pressed on the strings</small><span class="vb-pill"><span class="po">Open the board</span><span class="pc">Close the board</span>'+CH+'</span></span></button>'
     +'<div class="vb-body">'+(vbHintOn() && !host.classList.contains('vb-sheet') ? '<div class="vb-hintnote"><span>The close-up slides up and down by itself to follow the note. Drag it, or use the arrows.</span><button type="button">Got it</button></div>' : '')+(o && o.scale ? '<div class="vb-act"><button type="button" class="vb-play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span class="pl">Play scale</span></button><div class="vb-oct" role="group" aria-label="Which octave to play"><button type="button" data-up="0" aria-pressed="true">Middle octave</button><button type="button" data-up="1" aria-pressed="false">Upper octave</button></div></div>' : '')+'<svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played; the close-up glides up the neck for higher notes"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div>'
     +'</div></div>';
   I.el = host.firstChild; I.svg = I.el.querySelector('.vb-svg');
