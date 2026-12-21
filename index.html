@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21o -->
+<!-- Build: 2026-12-21p -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1647,6 +1647,65 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 @media (max-width:360px){ #paneLaya .tala-tpstrip{gap:1px;padding:4px 6px 4px 4px} #paneLaya .tala-tpstrip .lab{margin:0} #paneLaya .tala-tpstrip .lab-ico{width:26px} }
 @media (min-width:441px){ .tala-fold .bt-x{display:inline} }
 @media (max-width:340px){ .tala-layout .tala-fold>summary>span:first-child{font-size:12px} .tala-layout .tala-fold>summary{padding:0 6px} }
+
+/* Abhyasa lesson settings: each group is a card with a bold heading and a one-line note */
+#abSetup.card{background:none;border:0;box-shadow:none;padding:0}
+.ab-grp{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px}
+.ab-grp h3{margin:0 0 2px;font-size:19px;font-weight:800;color:var(--on);line-height:1.25}
+.ab-gd{margin:0 0 10px;font-size:13.5px;color:var(--mut);line-height:1.35}
+.ab-grp .ab-modes,.ab-grp .ab-adv,.ab-grp .ab-chips,.ab-grp .ab-tri{margin-top:0}
+.ab-grp .ab-tri{margin-top:10px}
+.ab-grp .ab-lrow:first-of-type{margin-top:0}
+.ab-grp .ab-chips{margin-bottom:6px}
+.ab-grp #abSpeed{width:100%}
+
+/* the bottom bar always uses the short style; Violin shows only on the practice page */
+body.ab-lesson .ab-fbar{padding:4px 8px}
+body.ab-lesson .ab-fbar .ab-tp,body.ab-lesson .ab-fbar .ab-vbbtn{min-height:38px}
+body.ab-lesson .ab-fbar .ab-play,body.ab-lesson .ab-fbar .ab-stop{min-height:40px}
+body.ab-lesson .ab-fbar{gap:5px}
+body.ab-lesson .ab-fbar:has(#abStop:not([hidden])){gap:5px}
+body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-play{min-width:72px;padding:0 8px}
+body.ab-lesson .ab-fbar .ab-play,body.ab-lesson .ab-fbar .ab-vbbtn,body.ab-lesson .ab-fbar .ab-stop{font-size:15px}
+body.ab-lesson .ab-fbar .ab-tp{padding:0 8px 0 6px;font-size:12.5px}
+body.ab-lesson:has(#abLesson:not(.prac)) .ab-fbar .ab-vbbtn{display:none !important}
+
+/* Abhyasa: 44 px tap targets on the settings page, a speed row that fits small phones, messages above the bar */
+#abSetup .ab-sc-pb{width:44px;height:44px}
+#abSetup .ab-sc-both,#abSetup .ab-seg button,#abSetup .ab-adv summary,#abSetup .ab-chip{min-height:44px}
+#abSetup .ab-bpm{min-height:48px} #abSetup .ab-bpm button{width:44px}
+#abSetup .ab-bpm input{min-height:28px}
+.ab-write button,.ab-rbt .tu-btn{min-height:44px}
+@media (max-width:360px){#abSpeed button{padding:4px 1px;font-size:13px}#abSetup .ab-seg button{padding:4px 3px}}
+body.ab-lesson .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 140px) !important}
+body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) + 62px)}   /* a message on a lesson page goes at the top, so it never covers the notes or the bar */
+
+.ab-find{margin-top:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.ab-fl{display:block;font-size:19px;font-weight:800;color:var(--on);margin:0 0 2px}
+.ab-find input{width:100%;box-sizing:border-box;min-height:48px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;padding:0 12px}
+.ab-flist{margin-top:8px;max-height:320px;overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.ab-fg{position:sticky;top:0;background:var(--trk);font-size:12.5px;font-weight:800;color:var(--mut);padding:6px 12px}
+.ab-fi{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;border-top:1px solid var(--trk);background:none;color:var(--tx);font:inherit;font-size:15px}
+.ab-fno{padding:14px 12px;color:var(--mut)}
+
+/* Sadhana settings: each group is a card with a bold heading and a one-line note */
+.pr-set .pr-row{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px;background:var(--card)}
+.pr-set .pr-row.chipped{padding:12px}
+.pr-lab{display:block}
+.pr-lab>:first-child{display:block;font-size:19px;font-weight:800;color:var(--on);line-height:1.25}
+.pr-sd{display:block;font-size:13.5px;color:var(--mut);font-weight:500;margin:2px 0 4px;line-height:1.35}
+.pr-row.pr-chk>span{font-size:19px;font-weight:800;color:var(--on);line-height:1.25}
+.pr-row.pr-chk .pr-chdesc{font-size:13.5px}
+.pr-row.pr-chk{padding:12px}
+.tu-seglab-d{display:none}
+#prPickSlot{border:1px solid var(--bd);border-radius:14px;padding:12px;background:var(--card)}
+#prPickSlot .tu-seglab{font-size:19px !important;font-weight:800 !important;color:var(--on) !important}
+#prPickSlot .tu-seglab-d{display:block;width:100%;font-size:13.5px;color:var(--mut);margin:0 0 6px;line-height:1.35}
+#prSndRow{border:1px solid var(--bd);border-radius:14px;padding:12px;background:var(--card);margin:10px 0 0}
+#prSndRow .pr-sndlab{font-size:19px;font-weight:800;color:var(--on);margin:0}
+
+.pr-set .pr-row.chipped.pr-inline{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+.pr-set .pr-row.pr-inline .pr-step3{justify-content:space-between}
 </style>
 </head>
 <body>
@@ -1752,7 +1811,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
         <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><b>Start here: tune your strings</b><small>Do this before each practice</small></span><span class="go">Tune now</span></button>
         <div id="tuPick">
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
-          <span class="tu-seglab" aria-hidden="true">Listening to</span>
+          <span class="tu-seglab" aria-hidden="true">Listening to</span><span class="tu-seglab-d">The app listens to what you play or sing. Pick one.</span>
           <button type="button" data-mode="violin" aria-pressed="true"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span>Violin</span><span class="tick" aria-hidden="true">&#10003;</span></button>
           <button type="button" data-mode="voice" aria-pressed="false"><img class="pic pic-voice" src="img/ic-voice-v1.webp" alt=""><span>Voice</span><span class="tick" aria-hidden="true">&#10003;</span></button>
         </div>
@@ -1804,20 +1863,20 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             <div id="prSetup" hidden>
             <button type="button" class="pr-head" id="prBack" aria-label="Back to the Sadhana types"><span class="pr-arrow" aria-hidden="true">&#8592;</span><span class="pr-ic sm" id="prHeadIc"></span><b id="prHeadTitle">Svara call</b></button>
             <div id="prPickSlot"></div>
-            <div class="pr-sndrow" id="prSndRow"><div class="pr-sndlab">Play the notes on</div>
+            <div class="pr-sndrow" id="prSndRow"><div class="pr-sndlab">Play the notes on</div><p class="pr-sd">The instrument the app plays the notes on.</p>
               <div class="pr-sndchips" id="prSndChips" role="group" aria-label="Play the notes on">
                 <button type="button" data-snd="piano" aria-pressed="true"><img class="snd-ic" src="img/ic-piano-v1.webp" alt="">Piano</button>
                 <button type="button" data-snd="pianosyn" aria-pressed="false"><img class="snd-ic" src="img/ic-synth-v1.webp" alt="">Piano (synth.)</button>
                 <button type="button" data-snd="violin" aria-pressed="false"><img class="snd-ic" src="img/ic-violin-v1.webp" alt="">Violin</button>
               </div></div>
             <div class="pr-set">
-              <label class="pr-row" data-for="call walk hold"><span id="prCallLab">How it calls</span><select id="prCall"><option value="both" data-desc="The svara is shown on screen and played, so you see it and hear it.">Show and play</option><option value="show" data-desc="The svara is only shown. Nothing is played: find it yourself.">Show only</option><option value="play" data-desc="The svara is only played, not shown: find it by ear (ear training).">Play only (ear training)</option></select></label>
-              <label class="pr-row" data-for="walk"><span>Direction</span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option></select></label>
-              <label class="pr-row" data-for="hold"><span>Svara</span><select id="prHoldTok"></select></label>
-              <label class="pr-row" data-for="hold"><span>Hold for</span><select id="prHoldLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
-              <label class="pr-row" data-for="call"><span>Notes</span><select id="prNotes"><option value="raga" data-desc="Only the svaras of the raga you chose.">This raga's notes</option><option value="all" data-desc="Any of the 12 svaras, whatever the raga.">All 12 notes</option></select></label>
-              <label class="pr-row" data-for="call"><span>Octaves</span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
-              <label class="pr-row" data-for="call"><span>Round</span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
+              <label class="pr-row" data-for="call walk hold"><span class="pr-lab"><span id="prCallLab">How it calls</span><small class="pr-sd">Whether you see the svara, hear it, or both.</small></span><select id="prCall"><option value="both" data-desc="The svara is shown on screen and played, so you see it and hear it.">Show and play</option><option value="show" data-desc="The svara is only shown. Nothing is played: find it yourself.">Show only</option><option value="play" data-desc="The svara is only played, not shown: find it by ear (ear training).">Play only (ear training)</option></select></label>
+              <label class="pr-row" data-for="walk"><span class="pr-lab"><span>Direction</span><small class="pr-sd">Which way along the scale you go.</small></span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option></select></label>
+              <label class="pr-row" data-for="hold"><span class="pr-lab"><span>Svara</span><small class="pr-sd">The svara you will hold.</small></span><select id="prHoldTok"></select></label>
+              <label class="pr-row" data-for="hold"><span class="pr-lab"><span>Hold for</span><small class="pr-sd">How long you hold the note.</small></span><select id="prHoldLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
+              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Notes</span><small class="pr-sd">Which svaras can be called.</small></span><select id="prNotes"><option value="raga" data-desc="Only the svaras of the raga you chose.">This raga's notes</option><option value="all" data-desc="Any of the 12 svaras, whatever the raga.">All 12 notes</option></select></label>
+              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Octaves</span><small class="pr-sd">Which octaves the svaras are called in.</small></span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
+              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Round</span><small class="pr-sd">How many svaras are called before the round ends.</small></span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
               <label class="pr-row pr-chk"><span>Any octave counts<small class="pr-chdesc">On: the right svara in any octave counts as right. Off: it must be in the octave asked.</small></span><input type="checkbox" id="prAnyOct"></label>
             </div>
             <p class="pr-note" id="prNoteLine"></p>
@@ -2156,6 +2215,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
         <div class="vb-sheet" id="vbAbSheet" aria-label="Violin board"></div>
         <div class="ab-runw"><div class="ab-run" id="abRun" aria-label="The lesson as one running line. Slide it to choose where to play from."><div class="ab-rtrack" id="abRunTrk"></div></div></div>
         <div class="card ab-set" id="abSetup">
+          <div class="ab-grp"><h3>Raga and Sa</h3><p class="ab-gd">The raga this lesson is sung in, and the Tanpura scale (Sa). Tap a play button to hear the raga first.</p>
           <div class="ab-chips">
             <button type="button" class="ab-chip ab-chip-raga" id="abRagaBtn" aria-haspopup="dialog"><small>Raga</small><b id="abRagaName"></b><span aria-hidden="true">&#9662;</span></button>
             <label class="ab-chip"><small>Sa</small><b id="abSaTxt"></b><span aria-hidden="true">&#9662;</span><select id="abSaSel" aria-label="Sa (the Tanpura scale)"></select></label>
@@ -2165,21 +2225,32 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             <div class="ab-sc-row"><span class="ab-sc-lb">Avarohanam</span><span class="ab-sc-n" id="abScaleAvaro"></span><button type="button" class="ab-sc-pb" id="abScalePlayAvaro" data-w="avaro" aria-label="Play coming down"></button></div>
             <button type="button" class="ab-sc-both" id="abScalePlayBoth" data-w="both"></button>
           </div>
-          <div class="ab-row">
+          </div>
+          <div class="ab-grp" id="abSecSpeed"><h3>Speed</h3><p class="ab-gd">How many svaras go to each beat. Trikalam plays 1st, 2nd and 3rd speed one after the other.</p>
             <div class="ab-seg" id="abSpeed" role="group" aria-label="Speed"></div>
+          <div class="ab-tri" id="abTri" role="radiogroup" aria-label="Trikalam" hidden></div>
+          </div>
+          <div class="ab-grp"><h3>Tempo</h3><p class="ab-gd">How fast the beat goes, in beats a minute.</p>
+          <div class="ab-row solo">
             <div class="ab-bpm" role="group" aria-label="Beats a minute"><button type="button" id="abBpmDown" aria-label="Slower">&minus;</button><span><input type="number" id="abBpm" min="1" max="500" value="60" inputmode="numeric" aria-label="Beats a minute"><small>beats a min</small></span><button type="button" id="abBpmUp" aria-label="Faster">+</button></div>
           </div>
-          <div class="ab-tri" id="abTri" role="radiogroup" aria-label="Trikalam" hidden></div>
-          <details class="ab-adv" id="abAdv"><summary><span>Advanced</span><small id="abAdvSum">Tisra nadai: Off</small></summary>
-            <div class="ab-lrow"><span>Tisra nadai<small>3 svaras a beat</small></span><div class="ab-seg" id="abTisra" role="group" aria-label="Tisra nadai"></div></div>
-            <p class="ab-advd">The lesson goes three svaras to a beat and is played three times, so it ends on samam.</p></details>
           <div class="ab-lrow ab-fast"><span>Get faster each time</span><div class="ab-seg" id="abFast" role="group" aria-label="Get faster each time"></div></div>
           <div class="ab-fastto" id="abFastTo" hidden><span>+5 each time, up to</span><div class="ab-bpm" role="group" aria-label="Up to beats a minute"><button type="button" id="abToDown" aria-label="Lower">&minus;</button><span><b id="abTo">90</b><small>beats a min</small></span><button type="button" id="abToUp" aria-label="Higher">+</button></div><small id="abFastSum"></small></div>
           <div class="ab-lrow" id="abRepRow" hidden><span>At the repeat</span><div class="ab-seg" id="abRep" role="group" aria-label="At the repeat"></div></div>
+          </div>
+          <div class="ab-grp"><h3>How you practise</h3><p class="ab-gd">Choose what the app does while the lesson plays.</p>
           <div class="ab-seg ab-modes" id="abMode" role="group" aria-label="How to practise"></div>
           <p class="ab-desc" id="abModeDesc"></p>
+          </div>
+          <div class="ab-grp"><h3>Sound</h3><p class="ab-gd">What you play or sing, and the instrument the app plays the lesson on.</p>
           <div class="ab-lrow"><span>You play or sing</span><div class="ab-seg" id="abInst" role="group" aria-label="You play or sing"></div></div>
           <div class="ab-lrow" id="abSoundRow"><span>Lesson played on</span><div class="ab-seg" id="abSound" role="group" aria-label="The instrument the app plays the lesson on"></div></div>
+          </div>
+          <div class="ab-grp" id="abSecAdv"><h3>Advanced</h3><p class="ab-gd">Extra ways to play the lesson.</p>
+          <details class="ab-adv" id="abAdv"><summary><span>Tisra nadai</span><small id="abAdvSum">Off</small></summary>
+            <div class="ab-lrow"><span>Tisra nadai<small>3 svaras a beat</small></span><div class="ab-seg" id="abTisra" role="group" aria-label="Tisra nadai"></div></div>
+            <p class="ab-advd">The lesson goes three svaras to a beat and is played three times, so it ends on samam.</p></details>
+          </div>
         </div>
         <div id="abResPage" hidden aria-live="polite"></div>
         <button type="button" class="tu-btn ab-next" id="abNext" hidden></button>
@@ -2458,7 +2529,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21o';
+const BUILD = '2026-12-21p';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7402,8 +7473,8 @@ function tuRefPaint(){ const b = $('#tuRefBtn'); if(b) b.setAttribute('aria-pres
 let tuSwOn = false, tuSwId = 0, tuSwT = 0, tuSwPos = -1;
 function tuSwSeq(){
   const r = tuRaga;
-  if(!r){ const a = []; for(let i=0;i<12;i++) a.push(TU_DEFAULT_TOKEN[i]); a.push(TU_DEFAULT_TOKEN[0]+"'"); return a.concat(a.slice(0,-1).reverse()); }
-  return r.aro.concat(r.avaro.slice(1));
+  if(!r){ const a = []; for(let i=0;i<12;i++) a.push(TU_DEFAULT_TOKEN[i]); a.push(TU_DEFAULT_TOKEN[0]+"'"); return a.concat(a.slice().reverse()); }   // the upper Sa is heard again as coming down begins
+  return r.aro.concat(r.avaro);
 }
 function tuSwPaint(){
   $$('#tuLadder .tu-chip').forEach((c,k)=>c.classList.toggle('play', tuSwOn && k===tuSwPos));
@@ -8945,7 +9016,7 @@ function abSvara(tok, style){
 const AB_IC = t=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+AB_TYPES.find(x=>x.id===t).ic+'</svg>';
 let abStage = 'home', abType = 'sarali', abN = 1, abView = 'settings', abSess = null, abRun = null, abResult = null;
 function abRenderHome(){
-  let h = abRtCard();
+  let h = abRtCard()+abFindHtml();
   for(const t of AB_TYPES){
     if(t.piece){
       h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+abCount(t.id)+' pieces</small></div><div class="ab-pgrid">';
@@ -8959,6 +9030,23 @@ function abRenderHome(){
   }
   $('#abHome').innerHTML = h;
 }
+
+/* Find a lesson: one box. Tap it to see all lessons; type to narrow the list (all the words must match); tap a lesson to open it. */
+function abFindAll(){ const out = []; for(const t of AB_TYPES) for(let n=1;n<=abCount(t.id);n++) out.push({t:t.id, n, name:abLessonName(t.id, n), group:t.title}); return out; }
+function abFindHtml(){ return '<div class="ab-find"><label class="ab-fl" for="abFind">Find a lesson</label><p class="ab-gd">Tap the box to see every lesson, or type part of a name or a number.</p><input type="search" id="abFind" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search lessons" aria-controls="abFlist"><div class="ab-flist" id="abFlist" hidden></div></div>'; }
+function abFindShow(){
+  const q = ($('#abFind').value||'').toLowerCase().split(/\s+/).filter(Boolean), box = $('#abFlist');
+  const m = abFindAll().filter(x=>q.every(w=>(x.name+' '+x.group).toLowerCase().includes(w)));
+  let g = '', h = '';
+  m.forEach(x=>{ if(x.group!==g){ g = x.group; h += '<div class="ab-fg">'+esc(g)+'</div>'; } h += '<button type="button" class="ab-fi" data-t="'+x.t+'" data-n="'+x.n+'">'+esc(x.name)+'</button>'; });
+  box.innerHTML = h || '<div class="ab-fno">No lesson found</div>'; box.hidden = false;
+}
+$('#abHome').addEventListener('focusin', e=>{ if(e.target.id==='abFind') abFindShow(); });
+$('#abHome').addEventListener('click', e=>{ if(e.target.id==='abFind') abFindShow(); });
+$('#abHome').addEventListener('input', e=>{ if(e.target.id==='abFind') abFindShow(); });
+$('#abHome').addEventListener('click', e=>{ const b = e.target.closest('.ab-fi'); if(b){ abOpenLesson(b.dataset.t, +b.dataset.n); } });
+document.addEventListener('pointerdown', e=>{ const l = $('#abFlist'); if(l && !l.hidden && !e.target.closest('.ab-find')) l.hidden = true; });
+$('#abHome').addEventListener('keydown', e=>{ if(e.key==='Escape' && e.target.id==='abFind'){ $('#abFlist').hidden = true; e.target.blur(); } });
 function abShowStage(st){
   abStage = st; $('#abHome').hidden = st!=='home'; $('#abLesson').hidden = st!=='lesson';
   if(st==='home'){ abExitPractice(); abRenderHome(); } else abRenderLesson();
@@ -8991,8 +9079,8 @@ function abRenderLesson(){
   abScaleRender(r);
   abSaSync();
   const tri = abTriKind();
-  $('#abSpeed').hidden = pz; $('#abAdv').hidden = pz; $('#abRagaBtn').classList.toggle('fixed', pz); $('#abBpm').closest('.ab-row').classList.toggle('solo', pz);   // a piece has its own raga and is sung in 1st speed
-  abChips($('#abTisra'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.tisra ? 'on' : 'off'); $('#abAdvSum').textContent = 'Tisra nadai: '+(p.tisra ? 'On' : 'Off'); if(p.tisra) $('#abAdv').open = true;
+  $('#abSecSpeed').hidden = pz; $('#abSecAdv').hidden = pz; $('#abRagaBtn').classList.toggle('fixed', pz);   // a piece has its own raga and is sung in 1st speed
+  abChips($('#abTisra'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.tisra ? 'on' : 'off'); $('#abAdvSum').textContent = p.tisra ? 'On' : 'Off'; if(p.tisra) $('#abAdv').open = true;
   $('#abSpeed').classList.toggle('dim', !!p.tisra);
   abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})).concat([{v:'tri', label:'Trikalam'}]), p.tisra ? 'none' : tri ? 'tri' : p.speed);
   $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = i<AB_SPEEDS.length ? AB_SPEEDS[i].short+'<small> speed</small>' : 'Trikalam<small> 1st, 2nd, 3rd</small>'; });
@@ -9024,7 +9112,7 @@ function abRenderLesson(){
 let abScalePlay = null;
 function abScaleStop(){
   const S = abScalePlay; if(!S) return; abScalePlay = null;
-  S.timers.forEach(clearTimeout);
+  S.timers.forEach(clearTimeout); try{ cancelAnimationFrame(S.raf); }catch(e){}
   try{ const t = S.ctx.currentTime; S.gain.gain.cancelScheduledValues(t); S.gain.gain.setTargetAtTime(0, t, 0.02); setTimeout(()=>{ try{ S.gain.disconnect(); }catch(e){} }, 200); }catch(e){}
   abScaleRender();
 }
@@ -9046,18 +9134,20 @@ function abScaleRender(r){
 function abScaleStart(w){
   const same = abScalePlay && abScalePlay.mode===w; abScaleStop(); if(same) return;
   if(abRun) abPause(true);
-  const r = abRaga(abType), parts = w==='both' ? [{w:'aro', toks:r.aro}, {w:'avaro', toks:r.avaro.slice(r.avaro[0]===r.aro[r.aro.length-1] ? 1 : 0), skip:r.avaro[0]===r.aro[r.aro.length-1] ? 1 : 0}] : [{w, toks:r[w], skip:0}];
+  const r = abRaga(abType), parts = w==='both' ? [{w:'aro', toks:r.aro}, {w:'avaro', toks:r.avaro, skip:0}] : [{w, toks:r[w], skip:0}];
   const voice = abVoice(); if(voice!=='pianosyn') tuLoadSound(voice);
   const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
   const step = Math.max(0.25, Math.min(1.2, 60/Math.max(1, abPrefs().bpm))), t0 = ctx.currentTime + 0.08, gain = ctx.createGain(); gain.connect(ctx.destination);
-  const S = abScalePlay = {sig:abScaleSig(r), mode:w, ctx, gain, timers:[], parts:parts.map(x=>({w:x.w})), now:null}; let k = 0;
+  const S = abScalePlay = {sig:abScaleSig(r), mode:w, ctx, gain, timers:[], parts:parts.map(x=>({w:x.w})), now:null, ev:[], last:-1, raf:0}; let k = 0;
   parts.forEach(pt=>pt.toks.forEach((t,j)=>{
     const at = t0 + k*step, last = (pt===parts[parts.length-1] && j===pt.toks.length-1), i = j + (pt.skip||0);
     tuNoteTo(t, at, step*0.95, gain, voice);
-    S.timers.push(setTimeout(()=>{ if(abScalePlay===S){ S.now = {w:pt.w, i}; abScaleRender(); } }, Math.max(0, (at - ctx.currentTime)*1000)));
+    S.ev.push({at, w:pt.w, i});   // the lit note follows the audio clock, so it stays with the sound
     k++;
   }));
   S.timers.push(setTimeout(()=>{ if(abScalePlay===S){ abScalePlay = null; abScaleRender(); } }, (t0 + k*step - ctx.currentTime)*1000 + 250));
+  const lit = ()=>{ if(abScalePlay!==S) return; const now = ctx.currentTime; let j = S.last; while(j+1 < S.ev.length && S.ev[j+1].at <= now) j++; if(j!==S.last){ S.last = j; S.now = {w:S.ev[j].w, i:S.ev[j].i}; abScaleRender(); } S.raf = requestAnimationFrame(lit); };
+  S.raf = requestAnimationFrame(lit);
   abScaleRender();
 }
 $('#abScale').addEventListener('click', e=>{ const b = e.target.closest('button[data-w]'); if(b) abScaleStart(b.dataset.w); });
@@ -9358,6 +9448,10 @@ function abScrubTo(i){   // play from this svara: when stopped it is the startin
   });
   window.addEventListener('resize', ()=>abRunLayout());
 })();
+
+/* screen readers: each svara button says which note it is */
+function abLabelSvaras(root){ if(!root) return; root.querySelectorAll('button.ab-s,button.rn-s').forEach(b=>{ if(b.hasAttribute('aria-label')) return; const t = (b.textContent||'').trim(); b.setAttribute('aria-label', 'Note '+(+b.dataset.i+1)+(t && t!=='\u2013' ? ', '+t : ', held')); }); }
+['#abNotes','#abRunTrk'].forEach(sel=>{ const el = $(sel); if(el) new MutationObserver(()=>abLabelSvaras(el)).observe(el, {childList:true, subtree:true}); });
 let abBus = null;
 function abLessonGain(){ const v = (abPrefs().lvol==null ? 80 : abPrefs().lvol)/80; return v*v; }   // 80 = as before; up to about 1.6x
 function abLessonBus(ctx){
