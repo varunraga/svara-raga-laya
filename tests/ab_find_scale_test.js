@@ -19,7 +19,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await page.evaluate(() => !document.querySelector('#abLesson').hidden && document.querySelector('#abLessonTitle').textContent === 'Sarali varisai 4'), 'tapping a lesson opens it');
   // settings page
   ok(await page.evaluate(() => getComputedStyle(document.getElementById('abVbBtn')).display) === 'none', 'no Violin button on the settings page');
-  ok(await page.evaluate(() => [...document.querySelectorAll('#abSetup .ab-grp h3')].map(h => h.textContent).join('|')) === 'Raga and Sa|Speed|Tempo|How you practise|Sound|Advanced', 'headed groups, Tempo apart from Speed');
+  ok(await page.evaluate(() => [...document.querySelectorAll('#abSetup .ab-grp h3')].map(h => h.textContent).join('|')) === 'Raga and Sa|Speed|Tempo|When the song repeats|How you practise|Sound|Advanced', 'headed groups, Tempo apart from Speed (and the repeat card for songs)');
   // scale: up and down plays the upper Sa twice
   const seq = await page.evaluate(() => { const rec = []; const o = window.tuNoteTo; window.tuNoteTo = (t, ...a) => { rec.push(t); return o(t, ...a); }; abScaleStart('both'); const r = rec.slice(); abScaleStop(); window.tuNoteTo = o; return r.join(' '); });
   ok(/S' S' /.test(seq), 'up and down: upper Sa heard again as coming down starts', seq);
