@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21m -->
+<!-- Build: 2026-12-21n -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1458,8 +1458,8 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 /* Tala tab, Tanpura row on phones under 410 px wide: slightly narrower buttons, so the volume slider stays inside the box */
 @media (max-width:410px){
   #paneLaya .tala-tpstrip{gap:4px;padding:5px 8px 5px 6px}
-  #paneLaya .tala-tpstrip button{width:38px!important;min-width:38px!important;height:44px!important}
-  #paneLaya .tala-tpstrip button.tp-go{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
+  #paneLaya .tala-tpstrip button{width:44px!important;min-width:44px!important;height:44px!important}
+  #paneLaya .tala-tpstrip button.tp-go{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
   #paneLaya .tala-tpstrip b#talaTpScale{min-width:44px}
   #paneLaya .tala-tpstrip .lab{margin:0 1px;display:flex;align-items:center}
   #paneLaya .tala-tpstrip .lab-ico{height:40px}
@@ -1636,6 +1636,15 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 .tala-hbg .hbg-opts button[data-bg="grey"]::before{background:#bababa}
 .tala-hbg .hbg-opts button.on::before{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
 .tala-stage.circle-view .tala-hbg{display:none}
+
+/* ---- Count-in 3-2-1, tap sizes, one-line "Build your own tala" ---- */
+.tala-countnum{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:80;pointer-events:none;font:800 min(34vw,150px)/1 system-ui,sans-serif;color:#FFB100;-webkit-text-stroke:3px #2C2C2F;paint-order:stroke fill;text-shadow:0 6px 24px rgba(0,0,0,.35)}
+.tala-countnum[hidden]{display:none}
+@media (max-width:760px){ .tala-layout .tala-fold>summary>span:first-child{font-size:14px;white-space:nowrap} }
+
+/* ---- Tala tab: every button at least 44 px (a thumb on a small phone) ---- */
+#talaTpPlay,#talaTpDown,#talaTpUp,#talaTpScale,#talaBpmMinus,#talaBpmPlus,#talaClearAll,#tselBtn,#talaSyncAuto,#talaSyncReset,.tala-chips .tala-chip{min-width:44px;min-height:44px}
+@media (max-width:360px){ #paneLaya .tala-tpstrip{gap:1px;padding:4px 6px 4px 4px} #paneLaya .tala-tpstrip .lab{margin:0} #paneLaya .tala-tpstrip .lab-ico{width:26px} }
 </style>
 </head>
 <body>
@@ -2083,6 +2092,8 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             <div class="tala-chips" role="group" aria-label="Practice helpers">
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
               <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
+              <button type="button" class="tala-chip" id="talaFlashBtn" aria-pressed="false" title="A soft pulse around the hand or circle on every beat">Beat flash</button>
+              <button type="button" class="tala-chip" id="talaAccentBtn" aria-pressed="false" title="The first beat of each anga is louder than the rest">Accent each anga</button>
             </div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Tempo plan</b><span class="lab" id="talaPlanTot"></span></div>
@@ -2270,6 +2281,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
     <div class="tpv-mix"><span>Click</span><input type="range" id="pvClickVol" min="0" max="100" step="1" aria-label="Click volume"><span class="mixlab"><img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span></span><input type="range" id="pvTpVol" min="0" max="100" step="1" aria-label="Tanpura volume"></div></div>
   <div class="tpv-bar"><div class="tpv-step"><button type="button" id="pvMinus" aria-label="Slower">&minus;</button><b id="pvBpm"><input id="pvBpmIn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Tempo in BPM" value="80"><span>BPM</span></b><button type="button" id="pvPlus" aria-label="Faster">+</button></div><button type="button" class="tpv-stop" id="pvPause" aria-label="Pause"><i class="pz">&#10074;&#10074;</i> Pause</button><button type="button" class="tpv-halt" id="pvStop" aria-label="Stop and close">&#9632; Stop</button></div>
 </div>
+<div id="talaCountNum" class="tala-countnum" aria-hidden="true" hidden></div>
 <div id="talaDock" style="display:none">
   <button type="button" class="btn gold" id="talaDockPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
   <button type="button" class="btn tiny" id="talaDockMinus" aria-label="Slower">&minus;</button>
@@ -2445,7 +2457,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21m';
+const BUILD = '2026-12-21n';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3689,7 +3701,7 @@ function bgMediaSync(){
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('bgMediaSync', e); } };
     H('play', ()=>{ if(!talaPlaying && !mtPlaying){ if(bgLast==='mt') mtStart(); else talaStart(); } });
     H('pause', bgMediaStopAll); H('stop', bgMediaStopAll);
-    H('nexttrack', null); H('previoustrack', null);
+    H('nexttrack', talaPlaying ? ()=>talaNudgeBpm(5) : null); H('previoustrack', talaPlaying ? ()=>talaNudgeBpm(-5) : null);   // lock screen: Previous / Next change the tempo by 5
   }catch(e){ dbgCatch('bgMediaSync', e); }
 }
 function tpMediaSessionAfterStop(){ tpMediaSessionAfterStop0(); if(talaPlaying||mtPlaying) bgMediaSync(); }   // the Tala or Metronome may still need the lock-screen player
@@ -4740,8 +4752,29 @@ function talaPlayTick(ctx, when, gesture, vol, info, soft){
   }
   return talaClassicPlay(ctx, when, gesture, vol, talaExportDest);
 }
+/* ---- Beat flash, accent on each anga, and the 3-2-1 at the end of the count-in ---- */
+let talaFlash = false, talaAccent = false;
+try{ talaFlash = localStorage.getItem('srl_tala_flash')==='1'; talaAccent = localStorage.getItem('srl_tala_accent')==='1'; }catch(e){}
+function talaBeatFlash(beat, countIn){
+  if(!talaFlash || countIn) return;
+  const first = beat.beatNo===0;
+  $$('#talaHandPhoto .hand-med, #talaCircleWrap').forEach(el=>{ try{ if(el.offsetParent===null) return; el.animate([{boxShadow:'0 0 0 0 rgba(255,177,0,'+(first?.9:.6)+')'},{boxShadow:'0 0 0 '+(first?16:10)+'px rgba(255,177,0,0)'}], {duration:first?260:180, easing:'ease-out'}); }catch(e){ dbgCatch('talaBeatFlash', e); } });
+}
+function talaCountNumShow(n){
+  const el = $('#talaCountNum'); if(!el) return;
+  if(n>=1 && n<=3){ el.textContent = String(n); el.hidden = false; try{ el.animate([{transform:'translate(-50%,-50%) scale(1.25)',opacity:.95},{transform:'translate(-50%,-50%) scale(1)',opacity:.85}], {duration:200, easing:'ease-out'}); }catch(e){} }
+  else el.hidden = true;
+}
+function talaChipsSync(){
+  $('#talaFlashBtn').setAttribute('aria-pressed', talaFlash?'true':'false');
+  $('#talaAccentBtn').setAttribute('aria-pressed', talaAccent?'true':'false');
+}
+$('#talaFlashBtn').addEventListener('click', ()=>{ talaFlash = !talaFlash; try{ localStorage.setItem('srl_tala_flash', talaFlash?'1':'0'); }catch(e){ dbgCatch('talaFlashBtn', e); } talaChipsSync(); });
+$('#talaAccentBtn').addEventListener('click', ()=>{ talaAccent = !talaAccent; try{ localStorage.setItem('srl_tala_accent', talaAccent?'1':'0'); }catch(e){ dbgCatch('talaAccentBtn', e); } talaChipsSync(); });
+talaChipsSync();
 function talaClickSound(gesture, soft, info, when){
-  const vol = (+$('#talaVol').value)/100 * (soft ? 0.4 : 1);   // the count-in cycle is lighter, so the loop's first beat stands out
+  let vol = (+$('#talaVol').value)/100 * (soft ? 0.4 : 1);   // the count-in cycle is lighter, so the loop's first beat stands out
+  if(talaAccent && info && !soft) vol *= info.start ? 1 : 0.7;   // optional: each anga's first beat is the loudest
   if(vol<=0) return;
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
@@ -4917,7 +4950,8 @@ function talaHandEnsure(beats){
   want.forEach(k=>{ if(k.charAt(0)==='g' && !talaHandMasks[k]){ const mi = new Image(); mi.onload = ()=>{ if(want.has(k)) talaHandMasks[k] = mi; }; mi.src = 'img/hand3/m_'+k.slice(2)+'.png'; } });   // finger shapes: a missing one just means no colour change
   Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)){ delete talaHandFrames[k]; delete talaHandOrig[k]; } });   // frames the tala doesn't use are let go, to spare the phone's memory
   const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
-    const im = new Image(); im.onload = ()=>{ if(want.has(k)){ talaHandOrig[k] = im; talaHandFrames[k] = talaHandRecolor(im); } res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = 'img/hand3/'+k+'.webp?r='+im._try; },300*im._try); } else res(); }; im.src = 'img/hand3/'+k+'.webp';
+    const im = new Image(); im.onload = ()=>{ try{ if(im.decode) im.decode().catch(()=>{}); }catch(e){}
+      if(want.has(k)){ talaHandOrig[k] = im; talaHandFrames[k] = talaHandRecolor(im); } res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = 'img/hand3/'+k+'.webp?r='+im._try; },300*im._try); } else res(); }; im.src = 'img/hand3/'+k+'.webp';
   }));
   return (talaHandLoading = Promise.all(jobs).then(()=>talaHandFrames));
 }
@@ -5035,6 +5069,9 @@ function talaHandTint(m){
 }
 // ---- live hand (Tala tab): the scheduler queues each window with its time on the audio clock; the hand reads that clock every frame ----
 let talaHandQ = [], talaHandRaf = 0, talaHandCur = null;
+// The beat words and the lit box are set from the audio clock on every screen refresh (a timer is only the safety net), so they stay with the sound even when the phone is busy.
+let talaUiQ = [];
+function talaUiFlush(now){ if(!talaUiQ.length) return; const due = talaUiQ.filter(it=>it.t<=now); if(!due.length) return; talaUiQ = talaUiQ.filter(it=>it.t>now); due.forEach(it=>it.fn()); }
 let talaHandFading = false;   // the picture is only redrawn when it changes (or while fading, or every 250 ms as a safety), not on every screen refresh
 let talaHandLastD = 0;   // length of the window pushed last (a window's start is brought forward by up to half of the one before it)
 function talaHandBuild(cv){
@@ -5049,6 +5086,7 @@ function talaHandLoop(){
   talaHandRaf = 0;
   if(!talaPlaying || !talaCtx){ return; }
   const now = talaCtx.currentTime, th = now - talaHandSyncSec();
+  talaUiFlush(now);
   const r = talaHandPick(talaHandQ, 0, th);
   if(r.i>0) talaHandQ.splice(0, r.i);
   const e = talaHandQ[0];
@@ -5331,7 +5369,9 @@ function talaScheduler(){
     const run = talaRunId;
     // the hand reads the audio clock itself: this window (its start time and its real length) is queued for it
     if(!stopHere) talaHandPush(beats, beatIdxForTimeline, when, beatMs/1000);
-    setTimeout(()=>{
+    const uiItem = {t:when, done:false};
+    uiItem.fn = ()=>{
+      if(uiItem.done) return; uiItem.done = true;
       if(!talaPlaying || run!==talaRunId) return; // guard: playback may have stopped (or restarted) while this was pending
       if(stopHere){ talaStop(); return; }
       talaCountingNow = countIn;
@@ -5340,7 +5380,11 @@ function talaScheduler(){
       $('#talaBeatLabel').textContent = (countIn ? 'Count-in \u00b7 ' : '')+talaBeatShort(beat, count);
       talaShownIdx = beatIdxForTimeline;
       talaSetTimelineActive(beatIdxForTimeline);
-    }, delayMs);
+      talaBeatFlash(beat, countIn);
+      talaCountNumShow(countIn ? total-count+1 : 0);
+    };
+    talaUiQ.push(uiItem);
+    setTimeout(uiItem.fn, delayMs+80);
     if(stopHere){ talaTrainEnding = true; return; }
     talaBeatIdx = (talaBeatIdx+1)%beats.length;
     if(talaBeatIdx===0) talaSchedCycle++;
@@ -5460,7 +5504,7 @@ function talaStop(){
   if(wasPlaying) releaseWakeLock();
   if(talaSchedTimer){ clearInterval(talaSchedTimer); talaSchedTimer=null; }
   if(wasPlaying && talaTpFromHere && typeof tpPlaying!=='undefined' && tpPlaying){ try{ tpStop(); }catch(e){ dbgCatch('talaStop', e); } }
-  talaCountingNow = false; talaTrainEnd();
+  talaCountingNow = false; talaTrainEnd(); talaUiQ = []; talaCountNumShow(0);
   talaStopKeepalive(); bgMediaSync();
   if($('#talaPlay')) $('#talaPlay').innerHTML = talaPlayHTML(false);
   if($('#talaBeatLabel')) $('#talaBeatLabel').textContent = 'Tap Play to begin';

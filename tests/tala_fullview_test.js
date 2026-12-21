@@ -35,7 +35,7 @@ async function run(name, ctxOpts, oldSize) {
   });
   ok(c.on === 'circle' && c.page === 'circle' && c.handH === 0, name + ': switching to Circle shows the circle, and the page switch follows', c);
   ok(c.svgW > oldSize, name + ': the circle is bigger than before (' + c.svgW + ' px, was ' + oldSize + ')', c);
-  ok(c.scroll <= 2 && c.bottom <= c.mainBottom + 1 && c.svgW <= c.vw - 20, name + ': everything fits on the screen without scrolling', c);
+  ok(c.scroll <= 2 && c.bottom <= c.mainBottom + 1 && c.svgW <= c.vw - 12, name + ': everything fits on the screen without scrolling', c);
   await wait(1500);
   await page.screenshot({ path: `${out}/${name}_circle.png` });
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await wait(200);

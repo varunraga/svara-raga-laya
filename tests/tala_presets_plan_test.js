@@ -21,7 +21,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  await pick('khandaChapu'); t=await st(); ok(t.type==='chapu' && t.cp==='khanda' && t.sel==='khandaChapu' && t.beats===3,'Khanda Chapu',t);
  await pick('mishraChapu'); t=await st(); ok(t.type==='chapu' && t.cp==='mishra' && t.sel==='mishraChapu' && t.beats===4,'Mishra Chapu',t);
  await pick('vilomaChapu'); t=await st(); ok(t.type==='chapu' && t.cp==='viloma' && t.sel==='vilomaChapu','Viloma Chapu',t);
- await pick('ataKhanda'); t=await st(); ok(t.type==='suladi' && t.jaati==='khanda' && t.n==='lldd' && t.nadai==='normal' && t.beats===14 && t.sel==='ataKhanda','Ata Khanda jaati, Chatushra nadai (14 beats)',t);
+ await pick('ataKhanda'); t=await st(); ok(t.type==='suladi' && t.jaati==='khanda' && t.n==='lldd' && t.nadai==='normal' && t.kalai===2 && t.beats===28 && t.sel==='ataKhanda','Ata Khanda jaati, Chatushra nadai, 2 kalai (28 beats)',t);
  await pick('adi1'); t=await st(); ok(t.type==='suladi' && t.jaati==='chatushra' && t.kalai===1 && t.nadai==='normal' && t.sel==='adi1','back from Chapu/Khanda to Adi cleanly',t);
  await p.evaluate(()=>$('#talaAddLaghu').click()); t=await st(); ok(t.sel==='','editing the pattern shows Custom',t);
  await pick('o:dhruva'); t=await st(); ok(t.n==='ldll' && t.sel==='o:dhruva','Other talas still reachable (Dhruva)',t);
