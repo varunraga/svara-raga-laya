@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21n -->
+<!-- Build: 2026-12-21o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1640,11 +1640,13 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 /* ---- Count-in 3-2-1, tap sizes, one-line "Build your own tala" ---- */
 .tala-countnum{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:80;pointer-events:none;font:800 min(34vw,150px)/1 system-ui,sans-serif;color:#FFB100;-webkit-text-stroke:3px #2C2C2F;paint-order:stroke fill;text-shadow:0 6px 24px rgba(0,0,0,.35)}
 .tala-countnum[hidden]{display:none}
-@media (max-width:760px){ .tala-layout .tala-fold>summary>span:first-child{font-size:14px;white-space:nowrap} }
+@media (max-width:760px){ .tala-layout .tala-fold>summary>span:first-child{font-size:14px;white-space:nowrap} .tala-fold .bt-x{display:none} }
 
 /* ---- Tala tab: every button at least 44 px (a thumb on a small phone) ---- */
 #talaTpPlay,#talaTpDown,#talaTpUp,#talaTpScale,#talaBpmMinus,#talaBpmPlus,#talaClearAll,#tselBtn,#talaSyncAuto,#talaSyncReset,.tala-chips .tala-chip{min-width:44px;min-height:44px}
 @media (max-width:360px){ #paneLaya .tala-tpstrip{gap:1px;padding:4px 6px 4px 4px} #paneLaya .tala-tpstrip .lab{margin:0} #paneLaya .tala-tpstrip .lab-ico{width:26px} }
+@media (min-width:441px){ .tala-fold .bt-x{display:inline} }
+@media (max-width:340px){ .tala-layout .tala-fold>summary>span:first-child{font-size:12px} .tala-layout .tala-fold>summary{padding:0 6px} }
 </style>
 </head>
 <body>
@@ -1916,7 +1918,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
               </div>
             <div class="tala-total" id="talaTotal"></div>
             <details class="tala-fold" id="talaBuildFold">
-              <summary><span>Build your own tala</span><span class="tala-fold-hint">Angas, jaati, kalai, nadai, Mukhi</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+              <summary><span>Build your own<span class="bt-x"> tala</span></span><span class="tala-fold-hint">Angas, jaati, kalai, nadai, Mukhi</span><span class="c" aria-hidden="true">&#9662;</span></summary>
             <div class="tb-sum" id="tbSum" aria-live="polite"><div class="tb-sum-t" id="tbSumT"></div><div class="tb-rib" id="tbRib" aria-hidden="true"></div></div>
             <div id="tbLogic" hidden>
             <div class="tala-fields-grid">
@@ -2092,8 +2094,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             <div class="tala-chips" role="group" aria-label="Practice helpers">
               <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play one full cycle with a lighter click before the loop starts">Count-in</button>
               <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
-              <button type="button" class="tala-chip" id="talaFlashBtn" aria-pressed="false" title="A soft pulse around the hand or circle on every beat">Beat flash</button>
-              <button type="button" class="tala-chip" id="talaAccentBtn" aria-pressed="false" title="The first beat of each anga is louder than the rest">Accent each anga</button>
+              <button type="button" class="tala-chip" id="talaAccentBtn" aria-pressed="false" title="The first beat of each anga is louder and brighter; the other beats are softer">Accent each anga</button>
             </div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <div class="tp-head"><b>Tempo plan</b><span class="lab" id="talaPlanTot"></span></div>
@@ -2457,7 +2458,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21n';
+const BUILD = '2026-12-21o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4752,33 +4753,38 @@ function talaPlayTick(ctx, when, gesture, vol, info, soft){
   }
   return talaClassicPlay(ctx, when, gesture, vol, talaExportDest);
 }
-/* ---- Beat flash, accent on each anga, and the 3-2-1 at the end of the count-in ---- */
-let talaFlash = false, talaAccent = false;
-try{ talaFlash = localStorage.getItem('srl_tala_flash')==='1'; talaAccent = localStorage.getItem('srl_tala_accent')==='1'; }catch(e){}
-function talaBeatFlash(beat, countIn){
-  if(!talaFlash || countIn) return;
-  const first = beat.beatNo===0;
-  $$('#talaHandPhoto .hand-med, #talaCircleWrap').forEach(el=>{ try{ if(el.offsetParent===null) return; el.animate([{boxShadow:'0 0 0 0 rgba(255,177,0,'+(first?.9:.6)+')'},{boxShadow:'0 0 0 '+(first?16:10)+'px rgba(255,177,0,0)'}], {duration:first?260:180, easing:'ease-out'}); }catch(e){ dbgCatch('talaBeatFlash', e); } });
-}
+/* ---- Accent on each anga, and the 3-2-1 at the end of the count-in ---- */
+let talaAccent = false;
+try{ talaAccent = localStorage.getItem('srl_tala_accent')==='1'; }catch(e){}
 function talaCountNumShow(n){
   const el = $('#talaCountNum'); if(!el) return;
   if(n>=1 && n<=3){ el.textContent = String(n); el.hidden = false; try{ el.animate([{transform:'translate(-50%,-50%) scale(1.25)',opacity:.95},{transform:'translate(-50%,-50%) scale(1)',opacity:.85}], {duration:200, easing:'ease-out'}); }catch(e){} }
   else el.hidden = true;
 }
 function talaChipsSync(){
-  $('#talaFlashBtn').setAttribute('aria-pressed', talaFlash?'true':'false');
   $('#talaAccentBtn').setAttribute('aria-pressed', talaAccent?'true':'false');
 }
-$('#talaFlashBtn').addEventListener('click', ()=>{ talaFlash = !talaFlash; try{ localStorage.setItem('srl_tala_flash', talaFlash?'1':'0'); }catch(e){ dbgCatch('talaFlashBtn', e); } talaChipsSync(); });
 $('#talaAccentBtn').addEventListener('click', ()=>{ talaAccent = !talaAccent; try{ localStorage.setItem('srl_tala_accent', talaAccent?'1':'0'); }catch(e){ dbgCatch('talaAccentBtn', e); } talaChipsSync(); });
 talaChipsSync();
+// a short, brighter tick laid on the first beat of an anga (the same for every sound), so that beat is clearly heard
+function talaAccentLayer(ctx, t, gesture, vol){
+  try{
+    const f = (gesture==='clap' ? 900 : gesture==='wave' ? 1200 : 1500)*1.5, g = .9*vol*.5;
+    const o = ctx.createOscillator(), gn = ctx.createGain(), nb = ctx.createBuffer(1, Math.round(ctx.sampleRate*.03), ctx.sampleRate), d = nb.getChannelData(0), n = ctx.createBufferSource(), ng = ctx.createGain();
+    for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1-i/d.length);
+    n.buffer = nb; ng.gain.setValueAtTime(g*.5, t); ng.gain.exponentialRampToValueAtTime(.001, t+.025); n.connect(ng).connect(ctx.destination);
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(.001, t+.04); o.connect(gn).connect(ctx.destination); o.start(t); o.stop(t+.06); n.start(t);
+  }catch(e){ dbgCatch('talaAccentLayer', e); }
+}
 function talaClickSound(gesture, soft, info, when){
   let vol = (+$('#talaVol').value)/100 * (soft ? 0.4 : 1);   // the count-in cycle is lighter, so the loop's first beat stands out
-  if(talaAccent && info && !soft) vol *= info.start ? 1 : 0.7;   // optional: each anga's first beat is the loudest
+  const vol0 = vol;
+  if(talaAccent && info && !soft) vol *= info.start ? 1 : 0.5;   // optional: each anga's first beat is the loudest, the others at half
   if(vol<=0) return;
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
   talaPlayTick(talaCtx, when && when>talaCtx.currentTime ? when : talaCtx.currentTime, gesture, vol, info, soft);
+  if(talaAccent && info && info.start && !soft) talaAccentLayer(talaCtx, when && when>talaCtx.currentTime ? when : talaCtx.currentTime, gesture, vol0);
 }
 /* ---- The sound picker (Tala tab): hear each sound, choose one; Mridangam has its own switches and a strokes screen ---- */
 const SND_INFO = [
@@ -5035,13 +5041,13 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
   ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
-  if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
+  if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); ctx.drawImage(talaHandHaloOf(key, m), dx, dy, dw, dh); ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
   return key;
 }
 // ---- the touch lands on the sound ----
 // A clap, a finger or a wave touches at a fixed point of its picture window (34%; 25% for a single wave's turn), so each window starts a little EARLY (its lead)
 // and that touch falls exactly on the tick. The part before the touch is stretched over the lead, the rest over what is left until the next window starts.
-const TALA_FINGER_GLOW = .5;           // how strongly the finger deepens in colour on its tick (0 = off, 1 = full)
+const TALA_FINGER_GLOW = .45;           // how strongly the finger deepens in colour on its tick (0 = off, 1 = full)
 function talaHandTouchU(beats, idx){ const b = beats[idx]; return (b.gesture==='wave' && talaHandGroup(beats, idx).n<2) ? (1-TALA_HAND_REST)/2 : .34; }
 function talaHandLead(e){ return Math.max(.001, Math.min(.34*(e.pd||e.d), .45)); }   // depends only on the window BEFORE (known already), so a window's end never moves when the next one arrives
 // arr: windows {beats, idx, t (the sound, in seconds), d, pd (the previous window's length)}; th: the hand's own time. Returns the window, how far through its picture, and the finger glow.
@@ -5064,8 +5070,17 @@ let talaHandMasks = {}, talaHandTC = null;     // finger shapes (pictures m_<fin
 function talaHandTint(m){
   if(!talaHandTC) talaHandTC = document.createElement('canvas');
   const c = talaHandTC; if(c.width!==m.width || c.height!==m.height){ c.width = m.width; c.height = m.height; }
-  const x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#bf2a0a'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
+  const x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#F2A900'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
   return c;
+}
+// the soft light around a counting finger: made once per finger picture, at half size (it is soft anyway), then reused
+let talaHandHalo = {};
+function talaHandHaloOf(key, m){
+  if(talaHandHalo[key]) return talaHandHalo[key];
+  const w = Math.round(m.width/2), h = Math.round(m.height/2), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d'); tx.drawImage(m, 0, 0, w, h); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#F2A900'; tx.fillRect(0, 0, w, h);
+  const x = c.getContext('2d'); x.shadowColor = '#F2A900'; x.shadowBlur = 16; x.shadowOffsetX = w; x.drawImage(t, -w, 0); x.drawImage(t, -w, 0);
+  return (talaHandHalo[key] = c);
 }
 // ---- live hand (Tala tab): the scheduler queues each window with its time on the audio clock; the hand reads that clock every frame ----
 let talaHandQ = [], talaHandRaf = 0, talaHandCur = null;
@@ -5380,7 +5395,6 @@ function talaScheduler(){
       $('#talaBeatLabel').textContent = (countIn ? 'Count-in \u00b7 ' : '')+talaBeatShort(beat, count);
       talaShownIdx = beatIdxForTimeline;
       talaSetTimelineActive(beatIdxForTimeline);
-      talaBeatFlash(beat, countIn);
       talaCountNumShow(countIn ? total-count+1 : 0);
     };
     talaUiQ.push(uiItem);
