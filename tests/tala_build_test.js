@@ -70,15 +70,15 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     await page.click('#talaAddLaghu'); await page.click('#talaAddDhruta'); await page.click('#talaAddDhruta');
     // jaati chips
     const jaatis = await page.$$eval('#tbJaati .tb-chip', b => b.map(x => x.textContent));
-    ok(jaatis.join() === 'Tishra 3,Chatushra 4,Khanda 5,Mishra 7,Sankeerna 9', T + 'jaati chips keep Sankeerna', jaatis);
+    ok(jaatis.join() === 'Tishra3 counts,Chatushra4 counts,Khanda5 counts,Mishra7 counts,Sankeerna9 counts', T + 'jaati chips keep Sankeerna', jaatis);
     await page.click('#tbJaati [data-v="khanda"]');
     st = await page.evaluate(() => ({ j: talaJaati, sum: $('#tbSumT').textContent }));
     ok(st.j === 'khanda' && /Khanda jaati/.test(st.sum) && /9 aksharas|\b9 aksharas/.test(st.sum.replace(/\d+ aksharas/, m => m)) || /aksharas/.test(st.sum), T + 'jaati chip drives engine + summary', st);
     // kalai labels
     const kal = await page.$$eval('#tbKalai .tb-chip', b => b.map(x => x.textContent));
-    ok(kal.join('|') === '1 · Each beat once|2 · Each beat twice', T + 'kalai relabelled', kal);
+    ok(kal.join('|') === 'Kalai 1Each beat once|Kalai 2Each beat twice', T + 'kalai relabelled', kal);
     const nad = await page.$$eval('#tbNadai .tb-chip', b => b.map(x => x.textContent));
-    ok(nad.join() === 'Chatushra,Tishra,Khanda,Mishra', T + 'nadai chips have no Sankeerna', nad);
+    ok(nad.join() === 'Chatushra4 per beat,Tishra3 per beat,Khanda5 per beat,Mishra7 per beat', T + 'nadai chips have no Sankeerna', nad);
     const mk = await page.$$eval('#tbMukhi .tb-chip', b => b.map(x => x.textContent));
     ok(mk.join() === 'Off,Trimukhi,Panchamukhi,Saptamukhi', T + 'mukhi chips have no Navamukhi', mk);
     const before = await page.evaluate(() => talaCurrentBeats().length);

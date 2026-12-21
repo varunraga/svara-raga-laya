@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21d -->
+<!-- Build: 2026-12-21e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1563,6 +1563,43 @@ body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .toast{bottom:
 .tu-dock .tu-tp .lab-ico{display:block;height:34px;width:auto;object-fit:contain}
 body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 138px)}
 body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 142px)}
+
+/* ---- Build your own tala, new look: bold headings with an amber rule, option tiles with a tick, cycle cards with a coloured stripe ---- */
+#paneLaya .tala-fold .tb-lab,#paneLaya .tala-fold .tala-add-head,#paneLaya .tala-fold .tala-seqlab{display:flex;align-items:baseline;gap:8px;margin:20px 0 0;padding:0 0 7px;border-bottom:3px solid var(--acc);font-size:20px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--tx);line-height:1.2}
+#paneLaya .tala-fold .tb-lab span,#paneLaya .tala-fold .tala-add-head>span,#paneLaya .tala-fold .tala-seqlab span{font-size:20px;font-weight:800;color:var(--tx)}
+#paneLaya .tala-fold .tb-lab em,#paneLaya .tala-fold .tala-seqlab em{margin-left:auto;font-style:normal;font-size:14px;font-weight:700;color:var(--onTx2,var(--tx));white-space:nowrap}
+:root[data-theme="light"] .tala-fold .tb-lab em,:root[data-theme="light"] .tala-fold .tala-seqlab em{color:var(--on)}
+:root[data-theme="dark"] .tala-fold .tb-lab em,:root[data-theme="dark"] .tala-fold .tala-seqlab em{color:var(--acc)}
+#paneLaya .tala-fold .tala-add-head .tala-clear{margin:-9px 0 -7px auto;font-size:14px;font-weight:700;min-height:40px}
+.tala-fold .tb-hint{margin:8px 0 10px;font-size:13.5px}
+.tala-fold .tb-addhint{margin:8px 0 10px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.tala-fold .tb-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tala-fold .tb-chips>.tb-chip:last-child:nth-child(odd){grid-column:1/-1}
+.tala-fold .tb-chip{position:relative;min-height:58px;padding:8px 12px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);text-align:left;font-size:16px;font-weight:800;line-height:1.25}
+.tala-fold .tb-chip b{display:block;font-weight:800;font-size:16px}
+.tala-fold .tb-chip small{display:block;font-size:12.5px;font-weight:500;color:var(--mut)}
+.tala-fold .tb-chip.on{border-color:var(--acc);background:var(--gold-bg-subtle,rgba(255,176,32,.16));font-weight:800}
+:root[data-theme="light"] .tala-fold .tb-chip.on{border-color:var(--on)}
+.tala-fold .tb-chip.on::after{content:"\2713";position:absolute;right:8px;bottom:8px;width:18px;height:18px;border-radius:50%;background:var(--on);color:var(--onTx);font:900 11px/18px system-ui;text-align:center}
+.tala-fold .tb-chip:not(:has(small)){min-height:48px;display:flex;align-items:center;font-size:15px;padding:8px 10px;letter-spacing:-.2px}
+.tala-fold .tb-chip:not(:has(small)).on::after{bottom:auto;top:50%;margin-top:-9px}
+.tala-fold .tala-tiles{margin-top:0}
+.tala-fold .tala-tile{border:2px dashed var(--on);min-height:72px;justify-content:center;gap:2px}
+:root[data-theme="dark"] .tala-fold .tala-tile{border-color:var(--acc)}
+.tala-fold .tala-tile .sy{font-size:1.5rem;font-weight:800;color:var(--on)}
+:root[data-theme="dark"] .tala-fold .tala-tile .sy{color:var(--acc)}
+.tala-fold .tala-tile .nm{font-size:14px;font-weight:800;letter-spacing:-.2px}
+.tala-fold .tala-tile .pl{font-size:12px}
+.tala-fold .tala-strip{gap:8px}
+.tala-fold .tala-anga-block{min-width:96px}
+.tala-fold .tala-anga-block{align-items:flex-start;text-align:left;height:62px;padding:6px 10px;border:0;border-left:6px solid;background:var(--card);color:var(--tx);border-radius:12px;box-shadow:inset 0 0 0 1px var(--bd)}
+.tala-fold .tala-anga-block.t-laghu{border-left-color:var(--acc);background:var(--gold-bg-subtle,var(--card));color:var(--tx)}
+.tala-fold .tala-anga-block.t-dhruta{border-left-color:var(--teal);background:var(--teal-bg,var(--card));color:var(--tx)}
+.tala-fold .tala-anga-block.t-anudhruta{border-left-color:var(--purple);background:var(--purple-bg,var(--card));color:var(--tx)}
+.tala-fold .tala-anga-block b{font-size:1.15rem;font-weight:800}
+.tala-fold .tala-anga-block span{font-size:12.5px;font-weight:600;color:var(--mut)}
+.tala-fold .tb-special{border:2px dashed var(--bd)}
+.tala-fold .tb-special>summary{font-weight:800;font-size:16px}
 </style>
 </head>
 <body>
@@ -1919,14 +1956,14 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             </div></div>
             </div>
             <div class="tb-sec tb-suladi" id="tbBasics">
-              <div class="tb-lab"><span>Jaati</span></div>
+              <div class="tb-lab"><span>Jaati</span><em id="tbJaatiCur"></em></div>
               <div class="tb-hint">Counts in each Laghu: 3, 4, 5, 7 or 9.</div>
               <div class="tb-chips" id="tbJaati" role="group" aria-label="Jaati"></div>
-              <div class="tb-lab"><span>Kalai</span></div>
+              <div class="tb-lab"><span>Kalai</span><em id="tbKalaiCur"></em></div>
               <div class="tb-hint">Kalai 2 plays every beat twice (Adi becomes 16 beats).</div>
               <div class="tb-chips" id="tbKalai" role="group" aria-label="Kalai"></div>
               <div class="tb-note" id="tbKalaiNote"></div>
-              <div class="tb-lab"><span>Nadai</span></div>
+              <div class="tb-lab"><span>Nadai</span><em id="tbNadaiCur"></em></div>
               <div class="tb-hint">Sub-beats in each beat: 4, 3, 5 or 7.</div>
               <div class="tb-chips" id="tbNadai" role="group" aria-label="Nadai"></div>
               <div class="tb-note" id="tbNadaiNote"></div>
@@ -1934,11 +1971,11 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             <details class="tb-special tb-suladi" id="tbSpecial">
               <summary><span>Special talas</span><span class="tala-fold-hint" id="tbSpecialHint">Mukhi, Dwi Nadai</span><span class="c" aria-hidden="true">&#9662;</span></summary>
               <div class="tb-sec">
-              <div class="tb-lab"><span>Mukhi</span></div>
+              <div class="tb-lab"><span>Mukhi</span><em id="tbMukhiCur"></em></div>
               <div class="tb-hint">Every clap is played in Tishra, Khanda or Mishra nadai; finger counts and waves stay in Chatushra.</div>
               <div class="tb-chips" id="tbMukhi" role="group" aria-label="Mukhi"></div>
               <div class="tb-note" id="tbMukhiNote"></div>
-              <div class="tb-lab"><span>Dwi Nadai</span></div>
+              <div class="tb-lab"><span>Dwi Nadai</span><em id="tbDwiCur"></em></div>
               <div class="tb-hint">A different nadai for different angas. Tap an anga in Your cycle to set its nadai.</div>
               <div class="tb-chips" id="tbDwi" role="group" aria-label="Dwi Nadai"></div>
               <div class="tb-note" id="tbDwiNote"></div>
@@ -1946,6 +1983,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             </details>
             <div id="talaSuladiExtras">
               <div class="tala-add-head"><span>Add an anga</span><button type="button" class="tala-clear" id="talaClearAll">Clear all</button></div>
+              <div class="tb-addhint">Tap to add to the end of your cycle.</div>
               <div class="tala-tiles">
                 <button type="button" class="tala-tile t-laghu" id="talaAddLaghu" aria-label="Add Laghu"><span class="sy">|</span><span class="nm">Laghu</span><span class="pl">+ add</span></button>
                 <button type="button" class="tala-tile t-dhruta" id="talaAddDhruta" aria-label="Add Dhruta"><span class="sy">O</span><span class="nm">Dhruta</span><span class="pl">+ add</span></button>
@@ -2370,7 +2408,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21d';
+const BUILD = '2026-12-21e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4096,15 +4134,15 @@ function talaMoreSync(){
 $('#talaMoreBtn').addEventListener('click', ()=>{ talaMoreOpen = !talaMoreOpen; talaMoreSync(); });
 
 /* ---------- Build your own tala: summary, chips (they drive the hidden selects above) ---------- */
-const TB_JAATI = [['tishra','Tishra 3'],['chatushra','Chatushra 4'],['khanda','Khanda 5'],['mishra','Mishra 7'],['sankeerna','Sankeerna 9']];
-const TB_KALAI = [['1','1 · Each beat once'],['2','2 · Each beat twice']];
-const TB_NADAI = [['normal','Chatushra'],['tishra','Tishra'],['khanda','Khanda'],['mishra','Mishra']];
+const TB_JAATI = [['tishra','Tishra','3 counts'],['chatushra','Chatushra','4 counts'],['khanda','Khanda','5 counts'],['mishra','Mishra','7 counts'],['sankeerna','Sankeerna','9 counts']];
+const TB_KALAI = [['1','Kalai 1','Each beat once'],['2','Kalai 2','Each beat twice']];
+const TB_NADAI = [['normal','Chatushra','4 per beat'],['tishra','Tishra','3 per beat'],['khanda','Khanda','5 per beat'],['mishra','Mishra','7 per beat']];
 const TB_DWI = [['no','Off'],['yes','On']];
 const TB_MUKHI = [['off','Off'],['trimukhi','Trimukhi'],['panchamukhi','Panchamukhi'],['saptamukhi','Saptamukhi']];
 function tbCap(x){ return x.charAt(0).toUpperCase()+x.slice(1); }
 function tbChips(id, selId, opts, cur, disabled){
   const el = $('#'+id); if(!el) return;
-  el.innerHTML = opts.map(o=>'<button type="button" class="tb-chip'+(String(o[0])===String(cur)?' on':'')+'" data-sel="'+selId+'" data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'"'+(disabled?' disabled':'')+'>'+esc(o[1])+'</button>').join('');
+  el.innerHTML = opts.map(o=>'<button type="button" class="tb-chip'+(String(o[0])===String(cur)?' on':'')+'" data-sel="'+selId+'" data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'"'+(disabled?' disabled':'')+'>'+(o[2]?'<b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small>':esc(o[1]))+'</button>').join('');
 }
 function tbSumName(){
   const cur = {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas};
@@ -4140,6 +4178,13 @@ function tbSync(){
   tbChips('tbNadai','talaNadai',TB_NADAI,talaNadai,mk||talaDwiNadai);
   tbChips('tbDwi','talaDwiNadaiBtn',TB_DWI,talaDwiNadai?'yes':'no',mk);
   tbChips('tbMukhi','talaMukhi',TB_MUKHI,talaMukhi,talaDwiNadai);
+  const cur = (id,txt)=>{ const n = $('#'+id); if(n) n.textContent = txt; };
+  const nameOf = (arr,v)=>{ const o = arr.find(x=>String(x[0])===String(v)); return o ? o[1] : ''; };
+  cur('tbJaatiCur', nameOf(TB_JAATI,talaJaati)+' · '+(TB_JAATI.find(x=>x[0]===talaJaati)||[0,0,''])[2].replace(' counts',''));
+  cur('tbKalaiCur', talaDwiNadai ? 'Per anga' : (talaKalai==1 ? 'Once' : 'Twice'));
+  cur('tbNadaiCur', mk ? 'By Mukhi' : talaDwiNadai ? 'Per anga' : nameOf(TB_NADAI,talaNadai));
+  cur('tbMukhiCur', nameOf(TB_MUKHI,talaMukhi));
+  cur('tbDwiCur', talaDwiNadai ? 'On' : 'Off');
   const note = (id,txt)=>{ const n = $('#'+id); if(n) n.textContent = txt; };
   note('tbKalaiNote', talaDwiNadai ? 'Set per anga: tap an anga in Your cycle.' : '');
   note('tbNadaiNote', mk ? 'Nadai is set by Mukhi while it is on.' : talaDwiNadai ? 'Set per anga: tap an anga in Your cycle.' : '');
@@ -4211,7 +4256,7 @@ function renderTalaSequence(){
     wrap.innerHTML = '<div class="tiny" style="color:var(--muted)">Nothing added yet — tap Laghu, Dhruta, or Anudhruta above to start building.</div>';
   } else {
     const aksL = talaAngaAkList(), sumA = aksL.reduce((q,x)=>q+x,0) || 1;
-    const lab = document.createElement('div'); lab.className = 'tala-seqlab'; lab.textContent = 'Your cycle · '+sumA+' aksharas'; wrap.appendChild(lab);
+    const lab = document.createElement('div'); lab.className = 'tala-seqlab'; lab.innerHTML = '<span>Your cycle</span><em>'+sumA+' aksharas</em>'; wrap.appendChild(lab);
     const strip = document.createElement('div'); strip.className = 'tala-strip'; wrap.appendChild(strip);
     talaAngas.forEach((angaObj,i)=>{
       const n = aksL[i], name = angaObj.type.charAt(0).toUpperCase()+angaObj.type.slice(1);
