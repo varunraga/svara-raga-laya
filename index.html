@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21k -->
+<!-- Build: 2026-12-21l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1619,6 +1619,19 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 .tsel-row .tk{display:none;flex:none;width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--on-gold,#1F1300);font:900 12px/20px system-ui;text-align:center}
 .tsel-row.on{border-left-color:var(--gold);background:var(--gold-bg-subtle);box-shadow:inset 0 0 0 1px var(--gold);font-weight:800}
 .tsel-row.on .tk{display:block}
+
+/* ---- Hand picture: a choice of soft backgrounds, a slimmer charcoal ring, a slightly larger circle ---- */
+.hand-med{width:min(340px,96%);border:5px solid #2C2C2F;background:var(--hand-bg,#F5DDA6)}
+:root[data-theme="dark"] .hand-med{border-color:#2C2C2F}
+.tala-hbg{display:flex;justify-content:center;gap:4px;margin-top:2px}
+.tala-hbg button{width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;position:relative}
+.tala-hbg button::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+.tala-hbg button[data-bg="saffron"]::before{background:#F5DDA6}
+.tala-hbg button[data-bg="sage"]::before{background:#D9E6D3}
+.tala-hbg button[data-bg="sky"]::before{background:#D8E4F0}
+.tala-hbg button[data-bg="grey"]::before{background:#bababa}
+.tala-hbg button.on::before{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.tala-stage.circle-view .tala-hbg{display:none}
 </style>
 </head>
 <body>
@@ -2019,6 +2032,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
             <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
             <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="tc-name" id="tcName"></div><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
             <div id="talaHandPhoto" class="tala-hand-photo" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="hand-med" aria-hidden="true"><div class="hand-canvas" id="talaHandCanvas"></div></div></div>
+            <div class="tala-hbg" id="talaHbg" role="group" aria-label="Background of the hand picture"><button type="button" data-bg="saffron" aria-label="Light saffron background"></button><button type="button" data-bg="sage" aria-label="Soft sage background"></button><button type="button" data-bg="sky" aria-label="Pale sky background"></button><button type="button" data-bg="grey" aria-label="Original grey background"></button></div>
             <div class="tala-quick" id="talaQuick" style="display:none" role="group" aria-label="Quick start">
               <button type="button" data-q="adi1">Adi</button><button type="button" data-q="rupakam">Rupakam</button><button type="button" data-q="khandaChapu">Khanda Chapu</button><button type="button" data-q="mishraChapu">Mishra Chapu</button>
             </div>
@@ -2427,7 +2441,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21k';
+const BUILD = '2026-12-21l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4835,6 +4849,32 @@ const TALA_HAND_W = 1195, TALA_HAND_H = 1316;
 const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8};
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
+// The grey around the hand in each picture can be swapped for a soft colour. The recolouring is done once, when a picture loads, so drawing during a tala is exactly as before.
+const TALA_HAND_BGS = {saffron:'#F5DDA6', sage:'#D9E6D3', sky:'#D8E4F0', grey:null};
+function talaHandBgGet(){ const v = lsGet('tala_hand_bg','saffron'); return (v in TALA_HAND_BGS) ? v : 'saffron'; }
+function talaHandBgCol(){ return TALA_HAND_BGS[talaHandBgGet()] || '#bababa'; }
+function talaHandBgCss(){ document.documentElement.style.setProperty('--hand-bg', talaHandBgCol()); $$('#talaHbg button').forEach(b=>{ const on = b.dataset.bg===talaHandBgGet(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+function talaHandRecolor(im){
+  const col = TALA_HAND_BGS[talaHandBgGet()]; if(!col) return im;
+  const t = [1,3,5].map(i=>parseInt(col.substr(i,2),16));
+  const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(im, 0, 0);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  for(let i=0; i<d.length; i+=4){
+    const r = d[i], g = d[i+1], b = d[i+2], sat = Math.max(r,g,b)-Math.min(r,g,b);
+    let w = 1-(sat-7)/27; w = w<0 ? 0 : w>1 ? 1 : w;               // no colour in the pixel = backdrop; skin has plenty
+    if(w===0) continue;
+    const k = Math.min((r+g+b)/570, 1.12);                          // keeps the soft shadow and the edge fade of the picture
+    d[i] = r*(1-w)+t[0]*k*w; d[i+1] = g*(1-w)+t[1]*k*w; d[i+2] = b*(1-w)+t[2]*k*w;
+  }
+  x.putImageData(id, 0, 0); return c;
+}
+function talaHandBgSet(v){
+  if(!(v in TALA_HAND_BGS)) return; lsSet('tala_hand_bg', v); talaHandBgCss();
+  talaHandFrames = {}; talaHandSig = ''; talaHandLoading = null;
+  let beats = []; try{ beats = talaCurrentBeats(); }catch(e){ dbgCatch('talaHandBgSet', e); }
+  talaHandEnsure(beats).then(()=>{ if(!talaPlaying) talaHandRest(); });
+}
 function talaHandGroupKeys(g){
   const k = [], P = n=>String(n).padStart(2,'0');
   if(g==='h') for(let i=0;i<TALA_HAND_COUNTS.h;i++) k.push('h_'+P(i));
@@ -4863,7 +4903,7 @@ function talaHandEnsure(beats){
   want.forEach(k=>{ if(k.charAt(0)==='g' && !talaHandMasks[k]){ const mi = new Image(); mi.onload = ()=>{ if(want.has(k)) talaHandMasks[k] = mi; }; mi.src = 'img/hand3/m_'+k.slice(2)+'.png'; } });   // finger shapes: a missing one just means no colour change
   Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)) delete talaHandFrames[k]; });   // frames the tala doesn't use are let go, to spare the phone's memory
   const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
-    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = im; res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = 'img/hand3/'+k+'.webp?r='+im._try; },300*im._try); } else res(); }; im.src = 'img/hand3/'+k+'.webp';
+    const im = new Image(); im.onload = ()=>{ if(want.has(k)) talaHandFrames[k] = talaHandRecolor(im); res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = 'img/hand3/'+k+'.webp?r='+im._try; },300*im._try); } else res(); }; im.src = 'img/hand3/'+k+'.webp';
   }));
   return (talaHandLoading = Promise.all(jobs).then(()=>talaHandFrames));
 }
@@ -4942,7 +4982,7 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   }
   const grp = k=>k.replace(/_\d+$/,'');
   const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
-  ctx.globalAlpha = 1; ctx.fillStyle = '#bababa'; ctx.fillRect(0,0,w,h);
+  ctx.globalAlpha = 1; ctx.fillStyle = talaHandBgCol(); ctx.fillRect(0,0,w,h);
   const fade = (fadeOn && prevKey && F[prevKey] && grp(prevKey)!==grp(key)) ? Math.min(1,u*7) : 1;
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
@@ -5474,6 +5514,7 @@ $('#talaPlay').addEventListener('click',()=>{ talaPlaying ? talaStop() : talaSta
 if($('#talaFloatStop')) $('#talaFloatStop').addEventListener('click', talaStop);
 $('#talaTempo').addEventListener('input',()=>{ talaUpdateBpmLabel(); talaUpdateBeatAnimDuration(); });
 talaUpdateBpmLabel();
+talaHandBgCss(); $('#talaHbg').addEventListener('click', e=>{ const b = e.target.closest('button[data-bg]'); if(b) talaHandBgSet(b.dataset.bg); });
 talaHandBuild(); try{ talaStatusIdle(); }catch(e){ dbgCatch('talaViewApply', e); }
 
 let talaRenameId = null, talaLoadedId = null;
