@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21j -->
+<!-- Build: 2026-12-21k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1606,6 +1606,19 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 .tala-fold .tala-anga-block span{white-space:normal;line-height:1.15;font-size:12px;font-weight:600;color:var(--mut)}
 .tala-fold .tb-special{border:2px dashed var(--bd)}
 .tala-fold .tb-special>summary{font-weight:800;font-size:16px}
+
+/* ---- Tala presets, new look: bold headings with an amber rule, rows with a coloured stripe, the pattern in amber, a tick on the chosen one ---- */
+.tsel-list{border:0;background:transparent;padding:0 0 4px;max-height:min(60vh,440px)}
+.tsel-grp{position:static;margin:18px 0 0;padding:0 0 7px;border-bottom:3px solid var(--gold);font-size:20px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink);background:transparent;line-height:1.2}
+.tsel-grp:first-child{margin-top:6px}
+.tsel-row{position:relative;display:flex;align-items:center;gap:10px;min-height:60px;margin:8px 0 0;padding:8px 12px;border:0;border-left:6px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:16px;font-weight:800;text-align:left}
+.tsel-row .n{flex:1;min-width:0}
+.tsel-row .n b{display:block;font-weight:800;font-size:16px}
+.tsel-row .n small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.tsel-row .r{font-size:14px;font-weight:800;letter-spacing:.1em;color:var(--gold-ink)}
+.tsel-row .tk{display:none;flex:none;width:20px;height:20px;border-radius:50%;background:var(--gold);color:var(--on-gold,#1F1300);font:900 12px/20px system-ui;text-align:center}
+.tsel-row.on{border-left-color:var(--gold);background:var(--gold-bg-subtle);box-shadow:inset 0 0 0 1px var(--gold);font-weight:800}
+.tsel-row.on .tk{display:block}
 </style>
 </head>
 <body>
@@ -2414,7 +2427,7 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21j';
+const BUILD = '2026-12-21k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4222,11 +4235,19 @@ function tselSync(){
 }
 (function tselWire(){
   const sel = $('#talaPresetSel'), l = $('#tselList'), b = $('#tselBtn'); if(!sel || !l || !b) return;
+  const PAT = {adi1:'| O O', adi2:'| O O', adiTishra:'| O O', rupakam:'O |', rupakam2:'O |', ataKhanda:'| | O O'};
   const row = o=>{
-    const t = o.textContent; let name = t, right = '';
+    const t = o.textContent; let name = t, sub = '', right = '';
     const m = o.value.indexOf('o:')===0 && t.match(/^(.*?)\s*\(([^)]*)\)$/);
     if(m){ name = m[1]; right = m[2]; }
-    return '<button type="button" class="tsel-row" role="option" data-v="'+esc(o.value)+'"><span>'+esc(name)+'</span><span class="r">'+esc(right)+'</span></button>';
+    else if(o.value===''){ name = 'Custom'; sub = 'Your own pattern'; }
+    else {
+      const parts = t.split(/\s+[\u2014\u2013-]\s+/); name = parts[0]; sub = parts.slice(1).join(' \u00b7 ');
+      const pm = name.match(/^(.*?)\s*\(([^)]*)\)$/); if(pm){ name = pm[1]; sub = pm[2] + (sub ? ' \u00b7 ' + sub : ''); }
+      if(!sub && /Chapu$/.test(name)) sub = 'Chapu tala';
+      right = PAT[o.value] || '';
+    }
+    return '<button type="button" class="tsel-row" role="option" data-v="'+esc(o.value)+'"><span class="n"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(right?'<span class="r">'+esc(right)+'</span>':'')+'<span class="tk" aria-hidden="true">\u2713</span></button>';
   };
   let h = '';
   Array.from(sel.children).forEach(c=>{
