@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-21p -->
+<!-- Build: 2026-12-21q -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1706,6 +1706,52 @@ body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) 
 
 .pr-set .pr-row.chipped.pr-inline{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
 .pr-set .pr-row.pr-inline .pr-step3{justify-content:space-between}
+
+/* Settings: each group is a card with an icon, a bold heading and a one-line note (swap the icons for pictures later in .set-ic) */
+#mdSettings .modal{padding-bottom:20px}
+.set-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-top:12px}
+#mdSettings .modal{background:var(--bg)}
+.set-ch{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.set-ch h3{margin:0;font-size:19px;font-weight:800;color:var(--on);line-height:1.25}
+.set-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--bar);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.set-ic svg{width:21px;height:21px}.set-ic img{width:100%;height:100%;object-fit:contain;border-radius:12px}
+.set-nt{margin:2px 0 10px;font-size:13.5px;color:var(--mut);line-height:1.4}
+.set-card .seg{margin-top:0}
+.set-card .row{min-height:44px;border-top:1px solid var(--trk)}.set-card .row:first-of-type{border-top:0}
+.set-card .th-row{margin-top:10px}
+.set-card .set-credit{font-size:13px}
+.set-cred>summary{list-style:none;cursor:pointer}.set-cred>summary::-webkit-details-marker{display:none}
+.set-cred>summary .set-nt{margin-bottom:0}.set-cred[open]>summary .set-nt{margin-bottom:10px}
+.set-cred>summary .set-ch::after{content:"\25BE";margin-left:auto;color:var(--mut);font-size:18px}.set-cred[open]>summary .set-ch::after{content:"\25B4"}
+.set-about .set-btns{margin-top:10px}
+
+/* Guide: first page with tab tiles, and a six-button strip on every page */
+.gd-in{padding-top:0}
+.gd-hero{display:flex;gap:14px;align-items:center;background:var(--bar);color:var(--barTx);border-radius:18px;padding:16px;margin-top:12px}
+.gd-hero img{width:64px;height:64px;border-radius:16px;flex:none}
+.gd-hero h2{margin:0;font:700 24px var(--serif);color:var(--acc)}.gd-hero p{margin:3px 0 0;font-size:14px;line-height:1.35}
+.gd-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--bar);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.gd-ic svg{width:21px;height:21px}.gd-ic img{width:100%;height:100%;object-fit:contain;border-radius:12px}
+.gd-start,.gd-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:13px 14px;min-height:60px;margin-top:12px;font:inherit}
+.gd-start{background:var(--acc);color:#1b1300;border:0}
+.gd-start .gd-ic{background:#1b1300;color:var(--acc)}
+.gd-start b,.gd-row b{display:block;font-size:17px;font-weight:800}.gd-start small{display:block;font-size:13px;color:#4a3400;font-weight:600;margin-top:1px}
+.gd-start .gd-ar{margin-left:auto;font-size:26px}
+.gd-row{background:var(--card);border:1px solid var(--bd);color:var(--tx);margin-top:8px}
+.gd-row small{display:block;color:var(--mut);font-size:13px;margin-top:1px}.gd-row .gd-ar{margin-left:auto;font-size:24px;color:var(--mut)}
+.gd-sec{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--mut);margin:18px 2px 8px;text-transform:uppercase}
+.gd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gd-t2{display:block;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;padding:0;font:inherit;color:var(--tx)}
+.gd-t2 img{display:block;width:100%;height:82px;object-fit:cover}
+.gd-t2 span{display:block;padding:10px 12px 12px}.gd-t2 b{display:block;font-size:19px;font-weight:800;color:var(--on)}.gd-t2 small{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-top:2px}
+.gd-strip{position:sticky;top:0;z-index:3;display:flex;margin:0 -14px 8px;background:var(--card);border-bottom:1px solid var(--bd)}
+.gd-strip button{flex:1;min-width:0;min-height:60px;border:0;background:none;color:var(--mut);font:inherit;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-bottom:3px solid transparent;padding:4px 0}
+.gd-strip .gd-ic{width:30px;height:30px;border-radius:10px;background:transparent;color:inherit}.gd-strip .gd-ic svg{width:21px;height:21px}
+.gd-strip button[aria-selected="true"]{color:var(--on);border-bottom-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+@media (max-width:360px){.gd-strip button{font-size:10.5px}}
+.gd-pn{display:flex;gap:10px;margin-top:6px}.gd-pn>*{flex:1}
+.gd-pn button{min-height:56px;text-align:left;border-radius:14px;border:1px solid var(--bd);background:var(--card);padding:8px 12px;font:inherit;color:var(--tx)}
+.gd-pn button.r{text-align:right}.gd-pn small{display:block;font-size:12.5px;color:var(--mut)}.gd-pn b{display:block;font-size:17px;color:var(--on)}
 </style>
 </head>
 <body>
@@ -2295,36 +2341,38 @@ body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) 
   <div class="modal">
     <div class="modal-hd"><h2 id="mdSettingsTitle">Settings</h2>
       <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="lbl">Appearance</div>
+    <div class="set-card"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></span><h3>Appearance</h3></div><p class="set-nt">Light or dark, and the colours. Each colour theme has a light and a dark version, and this choice decides which one shows.</p>
     <div class="seg" id="themeSeg">
       <button data-theme-pick="auto">Match phone</button>
       <button data-theme-pick="light">Light</button>
       <button data-theme-pick="dark">Dark</button>
     </div>
-    <div class="lbl">Colour theme</div>
-    <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 38%,#25272A 38% 68%,#FFB020 68% 100%)"></i>Temple green · Marigold</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#3F1738 0 38%,#25272A 38% 68%,#E8876A 68% 100%)"></i>Aubergine · Peach</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#28165C 0 38%,#25272A 38% 68%,#2FA58F 68% 100%)"></i>Midnight indigo · Mint</button></div>
-    <p class="set-credit" style="margin-top:8px">Each theme has a light and a dark version. Light, Dark or Match phone above decides which one shows.</p>
-    <div class="lbl">Violin strings</div>
+        <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 38%,#25272A 38% 68%,#FFB020 68% 100%)"></i>Temple green · Marigold</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#3F1738 0 38%,#25272A 38% 68%,#E8876A 68% 100%)"></i>Aubergine · Peach</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#28165C 0 38%,#25272A 38% 68%,#2FA58F 68% 100%)"></i>Midnight indigo · Mint</button></div>
+    </div>
+    <div class="set-card"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><h3>Violin strings</h3></div><p class="set-nt">The order of your open strings, thickest to thinnest. Used by the string helper in the Tuner and by the violin board.</p>
     <div class="seg" id="strSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-str="spsp">Sa Pa Sa Pa</button><button type="button" data-str="psps">Pa Sa Pa Sa</button></div>
-    <p class="set-credit" style="margin-top:8px">Open strings from the thickest to the thinnest. Used by the string helper in the Tuner and by the violin board.</p>
-    <div class="lbl">Tala: sound and picture sync</div>
+    </div>
+    <div class="set-card"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span><h3>Tala sync</h3></div><p class="set-nt">If the hand moves before you hear the tick, as with Bluetooth earphones, move the slider towards +. Auto uses the delay your phone reports.</p>
     <div class="row"><span>Hand compared with the tick</span><span id="syncOut">Auto</span></div>
     <input type="range" id="syncRange" min="-300" max="300" step="10" value="0" aria-label="Sound and picture sync in milliseconds" style="width:100%">
     <div class="seg" id="syncSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" id="syncAuto" aria-pressed="true" style="min-height:44px">Auto</button><button type="button" id="syncReset" style="min-height:44px">Reset</button></div>
-    <p class="set-credit" style="margin-top:8px">If the hand moves before you hear the tick (for example with Bluetooth earphones), move the slider towards +. Auto uses the delay your phone reports. Reset goes back to Auto.</p>
-    <div class="lbl" id="instLbl">Install</div>
-    <p class="set-credit inst-note" id="instTxt"></p>
+    </div>
+    <div class="set-card" id="instCard"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg></span><h3 id="instLbl">Install</h3></div>
+    <p class="set-nt inst-note" id="instTxt"></p>
     <div class="set-btns" id="instBtns"><button type="button" class="go" id="btnInstall" hidden>Install the app</button></div>
-    <div class="lbl">Offline</div>
+    </div>
+    <div class="set-card"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 8z"/><path d="M9.5 13 11.5 15 15 11.5"/></svg></span><h3>Offline</h3></div><p class="set-nt">Whether the app works without internet.</p>
     <div class="row"><span>The app on this phone</span><span id="appOfflineStatus">Checking…</span></div>
     <div class="row"><span>Studio tanpura recordings</span><span id="offlineStatus">Checking…</span></div>
-    <div class="lbl">Sounds</div>
+    </div>
+    <details class="set-card set-cred"><summary><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></span><h3>Sounds and credits</h3></div><p class="set-nt">Where the recordings come from. Tap to open.</p></summary>
     <p class="set-credit">Mridangam strokes: recordings by akshaylaya on Freesound, from the Mridangam Stroke Dataset (IIT Madras), licence CC BY-NC 3.0. Manjira: finger cymbals by johnnyguitar01 and misstickle on Freesound (CC0).</p>
     <p class="set-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Violin: VS Chamber Orchestra Community Edition by Versilian Studios (CC0), with the vibrato taken out.</p>
-    <div class="lbl">About</div>
-    <p class="set-credit" style="color:var(--tx);font-size:14px;margin-bottom:8px"><b>Svara Raga Laya.</b> Made by Varun M Kaginagolli.</p>
+    </details>
+    <div class="set-card set-about"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg></span><h3>About</h3></div><p class="set-nt" style="color:var(--tx);font-size:14px"><b>Svara Raga Laya.</b> Made by Varun M Kaginagolli.</p>
     <div class="row"><span>Version</span><span id="buildId"></span></div>
     <div class="set-btns"><button type="button" class="go" id="btnAbout">Open the Guide</button><button type="button" id="btnTourAgain">Show the welcome tour again</button></div>
+    </div>
   </div>
 </div>
 <div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="Guide">
@@ -2529,7 +2577,7 @@ body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) 
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-21p';
+const BUILD = '2026-12-21q';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2893,7 +2941,7 @@ const INST_TEXT = {
 };
 function instRender(){
   const k = instKind(), show = k!=='none';
-  $('#instLbl').hidden = !show; $('#instTxt').hidden = !show; $('#btnInstall').hidden = k!=='prompt';
+  $('#instCard').hidden = !show; $('#instLbl').hidden = !show; $('#instTxt').hidden = !show; $('#btnInstall').hidden = k!=='prompt';
   $('#instBtns').style.display = k==='prompt' ? '' : 'none';
   if(show) $('#instTxt').textContent = INST_TEXT[k];
 }
@@ -9965,7 +10013,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v5","s":{"overview":[390,844],"svara-tanpura":[390,445],"svara-synth":[390,454],"svara-metronome":[390,238],"svara-more":[390,429],"raga-tuner":[390,723],"raga-board":[390,700],"raga-strings":[390,198],"raga-sadhana":[390,600],"sadhana-call":[390,700],"laya-choose":[390,245],"laya-build":[390,844],"laya-play":[390,638],"laya-practice":[390,220],"abhyasa-home":[390,560],"abhyasa-settings":[390,608],"abhyasa-practice":[390,844],"settings":[390,844]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v6","s":{"overview":[390,844],"svara-tanpura":[390,516],"svara-synth":[390,482],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,844],"raga-board":[390,189],"raga-strings":[390,307],"raga-sadhana":[390,600],"sadhana-call":[390,844],"laya-choose":[390,81],"laya-build":[390,844],"laya-play":[390,703],"laya-practice":[390,272],"laya-hand":[390,400],"abhyasa-home":[390,720],"abhyasa-settings":[390,678],"abhyasa-settings2":[390,690],"abhyasa-practice":[390,844],"settings":[390,844],"settings2":[390,844]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -9974,7 +10022,7 @@ const gdSteps = items=>'<ol class="gd-plain">'+items.map(x=>'<li>'+x+'</li>').jo
 const GUIDE = [
  {id:'quick', t:'Quick start', sub:'Thirty seconds to your first practice', lead:'', cards:[
   {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['The ? button.','Opens this Guide.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Every tab also has a small <b>?</b> on its picture that opens the Guide at that tab.'},
-  {t:'In five steps', list:gdSteps(['<b>Svara:</b> press the round Play button for the Tanpura, and pick your Sa (kattai).','<b>Raga:</b> press Start listening and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson, press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
+  {t:'In five steps', list:gdSteps(['<b>Svara:</b> press the round Play button for the Tanpura, and pick your Sa (kattai).','<b>Raga:</b> press Start listening and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson (or type its name in Find a lesson), press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
  ]},
  {id:'svara', tab:'svara', t:'Svara', sub:'Tanpura', lead:'The Svara tab plays a Tanpura in any of 12 scales. The Sa you choose here is used by the tuner, Sadhana, Tala and the lessons.', cards:[
   {t:'Choose your Sa', img:'svara-tanpura', alt:'The Tanpura card on the Svara tab', legend:[
@@ -10003,26 +10051,29 @@ const GUIDE = [
   {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. It appears in the Tuner, in Sadhana and in Abhyasa (Violin mode).', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The numbers on the left are semitones above the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it.'],['The caption.','Says which string the svara is on and how many semitones up.'],['Open the board.','The card starts closed, with the whole violin and a piece of the fingerboard, marked with Sa, Ri1, Ga3, Ma1 and Pa (written S R1 G3 M1 P) so you can see what it is. Tap it to open the board, and tap it again to close it.'],['Play scale.','Inside the open card. Plays the raga up and down and lights each dot. Choose Middle octave, or Upper octave to run from the Tara Sa to the Ati tara Sa and back.']],
    more:gdList(['<b>Gold dot:</b> the svara now, in the Tuner the note you are playing. A small marker beside it shows whether you are a little sharp or flat. It is exaggerated so you can see even a few cents.','<b>Dashed ring:</b> the next svara, in a lesson. It shows where your finger goes next, so you can get ready before the note comes.','<b>White ring:</b> in Svara call, the dot of the note you actually played when it was wrong.','<b>Sliding neck:</b> when a note is higher than the first position, the close-up glides up the neck by itself and returns to the nut when the notes come down. The dashed gold frame on the small violin shows which part of the neck you are seeing. Drag the close-up with your finger, or use the two arrows: the down arrow slides further down the neck to higher notes, the up arrow slides back toward the nut.','<b>Reach:</b> the board goes up to the Ati tara Sa, 17 semitones above the open Pa string.','<b>Dots above a name:</b> one dot for the upper octave (Tara), two for the Ati tara. Dots below mean the lower octave.'])+'<p>The dot positions come from a standard 328 mm string, so they are a guide. In simple words: the dots are placed for an average violin. On yours they may sit a little nearer or farther from the nut, so trust your ear and the tuner first, and use the board to know where to look.</p>'},
   {t:'Sadhana', img:'raga-sadhana', alt:'The Sadhana page', p:'Three kinds of practice. In all of them, a svara counts once you hold the right note steadily for a moment.', legend:[['Tuner / Sadhana.','Switch here.'],['Svara call.','The app calls a svara and you play or sing it.'],['Scale walk.','The raga\'s own arohanam and avarohanam, note by note.'],['Hold a note.','Choose a svara and hold it.']], go:{label:'Open Sadhana', tab:'raga', fn:'sadhana'}},
-  {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', legend:[], p:'The app calls a svara and you play or sing it.', list:gdList(['<em>How it calls:</em> Show and play, Show only, or Play only (ear training). Show and play: the svara appears on screen and is also played. Show only: it appears on screen with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear.','<em>Notes:</em> the particular raga\'s notes, or all 12 notes.','<em>Octaves:</em> Middle only, Middle and upper, Lower and middle, or All three.','<em>Round:</em> 10, 20 or 30 svaras.','<em>Any octave counts:</em> on, the right svara in any octave counts as right. Off, it must be in the octave asked.','You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you. Hear again plays the target again, and Skip moves on.','At the end you see a summary, and Practise weak svaras starts a round on the ones you missed.'])},
+  {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', legend:[], p:'The app calls a svara and you play or sing it.', list:gdList(['The settings are in headed cards: <em>Listening to</em> (Violin or Voice, your Sa and the raga), <em>How it calls</em>, <em>Notes</em>, <em>Octaves</em> and <em>Round</em>. Each card has a short note saying what it does.','<em>How it calls:</em> Show and play, Show only, or Play only (ear training). Show and play: the svara appears on screen and is also played. Show only: it appears on screen with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear.','<em>Notes:</em> the particular raga\'s notes, or all 12 notes.','<em>Octaves:</em> Middle only, Middle and upper, Lower and middle, or All three.','<em>Round:</em> 10, 20 or 30 svaras.','<em>Any octave counts:</em> on, the right svara in any octave counts as right. Off, it must be in the octave asked.','You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you. Hear again plays the target again, and Skip moves on.','At the end you see a summary, and Practise weak svaras starts a round on the ones you missed.'])},
   {t:'Scale walk and Hold a note', list:'<p><b>Scale walk.</b> The raga\'s own arohanam and avarohanam, note by note. Choose Up and down, Going up only, or Coming down only. The app shows the next note and you play it.</p><p><b>Hold a note.</b> Choose a svara and hold it for 5, 8 or 10 seconds. The summary shows how much of the time you were in tune, your average in cents, how much the note wavered, and a graph of your pitch, with a short tip.</p>'},
  ]},
  {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
   {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. Choose Custom to build your own. Lower down, the seven Suladi Sapta Talas of the Fundamental Alankaras are ready as fixed cards: tap one to load it, or press Play.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own tala.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
-  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']]},
-  {t:'Practice tools', img:'laya-practice', alt:'Practice tools', legend:[['Play.','Starts the tala.'],['Count-in.','A few clicks before the tala begins, so you can start on the beat.'],['Tempo plan.','The tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes.']],
+  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']], more:'<p>While a tala plays, the finger or palm that counts the beat glows, so you can see which finger is on. If the beat arrives late on Bluetooth earphones, open Settings and move Tala sync towards +, or leave it on Auto. The tempo buttons also appear on your phone\'s lock screen, so you can change the speed with the screen off.</p>'},
+  {t:'Hand background', img:'laya-hand', alt:'The hand with the background colours', p:'The small button under the hand opens four background colours: cream, green, blue and grey. Choose the one you see best. The hand is drawn in the same colours in every tala.', legend:[['Background button.','Tap it to show or hide the colours.'],['The colours.','Tap one to use it.']]},
+  {t:'Practice tools', img:'laya-practice', alt:'Practice tools', legend:[['Play.','Starts the tala.'],['Count-in.','Three, two, one: a few clicks, with the numbers shown, before the tala begins, so you can start on the beat.'],['Tempo plan.','The tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes.'],['Accent each anga.','Makes the first beat of every anga louder, so you hear where one anga ends and the next begins.']],
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open Practice tools', tab:'laya', fn:'practice'}},
  ]},
  {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
-  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras, Geethams and Swarajathis. Tap a type, then a lesson.', legend:[['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson.','Tap its number or name.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
-  {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', legend:[['Raga.','The raga the lesson is sung in.'],['Sa.','The Tanpura scale.'],['Speed.','1st, 2nd or 3rd speed.'],['Beats a minute.','The speed.'],['Advanced.','Tisra nadai, "Get faster each time", "At the repeat" and "Lesson played on".'],['Mode.','Choose how you want to practise (below).'],['Next.','Opens the practice page.']],
-   more:gdList(['<b>Listen:</b> the app plays the lesson while you follow.','<b>Play along:</b> you play or sing together with the app.','<b>Your turn:</b> the app gives the tala and you play on your own. Your notes are marked.','<b>Echo:</b> the app plays one line, then you play it back.','<b>Step by step:</b> Listen once, Play along once, then Your turn.'])},
-  {t:'The practice page', img:'abhyasa-practice', alt:'The practice page with the violin board', legend:[['Hand gesture.','At the top, it shows the tala and the lesson name.'],['The violin board.','Shows where your fingers go (Violin mode only).'],['The running line.','The lesson as one line of svaras. It follows the note being played, which stays at the gold marker. Slide it with your finger or the mouse, or tap a svara or a "Line" tag, to choose where to start. While it plays, sliding jumps the lesson to that point.'],['Violin button.','Shows or hides the violin board.'],['Bottom bar.','Tanpura, Violin, Play and Stop. The volume sliders hide while it plays.']],
-   more:'<p><b>Notation:</b> choose how svaras are written, sa ri ga, S R G, or Kannada, and the size.</p>'},
+  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras, Geethams and Swarajathis. Tap a type, then a lesson.', legend:[['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['A lesson in the list.','Tap it to open its settings page.']], more:'<p>Below the box, tap a type (Sarali, Jhanti and so on) and then the number of the lesson.</p>', go:{label:'Open Abhyasa', tab:'abhyasa'}},
+  {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.']]},
+   {t:'How you practise', img:'abhyasa-settings2', alt:'The lower settings cards', legend:[['How you practise.','Choose what the app does while the lesson plays (below).'],['Sound.','What you play or sing (Violin or Voice), and the instrument the app plays the lesson on.'],['Advanced.','Tisra nadai, "At the repeat" and other extras.']],
+    more:gdList(['<b>Listen:</b> the app plays the lesson while you follow.','<b>Play along:</b> you play or sing together with the app.','<b>Your turn:</b> the app gives the tala and you play on your own. Your notes are marked.','<b>Echo:</b> the app plays one line, then you play it back.','<b>Step by step:</b> Listen once, Play along once, then Your turn.'])},
+   {t:'The practice page', img:'abhyasa-practice', alt:'The practice page with the violin board', legend:[['Hand gesture.','At the top, it shows the tala and the lesson name.'],['The violin board.','Shows where your fingers go (Violin mode only).'],['The running line.','The lesson as one line of svaras. It follows the note being played, which stays at the gold marker. Slide it with your finger or the mouse, or tap a svara or a "Line" tag, to choose where to start. While it plays, sliding jumps the lesson to that point.'],['Violin button.','Shows or hides the violin board. It appears only on the practice page, not on the settings page.'],['Bottom bar.','Tanpura, Violin, Play and Stop. It is the same short bar everywhere, and it never shrinks the lesson.']],
+   more:'<p><b>Lines.</b> Open the list of lines to start from a line (Start from here) or to repeat one line up to 12 times (Practise this line).</p><p><b>Up and down.</b> The Play up and down button plays the upper Sa twice, once at the top of the way up and again as the way down begins.</p><p><b>Notation:</b> choose how svaras are written, sa ri ga, S R G, or Kannada, and the size.</p>'},
   {t:'Results', p:'In Your turn and Echo, a result page shows which svaras you got right. Try again, Practise slower, or practise a single line up to 12 times.', more:'<p>Each svara you played is marked right or wrong, so you can see which ones need work. From here you can play the whole lesson again (Try again), play it at a slower tempo (Practise slower), or choose a single line and play it again and again, up to 12 times, until you press Stop.</p>'},
  ]},
  {id:'tips', t:'Settings and tips', sub:'Settings, install, offline, fixes', lead:'', cards:[
-  {t:'Settings', img:'settings', alt:'The Settings window', p:'<b>Appearance</b> is at the top: Match phone, Light or Dark, with colours for each.', legend:[['Violin strings.','Sa Pa Sa Pa or Pa Sa Pa Sa.'],['Offline.','The Studio Tanpura recordings saved on this phone.'],['Version.','The build of the app.'],['About.','Open this Guide, or show the welcome tour again.']], go:{label:'Open Settings', fn:'settings'}},
+  {t:'Settings', img:'settings', alt:'The Settings window', p:'Settings are cards, each with a heading and a note. The top ones are below; scroll for Install, Offline, Sounds and credits, and About.', legend:[['Appearance.','Match phone, Light or Dark, and a colour theme. Each theme has a light and a dark version.'],['Violin strings.','Sa Pa Sa Pa or Pa Sa Pa Sa.'],['Tala sync.','If the hand moves before you hear the tick, as with Bluetooth earphones, move the slider towards +. Auto uses the delay your phone reports.']], more:'<p>The Install card helps you add the app to your home screen. Offline shows the Studio Tanpura recordings saved on this phone. Sounds and credits is closed until you open it. About shows the version and lets you open this Guide or the welcome tour again.</p>', go:{label:'Open Settings', fn:'settings'}},
+  {t:'Install, offline and about', img:'settings2', alt:'The lower Settings cards', legend:[['Install.','How to add the app to your home screen.'],['Offline.','Whether the app and the Studio Tanpura are saved for use without internet.'],['Version.','The build of the app.'],['About.','Open this Guide, or show the welcome tour again.']]},
   {t:'Tips and fixes', list:gdList(['<b>Install:</b> on iPhone use Share, then Add to Home Screen. On Android use the browser menu, then Install app. It then opens like any app.','<b>Offline:</b> once the Studio Tanpura recordings are saved (see Offline in Settings), everything works without internet.','<b>Microphone:</b> if the tuner does not hear you, allow the microphone for this app in your phone settings, and reload.','<b>Earphones:</b> use earphones when the Tanpura is playing so the microphone hears only you.','<b>"The Tanpura is drowning out your violin":</b> lower the Tanpura, use earphones, or play a little louder or nearer to the phone.','<b>The needle jumps:</b> play one steady note. Open strings and plain bowing read best.','<b>Notation:</b> change how svaras are written in any lesson, and the choice is remembered.'])},
  ]},
  {id:'about', t:'About', sub:'Svara Raga Laya', lead:'', cards:[
@@ -10054,16 +10105,36 @@ function gdCard(c){
   if(c.go) h += '<button type="button" class="gd-try" data-try="'+GUIDE.findIndex(s=>s.cards.includes(c))+'.'+GUIDE.find(s=>s.cards.includes(c)).cards.indexOf(c)+'">'+c.go.label+'</button>';
   return h+'</div>';
 }
+const GD_PIC = {svara:'img/banner-svara3-720.webp', raga:'img/banner-raga2-720.webp', laya:'img/banner-laya3-720.webp', abhyasa:'img/banner-abhyasa2-720.webp'};
+const GD_NOTE = {quick:'Thirty seconds to your first practice', svara:'Play the Tanpura and pick your Sa', raga:'Tuner and Sadhana practice', laya:'Tala and the hand gesture', abhyasa:'Lessons, played with a tala', tips:'Settings, install, offline, fixes', about:'Svara Raga Laya'};
+/* the icons are simple drawings for now: replace the <svg> in a .gd-ic with a picture (<img src="...">) whenever you have one */
+const GD_ICON = {
+  quick:'<path d="M13 3 5.5 13.5H11l-1 7.5 7.5-10.5H12z"/>',
+  svara:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  raga:'<path d="M4 17a8.5 8.5 0 0 1 16 0"/><path d="M12 17 8.5 9.5"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/>',
+  laya:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  abhyasa:'<path d="M4 5.5h6.5a2 2 0 0 1 1.5 2V19a2 2 0 0 0-1.5-1H4z"/><path d="M20 5.5h-6.5a2 2 0 0 0-1.5 2V19a2 2 0 0 1 1.5-1H20z"/>',
+  tips:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  about:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>'};
+const gdIc = id=>'<span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(GD_ICON[id]||'')+'</svg></span>';
+const GD_STRIP = [['quick','Start'],['svara','Svara'],['raga','Raga'],['laya','Laya'],['abhyasa','Abhyasa'],['tips','Tips']];
 function gdRender(){
   const body = $('#gdBody'), sc = $('#gdScroll');
   if(!gdSec){
     $('#gdTitle').textContent = 'Guide';
-    body.innerHTML = '<p class="gd-lead">How to use Svara Raga Laya, tab by tab.</p>'+GUIDE.map(s=>'<button type="button" class="gd-tile" data-sec="'+s.id+'"><span><b>'+s.t+'</b><small>'+(s.sub||'')+'</small></span><span class="gd-ar" aria-hidden="true">&#8250;</span></button>').join('')+'<p class="gd-foot">Svara Raga Laya &middot; Build '+BUILD+'</p>';
+    const tiles = ['svara','raga','laya','abhyasa'].map(id=>{ const s = GUIDE.find(x=>x.id===id); return '<button type="button" class="gd-t2" data-sec="'+id+'"><img src="'+GD_PIC[id]+'" alt="" loading="lazy"><span><b>'+s.t+'</b><small>'+GD_NOTE[id]+'</small></span></button>'; }).join('');
+    const row = id=>{ const s = GUIDE.find(x=>x.id===id); return '<button type="button" class="gd-row" data-sec="'+id+'">'+gdIc(id)+'<span><b>'+s.t+'</b><small>'+GD_NOTE[id]+'</small></span><span class="gd-ar" aria-hidden="true">&#8250;</span></button>'; };
+    body.innerHTML = '<div class="gd-hero"><img src="img/srl-app-logo-128-v3.png" alt="" width="64" height="64"><div><h2>How to use it</h2><p>Svara Raga Laya, tab by tab. Tap a tab to open its page.</p></div></div>'
+      +'<button type="button" class="gd-start" data-sec="quick">'+gdIc('quick')+'<span><b>Quick start</b><small>'+GD_NOTE.quick+'</small></span><span class="gd-ar" aria-hidden="true">&#8250;</span></button>'
+      +'<div class="gd-sec">The four tabs</div><div class="gd-grid">'+tiles+'</div>'
+      +'<div class="gd-sec">More</div>'+row('tips')+row('about')
+      +'<p class="gd-foot">Svara Raga Laya &middot; Build '+BUILD+'</p>';
   } else {
-    const s = GUIDE.find(x=>x.id===gdSec);
+    const s = GUIDE.find(x=>x.id===gdSec), k = GUIDE.findIndex(x=>x.id===gdSec), pv = GUIDE[k-1], nx = GUIDE[k+1];
     $('#gdTitle').textContent = s.t;
-    body.innerHTML = '<div class="gd-chips" id="gdChips">'+GUIDE.map(x=>'<button type="button" class="gd-chip" data-sec="'+x.id+'"'+(x.id===gdSec?' aria-current="true"':'')+'>'+x.t+'</button>').join('')+'</div><h2 class="gd-h">'+s.t+(s.sub?' <small style="font-size:15px;color:var(--mut)">'+s.sub+'</small>':'')+'</h2>'+(s.lead?'<p class="gd-lead">'+s.lead+'</p>':'')+s.cards.map(gdCard).join('');
-    const cur = $('.gd-chip[aria-current]', body); if(cur) $('#gdChips').scrollLeft = Math.max(0, cur.offsetLeft - 60);
+    const strip = '<div class="gd-strip" id="gdChips" role="tablist" aria-label="Guide pages">'+GD_STRIP.map(x=>'<button type="button" role="tab" data-sec="'+x[0]+'" aria-selected="'+(x[0]===gdSec)+'"'+(x[0]===gdSec?' aria-current="true"':'')+'>'+gdIc(x[0])+'<span>'+x[1]+'</span></button>').join('')+'</div>';
+    const pn = '<div class="gd-pn">'+(pv ? '<button type="button" data-sec="'+pv.id+'"><small>&#8249; Previous</small><b>'+pv.t+'</b></button>' : '<span></span>')+(nx ? '<button type="button" class="r" data-sec="'+nx.id+'"><small>Next &#8250;</small><b>'+nx.t+'</b></button>' : '<span></span>')+'</div>';
+    body.innerHTML = strip+'<h2 class="gd-h">'+s.t+(s.sub?' <small style="font-size:15px;color:var(--mut)">'+s.sub+'</small>':'')+'</h2>'+(s.lead?'<p class="gd-lead">'+s.lead+'</p>':'')+s.cards.map(gdCard).join('')+pn;
     const gb = $('#gdBuild'); if(gb) gb.textContent = BUILD;
   }
   sc.scrollTop = 0;

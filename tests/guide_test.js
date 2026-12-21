@@ -18,10 +18,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await vis('#btnGuide'), 'the ? button is in the header');
   await page.click('#btnGuide'); await wait(300);
   ok(await page.$eval('#guide', e => e.classList.contains('show')), 'header ? opens the Guide');
-  const tiles = await page.$$eval('#gdBody .gd-tile b', a => a.map(x => x.textContent));
+  const tiles = await page.$$eval('#gdBody [data-sec] b', a => a.map(x => x.textContent));
   ok(tiles.join('|') === 'Quick start|Svara|Raga|Laya|Abhyasa|Settings and tips|About', 'Guide home lists the sections', tiles);
   await shot('home');
-  await page.click('.gd-tile[data-sec="raga"]'); await wait(400);
+  await page.click('.gd-t2[data-sec="raga"]'); await wait(400);
   ok(await page.$eval('#gdTitle', e => e.textContent) === 'Raga', 'a section opens');
   const imgs = await page.$$eval('#gdBody img.gd-img', a => a.map(i => i.getAttribute('src')));
   ok(imgs.length >= 4, 'Raga section has pictures', imgs);
@@ -30,7 +30,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await shot('raga');
   await page.evaluate(() => { document.querySelector('#gdScroll').scrollTop = 1400; }); await wait(300); await shot('raga_mid');
   // chips jump between sections
-  await page.click('.gd-chip[data-sec="laya"]'); await wait(300);
+  await page.click('.gd-strip button[data-sec="laya"]'); await wait(300);
   ok(await page.$eval('#gdTitle', e => e.textContent) === 'Laya', 'section chips jump to another section');
   // Back: section -> home -> close
   await page.click('#gdBack'); await wait(150);
@@ -46,10 +46,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.click('#gdClose'); await wait(150);
   }
   // Try it
-  await page.click('.tab[data-tab="svara"]'); await page.click('#btnGuide'); await page.click('.gd-tile[data-sec="raga"]');
+  await page.click('.tab[data-tab="svara"]'); await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]');
   await page.click('[data-try="2.0"]'); await wait(500);
   ok(!(await page.$eval('#guide', e => e.classList.contains('show'))) && await page.$eval('#paneRaga', e => e.classList.contains('on')), '"Open the Tuner" closes the Guide and goes to the Raga tab');
-  await page.click('#btnGuide'); await page.click('.gd-tile[data-sec="raga"]'); await page.click('[data-try="2.4"]'); await wait(500);
+  await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]'); await page.click('[data-try="2.4"]'); await wait(500);
   ok(await page.$eval('#tuViewSeg button:nth-child(2)', e => e.getAttribute('aria-pressed') === 'true' || e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'), '"Open Sadhana" switches to Sadhana');
   // Android back button closes the Guide
   await page.click('#btnGuide'); await wait(200);
@@ -60,7 +60,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await page.$eval('#mdSettings', e => /Made by Varun M Kaginagolli/.test(e.textContent)), 'Settings has the About line');
   await page.click('#btnAbout'); await wait(300);
   ok(await page.$eval('#guide', e => e.classList.contains('show')) && !(await page.$eval('#mdSettings', e => e.classList.contains('show'))), '"Open the Guide" in Settings opens the Guide');
-  await page.click('.gd-tile[data-sec="about"]'); await wait(300);
+  await page.click('.gd-row[data-sec="about"]'); await wait(300);
   ok(await page.evaluate(() => { const t = document.querySelector('#gdBody').textContent; return /Made by Varun M Kaginagolli/.test(t) && t.includes(BUILD); }), 'About page has the name and the current build');
   await shot('about');
   await page.click('#gdTourBtn'); await wait(300);
@@ -82,7 +82,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p2.click('#trSkip'); await wait(200);
   ok(!(await p2.$eval('#tour', e => e.classList.contains('show'))) && await p2.evaluate(() => localStorage.getItem('srl_tour_seen') === '1'), 'Skip closes it for good');
   // dark theme look
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.click('#btnGuide'); await page.click('.gd-tile[data-sec="svara"]'); await wait(500); await shot('dark_svara');
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="svara"]'); await wait(500); await shot('dark_svara');
   ok(errors.length === 0, 'no page errors', errors.slice(0, 3));
   await browser.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();
