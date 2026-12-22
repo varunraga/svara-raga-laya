@@ -44,7 +44,7 @@ const SDRES = kind => async p => { await SD(kind)(p); await p.evaluate(kind => {
 const LESSONRES = async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(400); await p.evaluate(MIC); await p.click('#abMode button[data-v="turn"]');
   await p.evaluate(() => { const q = abPrefs(); q.bpm = 120; persistLazy(); abRenderLesson(); }); await p.click('#abPlay'); await p.click('#abPlay'); await until(p, () => !!abRun && tuOn, 5000);
   await p.evaluate(() => M.playRun({ 2: 118, 5: -30 }, [9], { delay: 0.25 })); await until(p, () => !abRun, 90000); await wait(600); };
-const V = 'v9';   // v6: taken at 3x (1170 px wide) and with the new screens
+const V = 'v10';   // v6: taken at 3x (1170 px wide) and with the new screens
 const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.listening = true; tuState.state = 'note'; tuState.dev = 14; tuCur = 9; tuPaint(); }); await wait(400); };
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector
@@ -61,9 +61,9 @@ const SHOTS = [
   { name: 'sadhana-call', vh: 1800, to: ['#prStart'], tab: 'raga', setup: SD('call'), from: '#tuHost', h: 1500, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['.pr-set .pr-row:not([hidden])', 5, 'tl', 3], ['.pr-set .pr-row:not([hidden])', 6, 'tl', 4], ['#prStart', 7]] },
   { name: 'sadhana-walk', vh: 1500, to: ['#prStart'], tab: 'raga', setup: SD('walk'), from: '#tuHost', h: 1200, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['#prStart', 5]] },
   { name: 'sadhana-hold', vh: 1600, to: ['#prStart'], tab: 'raga', setup: SD('hold'), from: '#tuHost', h: 1300, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['.pr-set .pr-row:not([hidden])', 5, 'tl', 3], ['#prStart', 6]] },
-  { name: 'sadhana-res-call', vh: 1000, tab: 'raga', setup: SDRES('call'), from: '#tuHost', h: 460, to: ['#prWeakBtn'], pins: [['#prSumHd', 1, 'r'], ['#prSumSub', 2, 'r'], ['#prChips', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6], ['#prWeakBtn', 7]] },
-  { name: 'sadhana-res-walk', vh: 1000, tab: 'raga', setup: SDRES('walk'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['#prSumHd', 1, 'r'], ['#prSumSub', 2, 'r'], ['#prChips', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6]] },
-  { name: 'sadhana-res-hold', vh: 1000, tab: 'raga', setup: SDRES('hold'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['#prSumHd', 1, 'r'], ['#prSumSub', 2, 'r'], ['#prSumTrace', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6]] },
+  { name: 'sadhana-res-call', vh: 1000, tab: 'raga', setup: SDRES('call'), from: '#tuHost', h: 460, to: ['#prWeakBtn'], pins: [['#prSumHd', 1, 'r'], ['#prSumCtx', 2, 'r'], ['#prChips', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6], ['#prWeakBtn', 7]] },
+  { name: 'sadhana-res-walk', vh: 1000, tab: 'raga', setup: SDRES('walk'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['#prSumHd', 1, 'r'], ['#prSumCtx', 2, 'r'], ['#prChips', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6]] },
+  { name: 'sadhana-res-hold', vh: 1000, tab: 'raga', setup: SDRES('hold'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['#prSumHd', 1, 'r'], ['#prSumCtx', 2, 'r'], ['#prSumTrace', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6]] },
   { name: 'raga-dock', chrome: true, vh: 844, tab: 'raga', setup: LIVE, from: null, h: 844, pins: [['#tuStart', 1, 'tl'], ['#tuRefBtn', 2, 'tl'], ['#tuDock > :not(.tu-dock1)', 3, 'tl']] },
   { name: 'laya-choose', vh: 1000, tab: 'laya', from: '#talaHost', h: 330, to: ['#talaBuildFold'], pins: [['#tselBtn', 1], ['#talaTotal', 2, 'r'], ['#talaBuildFold', 3]] },
   { name: 'laya-build', vh: 1300, tab: 'laya', setup: async p => { await p.click('#talaBuildFold summary'); await wait(400); }, from: '#talaBuildFold', h: 760, to: ['#talaBuildFold'], pins: [['#tbSum', 1, 'tl'], ['#tbJaati', 2, 'tl'], ['#tbKalai', 3, 'tl'], ['#tbNadai', 4, 'tl']] },
@@ -80,7 +80,7 @@ const SHOTS = [
   { name: 'abhyasa-practice', vh: 844, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.click('#abPlay'); await wait(3000); await p.click('#abVbBtn'); await wait(900); }, from: null, h: 844, pins: [['#abPin', 1, 'tl'], ['#vbAbSheet', 2, 'tl'], ['.ab-runw', 3, 'tl'], ['#abVbBtn', 4, 'tl'], ['#abBar', 5, 'tl']] },
   { name: 'abhyasa-results', tab: 'abhyasa', skip: true, from: null, h: 600, pins: [] },
   { name: 'settings', vh: 1100, chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { document.querySelector('#mdSettings .modal').scrollTop = 0; }); await wait(200); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 0], ['#mdSettings .set-card', 2, 'tl', 1], ['#mdSettings .set-card', 3, 'tl', 2]] },
-  { name: 'settings2', vh: 1100, chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { const m = document.querySelector('#mdSettings .modal'); m.scrollTop = m.scrollHeight; }); await wait(300); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 4], ['#buildId', 2, 'tl'], ['#btnAbout', 3, 'tl']] },
+  { name: 'settings2', vh: 1100, chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { const m = document.querySelector('#mdSettings .modal'); m.scrollTop = m.scrollHeight; }); await wait(300); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 5], ['#buildId', 2, 'tl'], ['#btnAbout', 3, 'tl']] },
 ];
 
 (async () => {
