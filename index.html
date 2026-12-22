@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-22e -->
+<!-- Build: 2026-12-22f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1758,6 +1758,18 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 .ab-rpsv .sv,.ab-rpw .sv{position:relative} .ab-rpsv .sv.c-ok::after,.ab-rpw .sv.c-ok::after{content:'\2713'} .ab-rpsv .sv.c-near::after,.ab-rpw .sv.c-near::after{content:'~'} .ab-rpsv .sv.c-off::after,.ab-rpw .sv.c-off::after{content:'\2715'}
 .ab-rpsv .sv::after,.ab-rpw .sv::after{font-size:9px;font-weight:800;margin-left:3px;vertical-align:super;line-height:1}
 .ab-rplast{font-size:13px;color:var(--mut);margin:4px 0 0}
+.wn-ov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.52);display:flex;align-items:center;justify-content:center;padding:18px}
+.wn-card{background:var(--card);color:var(--tx);border-radius:20px;padding:16px 16px 14px;width:100%;max-width:380px;max-height:calc(100dvh - 36px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.wn-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}.wn-hd img{border-radius:10px}.wn-h{font-size:20px;font-weight:800}.wn-s{font-size:13px;color:var(--mut)}
+.wn-row{display:flex;gap:12px;align-items:center;margin:0 0 12px}.wn-row b{display:block;font-size:15.5px}.wn-row span,.wn-cap span{color:var(--mut);font-size:13.5px;line-height:1.38}
+.wn-pic{flex:none;width:84px;height:84px;border-radius:12px;border:1px solid var(--bd);background-color:#ddd;background-repeat:no-repeat}
+.wn-pic.big{width:100%;height:190px;border-radius:14px}
+.wn-pic.noimg{display:flex;align-items:center;justify-content:center;background:var(--trk,#e4e1d8);color:var(--on)}.wn-pic.noimg svg{width:34px;height:34px}
+.wn-cap{margin:12px 0 4px}.wn-cap b{display:block;font-size:17px}.wn-cap span{font-size:14px}
+.wn-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.wn-dots i{width:8px;height:8px;border-radius:4px;background:var(--bd)}.wn-dots i.on{background:var(--on)}
+.wn-also{font-size:13px;color:var(--mut);margin:2px 0 0}
+.wn-ok{margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:700 16px inherit;cursor:pointer}
+.wn-date{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--mut);text-transform:uppercase;margin:6px 0 6px}.wn-it{margin:0 0 7px;font-size:15px}.wn-fx{margin:0 0 6px;font-size:13px;color:var(--mut);line-height:1.4}
 </style>
 </head>
 <body>
@@ -2384,6 +2396,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
     <p class="set-credit">Mridangam strokes: recordings by akshaylaya on Freesound, from the Mridangam Stroke Dataset (IIT Madras), licence CC BY-NC 3.0. Manjira: finger cymbals by johnnyguitar01 and misstickle on Freesound (CC0).</p>
     <p class="set-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Violin: VS Chamber Orchestra Community Edition by Versilian Studios (CC0), with the vibrato taken out.</p>
     </details>
+    <div class="set-card" id="wnCard"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span><h3>What's new</h3></div><div id="wnList"></div></div>
     <div class="set-card set-about"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg></span><h3>About</h3></div><p class="set-nt" style="color:var(--tx);font-size:14px"><b>Svara Raga Laya.</b> Made by Varun M Kaginagolli.</p>
     <div class="row"><span>Version</span><span id="buildId"></span></div>
     <div class="set-btns"><button type="button" class="go" id="btnAbout">Open the Guide</button><button type="button" id="btnTourAgain">Show the welcome tour again</button></div>
@@ -2592,7 +2605,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-22e';
+const BUILD = '2026-12-22f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10066,7 +10079,7 @@ $('#syncAuto').addEventListener('click', ()=>{ talaSyncSet('auto'); syncUi(); })
 $('#syncReset').addEventListener('click', ()=>{ talaSyncSet('auto'); syncUi(); });
 function markSegSync(){ const m = tuPrefs().mark || 'normal'; $$('#markSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mark===m))); }
 $('#markSeg').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuPrefs().mark = b.dataset.mark; persist(); markSegSync(); });
-function strSegSync(){ markSegSync(); $$('#strSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.str===tuStringsMode()))); }
+function strSegSync(){ markSegSync(); try{ wnList(); }catch(_){} $$('#strSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.str===tuStringsMode()))); }
 $('#strSeg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   tuPrefs().strings = b.dataset.str; persist(); tuApplyStrings(); tuLockString = -1; strSegSync();
@@ -10262,6 +10275,63 @@ $('#trSkip').addEventListener('click', tourClose);
 $('#btnTourAgain').addEventListener('click', ()=>{ closeModal('mdSettings'); tourOpen(); });
 // once, the first time the app is opened (not in automatic test browsers, unless asked for with ?tour=1)
 if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.search))) setTimeout(tourOpen, 700);
+
+/* ---------- What's new: a note once after an update, and the full list in Settings ----------
+   Newest release first. items = things the player would notice (shown in the note; img = a Guide picture name, pos = where to look in it);
+   fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
+   Add the new release at the top with every push. */
+const WHATSNEW = [
+  {id:'2026-12-22f', date:'22 Dec 2026', items:[
+    {t:'Violin board in Voice mode', p:'Sing in your own octave and the board shows where a violin would play it.', img:'raga-board', pos:'50% 62%'},
+    {t:'Clearer result pages', p:'Chips say flat or sharp, and a note appears if you lean one way. Tap a chip to hear that svara.', img:'sadhana-res-call', pos:'50% 48%'},
+    {t:'New Marking setting', p:'Relaxed, Normal or Strict, in Settings.', img:'settings', pos:'50% 96%'},
+    {t:'What\'s new after each update', p:'A short note like this appears once after an update. The full list is in Settings.'}],
+   fixes:['The Start listening button is now called Tuner on and Tuner off.']},
+  {id:'2026-12-20i', date:'20 Dec 2026', items:[
+    {t:'Start here: tune your strings', p:'A card at the top of the Tuner opens the string helper, with advice for the peg and the fine tuner.'},
+    {t:'Install the app', p:'A hint and an Install button help you add the app to your home screen.'}], fixes:[]},
+  {id:'2026-12-19u', date:'19 Dec 2026', items:[], fixes:['Better on iPhone: sound with the silent switch on, the microphone, and the notch area.']}
+];
+function wnPending(){
+  const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
+  if(!seen){ if(!lsGet('tour_seen')){ lsSet('whats_seen', top.id); return []; } return [top]; }   // a new install is told nothing; an older install is told about the latest
+  const i = WHATSNEW.findIndex(r=>r.id===seen); return i<0 ? [top] : WHATSNEW.slice(0, i);
+}
+function wnList(){
+  const box = $('#wnList'); if(!box) return;
+  box.innerHTML = WHATSNEW.map(r=>'<div class="wn-rel"><div class="wn-date">'+esc(r.date)+'</div>'+
+    r.items.map(i=>'<div class="wn-it"><b>'+esc(i.t)+'</b></div>').join('')+
+    r.fixes.map(f=>'<div class="wn-fx">'+esc(f)+'</div>').join('')+'</div>').join('');
+}
+let wnI = 0, wnShow = null;
+function wnDraw(){
+  const ov = $('#wnOv'); if(!ov || !wnShow) return;
+  const {items, nfix, carousel} = wnShow, th = (i, big)=> i.img ? '<div class="wn-pic'+(big?' big':'')+'" style="background-image:url(img/guide/'+i.img+'-'+GUIDE_IMG.v+'.webp);background-size:'+(big?135:190)+'% auto;background-position:'+(i.pos||'50% 50%')+'"></div>'
+    : '<div class="wn-pic noimg'+(big?' big':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>';
+  let body, btn = 'Got it';
+  if(carousel){ const it = items[wnI]; body = th(it, true)+'<div class="wn-cap"><b>'+esc(it.t)+'</b><span>'+esc(it.p)+'</span></div>'+(items.length>1 ? '<div class="wn-dots">'+items.map((_,k)=>'<i'+(k===wnI?' class="on"':'')+'></i>').join('')+'</div>' : ''); if(wnI < items.length-1) btn = 'Next'; }
+  else body = items.map(i=>'<div class="wn-row">'+th(i)+'<div><b>'+esc(i.t)+'</b><span>'+esc(i.p)+'</span></div></div>').join('');
+  ov.querySelector('.wn-body').innerHTML = body+(nfix ? '<div class="wn-also">Also: '+nfix+(nfix===1 ? ' small fix' : ' small fixes')+'. See What\'s new in Settings.</div>' : '');
+  const b = ov.querySelector('#wnOk'); b.textContent = btn;
+}
+function wnClose(){ const ov = $('#wnOv'); if(ov) ov.remove(); lsSet('whats_seen', WHATSNEW[0].id); wnShow = null; }
+function wnOpen(rels){
+  const items = [].concat(...rels.map(r=>r.items)).slice(0, 6), nfix = rels.reduce((a,r)=>a + r.fixes.length, 0);
+  if(!items.length){ lsSet('whats_seen', WHATSNEW[0].id); return; }
+  wnShow = {items, nfix, carousel: items.length <= 2}; wnI = 0;
+  const ov = document.createElement('div'); ov.id = 'wnOv'; ov.className = 'wn-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'What\'s new');
+  ov.innerHTML = '<div class="wn-card"><div class="wn-hd"><img src="icons/srl-app-192-v3.webp" width="40" height="40" alt=""><div><div class="wn-h">What\'s new</div><div class="wn-s">The app was updated</div></div></div><div class="wn-body"></div><button type="button" class="wn-ok" id="wnOk">Got it</button></div>';
+  document.body.append(ov); wnDraw();
+  ov.querySelector('#wnOk').addEventListener('click', ()=>{ if(wnShow.carousel && wnI < wnShow.items.length-1){ wnI++; wnDraw(); } else wnClose(); });
+  ov.addEventListener('keydown', e=>{ if(e.key==='Escape') wnClose(); });
+  ov.querySelector('#wnOk').focus();
+}
+// once after an update (not in automatic test browsers, unless asked for with ?whatsnew=1)
+if(!navigator.webdriver || /[?&]whatsnew=1/.test(location.search)) setTimeout(()=>{
+  try{ const r = wnPending(); if(!r.length) return;
+    if($('#tour').classList.contains('show') || $$('.modal-bg.show').length || $('#guide').classList.contains('show')) return;   // not on top of something else; it shows at the next open
+    wnOpen(r); }catch(e){ dbgCatch && dbgCatch('whatsNew', e); }
+}, 1800);
 
 /* ---------- service worker ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){

@@ -1,0 +1,51 @@
+// What's new: a note once after an update (list for 3+ items, one picture at a time for 1-2), nothing for a new install or for fixes only,
+// and the full list in Settings. Run: python3 -m http.server 8765 &  then  NODE_PATH=$(npm root -g) node tests/whatsnew_test.js 8765 [screenshotDir]
+const { chromium } = require('playwright');
+const port = process.argv[2] || '8765', out = process.argv[3] || '/tmp/srl_wn';
+require('fs').mkdirSync(out, { recursive: true });
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) fails++; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch();
+  const mk = async (pre) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.addInitScript(pre); return p; };
+  const URL = `http://localhost:${port}/index.html?whatsnew=1`;
+  // 1. a new install: nothing, but it is marked as told
+  let p = await mk(() => { localStorage.setItem('srl_offline_told', '1'); });
+  await p.goto(URL); await wait(2800);
+  ok(await p.$('#wnOv') === null, 'new install: no note');
+  ok(await p.evaluate(() => lsGet('whats_seen') === WHATSNEW[0].id), 'new install: marked as told');
+  // 2. an older install: the note shows once
+  p = await mk(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_fs_hint', '1'); });
+  await p.goto(URL); await wait(2800);
+  ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
+  ok(await p.$$eval('#wnOv .wn-row', n => n.length) === 4, 'four items shown as a list', await p.$$eval('#wnOv .wn-row', n => n.length));
+  ok(/Also: 1 small fix/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
+  ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) === 3, 'items with a picture show it');
+  ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => getComputedStyle(e).backgroundImage.includes('-v10.webp'))), 'pictures use the current Guide pictures');
+  await p.screenshot({ path: out + '/list.png' });
+  await p.click('#wnOk'); await wait(300);
+  ok(await p.$('#wnOv') === null && await p.evaluate(() => lsGet('whats_seen') === WHATSNEW[0].id), 'Got it closes it and remembers');
+  await p.reload(); await wait(2800);
+  ok(await p.$('#wnOv') === null, 'not shown again at the next open');
+  // 3. one or two items: one picture at a time
+  await p.evaluate(() => { const r = Object.assign({}, WHATSNEW[0], { items: WHATSNEW[0].items.slice(0, 2) }); wnOpen([r]); }); await wait(300);
+  ok(await p.$('#wnOv .wn-pic.big') !== null && (await p.textContent('#wnOk')) === 'Next', 'two items: a big picture and Next');
+  await p.screenshot({ path: out + '/carousel1.png' });
+  await p.click('#wnOk'); await wait(200);
+  ok((await p.textContent('#wnOk')) === 'Got it', 'the last one says Got it');
+  await p.click('#wnOk'); await wait(200);
+  ok(await p.$('#wnOv') === null, 'closed');
+  // 4. only fixes: no note
+  await p.evaluate(() => { WHATSNEW.unshift({ id: 'fixonly', date: 'x', items: [], fixes: ['A thing was fixed.'] }); });
+  await p.evaluate(() => { const r = wnPending(); window._p = r.length; if (r.length) wnOpen(r); }); await wait(300);
+  ok(await p.$('#wnOv') === null && await p.evaluate(() => lsGet('whats_seen') === 'fixonly'), 'fixes only: no note, but marked as told');
+  // 5. Settings
+  await p.click('#btnSettings'); await wait(400);
+  await p.evaluate(() => { document.querySelector('#wnCard').scrollIntoView({ block: 'center' }); }); await wait(300);
+  const list = await p.$eval('#wnList', e => e.innerText);
+  ok(/22 DEC 2026/i.test(list) && /20 DEC 2026/i.test(list) && /Violin board in Voice mode/.test(list) && /Start listening button/.test(list), 'Settings lists every release, features and fixes', list.slice(0, 200));
+  await p.screenshot({ path: out + '/settings.png' });
+  ok(p.errs.length === 0, 'no page errors', p.errs);
+  await browser.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
+})();
