@@ -16,7 +16,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   await page.click('.tab[data-tab="raga"]'); await page.waitForTimeout(300);
   await page.click('#tuStart');
   await page.waitForFunction(() => tuOn, null, { timeout: 10000 });
-  ok(await page.evaluate(() => $('#tuStart').textContent === 'Stop listening' && tuOwnStream), 'Start listening opens the microphone');
+  ok(await page.evaluate(() => $('#tuStart').textContent === 'Tuner off' && tuOwnStream), 'Tuner on opens the microphone');
   // collect 18 s (the file loops every 8 s)
   const seen = await page.evaluate(() => new Promise(res => { const log = []; const iv = setInterval(() => log.push({ s: tuState.state, n: tuState.note, o: tuState.octave, d: tuState.dev, str: tuState.string, sd: tuState.stringDev, big: $('#tuBig').textContent }), 50); setTimeout(() => { clearInterval(iv); res(log); }, 18000); }));
   const pa = seen.filter(x => x.s === 'note' && x.n === 7 && x.o === 0);
@@ -38,7 +38,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   await page.waitForFunction(() => tuState.state === 'note', null, { timeout: 12000 });
   ok(await page.evaluate(() => tuState.state === 'note' && tuOn), 'and it reads notes again after reconnecting');
   await page.click('#tuStart');
-  ok(await page.evaluate(() => !tuOn && $('#tuStart').textContent === 'Start listening'), 'Stop listening closes the microphone');
+  ok(await page.evaluate(() => !tuOn && $('#tuStart').textContent === 'Tuner on'), 'Tuner off closes the microphone');
   ok(errors.length === 0, 'no page errors', errors);
   await browser.close();
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

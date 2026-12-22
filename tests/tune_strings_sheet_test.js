@@ -1,4 +1,4 @@
-// "Tune your strings": the card at the top of the Tuner opens a sheet (strings, advice, Tanpura, Start listening).
+// "Tune your strings": the card at the top of the Tuner opens a sheet (strings, advice, Tanpura, Tuner on).
 // Run: python3 -m http.server 8765 &  then  node tests/tune_strings_sheet_test.js 8765
 const { chromium, devices } = require('playwright');
 const port = process.argv[2] || '8765', URL = 'http://localhost:' + port + '/index.html', out = '/tmp/srl_strings'; require('fs').mkdirSync(out, { recursive: true });
@@ -17,7 +17,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(!(await p.isVisible('#tuStrings')), T + 'the strings are not in the Tuner any more');
     await p.screenshot({ path: out + '/' + (dark ? 'd' : 'l') + '1-card.png' });
     await p.click('#tuTuneBtn'); await wait(400);
-    ok(await p.isVisible('#mdStrings') && await p.isVisible('#tuStrRow') && await p.isVisible('#stStart') && await p.isVisible('#tuTpPlay'), T + 'the sheet has the strings, the Tanpura and Start listening');
+    ok(await p.isVisible('#mdStrings') && await p.isVisible('#tuStrRow') && await p.isVisible('#stStart') && await p.isVisible('#tuTpPlay'), T + 'the sheet has the strings, the Tanpura and Tuner on');
     ok(await p.evaluate(() => document.getElementById('tuTp').parentNode.id === 'stTpSlot'), T + 'the Tanpura strip moved into the sheet');
     ok(await p.evaluate(() => ['stStart', 'tuTpPlay', 'tuTpDown', 'tuTpUp'].every(i => { const r = document.getElementById(i).getBoundingClientRect(); return r.height >= 44 - 1 && r.width >= 44 - 1; })), T + 'sheet buttons are 44 px or more');
     await p.screenshot({ path: out + '/' + (dark ? 'd' : 'l') + '2-sheet.png' });
@@ -26,9 +26,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(await p.evaluate(() => tpPlaying), T + 'the Tanpura plays from the sheet');
     await p.click('#tuTpPlay'); await wait(500);
     ok(await p.evaluate(() => !tpPlaying), T + 'and stops');
-    // Start listening inside the sheet
+    // Tuner on inside the sheet
     await p.click('#stStart'); await wait(1500);
-    ok(await p.evaluate(() => tuOn) && /Stop listening/.test(await p.textContent('#stStart')), T + 'Start listening in the sheet turns the microphone on', await p.textContent('#stStart'));
+    ok(await p.evaluate(() => tuOn) && /Tuner off/.test(await p.textContent('#stStart')), T + 'Tuner on in the sheet turns the microphone on', await p.textContent('#stStart'));
     ok(/Bow one open string|Bow the|string/.test(await p.textContent('#tuStrAdvice')), T + 'the advice line talks about open strings', await p.textContent('#tuStrAdvice'));
     await p.click('#mdStrings [data-close]'); await wait(400);
     ok(await p.evaluate(() => !tuOn && !document.getElementById('mdStrings').classList.contains('show') && document.getElementById('tuTp').parentNode.id !== 'stTpSlot'), T + 'closing the sheet turns the microphone off and puts the Tanpura back');

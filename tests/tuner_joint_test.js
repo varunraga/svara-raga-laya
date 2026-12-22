@@ -17,7 +17,7 @@ let fails = 0; const ok = (n, c, x)=>{ console.log((c ? 'PASS ' : 'FAIL ')+n+(c 
     ok(nm+': Violin and Voice are equal width and fill the row', Math.abs(seg.w[0]-seg.w[1])<=1 && seg.left<=1 && seg.right<=1, seg);
     // 2 joint card
     const dock = await p.evaluate(()=>{ const d = document.querySelector('#tuDock'), t = document.querySelector('#tuTp'); const r = d.getBoundingClientRect(), tr = t.getBoundingClientRect(), s = document.querySelector('#tuStart').getBoundingClientRect(), nav = document.querySelector('.nav').getBoundingClientRect(); return {inDock:d.contains(t), h:Math.round(r.height), tpInside:tr.top>=r.top && tr.bottom<=r.bottom+1, tpBelowStart:tr.top>=s.bottom, bottomGap:Math.round(nav.top - r.bottom), icon:!!t.querySelector('.lab-ico') && getComputedStyle(t.querySelector('.lab-ico')).display!=='none', word:getComputedStyle(t.querySelector('.lab-word')).display, ctl:[...t.querySelectorAll('button,input')].map(e=>Math.round(e.getBoundingClientRect().height))}; });
-    ok(nm+': Tanpura sits inside the pinned card under Start listening', dock.inDock && dock.tpInside && dock.tpBelowStart, dock);
+    ok(nm+': Tanpura sits inside the pinned card under Tuner on', dock.inDock && dock.tpInside && dock.tpBelowStart, dock);
     ok(nm+': Tanpura icon shown, word hidden in the card', dock.icon && dock.word==='none', dock);
     ok(nm+': pinned card is compact and above the tab bar', dock.h<=135 && dock.bottomGap>=0 && dock.bottomGap<=16, dock);
     await p.screenshot({path:'/tmp/cmp/tj_'+nm.replace(/\W/g,'')+'_dock.png'});

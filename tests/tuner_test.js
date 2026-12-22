@@ -127,7 +127,7 @@ async function run(name, ctxOpts) {
   await page.evaluate(() => T.tone(T.at(702))); await settle(page);
   ok(await page.isVisible('#tuTuneBtn') && !(await page.isVisible('#tuStrings')), name + ': Violin shows the Tune your strings card; the strings are in the sheet');
   await page.click('#tuTuneBtn'); await wait(300);
-  ok(await page.isVisible('#tuStrings') && await page.isVisible('#stStart') && await page.isVisible('#tuTp'), name + ': the card opens the sheet with the strings, Start listening and the Tanpura');
+  ok(await page.isVisible('#tuStrings') && await page.isVisible('#stStart') && await page.isVisible('#tuTp'), name + ': the card opens the sheet with the strings, Tuner on and the Tanpura');
   await page.screenshot({ path: `${out}/${name}_strings.png` });
   // tap a string: it plays the reference and locks the helper
   await page.click('#tuStrRow .tu-str:nth-child(2)'); s = await st(page);
@@ -332,7 +332,7 @@ async function run(name, ctxOpts) {
   await page.click('.tab[data-tab="laya"]'); await wait(200);
   ok(await page.evaluate(() => !tuOn && tuState.state === 'off'), name + ': leaving the Raga tab stops listening');
   await page.click('.tab[data-tab="raga"]'); await wait(200);
-  ok(await page.evaluate(() => $('#tuStart').textContent === 'Start listening'), name + ': back on the tab it waits for Start listening');
+  ok(await page.evaluate(() => $('#tuStart').textContent === 'Tuner on'), name + ': back on the tab it waits for Tuner on');
 
   // ----- remembered -----
   await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuMode = 'voice'; tuPrefs().mode = 'voice'; persist(); });

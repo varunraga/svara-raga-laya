@@ -44,7 +44,7 @@ const SDRES = kind => async p => { await SD(kind)(p); await p.evaluate(kind => {
 const LESSONRES = async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(400); await p.evaluate(MIC); await p.click('#abMode button[data-v="turn"]');
   await p.evaluate(() => { const q = abPrefs(); q.bpm = 120; persistLazy(); abRenderLesson(); }); await p.click('#abPlay'); await p.click('#abPlay'); await until(p, () => !!abRun && tuOn, 5000);
   await p.evaluate(() => M.playRun({ 2: 118, 5: -30 }, [9], { delay: 0.25 })); await until(p, () => !abRun, 90000); await wait(600); };
-const V = 'v8';   // v6: taken at 3x (1170 px wide) and with the new screens
+const V = 'v9';   // v6: taken at 3x (1170 px wide) and with the new screens
 const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.listening = true; tuState.state = 'note'; tuState.dev = 14; tuCur = 9; tuPaint(); }); await wait(400); };
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector

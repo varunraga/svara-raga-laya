@@ -1,4 +1,4 @@
-// Raga tab update: pinned Start listening + Tuning note, closed board card with Play scale, Steady / Live, names sheet, one-screen Sadhana round.
+// Raga tab update: pinned Tuner on + Tuning note, closed board card with Play scale, Steady / Live, names sheet, one-screen Sadhana round.
 // Run: python3 -m http.server 8765 &  then  node tests/raga_update_test.js
 const { chromium, devices } = require('playwright');
 let fails = 0;
@@ -15,7 +15,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => document.querySelector('.nav [data-tab="raga"]').click()); await wait(500);
     const inView = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height > 0; }, sel);
     // 1. pinned bar
-    ok(await inView('#tuStart') && await inView('#tuRefBtn'), T + 'Start listening and Tuning note are on screen without scrolling');
+    ok(await inView('#tuStart') && await inView('#tuRefBtn'), T + 'Tuner on and Tuning note are on screen without scrolling');
     const nav = await page.evaluate(() => document.querySelector('.nav').getBoundingClientRect().top);
     const sb = await page.evaluate(() => document.querySelector('#tuStart').getBoundingClientRect());
     ok(sb.bottom <= nav + 1 && sb.height >= 48, T + 'the pinned bar sits just above the tabs and is 48 px or more tall', { b: sb.bottom, nav, h: sb.height });
