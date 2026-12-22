@@ -11,7 +11,7 @@ const OUT = path.join(ROOT, 'img', 'guide'); fs.mkdirSync(OUT, { recursive: true
 const TMP = '/tmp/srl_guide_png'; fs.mkdirSync(TMP, { recursive: true });
 const URL = 'http://localhost:8765/index.html';
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const V = 'v6';   // v6: taken at 3x (1170 px wide) and with the new screens
+const V = 'v7';   // v6: taken at 3x (1170 px wide) and with the new screens
 const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.listening = true; tuState.state = 'note'; tuState.dev = 14; tuCur = 9; tuPaint(); }); await wait(400); };
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector
@@ -20,61 +20,73 @@ const SHOTS = [
   { name: 'svara-tanpura', tab: 'svara', from: '#tpHost', h: 470, to: ['#tpMicMatch'], pins: [['#tpPlay', 1], ['#tpScaleChips', 2], ['#tpStringSeg', 3], ['#tpSourceSeg', 4], ['#tpVol', 5, 'tl'], ['#tpMicMatch', 6]] },
   { name: 'svara-synth', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(300); }, from: '#tpHost', h: 420, to: ['#tpVol'], pins: [['#tpSourceSeg', 1], ['#tpTempoField', 2, 'tr'], ['#tpVol', 3, 'tl']] },
   { name: 'svara-metronome', tab: 'svara', from: '#mtSec', h: 160, to: ['#mtSec'], pins: [['#mtPlay', 1], ['#mtDown', 2], ['#mtBpm', 3], ['#mtUp', 4], ['#mtVol', 5, 'tl']] },
-  { name: 'svara-more', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(200); await p.click('#tpMore summary'); await wait(300); }, from: '#tpMore', h: 420, to: ['#tpMore'], pins: [['#tpFineVal', 1, 'tl'], ['#tpFineDown', 2], ['#tpFineUp', 3], ['#tpToneSeg', 4], ['#tpPauseSeg', 5]] },
-  { name: 'raga-tuner', vh: 1100, tab: 'raga', setup: LIVE, from: '#tuHost', h: 660, to: ['#tuLadder'], pins: [['#tuViewSeg', 1], ['#tuModeSeg', 2], ['#tuSaLine', 3], ['#tuRagaBtn', 4], ['#tuBig', 5], ['#tuGStatic', 6], ['#tuLadder', 7]] },
-  { name: 'raga-board', tab: 'raga', setup: LIVE, from: '#vbTuHost', h: 640, to: ['#vbTuHost'], pins: [['.vb-svg', 1, 'tl'], ['.vb-hit', 2, 'tr', 2], ['.vb-cap', 3], ['.vb-play', 4]] },
+  { name: 'svara-more', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(200); await p.click('#tpMore summary'); await wait(300); }, from: '#tpMore', h: 420, to: ['#tpMore'], pins: [['#tpFineVal', 1, 'tl'], ['#tpFineDown', 2], ['#tpFineUp', 3], ['#tpToneSeg', 4], ['#tpPauseSeg', 5], ['#tpSleepSeg', 6]] },
+  { name: 'raga-tuner', vh: 1100, tab: 'raga', setup: LIVE, from: '#tuHost', h: 660, to: ['#tuLadder'], pins: [['#tuViewSeg', 1], ['#tuModeSeg', 2], ['#tuSaLine', 3], ['#tuRagaBtn', 4], ['#tuBig', 5], ['#tuGStatic', 6], ['#tuLadder', 7], ['#tuSwPlay', 8, 'b']] },
+  { name: 'raga-board', hide2: ['#tuStart', '.tu-dock1', '.tu-dock'], tab: 'raga', setup: async p => { await LIVE(p); await p.click('#vbTuHost .vb-tg'); await wait(800); }, from: '#vbTuHost', h: 640, to: ['#vbTuHost'], pins: [['#vbTuHost .vb-svg', 1, 'tl'], ['#vbTuHost .vb-hit', 2, 'tr', 2], ['#vbTuHost .vb-cap', 3], ['#vbTuHost .vb-tg', 4], ['#vbTuHost .vb-play', 5]] },
   { name: 'raga-strings', chrome: true, tab: 'raga', setup: async p => { await p.evaluate(() => { tuRender(); openModal('mdStrings'); }); await wait(600); }, from: '#mdStrings .modal', h: 520, to: ['#tuStrings'], pins: [['#tuStrTitle', 1, 'tl'], ['#tuStrRow', 2, 'tl'], ['#tuStrAdvice', 3, 'tr']] },
   { name: 'raga-sadhana', vh: 1000, tab: 'raga', setup: async p => { await p.click('#tuViewSeg button:nth-child(2)'); await wait(500); }, from: '#tuHost', h: 600, pins: [['#tuViewSeg', 1], ['#prView .pr-mode', 2, 'tl', 0], ['#prView .pr-mode', 3, 'tl', 1], ['#prView .pr-mode', 4, 'tl', 2]] },
-  { name: 'sadhana-call', vh: 1100, tab: 'raga', setup: async p => { await p.click('#tuViewSeg button:nth-child(2)'); await wait(400); await p.click('#prView .pr-mode >> nth=0'); await wait(600); }, from: '#tuHost', h: 880, pins: [['#prPickSlot', 1, 'tl'], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2]] },
+  { name: 'sadhana-call', vh: 1800, to: ['#prStart'], tab: 'raga', setup: async p => { await p.click('#tuViewSeg button:nth-child(2)'); await wait(400); await p.click('#prView .pr-mode >> nth=0'); await wait(600); }, from: '#tuHost', h: 1500, pins: [] },
   { name: 'laya-choose', vh: 1000, tab: 'laya', from: '#talaHost', h: 330, to: ['#talaBuildFold'], pins: [['#tselBtn', 1], ['#talaTotal', 2, 'r'], ['#talaBuildFold', 3]] },
   { name: 'laya-build', vh: 1300, tab: 'laya', setup: async p => { await p.click('#talaBuildFold summary'); await wait(400); }, from: '#talaBuildFold', h: 760, to: ['#talaBuildFold'], pins: [['#tbSum', 1, 'tl'], ['#tbJaati', 2, 'tl'], ['#tbKalai', 3, 'tl'], ['#tbNadai', 4, 'tl']] },
   { name: 'laya-play', vh: 1000, tab: 'laya', from: '#talaStatus', h: 640, to: ['#talaTap'], pins: [['#talaViewSw', 1], ['#talaStatus', 2, 'tl'], ['#talaHandPhoto', 3, 'tl'], ['#talaTpStrip', 4], ['#talaBpmMinus', 5], ['#talaTap', 6], ['#talaTickToggleBtn', 7]] },
   { name: 'laya-practice', tab: 'laya', setup: async p => { await p.click('#talaPracticeFold summary'); await wait(300); }, from: '#talaPlay', h: 200, to: ['#talaPracticeFold'], pins: [['#talaPlay', 1], ['#talaCountInBtn', 2], ['#talaTrainBtn', 3], ['#talaAccentBtn', 4]] },
-  { name: 'laya-hand', tab: 'laya', setup: async p => { await p.click('#talaHbgTog'); await wait(400); }, from: '#talaHandPhoto', h: 420, to: ['#talaHbgOpts'], pins: [['#talaHbgTog', 1, 'tl'], ['#talaHbgOpts', 2, 'tl']] },
+  { name: 'laya-hand', tab: 'laya', setup: async p => { await p.click('#talaHbgTog'); await wait(400); }, from: '#talaHandPhoto', h: 420, to: ['#talaHbgOpts'], pins: [['#talaHbgOpts', 1, 'tl'], ['#talaHbgOpts button', 2, 'b', 0]] },
   { name: 'abhyasa-home', tab: 'abhyasa', setup: async p => { await p.click('#abFind'); await wait(300); await p.evaluate(() => { const l = document.getElementById('abFlist'); l.style.maxHeight = '150px'; }); await wait(200); }, from: '#abHome', h: 720, pins: [['.ab-find', 1, 'tl'], ['#abRt', 2, 'tl'], ['#abFlist .ab-fi', 3, 'tl', 0]] },
   { name: 'abhyasa-settings', vh: 1000, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); }, from: '#abSetup', h: 800, to: ['#abSetup .ab-grp', 2], pins: [['#abSetup .ab-grp', 1, 'tl', 0], ['#abSetup .ab-grp', 2, 'tl', 1], ['#abSetup .ab-grp', 3, 'tl', 2]] },
-  { name: 'abhyasa-settings2', vh: 1300, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.evaluate(() => { document.getElementById('abAdv').open = true; }); await wait(200); }, from: '#abSetup .ab-grp:nth-child(4)', h: 800, to: ['#abSetup .ab-grp', 5], pins: [['#abSetup .ab-grp', 4, 'tl', 3], ['#abSetup .ab-grp', 5, 'tl', 4], ['#abSetup .ab-grp', 6, 'tl', 5]] },
-  { name: 'abhyasa-practice', vh: 844, chrome: true, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.click('#abPlay'); await wait(900); await p.click('#abPlay'); await wait(3500); }, from: null, h: 844, hide: ['.appbar'], pins: [['#abPin', 1, 'tl'], ['#vbAbSheet .vb-svg', 2, 'c'], ['#abRun', 3, 'tl'], ['#abVbBtn', 4, 'tl'], ['#abStop', 5, 'tl']] },
+  { name: 'abhyasa-settings2', vh: 1300, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.evaluate(() => { document.getElementById('abAdv').open = true; }); await wait(200); }, from: ['#abSetup .ab-grp', 4], h: 800, to: ['#abSetup .ab-grp', 6], pins: [['#abSetup .ab-grp', 1, 'tl', 4], ['#abSetup .ab-grp', 2, 'tl', 5], ['#abSetup .ab-grp', 3, 'tl', 6]] },
+  { name: 'abhyasa-practice', vh: 844, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.click('#abPlay'); await wait(3000); await p.click('#abVbBtn'); await wait(900); }, from: null, h: 844, pins: [['#abPin', 1, 'tl'], ['#vbAbSheet', 2, 'tl'], ['.ab-runw', 3, 'tl'], ['#abVbBtn', 4, 'tl'], ['#abBar', 5, 'tl']] },
   { name: 'abhyasa-results', tab: 'abhyasa', skip: true, from: null, h: 600, pins: [] },
-  { name: 'settings', chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { document.querySelector('#mdSettings .modal').scrollTop = 0; }); await wait(200); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 0], ['#mdSettings .set-card', 2, 'tl', 1], ['#mdSettings .set-card', 3, 'tl', 2]] },
-  { name: 'settings2', chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { const m = document.querySelector('#mdSettings .modal'); m.scrollTop = m.scrollHeight; }); await wait(300); }, from: null, h: 844, pins: [['#mdSettings .set-card', 4, 'tl', 3], ['#mdSettings .set-card', 5, 'tl', 4], ['#buildId', 6, 'tl'], ['#btnAbout', 7, 'tl']] },
+  { name: 'settings', vh: 1100, chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { document.querySelector('#mdSettings .modal').scrollTop = 0; }); await wait(200); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 0], ['#mdSettings .set-card', 2, 'tl', 1], ['#mdSettings .set-card', 3, 'tl', 2]] },
+  { name: 'settings2', vh: 1100, chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { const m = document.querySelector('#mdSettings .modal'); m.scrollTop = m.scrollHeight; }); await wait(300); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 4], ['#buildId', 2, 'tl'], ['#btnAbout', 3, 'tl']] },
 ];
 
 (async () => {
   const only = process.argv[2];
   const sizes = {};
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  // each picture's pins must be numbered 1..n and match the Guide's legend for it
+  { const pg = await (await browser.newContext()).newPage(); await pg.goto(URL); await pg.waitForTimeout(800);
+    const leg = await pg.evaluate(() => { const o = {}; for (const sec of GUIDE) for (const c of (sec.cards || [])) if (c.img) o[c.img] = (c.legend || []).length; return o; });
+    for (const s of SHOTS) { if (s.skip) continue; const n = (leg[s.name] === undefined) ? -1 : leg[s.name]; const nums = s.pins.map(p => p[1]).join();
+      const want = Array.from({ length: s.pins.length }, (_, i) => i + 1).join();
+      if ((n !== s.pins.length && !(n === 0 && s.pins.length === 0)) || nums !== want) { console.log('PROBLEM ' + s.name + ': pins ' + s.pins.length + ' [' + nums + '] vs legend ' + n); process.exitCode = 1; } }
+    await pg.context().close(); }
   for (const s of SHOTS) {
     if (s.skip || (only && s.name !== only)) continue;
     const ctx = await browser.newContext({ viewport: { width: 390, height: s.vh || 844 }, deviceScaleFactor: 3, hasTouch: true });
     const page = await ctx.newPage();
-    await page.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); } catch (e) {} });
+    await page.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_fs_hint', '1'); } catch (e) {} });
     await page.goto(URL); await page.waitForLoadState('networkidle');
     await page.evaluate(() => { S.vb = { hintSeen: true }; });
     await page.click(`.tab[data-tab="${s.tab}"]`); await wait(400);
     if (s.setup) await s.setup(page);
-    const hide = (s.chrome ? (s.hide || []) : ['.appbar', '.nav', '.float-bar', '#talaDock']).concat(['.netbar', '.toast']);
+    const hide = (s.chrome ? (s.hide || []) : ['.appbar', '.nav', '.float-bar', '#talaDock']).concat(['.netbar', '.toast'], s.hide2 || []);
     await page.addStyleTag({ content: hide.map(h => h + '{display:none!important}').join('') + '.srl-box{position:fixed;z-index:99998;border:2.5px solid #FFB020;border-radius:11px;box-shadow:0 0 0 1.5px rgba(26,18,0,.55),inset 0 0 0 1px rgba(26,18,0,.25);pointer-events:none}.srl-pin{position:fixed;z-index:99999;width:30px;height:30px;border-radius:50%;background:#FFB020;color:#1A1200;font:800 16px/26px system-ui,sans-serif;text-align:center;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #1A1200,0 2px 6px rgba(0,0,0,.5);pointer-events:none}' });
     await wait(150);
-    if (s.from) await page.evaluate(sel => { const e = document.querySelector(sel); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 12); }, s.from);
+    if (s.from) await page.evaluate(sel => { const e = Array.isArray(sel) ? document.querySelectorAll(sel[0])[sel[1]] : document.querySelector(sel); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 12); }, s.from);
     await wait(250);
     const clip = await page.evaluate(({ from, h, pins, to }) => {
-      const top = from ? Math.max(0, document.querySelector(from).getBoundingClientRect().top - 12) : 0;
+      const top = from ? Math.max(0, (Array.isArray(from) ? document.querySelectorAll(from[0])[from[1]] : document.querySelector(from)).getBoundingClientRect().top - 12) : 0;
       let want = h;
       if (to) { const t = document.querySelectorAll(to[0])[to[1] || 0]; if (t) want = t.getBoundingClientRect().bottom - top + 12; else console.log('MISSING to ' + to[0]); }
-      { const lows = pins.map(([sel, , , w = 0]) => { const e = document.querySelectorAll(sel)[w]; return e ? e.getBoundingClientRect().bottom : 0; }); const lo = Math.max(0, ...lows); if (lo > 0) want = Math.max(want, lo - top + 16); }
+      { const lows = pins.map(([sel, , , w = 0]) => { const e = document.querySelectorAll(sel)[w]; return e ? e.getBoundingClientRect().bottom : 0; }); const lows2 = pins.map(([sel, , w2, w = 0]) => { const e = document.querySelectorAll(sel)[w]; return e && w2 === 'b' ? e.getBoundingClientRect().bottom + 24 : 0; }); const lo = Math.max(0, ...lows, ...lows2); if (lo > 0) want = Math.max(want, lo - top + 16); }
       const H = Math.min(want, innerHeight - top);
+      const bad = [];
       for (const [sel, n, where = 'tl', which = 0] of pins) {
-        const e = document.querySelectorAll(sel)[which]; if (!e) { console.log('MISSING ' + sel); continue; }
+        const e = document.querySelectorAll(sel)[which]; if (!e) { console.log('MISSING ' + sel); bad.push('pin ' + n + ' missing ' + sel); continue; }
         const r = e.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) bad.push('pin ' + n + ' has no size');
+        if (r.top - 3 < top - 1 || r.bottom > top + H + 1) bad.push('pin ' + n + ' outside picture (' + Math.round(r.top - top) + '..' + Math.round(r.bottom - top) + ' of ' + Math.round(H) + ')');
+        { const hit = document.elementFromPoint(Math.min(innerWidth - 2, r.left + r.width / 2), Math.min(innerHeight - 2, Math.max(2, r.top + Math.min(r.height / 2, 20)))); if (hit && !e.contains(hit) && !hit.contains(e)) bad.push('pin ' + n + ' covered by ' + (hit.id || hit.className || hit.tagName)); }
         const bx = document.createElement('div'); bx.className = 'srl-box';
         { const L = Math.max(3, r.left - 3), R = Math.min(innerWidth - 3, r.right + 3); bx.style.cssText = 'left:' + L + 'px;top:' + (r.top - 3) + 'px;width:' + (R - L) + 'px;height:' + (r.height + 6) + 'px'; } document.body.appendChild(bx);
         const d = document.createElement('div'); d.className = 'srl-pin'; d.textContent = n;
         let bx0 = r.left - 13, by0 = r.top - 14; if (where === 'b') { bx0 = r.left + r.width / 2 - 15; by0 = r.bottom - 8; } if (where === 'r') { bx0 = r.right - 17; }
         d.style.left = Math.max(2, Math.min(innerWidth - 32, bx0)) + 'px'; d.style.top = Math.max(top + 2, by0) + 'px'; document.body.appendChild(d);
       }
-      return { x: 0, y: top, width: innerWidth, height: H };
+      return { x: 0, y: top, width: innerWidth, height: H, bad };
     }, { from: s.from, h: s.h, pins: s.pins, to: s.to });
+    if (clip.bad.length) { console.log('PROBLEM ' + s.name + ': ' + clip.bad.join('; ')); process.exitCode = 1; }
     const png = `${TMP}/${s.name}.png`;
     await page.screenshot({ path: png, clip });
     const webp = `${OUT}/${s.name}-${V}.webp`;
