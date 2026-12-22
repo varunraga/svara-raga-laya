@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-22h -->
+<!-- Build: 2026-12-22i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -66,7 +66,7 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
 :root[data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 2px 10px rgba(0,0,0,.25)}
 .soon{color:var(--mut);font-size:14px;margin:0}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);
+.nav{position:fixed;left:0;right:0;bottom:var(--vvB,0px);z-index:20;background:var(--bar);
   padding-bottom:env(safe-area-inset-bottom)}
 .nav-in{max-width:var(--maxW);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--navH)}
 .tab{background:none;border:0;border-top:2px solid transparent;color:var(--barTx);opacity:.72;
@@ -137,21 +137,21 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
 .ok{color:#3E8E4F}:root[data-theme="dark"] .ok{color:#6CC07F}
 /* Install and "ready offline" message: one slim bar above the tab bar */
-.netbar{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:60;display:none;align-items:center;gap:8px;background:var(--tx);color:var(--bg);padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:var(--shadow)}
+.netbar{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:60;display:none;align-items:center;gap:8px;background:var(--tx);color:var(--bg);padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:var(--shadow)}
 .netbar.show{display:flex}
 /* the floating Play bar sits in the same spot: lift this message above it so it is never hidden */
-body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 72px)}
+body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 72px)}
 /* same for the short pop-up messages (toasts): never over the Play bar or other floating bars */
-body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 76px)}
+body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 76px)}
 /* on a lesson page the Tanpura / Violin / Play bar is two rows tall: lift the messages above all of it */
-body.ab-lesson .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 138px)}
-body.ab-lesson .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 142px)}
+body.ab-lesson .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 138px)}
+body.ab-lesson .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 142px)}
 .netbar span{flex:1;min-width:0}
 .netbar button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:700}
 .netbar button.pri{background:var(--bg);color:var(--tx);border-color:var(--bg)}
 .netbar button[hidden]{display:none}
 .inst-note{margin:0 0 8px}
-.toast{position:fixed;left:50%;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);
+.toast{position:fixed;left:50%;bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);
   background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:95;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -645,7 +645,7 @@ button.ab-s{border:0;background:none;color:inherit;font:inherit;cursor:pointer;-
 .ab-ag span:first-child{white-space:nowrap;font-weight:700}
 .ab-ag span:last-child{color:var(--mut);text-align:right}
 /* the bar at the bottom of a lesson: Tanpura, volume, Play */
-.ab-fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:31;display:none;align-items:center;gap:10px;
+.ab-fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:31;display:none;align-items:center;gap:10px;
   width:min(calc(var(--maxW) - 24px),calc(100vw - 16px));background:var(--bar);color:var(--barTx);border:2px solid #111;border-radius:18px;padding:8px 8px 8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 body.ab-lesson .ab-fbar{display:flex}
 body.ab-lesson #tpFloatBar{display:none!important}
@@ -740,7 +740,7 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tp-stepper button{font-size:18px;width:42px;height:36px;border:0;background:transparent}
 .tp-stepper span{min-width:46px;text-align:center;font-weight:600;border-left:1px solid var(--bd);border-right:1px solid var(--bd);line-height:36px}
 .tp-linkbtn{font-size:12.5px;font-weight:600;color:var(--tx);background:none;border:0;text-decoration:underline;padding:2px 4px}
-.float-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:30;
+.float-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:30;
   display:none;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--shadow);border-radius:999px;
   padding:7px 8px 7px 16px;max-width:calc(100vw - 24px)}
 .float-bar .lab{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -900,8 +900,8 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tala-train .tp-note:empty{display:none}
 .tala-actions #talaPlay{flex:1 1 100%;max-width:none;height:50px;font-size:1.05rem;border-radius:14px}
 .tala-actions #talaSaveBtn{flex:1 1 100%}
-body #talaDock{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 10px)}
-.float-bar.has-tala-too{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 80px)}
+body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 10px)}
+.float-bar.has-tala-too{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 80px)}
 /* Tanpura and Metronome running together: two small pills side by side, close together */
 .float-bar.fb-pair{padding:5px 6px 5px 12px;gap:8px;max-width:calc(50vw - 10px)}
 .float-bar.fb-pair .lab{font-size:12px}
@@ -1492,8 +1492,8 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
 .tu-ref{flex:0 0 108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 6px;border-radius:12px;border:2px solid var(--on);background:var(--card);color:var(--tx);font:inherit;line-height:1.1;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .tu-ref b{font-size:13.5px;font-weight:800}.tu-ref small{font-size:12px;color:var(--mut);font-weight:600}
 .tu-ref[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#16120a}.tu-ref[aria-pressed="true"] small{color:#16120a}
-body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 84px)}
-body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 88px)}
+body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 84px)}
+body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 88px)}
 .tu-chip[role="button"]{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
 .tu-chip.sel{outline:3px solid var(--acc);outline-offset:1px}
 .tu-ladhint{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--mut)}
@@ -1532,8 +1532,8 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + en
 #paneRaga:has(#prView:not([hidden]) #prRun:not([hidden])) .banner,#paneRaga:has(#prView:not([hidden]) #prRun:not([hidden])) .tab-ttl{display:none}
 #prRun .pr-btns{position:sticky;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:25;flex-wrap:nowrap;margin:12px -4px 0;padding:10px 4px 2px;background:linear-gradient(to bottom,transparent,var(--card) 30%)}
 #prRun .pr-btns .tu-btn{min-width:0;padding:0 4px;white-space:nowrap;min-height:52px;font-size:15.5px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
-body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 84px)}
-body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 88px)}
+body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 84px)}
+body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 88px)}
 /* Violin / Voice share the row evenly; Play next to the raga; one joint pinned card with the Tanpura */
 .tu .tu-seg button{flex:1 1 0;width:auto;min-width:0;box-sizing:border-box;border-width:2px}
 .tu-metar{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1552,8 +1552,8 @@ body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .toast{bottom:
 .tu-tp .lab-ico{display:none}
 .tu-dock .tu-tp .lab-word{display:none}
 .tu-dock .tu-tp .lab-ico{display:block;height:34px;width:auto;object-fit:contain}
-body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 138px)}
-body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 142px)}
+body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 138px)}
+body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 142px)}
 
 /* ---- Build your own tala, new look: bold headings with an amber rule, option tiles with a tick, cycle cards with a coloured stripe ---- */
 #paneLaya .tala-fold .tb-lab,#paneLaya .tala-fold .tala-add-head,#paneLaya .tala-fold .tala-seqlab{display:flex;align-items:baseline;gap:8px;margin:20px 0 0;padding:0 0 7px;border-bottom:3px solid var(--acc);font-size:20px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--tx);line-height:1.2}
@@ -1660,6 +1660,7 @@ body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-play{min-width:72px;paddi
 body.ab-lesson .ab-fbar .ab-play,body.ab-lesson .ab-fbar .ab-vbbtn,body.ab-lesson .ab-fbar .ab-stop{font-size:15px}
 body.ab-lesson .ab-fbar .ab-tp{padding:0 8px 0 6px;font-size:12.5px}
 body.ab-lesson:has(#abLesson:not(.prac)) .ab-fbar .ab-vbbtn{display:none !important}
+@media (max-width:420px){ body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-vbbtn .vbl{display:none} body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) #abVbBtn img.pic{margin-right:0} }   /* Stop showing on a phone: the Violin button keeps its picture only, so the first row never wraps to a third row */
 
 /* Abhyasa: 44 px tap targets on the settings page, a speed row that fits small phones, messages above the bar */
 #abSetup .ab-sc-pb{width:44px;height:44px}
@@ -1668,7 +1669,7 @@ body.ab-lesson:has(#abLesson:not(.prac)) .ab-fbar .ab-vbbtn{display:none !import
 #abSetup .ab-bpm input{min-height:28px}
 .ab-write button,.ab-rbt .tu-btn{min-height:44px}
 @media (max-width:360px){#abSpeed button{padding:4px 1px;font-size:13px}#abSetup .ab-seg button{padding:4px 3px}}
-body.ab-lesson .toast{bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 140px) !important}
+body.ab-lesson .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 140px) !important}
 body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) + 62px)}   /* a message on a lesson page goes at the top, so it never covers the notes or the bar */
 
 .ab-find{margin-top:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
@@ -2447,7 +2448,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 <div class="ab-fbar" id="abBar" role="group" aria-label="Tanpura and play">
   <button type="button" class="ab-tp" id="abTpBtn" aria-pressed="false"></button>
   <div class="ab-vols"><label><img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="tpw">Tanpura</span><input type="range" id="abTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"></label><label><span>Lesson</span><input type="range" id="abLsVol" min="0" max="100" value="80" step="1" aria-label="Lesson volume"></label></div>
-  <button type="button" class="ab-vbbtn" id="abVbBtn" aria-pressed="false" aria-label="Show the violin board"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt="">Violin</button>
+  <button type="button" class="ab-vbbtn" id="abVbBtn" aria-pressed="false" aria-label="Show the violin board"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="vbl">Violin</span></button>
   <button type="button" class="ab-play" id="abPlay">Play</button>
   <button type="button" class="ab-stop" id="abStop" hidden><svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg> Stop</button>
 </div>
@@ -2605,7 +2606,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-22h';
+const BUILD = '2026-12-22i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10430,6 +10431,25 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
     const t = g; g = null;
     if(!t.drag) t.el.value = t.v;   // the browser took the touch for scrolling: the slider stays as it was
   }, true);
+})();
+
+/* iPhone: after the keyboard closes, Safari can leave the page's fixed bottom bars halfway up the screen (the layout area stays as short as it was with the keyboard open).
+   --vvB moves every bottom bar down by that gap; it is 0 whenever the screen and the layout agree. */
+(function(){
+  const vv = window.visualViewport; if(!vv) return;
+  let t = 0;
+  function fix(){
+    const gap = Math.round(vv.height + vv.offsetTop - window.innerHeight);
+    const cur = parseInt(document.documentElement.style.getPropertyValue('--vvB')) || 0;
+    const want = gap > 2 ? -gap : 0;
+    if(want !== cur) document.documentElement.style.setProperty('--vvB', want ? want+'px' : '0px');
+  }
+  function later(){ clearTimeout(t); fix(); t = setTimeout(fix, 150); setTimeout(fix, 500); }
+  vv.addEventListener('resize', later); vv.addEventListener('scroll', fix);
+  window.addEventListener('resize', later); window.addEventListener('orientationchange', later);
+  document.addEventListener('focusout', ()=>{ later(); setTimeout(()=>{ try{ window.scrollTo(window.scrollX, window.scrollY); }catch(_){} fix(); }, 350); });
+  document.addEventListener('visibilitychange', later); window.addEventListener('pageshow', later); window.addEventListener('scroll', fix, {passive:true});
+  later(); window.__vvFix = fix;
 })();
 </script>
 </body>
