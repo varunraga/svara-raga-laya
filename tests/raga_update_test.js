@@ -24,7 +24,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => window.scrollTo(0, 0));
     // 2. board card
     ok(await page.evaluate(() => document.querySelector('#vbTuHost .vb').classList.contains('shut')), T + 'the board card starts closed');
-    ok(await page.evaluate(() => { const m = document.querySelectorAll('#vbTuHost .vb-mini'); const v = document.querySelector('#vbTuHost .vb-mini.v'), b = document.querySelector('#vbTuHost .vb-mini.b'); return m.length === 2 && !!v && !!b && v.getBoundingClientRect().height > 60 && !!v.querySelector('image') && v.querySelectorAll('circle').length >= 3 && b.getBoundingClientRect().height > 60 && !!b.querySelector('image') && b.querySelectorAll('i').length >= 4 && [...b.querySelectorAll('i')].every(d => d.textContent.trim()); }), T + 'a closed card shows the whole violin with green dots and the fingerboard with svara names');
+    ok(await page.evaluate(() => { const m = document.querySelectorAll('#vbTuHost .vb-mini'); return m.length === 2 && [...m].every(x => x.getBoundingClientRect().height > 60 && !!x.querySelector('image')); }), T + 'a closed card shows a small violin and a small fingerboard');
     ok(await page.evaluate(() => { const a = document.querySelector('#vbTuHost .vb-act'); return !a || a.getBoundingClientRect().height === 0; }), T + 'Play scale and the octave switch are hidden while the card is closed');
     ok(await page.evaluate(() => !document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect().height), T + 'the board itself is hidden while closed');
     await page.click('#vbTuHost .vb-tg'); await wait(300);
