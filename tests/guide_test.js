@@ -49,7 +49,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.click('.tab[data-tab="svara"]'); await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]');
   await page.click('[data-try="2.0"]'); await wait(500);
   ok(!(await page.$eval('#guide', e => e.classList.contains('show'))) && await page.$eval('#paneRaga', e => e.classList.contains('on')), '"Open the Tuner" closes the Guide and goes to the Raga tab');
-  await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]'); await page.click('[data-try="2.4"]'); await wait(500);
+  await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]'); await page.click('.gd-try:has-text("Open Sadhana")'); await wait(500);
   ok(await page.$eval('#tuViewSeg button:nth-child(2)', e => e.getAttribute('aria-pressed') === 'true' || e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'), '"Open Sadhana" switches to Sadhana');
   // Android back button closes the Guide
   await page.click('#btnGuide'); await wait(200);

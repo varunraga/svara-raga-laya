@@ -11,7 +11,40 @@ const OUT = path.join(ROOT, 'img', 'guide'); fs.mkdirSync(OUT, { recursive: true
 const TMP = '/tmp/srl_guide_png'; fs.mkdirSync(TMP, { recursive: true });
 const URL = 'http://localhost:8765/index.html';
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const V = 'v7';   // v6: taken at 3x (1170 px wide) and with the new screens
+const MIC = () => {   // test microphone: violin-like tone whose pitch is scheduled ahead on the audio clock
+  const ctx = getSharedAudioCtx(), dest = ctx.createMediaStreamDestination(), bus = ctx.createGain(); bus.connect(dest);
+  const harm = [1, 0.55, 0.4, 0.25, 0.15, 0.1];
+  const oscs = harm.map((a, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0; o.connect(g); g.connect(bus); o.start(); return { o, g, a, h: i + 1 }; });
+  window.abTestStream = dest.stream;
+  window.M = {
+    note(f, t, d) { oscs.forEach(x => { x.o.frequency.setValueAtTime(f * x.h, t); x.g.gain.setTargetAtTime(0.25 * x.a / 2, t, 0.006); x.g.gain.setTargetAtTime(0, t + d - 0.03, 0.006); }); },
+    hush() { const t = ctx.currentTime; oscs.forEach(x => { x.o.frequency.cancelScheduledValues(t); x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(0, t); }); },
+    // play the run's marked svaras; changes: {index in the run's events: cents to add}
+    // opt.delay: the phone's own delay (every svara reaches the app that much later); opt.shift: {index: seconds late (+) or early (-)}
+    playRun(changes = {}, skip = [], opt = {}) {
+      const R = window.abRunInfo, sa = R.saHz, dl = opt.delay || 0, sh = opt.shift || {};
+      R.ev.forEach((e, k) => { if (!e.score || !e.tok || skip.includes(k)) return;
+        const c = tuOct(e.tok) * 1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBase(e.tok)]] + (changes[k] || 0);
+        M.note(sa * Math.pow(2, c / 1200), R.t0 + e.ts + 0.03 + dl + (sh[k] || 0), e.td - 0.02); });
+    }
+  };
+};
+const until = require('./until');
+// Sadhana: open one type's setup page (with a raga chosen), or fill the result page with a scripted round
+const SD = kind => async p => { await p.evaluate(() => { tuMode = 'violin'; const r = tuAllRagas().find(x => /mohanam/i.test(x.name)) || tuAllRagas()[0]; tuPrefs().raga = r.id; tuLoadRaga(); tuRender && tuRender(); }); await p.click('#tuViewSeg button:nth-child(2)'); await wait(400); await p.click('.pr-mode[data-pmode=' + kind + ']'); await wait(600); };
+const SDRES = kind => async p => { await SD(kind)(p); await p.evaluate(kind => {
+  const seq = [-3, 'r:4', 'm', 22, -6, 'r:12', -2, 'm', 9, -4];
+  let list; if (kind === 'walk') list = prWalkSeq().list; else list = Array.from({ length: 10 }, (_, i) => prPool()[(i * 3) % prPool().length]);
+  if (kind === 'hold') { const pool = prPool(), t = pool.find(x => x.tok === 'P' && x.oct === 0) || pool[0]; pr = { kind: 'hold', target: t, len: 8000, startedAt: performance.now() - 9000, samples: [], results: [], list: [], timer: null };
+    for (let i = 0; i < 80; i++) pr.samples.push({ t: i * 100, dev: i < 6 || i > 70 ? null : Math.round(Math.sin(i / 5) * 9 + (i > 40 && i < 52 ? 14 : 0) + 3) }); prFinishHold(); return; }
+  pr = { kind, list, results: [], startedAt: performance.now() - 71000, timer: null, i: 0 };
+  list.forEach((c, i) => { const s = seq[i % seq.length]; if (s === 'm') pr.results.push({ c, result: 'missed' }); else if (typeof s === 'string') pr.results.push({ c, result: 'retry', cents: +s.slice(2) }); else pr.results.push({ c, result: i % 5 === 4 ? 'retry' : 'first', cents: s }); });
+  prFinish(); }, kind); await wait(500); };
+// Lessons: play a scripted Your turn (one wrong svara, one flat, one not heard) and stay on the result page
+const LESSONRES = async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(400); await p.evaluate(MIC); await p.click('#abMode button[data-v="turn"]');
+  await p.evaluate(() => { const q = abPrefs(); q.bpm = 120; persistLazy(); abRenderLesson(); }); await p.click('#abPlay'); await p.click('#abPlay'); await until(p, () => !!abRun && tuOn, 5000);
+  await p.evaluate(() => M.playRun({ 2: 118, 5: -30 }, [9], { delay: 0.25 })); await until(p, () => !abRun, 90000); await wait(600); };
+const V = 'v8';   // v6: taken at 3x (1170 px wide) and with the new screens
 const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.listening = true; tuState.state = 'note'; tuState.dev = 14; tuCur = 9; tuPaint(); }); await wait(400); };
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector
@@ -25,7 +58,13 @@ const SHOTS = [
   { name: 'raga-board', hide2: ['#tuStart', '.tu-dock1', '.tu-dock'], tab: 'raga', setup: async p => { await LIVE(p); await p.click('#vbTuHost .vb-tg'); await wait(800); }, from: '#vbTuHost', h: 640, to: ['#vbTuHost'], pins: [['#vbTuHost .vb-svg', 1, 'tl'], ['#vbTuHost .vb-hit', 2, 'tr', 2], ['#vbTuHost .vb-cap', 3], ['#vbTuHost .vb-tg', 4], ['#vbTuHost .vb-play', 5]] },
   { name: 'raga-strings', chrome: true, tab: 'raga', setup: async p => { await p.evaluate(() => { tuRender(); openModal('mdStrings'); }); await wait(600); }, from: '#mdStrings .modal', h: 520, to: ['#tuStrings'], pins: [['#tuStrTitle', 1, 'tl'], ['#tuStrRow', 2, 'tl'], ['#tuStrAdvice', 3, 'tr']] },
   { name: 'raga-sadhana', vh: 1000, tab: 'raga', setup: async p => { await p.click('#tuViewSeg button:nth-child(2)'); await wait(500); }, from: '#tuHost', h: 600, pins: [['#tuViewSeg', 1], ['#prView .pr-mode', 2, 'tl', 0], ['#prView .pr-mode', 3, 'tl', 1], ['#prView .pr-mode', 4, 'tl', 2]] },
-  { name: 'sadhana-call', vh: 1800, to: ['#prStart'], tab: 'raga', setup: async p => { await p.click('#tuViewSeg button:nth-child(2)'); await wait(400); await p.click('#prView .pr-mode >> nth=0'); await wait(600); }, from: '#tuHost', h: 1500, pins: [] },
+  { name: 'sadhana-call', vh: 1800, to: ['#prStart'], tab: 'raga', setup: SD('call'), from: '#tuHost', h: 1500, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['.pr-set .pr-row:not([hidden])', 5, 'tl', 3], ['.pr-set .pr-row:not([hidden])', 6, 'tl', 4], ['#prStart', 7]] },
+  { name: 'sadhana-walk', vh: 1500, to: ['#prStart'], tab: 'raga', setup: SD('walk'), from: '#tuHost', h: 1200, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['#prStart', 5]] },
+  { name: 'sadhana-hold', vh: 1600, to: ['#prStart'], tab: 'raga', setup: SD('hold'), from: '#tuHost', h: 1300, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['.pr-set .pr-row:not([hidden])', 5, 'tl', 3], ['#prStart', 6]] },
+  { name: 'sadhana-res-call', vh: 1000, tab: 'raga', setup: SDRES('call'), from: '#tuHost', h: 460, to: ['#prWeakBtn'], pins: [['#prSumHd', 1, 'r'], ['#prSumSub', 2, 'r'], ['#prChips', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6], ['#prWeakBtn', 7]] },
+  { name: 'sadhana-res-walk', vh: 1000, tab: 'raga', setup: SDRES('walk'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['#prSumHd', 1, 'r'], ['#prSumSub', 2, 'r'], ['#prChips', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6]] },
+  { name: 'sadhana-res-hold', vh: 1000, tab: 'raga', setup: SDRES('hold'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['#prSumHd', 1, 'r'], ['#prSumSub', 2, 'r'], ['#prSumTrace', 3], ['#prWeak', 4, 'r'], ['#prAgain', 5], ['#prDone', 6]] },
+  { name: 'raga-dock', chrome: true, vh: 844, tab: 'raga', setup: LIVE, from: null, h: 844, pins: [['#tuStart', 1, 'tl'], ['#tuRefBtn', 2, 'tl'], ['#tuDock > :not(.tu-dock1)', 3, 'tl']] },
   { name: 'laya-choose', vh: 1000, tab: 'laya', from: '#talaHost', h: 330, to: ['#talaBuildFold'], pins: [['#tselBtn', 1], ['#talaTotal', 2, 'r'], ['#talaBuildFold', 3]] },
   { name: 'laya-build', vh: 1300, tab: 'laya', setup: async p => { await p.click('#talaBuildFold summary'); await wait(400); }, from: '#talaBuildFold', h: 760, to: ['#talaBuildFold'], pins: [['#tbSum', 1, 'tl'], ['#tbJaati', 2, 'tl'], ['#tbKalai', 3, 'tl'], ['#tbNadai', 4, 'tl']] },
   { name: 'laya-play', vh: 1000, tab: 'laya', from: '#talaStatus', h: 640, to: ['#talaTap'], pins: [['#talaViewSw', 1], ['#talaStatus', 2, 'tl'], ['#talaHandPhoto', 3, 'tl'], ['#talaTpStrip', 4], ['#talaBpmMinus', 5], ['#talaTap', 6], ['#talaTickToggleBtn', 7]] },
@@ -34,6 +73,10 @@ const SHOTS = [
   { name: 'abhyasa-home', tab: 'abhyasa', setup: async p => { await p.click('#abFind'); await wait(300); await p.evaluate(() => { const l = document.getElementById('abFlist'); l.style.maxHeight = '150px'; }); await wait(200); }, from: '#abHome', h: 720, pins: [['.ab-find', 1, 'tl'], ['#abRt', 2, 'tl'], ['#abFlist .ab-fi', 3, 'tl', 0]] },
   { name: 'abhyasa-settings', vh: 1000, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); }, from: '#abSetup', h: 800, to: ['#abSetup .ab-grp', 2], pins: [['#abSetup .ab-grp', 1, 'tl', 0], ['#abSetup .ab-grp', 2, 'tl', 1], ['#abSetup .ab-grp', 3, 'tl', 2]] },
   { name: 'abhyasa-settings2', vh: 1300, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.evaluate(() => { document.getElementById('abAdv').open = true; }); await wait(200); }, from: ['#abSetup .ab-grp', 4], h: 800, to: ['#abSetup .ab-grp', 6], pins: [['#abSetup .ab-grp', 1, 'tl', 4], ['#abSetup .ab-grp', 2, 'tl', 5], ['#abSetup .ab-grp', 3, 'tl', 6]] },
+  { name: 'abhyasa-modes', vh: 1300, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); }, from: ['#abSetup .ab-grp', 4], h: 300, to: ['#abSetup .ab-grp', 4], pins: [['#abMode button', 1, 'tl', 0], ['#abMode button', 2, 'tl', 1], ['#abMode button', 3, 'tl', 2], ['#abMode button', 4, 'tl', 3], ['#abMode button', 5, 'tl', 4]] },
+  { name: 'abhyasa-res-score', vh: 1100, tab: 'abhyasa', setup: LESSONRES, from: '#abResPage', h: 560, to: ['#abResPage .ab-rpdel'], pins: [['#abResPage .ab-rpbig', 1, 'r'], ['#abResPage .ab-rpk', 2, 'tl', 0], ['#abResPage .ab-rpk', 3, 'tl', 1], ['#abHearAll', 4], ['#abResPage .ab-rpdel', 5, 'r']] },
+  { name: 'abhyasa-res-lines', vh: 1300, tab: 'abhyasa', setup: LESSONRES, from: '#abResPage .ab-rph', h: 700, to: ['#abResPage .ab-rpl', 1], pins: [['#abResPage .ab-rpsv', 1, 'r', 0], ['#abResPage .ab-rpsv .c-off', 2, 'tl', 0], ['#abResPage .ab-rpsv .c-near', 3, 'tl', 0], ['#abResPage .ab-rpw', 4, 'r', 0], ['#abResPage .ab-hear', 5, 'tl', 0], ['#abResPage .ab-rpline', 6, 'tl', 0]] },
+  { name: 'abhyasa-res-btns', vh: 1300, tab: 'abhyasa', setup: LESSONRES, from: '#abResPage .ab-rpall', h: 330, to: ['#abResNext'], pins: [['#abResPage .ab-rpall', 1, 'r'], ['#abAgain', 2], ['#abSlower', 3], ['#abDone', 4], ['#abResNext', 5]] },
   { name: 'abhyasa-practice', vh: 844, tab: 'abhyasa', setup: async p => { await p.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(500); await p.click('#abPlay'); await wait(3000); await p.click('#abVbBtn'); await wait(900); }, from: null, h: 844, pins: [['#abPin', 1, 'tl'], ['#vbAbSheet', 2, 'tl'], ['.ab-runw', 3, 'tl'], ['#abVbBtn', 4, 'tl'], ['#abBar', 5, 'tl']] },
   { name: 'abhyasa-results', tab: 'abhyasa', skip: true, from: null, h: 600, pins: [] },
   { name: 'settings', vh: 1100, chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSettings'); await wait(600); await p.evaluate(() => { document.querySelector('#mdSettings .modal').scrollTop = 0; }); await wait(200); }, from: null, h: 844, pins: [['#mdSettings .set-card', 1, 'tl', 0], ['#mdSettings .set-card', 2, 'tl', 1], ['#mdSettings .set-card', 3, 'tl', 2]] },
@@ -43,7 +86,7 @@ const SHOTS = [
 (async () => {
   const only = process.argv[2];
   const sizes = {};
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream'] });
   // each picture's pins must be numbered 1..n and match the Guide's legend for it
   { const pg = await (await browser.newContext()).newPage(); await pg.goto(URL); await pg.waitForTimeout(800);
     const leg = await pg.evaluate(() => { const o = {}; for (const sec of GUIDE) for (const c of (sec.cards || [])) if (c.img) o[c.img] = (c.legend || []).length; return o; });
