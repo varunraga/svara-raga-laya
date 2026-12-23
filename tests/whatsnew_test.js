@@ -20,7 +20,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.goto(URL); await wait(2800);
   ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
   ok(await p.$$eval('#wnOv .wn-row', n => n.length) === 3, 'three items shown as a list', await p.$$eval('#wnOv .wn-row', n => n.length));
-  ok(/Also: 2 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
+  ok(/Also: 3 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
   ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) === 2, 'items with a Guide picture show it');
   ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => getComputedStyle(e).backgroundImage.includes('-v12.webp'))), 'pictures use the current Guide pictures');
   await p.screenshot({ path: out + '/list.png' });
@@ -29,7 +29,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.reload(); await wait(2800);
   ok(await p.$('#wnOv') === null, 'not shown again at the next open');
   // 3. one or two items: one picture at a time
-  await p.evaluate(() => { const r = Object.assign({}, WHATSNEW[0], { items: WHATSNEW[0].items.slice(0, 2) }); wnOpen([r]); }); await wait(300);
+  await p.evaluate(() => { const w = WHATSNEW.find(x => x.items.length > 1), r = Object.assign({}, w, { items: w.items.slice(0, 2) }); wnOpen([r]); }); await wait(300);
   ok(await p.$('#wnOv .wn-pic.big') !== null && (await p.textContent('#wnOk')) === 'Next', 'two items: a big picture and Next');
   await p.screenshot({ path: out + '/carousel1.png' });
   await p.click('#wnOk'); await wait(200);
