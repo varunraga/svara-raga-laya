@@ -7,7 +7,7 @@ let bad = 0; const ok = (v, m, x) => { if (!v) { bad++; console.log('FAIL', m, x
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const c = await b.newContext({ viewport: { width: 393, height: 700 }, deviceScaleFactor: 2, hasTouch: true }); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => {
-    localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-22f');
+    localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-23a');
     const L = {}; const fake = { height: innerHeight, offsetTop: 0, width: innerWidth, scale: 1, addEventListener(t, f) { (L[t] = L[t] || []).push(f); }, removeEventListener() {}, __fire() { (L.resize || []).forEach(f => f()); } };
     Object.defineProperty(window, 'visualViewport', { get: () => fake }); window.__fake = fake;
   });

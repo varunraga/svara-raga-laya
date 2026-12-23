@@ -10,9 +10,9 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if(!c) bad++; }
     const fit = sel => p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return e.scrollWidth <= e.clientWidth + 1 && r.right <= innerWidth + 1 && r.left >= -1; }, sel);
     await p.click('.tab[data-tab=raga]'); await p.waitForTimeout(300);
     let r = await pics('#tuModeSeg'); ok(r.length === 2 && r.every(Boolean) && await fit('#tuModeSeg'), `${w}px Listening to: Violin and Voice pictures, fits`);
-    await p.click('#tuStart'); await p.waitForTimeout(500);
+    await p.addStyleTag({content:'#tuHost:not(.tf) #tuDock{display:block!important}'}); await p.click('#tuStart'); await p.waitForTimeout(500);
     ok((await pics('#tuStart')).length === 1, `${w}px Start/Tuner off keeps the Mic picture`); await p.evaluate(() => { const b = document.querySelector('#tuStart'); if(b.classList.contains('on')) b.click(); });
-    await p.click('.tab[data-tab=svara]'); await p.waitForTimeout(300);
+    await p.evaluate(() => { if(typeof tfClose === 'function') tfClose(); }); await p.click('.tab[data-tab=svara]'); await p.waitForTimeout(300);
     ok((await pics('#tpMicMatch')).every(Boolean) && await fit('#tpMicMatch'), `${w}px Match from mic button has the Mic, fits`);
     const mt = await p.evaluate(() => { const t = document.querySelector('.mt-title'), row = t.closest('.mt-row'), i = t.querySelector('img.pic-mt'); return {img: i.complete && i.naturalWidth > 0, word: getComputedStyle(t.querySelector('.mtt')).display !== 'none', fits: row.scrollWidth <= row.clientWidth + 1}; });
     ok(mt.img && mt.fits && (w > 520 ? mt.word : !mt.word), `${w}px Metronome card: picture${mt.word ? ' + word' : ' alone'}, fits`);

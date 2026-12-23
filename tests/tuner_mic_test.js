@@ -13,7 +13,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://localhost:8765/index.html'); await page.waitForLoadState('networkidle');
-  await page.click('.tab[data-tab="raga"]'); await page.waitForTimeout(300);
+  await page.click('.tab[data-tab="raga"]'); await page.waitForTimeout(300); await page.evaluate(() => tfOpen('gauge')); await page.waitForTimeout(300);
   await page.click('#tuStart');
   await page.waitForFunction(() => tuOn, null, { timeout: 10000 });
   ok(await page.evaluate(() => $('#tuStart').textContent === 'Tuner off' && tuOwnStream), 'Tuner on opens the microphone');

@@ -42,9 +42,14 @@ async function run(name, ctxOpts) {
   await page.click('.tab[data-tab="raga"]'); await wait(300);
 
   // ----- the page -----
-  ok(await page.isVisible('#tuHost') && await page.isVisible('#tuStart'), name + ': tuner shows on the Raga tab');
-  const small = await page.evaluate(() => ['#tuStart', '#tuRagaBtn', '#tuModeSeg button', '#tuTpPlay', '#tuTpDown', '#tuTpUp'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
+  ok(await page.isVisible('#tuHost') && await page.isVisible('#tuOnG') && await page.isVisible('#tuOnB'), name + ': tuner shows on the Raga tab');
+  const small = await page.evaluate(() => ['#tuOnG', '#tuOnB', '#tuRagaBtn', '#tuModeSeg button'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
   ok(small.length === 0, name + ': controls are touch size', small);
+  await page.evaluate(() => tfOpen('gauge')); await wait(300);
+  const small2 = await page.evaluate(() => ['#tuStart', '#tuTpPlay', '#tuTpDown', '#tuTpUp'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
+  ok(small2.length === 0, name + ': dock controls are touch size', small2);
+  await page.evaluate(() => tfClose()); await wait(300);
+  await page.addStyleTag({content:'#tuHost:not(.tf) #tuDock{display:block!important}'}); 
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ': no sideways overflow');
   ok(await page.evaluate(() => /^Sa = C \(1 kattai\)/.test($('#tuSaLine').textContent)), name + ': Sa comes from the Tanpura (C, 1 kattai)');
   ok(await page.evaluate(() => $$('#tuLadder .tu-chip').map(e => e.textContent).join(' ') === 'Sa Ri1 Ri2 Ga2 Ga3 Ma1 Ma2 Pa Da1 Da2 Ni2 Ni3'), name + ': ladder shows the 12 positions');

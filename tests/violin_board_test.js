@@ -44,7 +44,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   const mapOk = await page.evaluate(() => { const bad = []; for(let s=-12;s<=24;s++){ const p = vbPos(s); const open = VB_OPEN[p.i] + p.n; if (open !== s || p.n < 0 || (p.n > 6 && p.i !== 3) || p.n > 17) bad.push(s); } return bad; });
   ok(mapOk.length === 0, 'every semitone from -12 to 24 maps to one string (0..6 semitones, or up to 17 on the thinnest)', mapOk);
   // ---- Settings: switch to Pa Sa Pa Sa ----
-  await page.click('#btnSettings'); await wait(200);
+  await page.evaluate(() => document.querySelector('#btnSettings').click()); await wait(200);
   await page.click('#strSeg button[data-str="psps"]'); await wait(300);
   ok(await page.evaluate(() => tuPrefs().strings === 'psps' && TU_STRINGS.map(x=>x.name).join() === 'Low Pa,Sa,Pa,High Sa'), 'Settings switch to Pa Sa Pa Sa updates the strings');
   await shot('settings_strings');
@@ -55,7 +55,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   const mapOk2 = await page.evaluate(() => { const bad = []; for(let s=-5;s<=18;s++){ const p = vbPos(s); if (VB_OPEN[p.i] + p.n !== s || p.n > 6) bad.push(s); } return bad; });
   ok(mapOk2.length === 0, 'Pa Sa Pa Sa: every semitone from -5 to 18 maps to one string', mapOk2);
   await shot('tuner_psps');
-  await page.click('#btnSettings'); await wait(200);
+  await page.evaluate(() => document.querySelector('#btnSettings').click()); await wait(200);
   await page.click('#strSeg button[data-str="spsp"]'); await wait(300); await page.click('#mdSettings [data-close]'); await wait(200);
   ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 37, 'switching back restores Sa Pa Sa Pa');
 

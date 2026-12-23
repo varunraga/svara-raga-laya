@@ -7,7 +7,7 @@ async function open(b, kind, opt = {}) {
   const base = kind === 'ios' ? { ...devices['Pixel 7'], userAgent: IPHONE_UA } : { ...devices['Pixel 7'] };
   const c = await b.newContext(base); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(o => {
-    try { localStorage.setItem('srl_whats_seen', '2026-12-22f'); if (!o.tour) localStorage.setItem('srl_tour_seen', '1'); if (o.done) localStorage.setItem('srl_inst_done', '1'); } catch (e) {}
+    try { localStorage.setItem('srl_whats_seen', '2026-12-23a'); if (!o.tour) localStorage.setItem('srl_tour_seen', '1'); if (o.done) localStorage.setItem('srl_inst_done', '1'); } catch (e) {}
     if (o.standalone) { const mm = window.matchMedia.bind(window); window.matchMedia = q => /standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q); }
   }, opt);
   await p.goto(URL + (opt.tour ? '?tour=1' : '')); await p.waitForTimeout(900); return { c, p, errs };
