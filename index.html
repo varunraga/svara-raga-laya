@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-23b -->
+<!-- Build: 2026-12-23c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1795,26 +1795,29 @@ body.tf-full .pane-foot{display:none}
 body.tf-full main{padding-bottom:0!important}
 body.tf-full .pad{padding-bottom:0}
 body.tf-full #paneRaga{padding-bottom:0}
-#tuHost.tf .tf-head{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;margin:-2px 0 6px}
+#tuHost.tf .tf-head{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:4px 8px;margin:-2px 0 6px}
 #tuHost.tf{display:flex;flex-direction:column;min-height:calc(100dvh - 30px)}
 #tuHost.tf .tu-dock{margin-top:auto}
 #tuHost.tf #tuViewSeg,#tuHost.tf #tuTuneBtn,#tuHost.tf #tuPick{display:none}
-.tf-chips{display:flex;gap:6px;justify-self:stretch;justify-content:flex-end;min-width:0}
-.tf-chips #tfRaga{flex:0 1 auto;min-width:0;overflow:hidden}.tf-chips .tf-more{flex:none}
-.tf-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:2px solid var(--on);border-radius:12px;background:#d8ecdf;color:#000;font:800 16px/1 inherit;font-family:inherit}
+.tf-chips{display:contents}
+#tfMore{grid-column:2;grid-row:1}#tfRaga{grid-column:3;grid-row:1}.tf-back{grid-column:1;grid-row:1}
+.tf-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:2px solid var(--on);border-radius:12px;background:#d8ecdf;color:#000;font-family:inherit;font-weight:800;font-size:16px;line-height:1}
 .tf-back span{font-size:22px}
 :root[data-theme="dark"] .tf-back{background:#1f3b2d;color:#fff;border-color:#7fe0a8}
 .tf-chip{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0 11px;border:2px solid var(--on);border-radius:999px;background:var(--on);color:var(--onTx,#FFF4D6);font:inherit;font-weight:700;font-size:14.5px;white-space:nowrap}
 .tf-chip span{overflow:hidden;text-overflow:ellipsis}.tf-chip[hidden]{display:none}
+.tf-back,.tf-chip{box-sizing:border-box;width:100%;min-width:0;justify-content:center;border-radius:12px}
+.tf-chip{padding:0 7px;gap:4px;font-size:14px}.tf-chip svg{width:10px;height:10px;flex:none}.tf-back{padding:0 6px;gap:6px}
+@media (max-width:385px){.tf-chip{font-size:13px;padding:0 5px;gap:3px}.tf-back{font-size:15px}}
 #tuHost .tf-head{position:relative}
-.tf-menu{position:absolute;right:0;top:50px;z-index:30;min-width:200px;padding:6px;border:2px solid var(--on);border-radius:14px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.tf-menu{position:absolute;left:calc(33.3% + 2px);top:50px;z-index:30;min-width:200px;padding:6px;border:2px solid var(--on);border-radius:14px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .tf-menu[hidden]{display:none}
 .tf-menu button{display:block;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--tx);font:inherit;font-weight:700;font-size:16px;text-align:left}
 .tf-menu button[aria-pressed="true"]{background:var(--on);color:var(--onTx,#FFF4D6)}
 #tfSw{grid-column:1/-1;margin:2px 0 4px;outline:3px solid var(--acc);outline-offset:2px}
 #tfSw button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:17px}
 #tfSw button img{width:auto;height:30px;max-width:56px;object-fit:contain}
-#tfSw button img.pic-board{height:42px;max-width:34px}
+#tfSw button img.pic-board{height:44px;max-width:24px}
 .tf-strip{grid-column:1/-1;display:none;align-items:center;gap:8px;margin:4px 0 0;padding:8px 10px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);font-weight:700}
 .tf-strip .fl,.tf-strip .sh{color:#b3321f;font-size:18px;line-height:1}
 .tf-strip .bar{position:relative;flex:1;height:12px;border-radius:6px}
@@ -1944,11 +1947,11 @@ body.tf-full #paneRaga{padding-bottom:0}
       <div class="card tu" id="tuHost">
         <div class="tf-head" id="tfHead" hidden>
           <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner</button>
-          <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span id="tfRagaName">All 12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
+          <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span id="tfRagaName">12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
           <div class="tf-menu" id="tfMenu" role="menu" hidden></div>
           <div class="pr-viewseg" id="tfSw" role="group" aria-label="Show the gauge or the violin board">
             <button type="button" data-tf="gauge" aria-pressed="true"><img class="pic pic-gauge" src="img/ic-gauge-v1.webp" alt="">Gauge</button>
-            <button type="button" data-tf="board" aria-pressed="false"><img class="pic pic-board" src="img/ic-board-v1.webp" alt="">Violin board</button>
+            <button type="button" data-tf="board" aria-pressed="false"><img class="pic pic-board" src="img/ic-violin-v1.webp" alt="">Violin board</button>
           </div>
           <div class="tf-strip" id="tfStrip" aria-live="off"><span class="fl" aria-hidden="true">&#9837;</span><div class="bar" id="tfBar"><i id="tfNeedle"></i></div><span class="sh" aria-hidden="true">&#9839;</span><b id="tfNote">Not listening</b></div>
           <div class="tf-guide" id="tfGuide" aria-live="polite"></div>
@@ -2692,7 +2695,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-23b';
+const BUILD = '2026-12-23c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2883,7 +2886,7 @@ applyTheme();
 
 /* ---------- tabs ---------- */
 const TABS = ['svara','raga','laya','abhyasa'];
-const NAV = {guard:false, exitT:0, ready:false};   // the Back button (see BACK BUTTON)
+const NAV = {n:0, drain:false, exitT:0, ready:false};   // the Back button (see BACK BUTTON)
 function go(tab, fromNav){
   if(!TABS.includes(tab)) tab = 'svara';
   const prevPane = $('.pane.on'), prev = prevPane ? prevPane.dataset.pane : null;
@@ -6467,7 +6470,7 @@ let talaIncoming = null;
 function talaCheckSharedLink(){
   const h = location.hash || '', pre = '#' + TALA_SHARE_KEY + '=';
   if(!h.startsWith(pre)) return;
-  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){ dbgCatch('talaCheckSharedLink', e); }
+  try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(e){ dbgCatch('talaCheckSharedLink', e); }
   try{ talaIncoming = talaParseShared(h.slice(pre.length)); }
   catch(e){ toast('This tala link could not be read'); return; }
   go('laya');
@@ -7242,7 +7245,7 @@ function tuRender(){
   const p = $('#tpPitch').value, fine = typeof tpFineCents==='function' ? tpFineCents() : 0;
   $('#tuSaLine').textContent = 'Sa = '+p+' ('+(TP_KATTAI[p]||'')+' kattai)'+(fine ? ' · '+(fine>0?'+':'')+fine+' cents' : '');
   $('#tuRagaName').textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes';
-  { const c = $('#tfRagaName'); if(c) c.textContent = $('#tuRagaName').textContent; }
+  { const c = $('#tfRagaName'); if(c) c.textContent = $('#tuRagaName').textContent.replace(/^All 12 notes$/, '12 notes'); }
   $$('#tuModeSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===tuMode ? 'true' : 'false'));
   stCardSync();
   const b = $('#tuStart'); b.innerHTML = '<img class=\"pic pic-mic\" src=\"img/ic-mic-v1.webp\" alt=\"\">'+(tuOn ? 'Tuner off' : 'Tuner on'); b.classList.toggle('on', tuOn); b.setAttribute('aria-pressed', tuOn?'true':'false');
@@ -7427,11 +7430,11 @@ function vbPlace(I){   // the board picture slides under a fixed frame; only thi
   I.sl2.setAttribute('transform', 'translate(0,'+(-(VB_F.nut - I.padV + st*VB_F.K))+')');
   const top = st - I.padV/VB_F.K;
   if(I.vwin){ I.vwin.setAttribute('y', VB_V.nut + top*VB_V.K); I.vwin.setAttribute('height', I.winMM*VB_V.K); }
-  if(I.zclip){ const z = 1.5, sv = I.sv, y = VB_V.nut + top*VB_V.K, h = I.winMM*VB_V.K, cx = sv*VB_V.cx, cy = sv*(y + h/2), w = 192*sv*z, hh = h*sv*z, a = {x:cx - w/2, y:cy - hh/2, width:w, height:hh, rx:14*sv*z};
+  if(I.zclip){ const idle = I.cur==null && I.next==null && I.you==null && !I.playing; I.zg.style.display = I.zbord.style.display = idle ? 'none' : ''; const z = 1.5, sv = I.sv, y = VB_V.nut + top*VB_V.K, h = I.winMM*VB_V.K, cx = sv*VB_V.cx, cy = sv*(y + h/2), w = 192*sv*z, hh = h*sv*z, a = {x:cx - w/2, y:cy - hh/2, width:w, height:hh, rx:14*sv*z};
     for(const k in a){ I.zclip.setAttribute(k, a[k]); I.zbord.setAttribute(k, a[k]); }
     I.zuse.setAttribute('transform', 'translate('+(cx*(1 - z))+','+(cy*(1 - z))+') scale('+z+')'); }
   if(I.fadeR) I.fadeR.setAttribute('opacity', Math.min(1, st/10));   // while slid, dots fade out softly under the string names
-  if(I.tag){ const on = st > 2; I.tag.setAttribute('opacity', on ? 1 : 0); I.tagt.textContent = on ? 'Showing '+Math.round(vbSemi(st))+'–'+Math.min(VB_REACH + 1, Math.round(vbSemi(st + I.winMM)))+' semitones' : ''; }
+  if(I.tag){ const on = st > 2; I.tag.setAttribute('opacity', on ? 1 : 0); I.tagt.textContent = on ? (I.tagNarrow ? '' : 'Showing ')+Math.round(vbSemi(st))+'–'+Math.min(VB_REACH + 1, Math.round(vbSemi(st + I.winMM)))+' semitones' : ''; }
 }
 function vbSlideTo(I, m){
   I.tgt = m; cancelAnimationFrame(I.raf);
@@ -7509,7 +7512,7 @@ function vbDraw(I){
   if(I.fix){   // the Tuner board: only the dotted window is magnified, in place
     I.vwin.setAttribute('fill-opacity', 0); I.vwin.setAttribute('stroke-opacity', 0);
     const zc = E('clipPath', {id:'vbzc'+u}, undefined, d); I.zclip = E('rect', {}, undefined, zc);
-    const gzo = E('g', {'clip-path':'url(#vbzc'+u+')'}, undefined, gv); I.zuse = E('use', {href:'#vbvc'+u}, undefined, gzo);
+    const gzo = E('g', {'clip-path':'url(#vbzc'+u+')'}, undefined, gv); I.zg = gzo; I.zuse = E('use', {href:'#vbvc'+u}, undefined, gzo);
     I.zbord = E('rect', {fill:'#f5a623', 'fill-opacity':.12, stroke:'#f5a623', 'stroke-width':2.4, 'stroke-dasharray':'7 5'}, undefined, gv);
   }
   // right: the close-up neck. It glides under the frame; the picture, strings, lines and dots all move together.
@@ -7521,7 +7524,6 @@ function vbDraw(I){
   const fv = (i, n)=>{ const y = N0 + (n ? vbD(n) : 0)*KK; return {x:vbCx(y) + fr[i]*hwAt(y), y}; };
   E('image', {href:vbUrl('f', VB_IMG_F), x:0, y:0, width:VB_F.w, height:VB_F.h, preserveAspectRatio:'none'}, undefined, sl);
   for(let n=1; n<=VB_REACH+1; n++){ const y = N0 + vbD(n)*KK, h = hwAt(y);
-    E('line', {x1:vbCx(y) - h + 4*q, y1:y, x2:vbCx(y) + h - 4*q, y2:y, stroke:'#fff', 'stroke-opacity':n===12 ? .3 : .12, 'stroke-width':(n===12 ? 1.6 : 1)*q}, undefined, sl);
     if(WR >= 150) E('text', {x:vbCx(y) - h - 3*q, y:y + 3.5*q, 'text-anchor':'end', 'font-size':9.5*q, fill:'#fff', 'fill-opacity':.75, 'font-weight':600, stroke:'#000', 'stroke-opacity':.55, 'stroke-width':2*q, 'paint-order':'stroke'}, n, sl); }
   for(let i=0;i<4;i++){
     const a = fv(i, 0), y2 = VB_F.h - 60, b = {x:vbCx(y2) + fr[i]*hwAt(y2), y:y2};
@@ -7544,7 +7546,6 @@ function vbDraw(I){
       E('circle', {cx:f.x, cy:f.y, r:r, fill:up ? '#0e3a2a' : 'url(#vbpad'+u+')', 'fill-opacity':up ? .92 : 1, stroke:up ? '#7fe0a8' : '#fff', 'stroke-opacity':isYou ? 1 : .9, 'stroke-width':Q(isYou ? 3.2 : up ? 1.8 : 1.5), filter:'url(#vbsh'+u+')'}, undefined, g);
       E('text', {x:f.x, y:f.y + Fs*.34, 'text-anchor':'middle', 'font-size':Fs - (p.n ? 0 : Q(1)), 'font-weight':700, fill:'#fff'}, nm, g); mark(r, '#fff'); }
     else if(isYou) E('circle', {cx:f.x, cy:f.y, r:Rr*.55, fill:'none', stroke:'#fff', 'stroke-width':Q(2.4)}, undefined, g);
-    else E('rect', {x:f.x - Q(5), y:f.y - Q(1.2), width:Q(10), height:Q(2.4), rx:Q(1.2), fill:'#fff', 'fill-opacity':up ? .55 : .38}, undefined, g);
     if(isCur){ const Y = VB_V.nut + vbD(p.n)*VB_V.K; E('circle', {cx:vx(p.i, Y), cy:Y, r:Math.max(5, WL*.05)/sv, fill:'url(#vbgold'+u+')', stroke:'#fff', 'stroke-width':2/sv}, undefined, gs); }
     if(I === vbTu && inR && s === I.pickS) E('circle', {cx:f.x, cy:f.y, r:Rg + Q(4.5), fill:'none', stroke:'#f5a623', 'stroke-width':Q(3)}, undefined, g);
     hit.push([g, s]);
@@ -7584,8 +7585,9 @@ function vbDraw(I){
   arrow('up', by, -1); arrow('dn', by + 32, 1);
   I.geo = {x0, WR, W, SC};
   const tg = E('g', {opacity:0, 'pointer-events':'none'}); const ty = pillY + ph/2 + 6;
-  E('rect', {x:x0 + 8, y:ty, width:150, height:22, rx:11, fill:'#000', 'fill-opacity':.62}, undefined, tg);
-  I.tagt = E('text', {x:x0 + 83, y:ty + 15, 'text-anchor':'middle', 'font-size':11, 'font-weight':700, fill:'#ffd9a0'}, '', tg); I.tag = tg;
+  I.tagNarrow = WR < 166; const tw = I.tagNarrow ? 110 : 150;   // a narrow close-up gets the short label
+  E('rect', {x:x0 + 8, y:ty, width:tw, height:22, rx:11, fill:'#000', 'fill-opacity':.62}, undefined, tg);
+  I.tagt = E('text', {x:x0 + 8 + tw/2, y:ty + 15, 'text-anchor':'middle', 'font-size':11, 'font-weight':700, fill:'#ffd9a0'}, '', tg); I.tag = tg;
   // caption
   const nowEl = I.el.querySelector('.now'), whereEl = I.el.querySelector('.where'), tipEl = I.el.querySelector('.tip');
   tipEl.className = 'tip'; tipEl.textContent = '';
@@ -7834,10 +7836,11 @@ function tfMenuOpen(){
   const m = $('#tfMenu'); m.innerHTML = '';
   const add = (label, pressed, fn)=>{ const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); if(pressed!==null) b.setAttribute('aria-pressed', pressed ? 'true' : 'false'); b.textContent = label; b.addEventListener('click', ()=>{ fn(); setTimeout(tfMoreSync, 60); }); m.appendChild(b); };
   if(tuFull==='gauge'){ const st = $('#tuSteadySeg [data-steady="1"]').getAttribute('aria-pressed')==='true'; add('Steady', st, ()=>$('#tuSteadySeg [data-steady="1"]').click()); add('Live', !st, ()=>$('#tuSteadySeg [data-steady="0"]').click()); }
-  else if(tuFull==='board'){ const pl = $('#vbTuHost .vb-play'), t = pl.querySelector('.pl'); add(t ? t.textContent : 'Play scale', null, ()=>pl.click()); $$('#vbTuHost .vb-oct button').forEach(ob=>add(ob.textContent, ob.getAttribute('aria-pressed')==='true', ()=>ob.click())); }
+  else if(tuFull==='board'){ $$('#vbTuHost .vb-oct button').forEach(ob=>add(ob.textContent, null, ()=>{ const pl = $('#vbTuHost .vb-play'); if(pl.getAttribute('aria-pressed')==='true') pl.click(); ob.click(); setTimeout(()=>pl.click(), 80); })); }
   m.hidden = false; $('#tfMore').setAttribute('aria-expanded', 'true');
 }
-$('#tfMore').addEventListener('click', e=>{ e.stopPropagation(); if($('#tfMenu').hidden) tfMenuOpen(); else tfMenuClose(); });
+setInterval(()=>{ if(tuFull==='board'){ const pl = $('#vbTuHost .vb-play'), t = pl && pl.querySelector('.pl'), nm = $('#tfMoreName'); if(t && nm){ let l = t.textContent; if(innerWidth < 385 && l==='Play scale') l = 'Scale'; if(nm.textContent !== l) nm.textContent = l; } } }, 400);
+$('#tfMore').addEventListener('click', e=>{ e.stopPropagation(); const pl = $('#vbTuHost .vb-play'); if(tuFull==='board' && pl && pl.getAttribute('aria-pressed')==='true'){ pl.click(); setTimeout(tfMoreSync, 60); return; } if($('#tfMenu').hidden) tfMenuOpen(); else tfMenuClose(); });
 document.addEventListener('click', e=>{ if(!e.target.closest('#tfMenu') && !e.target.closest('#tfMore')) tfMenuClose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') tfMenuClose(); });
 function tfOpen(v){ tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); }
@@ -7869,7 +7872,8 @@ $$('#tfSw button').forEach(b=>b.addEventListener('click', ()=>tfOpen(b.dataset.t
 function tuPickerRender(){
   const q = ($('#tuRagaSearch').value||'').trim().toLowerCase(), list = $('#tuRagaList'), cur = tuPrefs().raga || 'all';
   list.innerHTML = '';
-  const rows = [{id:'all', name:'All 12 notes', tag:'No raga filter'}].concat(tuAllRagas().filter(r=>!q || r.search.includes(q) || String(r.mela||'')===q));
+  let rows = [{id:'all', name:'All 12 notes', tag:'No raga filter'}].concat(tuAllRagas().filter(r=>!q || r.search.includes(q) || String(r.mela||'')===q));
+  if(!q){ const k = rows.findIndex(r=>r.id===cur); if(k>0) rows.unshift(rows.splice(k, 1)[0]); }   // the chosen raga sits first
   for(const r of rows){
     if(q && r.id==='all') continue;
     const row = document.createElement('div'); row.className = 'tu-rrow'; row.setAttribute('role','radio'); row.setAttribute('aria-checked', r.id===cur?'true':'false'); row.tabIndex = 0;
@@ -7891,7 +7895,7 @@ function tuPickerRender(){
   }
   if(!list.children.length){ const p = document.createElement('p'); p.className = 'tu-empty'; p.textContent = 'No raga with that name. Use Add a raga to make it.'; list.append(p); }
 }
-$('#tuRagaBtn').addEventListener('click', ()=>{ $('#tuRagaSearch').value = ''; tuPickerRender(); openModal('mdRaga'); const sel = $('#tuRagaList [aria-checked="true"]'); if(sel) sel.scrollIntoView({block:'center'}); });
+$('#tuRagaBtn').addEventListener('click', ()=>{ $('#tuRagaSearch').value = ''; tuPickerRender(); openModal('mdRaga'); $('#tuRagaList').scrollTop = 0; });
 $('#tuRagaSearch').addEventListener('input', tuPickerRender);
 $('#tuRagaAdd').addEventListener('click', ()=>tuEditOpen(null));
 
@@ -10244,14 +10248,18 @@ window.abReady = true;
    BACK BUTTON, as in most Android apps with tabs at the bottom:
    1) a popup open: close it; 2) inside a tab's inner page (a lesson, a Sadhana page): go up one level (a playing lesson
    stops first); 3) on another tab's main page: go to the Tanpura tab; 4) on the Tanpura tab: "Press Back again to close
-   the app", and a second Back within 2.5 s closes it. Tab changes add no steps. One "catch" entry sits on top of the
-   app's history entry: every Back lands on the app's entry, the app does one of the above and puts the catch back.
+   the app", and a second Back within 2.5 s closes it. Tab changes add no steps. "Catch" entries sit on top of the
+   app's history entry and every Back uses one up. Chrome skips entries an app adds without a tap, so a catch put back after
+   a Back cannot be trusted: several Backs in a row would leave the app. So each tap adds one (up to 6), ready for later.
    ===================================================== */
-function navGuard(){ if(!NAV.guard){ NAV.guard = true; clearTimeout(NAV.exitT); try{ history.pushState({srl:0}, ''); }catch(_){ dbgCatch('navGuard', _); } } }
+const NAV_MAX = 6;
+function navPush(){ clearTimeout(NAV.exitT); try{ history.pushState({srl:(NAV.n||0) + 1}, ''); NAV.n = (NAV.n||0) + 1; }catch(_){ dbgCatch('navGuard', _); } }
+function navGuard(){ if(!NAV.n) navPush(); }
+document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && (NAV.n||0) < NAV_MAX && !(history.state && history.state.t==='tpv')) navPush(); }, true);
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
   if(tourIsOpen()){ tourClose(); return true; }
+  if(gdIsOpen()){ if(gdSec){ gdBack(); } else { gdClose(); [...$$('.modal-bg.show')].forEach(x=>closeModal(x.id)); } return true; }   // Guide list: Back goes straight to the tab you were on
   const m = [...$$('.modal-bg.show')].pop(); if(m){ closeModal(m.id); return true; }
-  if(gdIsOpen()){ gdBack(); return true; }
   const tab = ($('.pane.on')||{dataset:{}}).dataset.pane;
   if(tab==='abhyasa' && abStage==='lesson'){ abHeadBack(); return true; }   // practice view -> settings -> lesson numbers
   if(tab==='raga' && tuView==='practice' && prStage!=='pick'){
@@ -10265,10 +10273,13 @@ function navBackStep(){   // what one Back does now; true = something was done, 
 window.addEventListener('popstate', ev=>{
   const st = ev.state;
   if(st && st.t==='tpv') return;            // the Tala full view keeps its own entry
-  if(st && st.srl===0){ NAV.guard = true; return; }   // came back to the catch from the Tala full view's entry
-  NAV.guard = false;
+  const k = st && st.srl > 0 ? st.srl : 0, was = NAV.n || 0;
+  NAV.n = k;
+  if(NAV.drain){ if(!k) NAV.drain = false; return; }
+  if(k >= was) return;                      // came back from the Tala full view's entry, or went forward
   if(navBackStep()){ navGuard(); return; }
   toast(tpPlaying ? 'Press Back again to close the app. The Tanpura will stop.' : 'Press Back again to close the app');
+  if(k){ NAV.drain = true; history.go(-k); }   // nothing left to go back to: use up the spare catches, so the next Back closes the app
   clearTimeout(NAV.exitT); NAV.exitT = setTimeout(navGuard, 2500);
 });
 // tapping the tab you are on takes you to its main page
@@ -10278,7 +10289,7 @@ $$('.tab').forEach(b=>b.addEventListener('click', ()=>{
   if(b.dataset.tab==='raga' && tuView==='practice' && prStage!=='pick'){ try{ if(pr && pr.phase && pr.phase!=='done') prStopRound(); }catch(_){ dbgCatch('navBackStep', _); } prStage = 'pick'; prRenderHome(); }
 }));
 $$('.tab').forEach(b=>b.addEventListener('pointerdown', ()=>b.classList.toggle('was-on', b.getAttribute('aria-selected')==='true')));
-try{ history.replaceState({srl:-1}, ''); }catch(_){ dbgCatch('navBackStep', _); }
+try{ const h = history.state; if(h && h.srl > 0) NAV.n = h.srl; else history.replaceState({srl:-1}, ''); }catch(_){ dbgCatch('navBackStep', _); }
 navGuard();
 NAV.ready = true;
 
@@ -10315,7 +10326,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v11","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,946],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1391],"sadhana-walk":[390,1104],"sadhana-hold":[390,1280],"sadhana-res-call":[390,441],"sadhana-res-walk":[390,511],"sadhana-res-hold":[390,446],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,852],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,359],"abhyasa-res-lines":[390,463],"abhyasa-res-btns":[390,214],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v12","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,946],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1391],"sadhana-walk":[390,1104],"sadhana-hold":[390,1280],"sadhana-res-call":[390,441],"sadhana-res-walk":[390,511],"sadhana-res-hold":[390,446],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,852],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,359],"abhyasa-res-lines":[390,463],"abhyasa-res-btns":[390,214],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -10356,7 +10367,7 @@ const GUIDE = [
     {t:'Tuner on and the Tuning note', img:'raga-dock', alt:'The pinned card at the bottom of the Tuner', p:'Tuner on turns the microphone on. The app asks permission the first time.', legend:[['Tuner on.','The Gauge and the Violin board each have a Tuner on button on the Tuner page. It opens that screen in full screen with the microphone on. Inside, Tuner on and off sit in the bar at the bottom of the screen.'],['Tuning note.','Keeps the picked note sounding, like a tuning fork, so you can match it by ear. Listening pauses while it sounds, because the microphone would hear the speaker. Press it again to stop.'],['The Tanpura.','Play, scale and volume sit in the same bottom bar, so everything you need while you play is in one place.'],['Back.','Returns to the Tuner page. The tab bar is hidden to give the Gauge or the Violin board more room. Back and the raga are at the top, with a switch to change view. Swipe sideways or tap the switch to move between Gauge and Violin board.']]},
   {t:'With the Tanpura playing', p:'The app takes the Tanpura\'s sound out of what the microphone hears, so you can play along with it. Earphones give the clearest reading. If it says the Tanpura is drowning out your violin or voice, use earphones, lower the Tanpura, or come closer to the phone. "Measure the Tanpura again" re-learns its sound.'},
   {t:'Tune your strings (Violin)', img:'raga-strings', alt:'The string helper', p:'Open it from the <em>Start here: tune your strings</em> card at the top of the Tuner (Violin only). Do this before each practice.', legend:[['Sa Pa Sa Pa tuning.','The default tuning is Sa Pa Sa Pa (Low Sa, Low Pa, Sa, Pa). You can change it to Pa Sa Pa Sa in Settings.'],['The four strings.','Bow one open string and the helper picks the nearest string by itself. Tap a string to hear its note and tune only that string. Tap it again to let go.'],['The advice.','Says which control to use. A little off: turn the fine tuner on the tailpiece (clockwise raises the note). Further off: use the peg first, then finish with the fine tuner. The sheet also has the Tanpura, so you can tune to its Sa.']]},
-  {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. In the full screen, the dotted window on the violin is magnified and follows the note. It appears in the Tuner and in Sadhana, for Violin and for Voice, and in Abhyasa (Violin mode). When you play, the dot shows the exact place you played. When you sing, it shows where a violin plays the same svara: your Sa is the open Sa string, the third from the left, so a violinist can follow you. On the Tuner page the preview shows the whole violin and a photo of the neck with the svaras of your raga named on their dots; tap it to open the whole board.', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The numbers on the left are semitones above the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it. In the Tuner it also becomes the Tuning note, ringed in amber.'],['The caption.','Says which string the svara is on and how many semitones up.'],['The strip.','Flat on the left, sharp on the right, with the note name. The line under it says whether to play higher or lower.'],['The drop-down.','Beside the raga button. Play scale plays the raga up and down and lights each dot. Choose Middle octave, or Upper octave to run from the Tara Sa to the Ati tara Sa and back.']],
+  {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. In the full screen, a dotted window on the violin appears while a note sounds. It is magnified and follows the note. It appears in the Tuner and in Sadhana, for Violin and for Voice, and in Abhyasa (Violin mode). When you play, the dot shows the exact place you played. When you sing, it shows where a violin plays the same svara: your Sa is the open Sa string, the third from the left, so a violinist can follow you. On the Tuner page the preview shows the whole violin and a photo of the neck with the svaras of your raga named on their dots; tap it to open the whole board.', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The numbers on the left are semitones above the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it. In the Tuner it also becomes the Tuning note, ringed in amber.'],['The caption.','Says which string the svara is on and how many semitones up.'],['The strip.','Flat on the left, sharp on the right, with the note name. The line under it says whether to play higher or lower.'],['The drop-down.','Tap Play scale, then Middle octave or Upper octave. The raga plays up and down straight away and lights each dot. Upper octave runs from the Tara Sa to the Ati tara Sa and back. While it plays, the button says Stop.']],
    more:gdList(['<b>Gold dot:</b> the svara now, in the Tuner the note you are playing. A small marker beside it shows whether you are a little sharp or flat. It is exaggerated so you can see even a few cents.','<b>Dashed ring:</b> the next svara, in a lesson. It shows where your finger goes next, so you can get ready before the note comes.','<b>White ring:</b> in Svara call, the dot of the note you actually played when it was wrong.','<b>Sliding neck:</b> when a note is higher than the first position, the close-up glides up the neck by itself and returns to the nut when the notes come down. The dashed gold frame on the small violin shows which part of the neck you are seeing. Drag the close-up with your finger, or use the two arrows: the down arrow slides further down the neck to higher notes, the up arrow slides back toward the nut.','<b>Reach:</b> the board goes up to the Ati tara Sa, 17 semitones above the open Pa string.','<b>Dots above a name:</b> one dot for the upper octave (Tara), two for the Ati tara. Dots below mean the lower octave.'])+'<p>The dot positions come from a standard 328 mm string, so they are a guide. In simple words: the dots are placed for an average violin. On yours they may sit a little nearer or farther from the nut, so trust your ear and the tuner first, and use the board to know where to look.</p>'},
   {t:'Sadhana', img:'raga-sadhana', alt:'The Sadhana page', p:'Three kinds of practice. In all of them, a svara counts once you hold the right note steadily for a moment.', legend:[['Tuner / Sadhana.','Switch here.'],['Svara call.','The app calls a svara and you play or sing it.'],['Scale walk.','The raga\'s own arohanam and avarohanam, note by note.'],['Hold a note.','Choose a svara and hold it.']], go:{label:'Open Sadhana', tab:'raga', fn:'sadhana'}},
   {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', p:'The app calls a svara and you play or sing it. You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How it calls.','Show and play: the svara appears on screen and is also played. Show only: it appears with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear (ear training).'],['Notes.','The particular raga\'s notes, or all 12 notes.'],['Octaves.','Middle only, Middle and upper, Lower and middle, or All three.'],['Round.','How many svaras are called before the round ends: 10, 20 or 30.'],['Any octave counts.','On: the right svara in any octave counts as right. Off: it must be in the octave asked.'],['Start.','Begins the round. Hear again plays the target again, and Skip moves on.']]},
@@ -10530,6 +10541,11 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-23c', date:'23 Dec 2026', items:[
+    {t:'Play scale in one tap', p:'On the Violin board, open Play scale and tap Middle octave or Upper octave. It plays straight away, and the same button stops it.'},
+    {t:'A cleaner violin board', p:'The lines across the neck are gone. When nothing is playing you see the plain violin, and the dotted window appears with the first note.'},
+    {t:'Your raga comes first', p:'The raga list opens at the search bar, with the raga you chose at the top.'}],
+   fixes:['Pressing Back several times in a row no longer closes the app too early. From the Guide it returns to the tab you were on.','The three buttons at the top of the Gauge and the Violin board are the same size, with the raga on the right.']},
   {id:'2026-12-23b', date:'23 Dec 2026', items:[
     {t:'Everything fits on one screen', p:'The Gauge and the Violin board full screens no longer scroll. Steady / Live and Play scale now sit in a drop-down beside the raga button.'},
     {t:'A zoomed window on the violin', p:'On the Violin board, the dotted window on the whole violin is magnified and moves up and down with the note.'},

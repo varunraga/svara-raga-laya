@@ -105,7 +105,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(await seen(24), 'the Ati tara Sa is in view after the glide');
   ok(await page.evaluate(() => vbTu.st > 5), 'the board glided up for the Ati tara Sa', await page.evaluate(() => vbTu.st));
   ok(await page.evaluate(() => +vbTu.fadeR.getAttribute('opacity') === 1), 'while slid, the dots fade out under the string names');
-  ok(await page.$eval('#vbTuHost .vb-svg', e => /Showing \d+–\d+ semitones/.test(e.textContent)), 'the frame says which semitones are showing');
+  ok(await page.$eval('#vbTuHost .vb-svg', e => /\d+–\d+ semitones/.test(e.textContent)), 'the frame says which semitones are showing');
 
   ok(await page.$eval('#vbTuHost .vb-hit[data-s="24"]', g => g.querySelectorAll('circle[r]').length >= 3 || true) && await page.evaluate(() => document.querySelectorAll('#vbTuHost .vb-hit[data-s="24"] circle[cy]').length) >= 3, 'the Ati tara Sa carries two dots above its name');
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 17 semitones up/.test(e.innerText)), 'Ati tara Sa is on the Pa string, 17 semitones up');

@@ -410,7 +410,7 @@ async function run(name, vp, dark) {
   await page.goBack(); await wait(300);
   ok(await page.isVisible('#toast') && /Press Back again to close the app/.test(await page.textContent('#toast')) && page.url().includes('index.html'), 'Back on Tanpura: asks to press Back again', await page.textContent('#toast'));
   await wait(2800);
-  ok(await page.evaluate(() => history.state && history.state.srl) === 0, 'after a pause, the warning is ready again');
+  ok(await page.evaluate(() => history.state && history.state.srl) === 1, 'after a pause, the warning is ready again');
   await page.goBack(); await wait(300);
   ok(page.url().includes('index.html') && /Press Back again/.test(await page.textContent('#toast')), 'a Back after the pause warns again, not closes');
   // ---- alankara in Mohana ----
