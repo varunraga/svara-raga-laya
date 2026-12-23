@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-22j -->
+<!-- Build: 2026-12-22k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1771,6 +1771,39 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 .wn-also{font-size:13px;color:var(--mut);margin:2px 0 0}
 .wn-ok{margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:700 16px inherit;cursor:pointer}
 .wn-date{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--mut);text-transform:uppercase;margin:6px 0 6px}.wn-it{margin:0 0 7px;font-size:15px}.wn-fx{margin:0 0 6px;font-size:13px;color:var(--mut);line-height:1.4}
+
+/* Tuner full screen */
+#tuHost .tf-head{display:none}
+#tuHost.tf .tf-head{display:block;margin:-2px 0 6px}
+#tuHost.tf{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
+#tuHost.tf .tu-dock{margin-top:auto}
+#tuHost.tf #tuViewSeg,#tuHost.tf #tuTuneBtn,#tuHost.tf #tuPick,#tuHost.tf .tf-open{display:none}
+.tf-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;font:800 17px/1 inherit;font-family:inherit;color:var(--tx)}
+.tf-back span{font-size:22px}
+#tfSw{margin:2px 0 8px;outline:3px solid var(--acc);outline-offset:2px}
+#tfSw button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:17px}
+#tfSw button img{width:26px;height:26px;object-fit:contain}
+.tf-open{display:block;width:100%;margin:10px 0 0;min-height:48px;font-weight:700}
+.tf-strip{display:none;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);font-weight:700}
+.tf-strip .fl,.tf-strip .sh{color:#b3321f;font-size:18px;line-height:1}
+.tf-strip .bar{position:relative;flex:1;height:12px;border-radius:6px}
+.tf-strip .bar i{position:absolute;top:-4px;width:5px;height:20px;margin-left:-2px;border-radius:3px;background:var(--tx)}
+.tf-strip b{min-width:96px;text-align:right;font-size:14px}
+#tuHost.tf-b .tf-strip{display:flex}
+#tuHost.tf-g #vbTuHost{display:none}
+#tuHost.tf-b .tu-note,#tuHost.tf-b .tu-gauge,#tuHost.tf-b .tu-pillrow,#tuHost.tf-b .tu-level,#tuHost.tf-b .tu-steady,#tuHost.tf-b .tu-ladder,#tuHost.tf-b .tu-ladhint{display:none}
+#tuHost.tf-b .vb-tg{display:none}
+#tuHost.tf-b .vb-hintnote{display:none}
+@media (max-width:380px){ #tfSw button img,#tfSw button svg{display:none} }
+@media (max-height:900px){ #tuHost.tf-g .tu-level,#tuHost.tf-g .tu-ladhint{display:none} #tuHost.tf-g .tu-gauge{max-height:176px} }
+@media (max-height:800px){
+  #tuHost.tf .tf-head{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;margin:-4px 0 4px}
+  #tuHost.tf .tf-back{padding:0 2px;font-size:15px;min-height:48px} #tuHost.tf .tf-back span{font-size:19px}
+  #tuHost.tf #tfSw{margin:0} #tuHost.tf #tfSw button{min-height:48px;font-size:15px;gap:6px} #tuHost.tf #tfSw button img{width:22px;height:22px}
+  #tuHost.tf .tf-strip{grid-column:1/-1;margin:4px 0 0}
+  #tuHost.tf-g .tu-gauge{max-height:132px} #tuHost.tf-g .tu-big{font-size:44px;line-height:1.05} #tuHost.tf-g .tu-note{min-height:0;padding-top:0;padding-bottom:0}
+  #tuHost.tf .tu-dock{padding:6px} #tuHost.tf .tu-dock .tu-start,#tuHost.tf .tu-dock .tu-ref{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -1869,6 +1902,14 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
     <div class="tab-ttl"><b>Tuner and Sadhana</b><span>Check your pitch live, or practise swaras one by one</span></div>
     <div class="pad">
       <div class="card tu" id="tuHost">
+        <div class="tf-head" id="tfHead" hidden>
+          <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner</button>
+          <div class="pr-viewseg" id="tfSw" role="group" aria-label="Show the gauge or the violin board">
+            <button type="button" data-tf="gauge" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l4-6"/></svg>Gauge</button>
+            <button type="button" data-tf="board" aria-pressed="false"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt="">Violin board</button>
+          </div>
+          <div class="tf-strip" id="tfStrip" aria-live="off"><span class="fl" aria-hidden="true">&#9837;</span><div class="bar" id="tfBar"><i id="tfNeedle"></i></div><span class="sh" aria-hidden="true">&#9839;</span><b id="tfNote">Tuner off</b></div>
+        </div>
                 <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
           <button type="button" data-view="tuner" aria-pressed="true">Tuner</button>
           <button type="button" data-view="practice" aria-pressed="false">Sadhana</button>
@@ -1908,6 +1949,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
         </div>
         <div class="tu-ladder" id="tuLadder" aria-label="Svaras"></div>
         <p class="tu-ladhint"><span>Tap a note to hear it and pick it for the Tuning note.</span><button type="button" id="tuWhatBtn">What do these names mean?</button></p>
+        <button type="button" class="tu-btn tf-open" id="tfOpenG">Open gauge full screen</button>
         <div class="vb-host" id="vbTuHost"></div>
         </div>
         <div class="tu-dock" id="tuDock">
@@ -2606,7 +2648,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-22j';
+const BUILD = '2026-12-22k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7091,6 +7133,7 @@ function tuPaint(){
   try{ vbFeedTu(); }catch(_){ dbgCatch('tuPaint', _); }
   tuLevelPaint();
   tuGaugePaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null, headLetter);
+  tfStripPaint(needleDeg, needleCls, s.listening && s.state==='note' && tuCur!==null, big, pill);
   if(key === tuLastPaint) return; tuLastPaint = key;
   $('#tuBig').textContent = big; $('#tuBig').classList.toggle('dim', s.state==='fading' || s.state==='sliding');
   $('#tuFull').textContent = full; $('#tuOct').textContent = octTxt;
@@ -7199,7 +7242,7 @@ function vbShown(){ return !!(S.vb && S.vb.shut===false); }   // the card starts
 const vbAll = [];
 function vbSetOpen(open){
   S.vb = S.vb || {}; S.vb.shut = !open; persistLazy();
-  vbAll.forEach(x=>{ if(x.host.classList.contains('vb-sheet')) return; x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); });
+  vbAll.forEach(x=>{ if(x.host.classList.contains('vb-sheet') || x.fix) return; x.el.classList.toggle('shut', !vbShown()); x.el.querySelector('.vb-tg').setAttribute('aria-expanded', vbShown() ? 'true' : 'false'); x.key = ''; vbDraw(x); });
 }
 const VB_MINI_S = [0, 1, 4, 5, 7], VB_MINI_N = ['S', 'R1', 'G3', 'M1', 'P'];   // Sa Ri1 Ga3 Ma1 Pa: the card shows these, so a closed card tells what the board is about
 function vbMinisFill(el){
@@ -7230,7 +7273,7 @@ function vbCreate(host, o){
     +'<div class="vb-body">'+(vbHintOn() && !host.classList.contains('vb-sheet') ? '<div class="vb-hintnote"><span>The close-up slides up and down by itself to follow the note. Drag it, or use the arrows.</span><button type="button">Got it</button></div>' : '')+(o && o.scale ? '<div class="vb-act"><button type="button" class="vb-play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span class="pl">Play scale</span></button><div class="vb-oct" role="group" aria-label="Which octave to play"><button type="button" data-up="0" aria-pressed="true">Middle octave</button><button type="button" data-up="1" aria-pressed="false">Upper octave</button></div></div>' : '')+'<svg class="vb-svg" role="img" aria-label="A violin and a close-up of its fingerboard showing where each svara is played; the close-up glides up the neck for higher notes"></svg><div class="vb-cap" aria-live="polite"><b class="now"></b><span class="where"></span><span class="tip"></span><small class="key"></small></div>'
     +'</div></div>';
   I.el = host.firstChild; I.svg = I.el.querySelector('.vb-svg');
-  I.el.querySelector('.vb-tg').addEventListener('click', ()=>vbSetOpen(!vbShown()));
+  I.el.querySelector('.vb-tg').addEventListener('click', ()=>{ if(I.fix){ I.fix('open'); return; } vbSetOpen(!vbShown()); });
   { const hn = I.el.querySelector('.vb-hintnote button'); if(hn) hn.addEventListener('click', vbHintHide); }
   I.el.classList.toggle('shut', !vbShown() && !host.classList.contains('vb-sheet'));
   try{ new ResizeObserver(()=>{ if(I.host.clientWidth !== I.w){ I.key = ''; vbDraw(I); } }).observe(host); }catch(_){ dbgCatch('vbCreate', _); }
@@ -7345,9 +7388,13 @@ function vbDraw(I){
     const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetParent) ? cap.offsetHeight : 0) - 14;
     W = Math.max(250, Math.min(avail - 8, 420)); I.hRoom = Math.max(228, Math.floor(room));
   }
+  if(I.fix){   // the Tuner's full-screen board takes the room between its top and the bottom bar
+    if(tuFull==='board'){ W = Math.max(250, Math.min(avail - 8, 420)); I.hRoom = Math.max(170, Math.floor(I.fixH || 300)); }   // tfFit() finds the height that ends just above the bottom bar
+    else I.hRoom = 0;
+  }
   const H = I.hRoom ? Math.min(I.hRoom, Math.round(W*1.2)) : Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = I.hRoom ? Math.min(W - WL - gap, 136) : W - WL - gap;
   if(I.hRoom) W = WL + gap + WR;   // in a lesson the neck stops at the width where the circles reach full size
-  const names = vbNames(I), shut = !vbShown() && !host.classList.contains('vb-sheet');
+  const names = vbNames(I), shut = I.fix ? tuFull!=='board' : (!vbShown() && !host.classList.contains('vb-sheet'));
   const key = [W, H, shut, I.cur, I.next, I.you, I.dev===null ? '' : Math.round(I.dev), I.tipMode, Object.values(names).join(','), document.documentElement.getAttribute('data-theme')].join('|');
   if(key === I.key) return; I.key = key;
   vbMinisFill(I.el);
@@ -7519,6 +7566,8 @@ function vbFeedAb(R, e){   // the svara playing now, and the next one as a ring
 }
 function vbInit(){
   vbTu = vbCreate($('#vbTuHost'), {scale:true, raga:()=>tuRaga, idle:'Turn the tuner on, or tap a dot to hear it'});
+  vbTu.fix = (what)=>{ if(what==='open') tfOpen('board'); };   // on the Tuner page the card stays closed; its button opens the full-screen board
+  vbTu.el.classList.add('shut');
   vbPr = vbCreate($('#vbPrHost'), {scale:true, raga:()=>tuRaga, idle:'Tap a dot to hear it'});
   vbAb = vbCreate($('#vbAbSheet'), {raga:()=>{ try{ return abRaga(abType, abN); }catch(_){ return null; } }, idle:'Press Play: the dot follows the lesson'});
   const bt = $('#abVbBtn'); if(bt) bt.addEventListener('click', ()=>{ S.vb = S.vb || {}; S.vb.sheet = !S.vb.sheet; persistLazy(); vbSync(); });
@@ -7652,7 +7701,9 @@ $('#tuWhatBtn').addEventListener('click', tuNamesOpen);
 $('#tuStart').addEventListener('click', ()=>{
   if(tuOn){ tuStop(); return; }
   tuRefStop();
+  if(!tuFull) tfOpen(tuPrefs().fview==='board' ? 'board' : 'gauge');
   tuStart();
+  if(tuFull) return;
   // bring the note, needle and ladder on screen together (the card starts under the banner on phones)
   const card = $('#tuHost'), bar = $('.appbar'), top = card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8;
   if(Math.abs(top - window.scrollY) > 4) window.scrollTo({top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -7661,8 +7712,52 @@ $$('#tuModeSeg button').forEach(b=>b.addEventListener('click', ()=>{
   tuRefStop(); tuMode = b.dataset.mode; tuPrefs().mode = tuMode; persistLazy();
   tuHist = []; tuCur = null; tuLockString = -1; tuRender();
 }));
-document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga') tuRefStop(); if(e.detail!=='raga' && tuOn) tuStop(); if(e.detail==='raga') tuRender(); });
+document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && tuFull){ tuFull = null; tfSync(true); } if(e.detail!=='raga') tuRefStop(); if(e.detail!=='raga' && tuOn) tuStop(); if(e.detail==='raga') tuRender(); });
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tuOn && tuOwnStream) tuStop(); });
+
+
+/* ---------- Tuner full screen: the Gauge view and the Violin board view, with an always-visible switch ---------- */
+var tuFull = null;   // null (the Tuner page), 'gauge' or 'board'
+function tfSync(quiet){
+  const h = $('#tuHost'); if(!h) return;
+  h.classList.toggle('tf', !!tuFull); h.classList.toggle('tf-g', tuFull==='gauge'); h.classList.toggle('tf-b', tuFull==='board');
+  $('#tfHead').hidden = !tuFull;
+  $$('#tfSw button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.tf===tuFull ? 'true' : 'false'));
+  if(vbTu){ vbTu.el.classList.toggle('shut', tuFull!=='board'); vbTu.key = ''; try{ vbDraw(vbTu); }catch(_){ dbgCatch('tfSync', _); } }
+  try{ deepSync(); }catch(_){}
+  tuLastPaint = ''; try{ tuPaint(); }catch(_){}
+  if(!quiet) window.scrollTo({top:0});
+  if(tuFull==='board'){ tfFit(); requestAnimationFrame(tfFit); setTimeout(tfFit, 250); }
+}
+function tfFit(){   // size the full-screen board so it ends just above the bottom bar
+  const I = vbTu, dk = $('#tuDock'); if(!I || !dk || tuFull!=='board') return;
+  for(let i=0;i<8;i++){
+    const svgH = I.svg.getBoundingClientRect().height, cap = I.el.querySelector('.vb-cap'), d = dk.getBoundingClientRect().top - (cap ? cap.getBoundingClientRect().bottom : I.svg.getBoundingClientRect().bottom) - 12;
+    if(Math.abs(d) <= 4) break;
+    const nh = Math.max(170, Math.min(560, Math.round(svgH + d))); if(nh === Math.round(svgH)) break;
+    I.fixH = nh; I.key = ''; try{ vbDraw(I); }catch(_){ break; }
+  }
+}
+window.addEventListener('resize', ()=>{ if(tuFull==='board') setTimeout(tfFit, 60); });
+function tfOpen(v){ tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); }
+function tfClose(){ tuFull = null; tfSync(true); const card = $('#tuHost'), bar = $('.appbar'); if(card) window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8)}); }
+let tfBarMode = '';
+function tfStripPaint(deg, cls, showing, big, pill){
+  const bar = $('#tfBar'); if(!bar) return;
+  const M = TU_MODES[tuMode], key = tuMode;
+  if(tfBarMode !== key){ tfBarMode = key; const ok = M.bandOk, nr = M.bandNear; const p = v=>(50 + v).toFixed(1)+'%', m = v=>(50 - v).toFixed(1)+'%';
+    bar.style.background = 'linear-gradient(90deg,#e2b9b6 0 '+m(nr)+',#ebd283 '+m(nr)+' '+m(ok)+',#a5c5b4 '+m(ok)+' '+p(ok)+',#ebd283 '+p(ok)+' '+p(nr)+',#e2b9b6 '+p(nr)+' 100%)'; }
+  const nd = $('#tfNeedle'); nd.style.left = (50 + Math.max(-1, Math.min(1, deg/TU_DEG))*48).toFixed(1)+'%'; nd.style.opacity = showing ? 1 : .25;
+  $('#tfNote').textContent = !tuState.listening ? 'Tuner off' : showing ? (big + (pill ? ' \u00b7 '+pill : '')) : 'Listening\u2026';
+}
+$('#tfBack').addEventListener('click', tfClose);
+$('#tfOpenG').addEventListener('click', ()=>tfOpen('gauge'));
+$$('#tfSw button').forEach(b=>b.addEventListener('click', ()=>tfOpen(b.dataset.tf)));
+(function(){   // swipe left or right on the full screen switches the view
+  const h = $('#tuHost'); let x0 = 0, y0 = 0, ok = false;
+  h.addEventListener('touchstart', e=>{ ok = !!tuFull && e.touches.length===1 && !e.target.closest('input,select,textarea,.vb-svg,.vb-wrap,.vb-arrows,#tuDock'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  h.addEventListener('touchend', e=>{ if(!ok) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*2) tfOpen(dx < 0 ? 'board' : 'gauge'); ok = false; }, {passive:true});
+})();
 
 /* ---------- raga picker ---------- */
 function tuPickerRender(){
@@ -9379,7 +9474,7 @@ window.addEventListener('resize', ()=>{ if(abView==='practice') abSplitRows(); }
 function deepSync(){   // a tab's banner folds away inside a lesson or a Sadhana page
   let a = false, r = false;
   try{ a = abOnTab() && abStage==='lesson'; }catch(_){ dbgCatch('deepSync', _); }
-  try{ r = !!$('#paneRaga') && $('#paneRaga').classList.contains('on') && tuView==='practice' && prStage!=='pick'; }catch(_){}
+  try{ r = !!$('#paneRaga') && $('#paneRaga').classList.contains('on') && ((tuView==='practice' && prStage!=='pick') || (tuView==='tuner' && !!tuFull)); }catch(_){}
   document.body.classList.toggle('deep-abhyasa', a); document.body.classList.toggle('deep-raga', r);
 }
 function abBarSync(){
@@ -10145,7 +10240,7 @@ const GUIDE = [
     ['The needle.','The round head shows the svara it hears. Green means in tune, yellow means close, red means out. Left is flat, right is sharp. The line under it says whether to play or sing higher or lower.'],
     ['The svara row.','The svaras of the raga, with the one you are playing lit. Tap a note to hear it and to pick it for the Tuning note. "What do these names mean?" gives the full Carnatic names, such as Chatushruti Rishabha, and shows which names share a sound.'],['Play (beside the raga).','Plays the raga\'s swaras up and then down, one by one, lighting each name in the row below the meter. It uses the violin sound in Violin mode and the piano sound in Voice mode. Listening pauses while it plays. Press Stop to end it.']],
    go:{label:'Open the Tuner', tab:'raga', fn:'tuner'}},
-  {t:'Tuner on and the Tuning note', img:'raga-dock', alt:'The pinned card at the bottom of the Tuner', p:'Tuner on turns the microphone on. The app asks permission the first time.', legend:[['Tuner on.','Pinned at the bottom of the Tuner, just above the tabs, so you never need to scroll for it.'],['Tuning note.','Keeps the picked note sounding, like a tuning fork, so you can match it by ear. Listening pauses while it sounds, because the microphone would hear the speaker. Press it again to stop.'],['The Tanpura.','Play, scale and volume sit in the same pinned card, so everything you need while you play is in one place.']]},
+  {t:'Tuner on and the Tuning note', img:'raga-dock', alt:'The pinned card at the bottom of the Tuner', p:'Tuner on turns the microphone on. The app asks permission the first time.', legend:[['Tuner on.','Pinned at the bottom of the Tuner, just above the tabs, so you never need to scroll for it.'],['Tuning note.','Keeps the picked note sounding, like a tuning fork, so you can match it by ear. Listening pauses while it sounds, because the microphone would hear the speaker. Press it again to stop.'],['The Tanpura.','Play, scale and volume sit in the same pinned card, so everything you need while you play is in one place.'],['Full screen.','Tuner on opens the Gauge or the Violin board in full screen, with a switch at the top. Swipe sideways or tap the switch to change view, and Back to return. The board preview card on the Tuner page opens the board full screen too.']]},
   {t:'With the Tanpura playing', p:'The app takes the Tanpura\'s sound out of what the microphone hears, so you can play along with it. Earphones give the clearest reading. If it says the Tanpura is drowning out your violin or voice, use earphones, lower the Tanpura, or come closer to the phone. "Measure the Tanpura again" re-learns its sound.'},
   {t:'Tune your strings (Violin)', img:'raga-strings', alt:'The string helper', p:'Open it from the <em>Start here: tune your strings</em> card at the top of the Tuner (Violin only). Do this before each practice.', legend:[['Sa Pa Sa Pa tuning.','The default tuning is Sa Pa Sa Pa (Low Sa, Low Pa, Sa, Pa). You can change it to Pa Sa Pa Sa in Settings.'],['The four strings.','Bow one open string and the helper picks the nearest string by itself. Tap a string to hear its note and tune only that string. Tap it again to let go.'],['The advice.','Says which control to use. A little off: turn the fine tuner on the tailpiece (clockwise raises the note). Further off: use the peg first, then finish with the fine tuner. The sheet also has the Tanpura, so you can tune to its Sa.']]},
   {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. It appears in the Tuner and in Sadhana, for Violin and for Voice, and in Abhyasa (Violin mode). When you play, the dot shows the exact place you played. When you sing, it shows where a violin plays the same svara: your Sa is the open Sa string, the third from the left, so a violinist can follow you. Closed, the card shows the fingerboard with the first svaras named on their dots; tap it to open the whole board.', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The numbers on the left are semitones above the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it.'],['The caption.','Says which string the svara is on and how many semitones up.'],['Open the board.','The card starts closed, with the whole violin and a piece of the fingerboard, marked with Sa, Ri1, Ga3, Ma1 and Pa (written S R1 G3 M1 P) so you can see what it is. Tap it to open the board, and tap it again to close it.'],['Play scale.','Inside the open card. Plays the raga up and down and lights each dot. Choose Middle octave, or Upper octave to run from the Tara Sa to the Ati tara Sa and back.']],
@@ -10327,7 +10422,7 @@ const WHATSNEW = [
     {t:'Clearer result pages', p:'Chips say flat or sharp, and a note appears if you lean one way. Tap a chip to hear that svara.', img:'sadhana-res-call', pos:'50% 48%'},
     {t:'New Marking setting', p:'Relaxed, Normal or Strict, in Settings.', img:'settings', pos:'50% 96%'},
     {t:'What\'s new after each update', p:'A short note like this appears once after an update. The full list is in Settings.'}],
-   fixes:['The Start listening button is now called Tuner on and Tuner off.','Install help: an Install on your phone page in the Guide and a last slide in the welcome tour, both hidden once the app is installed.']},
+   fixes:['The Start listening button is now called Tuner on and Tuner off.','Install help: an Install on your phone page in the Guide and a last slide in the welcome tour, both hidden once the app is installed.','Tuner on now opens a full screen with the Gauge or the Violin board and a switch at the top, so the svara buttons stay in view. Swipe sideways to switch, Back returns to the Tuner page.']},
   {id:'2026-12-20i', date:'20 Dec 2026', items:[
     {t:'Start here: tune your strings', p:'A card at the top of the Tuner opens the string helper, with advice for the peg and the fine tuner.'},
     {t:'Install the app', p:'A hint and an Install button help you add the app to your home screen.'}], fixes:[]},

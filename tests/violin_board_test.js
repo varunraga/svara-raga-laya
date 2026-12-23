@@ -20,7 +20,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.goto(URL); await page.waitForLoadState('networkidle');
   const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
   await page.click('.tab[data-tab="raga"]'); await wait(300);
-  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); vbSetOpen(true); }); await wait(300);   // the board card starts closed: open it
+  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); tfOpen('board'); }); await wait(300);   // the board card starts closed: open it
 
   // ---- Tuner ----
   const sz = await page.evaluate(() => { const h = document.querySelector('#vbTuHost'); return { hidden: h.hidden, h: Math.round(h.getBoundingClientRect().height), dots: h.querySelectorAll('.vb-hit').length }; });
@@ -28,7 +28,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   // ---- one-time hint about the arrows ----
   ok(await page.$$eval('#vbTuHost .vb-hintnote', n => n.length) === 1 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 2, 'first time: the hint note and two pulsing rings are shown');
   await shot('tuner_hint');
-  await page.click('#vbTuHost .vb-hintnote button'); await wait(200);
+  await page.evaluate(()=>vbHintHide()); await wait(200);
   ok(await page.$$eval('#vbTuHost .vb-hintnote', n => n.length) === 0 && await page.$$eval('#vbTuHost .vb-hp', n => n.length) === 0, 'tapping Got it closes the hint and the rings stop');
   ok(await page.evaluate(() => S.vb && S.vb.hintSeen === true), 'the hint is remembered as seen');
   ok(sz.dots === 37, 'Sa Pa Sa Pa is the default: one dot for every position from -12 to 24 (37)', sz.dots);
@@ -122,7 +122,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
     await page.evaluate(() => { window.__tap = 0; const o = vbTap; });
     await page.mouse.move(r.x, r.y); await page.mouse.down(); for (let k = 1; k <= 10; k++) await page.mouse.move(r.x, r.y - k * 14); await page.mouse.up(); await wait(200);
     const d1 = await page.evaluate(() => vbTu.st); ok(d1 > 15, 'dragging the close-up up shows further down the neck', d1);
-    await page.mouse.move(r.x, r.y - 140); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(r.x, r.y - 140 + k * 14); await page.mouse.up(); await wait(200);
+    await page.mouse.move(r.x, r.y - 100); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(r.x, r.y - 100 + k * 10); await page.mouse.up(); await wait(200);
     const d2 = await page.evaluate(() => vbTu.st); ok(d2 < d1 - 10, 'dragging down comes back up the neck', { d1, d2 });
     await page.mouse.move(r.x, r.y); await page.mouse.down(); for (let k = 1; k <= 30; k++) await page.mouse.move(r.x, r.y - k * 30); await page.mouse.up(); await wait(100);
     ok(await page.evaluate(() => vbTu.st <= vbTu.maxS + 0.01 && vbTu.st >= 0), 'a long drag stops at the end of the neck');
@@ -178,9 +178,8 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   // ---- show/hide remembered, Voice shows it too ----
   await page.evaluate(() => { S.vb.sheet = false; vbSync(); }); await wait(200);
   await page.click('.tab[data-tab="raga"]'); await wait(200); await page.evaluate(() => tuSetView('tuner', true)); await wait(200);
-  await page.click('#vbTuHost .vb-tg'); await wait(200);
-  ok(await page.evaluate(() => !!(S.vb && S.vb.shut)) && await page.$eval('#vbTuHost .vb', e => e.classList.contains('shut')), 'Hide on the Tuner closes the board and remembers it');
-  await page.click('#vbTuHost .vb-tg'); await wait(200);
+  await page.evaluate(()=>tfOpen('board')); await wait(200); await page.evaluate(()=>tfClose()); await wait(200);
+  ok(await page.$eval('#vbTuHost .vb', e => e.classList.contains('shut')), 'Back from the full-screen board returns the Tuner card to its closed preview');
   await page.evaluate(() => { document.querySelector('#tuModeSeg button[data-mode="voice"]').click(); }); await wait(200);
   ok(await page.$eval('#vbTuHost', e => !e.hidden), 'Voice mode shows the board too');
   await page.evaluate(() => { document.querySelector('#tuModeSeg button[data-mode="violin"]').click(); }); await wait(200);

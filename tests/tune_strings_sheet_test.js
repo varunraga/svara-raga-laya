@@ -34,7 +34,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(await p.evaluate(() => !tuOn && !document.getElementById('mdStrings').classList.contains('show') && document.getElementById('tuTp').parentNode.id !== 'stTpSlot'), T + 'closing the sheet turns the microphone off and puts the Tanpura back');
     ok(await p.isVisible('#tuTp'), T + 'the Tanpura strip is back under the Tuner');
     // Tuner already listening: closing the sheet leaves it on
-    await p.click('#tuStart'); await wait(1200);
+    await p.click('#tuStart'); await wait(1200); await p.evaluate(()=>tfClose()); await wait(200);
     await p.click('#tuTuneBtn'); await wait(300); await p.keyboard.press('Escape'); await wait(300);
     ok(await p.evaluate(() => tuOn), T + 'a Tuner that was already listening keeps listening after the sheet closes');
     await p.click('#tuStart'); await wait(500);

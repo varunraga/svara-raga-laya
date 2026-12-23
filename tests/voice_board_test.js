@@ -13,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(`http://localhost:${port}/index.html`); await page.waitForLoadState('networkidle');
   await page.click('.tab[data-tab="raga"]'); await wait(300);
-  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); vbSetOpen(true); });
+  await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); tfOpen('board'); });
   await page.evaluate(() => { document.querySelector('#tuModeSeg button[data-mode="voice"]').click(); }); await wait(300);
   ok(await page.$eval('#vbTuHost', e => !e.hidden), 'Voice mode shows the board in the Tuner');
   ok(await page.evaluate(() => tuMode === 'voice' && Math.abs(tuSaHz() * 2 - tpBaseSaFreq() * Math.pow(2, tpFineCents()/1200)) < 0.5), 'voice Sa is an octave below the violin Sa');
