@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-23f -->
+<!-- Build: 2026-12-23g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1745,7 +1745,7 @@ body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) 
 .gd-pn{display:flex;gap:10px;margin-top:6px}.gd-pn>*{flex:1}
 .gd-pn button{min-height:56px;text-align:left;border-radius:14px;border:1px solid var(--bd);background:var(--card);padding:8px 12px;font:inherit;color:var(--tx)}
 .gd-pn button.r{text-align:right}.gd-pn small{display:block;font-size:12.5px;color:var(--mut)}.gd-pn b{display:block;font-size:17px;color:var(--on)}
-.ab-lrow.ab-stack{flex-direction:column;align-items:stretch;gap:6px}.ab-lrow.ab-stack .ab-seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));width:100%}.ab-lrow.ab-stack .ab-seg button{min-width:0;min-height:56px;padding:6px 4px;font-size:13px;overflow:hidden;text-overflow:ellipsis}#abInst.ab-seg button,#abInst button{flex-direction:column;gap:2px}.ab-lrow.ab-stack .ab-seg button{min-height:92px;font-size:14px}.ab-lrow.ab-stack .ab-seg button img{height:56px!important;width:auto!important;max-width:92%;object-fit:contain}
+.ab-lrow.ab-stack{flex-direction:column;align-items:stretch;gap:6px}.ab-lrow.ab-stack .ab-seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));width:100%}.ab-lrow.ab-stack .ab-seg button{min-width:0;min-height:56px;padding:6px 4px;font-size:13px;overflow:hidden;text-overflow:ellipsis}#abInst.ab-seg button,#abInst button{flex-direction:column;gap:2px}
 /* Full screen on the lesson practice page: no app heading and no tab bar, so the hand and the violin board get the room. Tap the hand, or swipe down from the top, to bring them back. */
 body.ab-prac:not(.ab-showbars){--navH:0px}
 body.ab-prac:not(.ab-showbars) .appbar,body.ab-prac:not(.ab-showbars) .nav{display:none}
@@ -1947,6 +1947,20 @@ body.tf-full #paneRaga{padding-bottom:0}
 .ab-rpd{margin:2px 0 8px;padding:9px 12px;border-radius:10px;background:var(--bg);font-size:14.5px;line-height:1.45} .ab-rpd ul{margin:0;padding:0 0 0 18px} .ab-rpd b{display:block;margin-bottom:2px}
 /* the countdown between two svaras in Hold a note */
 #prRun .pr-card.gap .pr-ask{font-size:22px;font-weight:800;color:var(--tx)} #prRun.v-board .pr-card.gap .pr-ask{font-size:18px} .pr-card.gap .pr-ring .fg{stroke:var(--acc)}
+/* ---------- Violin / Voice and the instrument choice: one size and look in the Tuner, Sadhana and Abhyasa ---------- */
+.tu .tu-seg{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.tu .tu-seg .tu-seglab,.tu .tu-seg .tu-seglab-d{grid-column:1/-1;margin-bottom:6px}
+.pr-sndchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+#tuModeSeg button,#prSndChips button,#abSetup #abInst button,#abSetup #abSound button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;width:auto;min-width:0;height:72px;min-height:72px;margin:0;padding:4px 2px;border:1px solid var(--bd);border-radius:0;background:var(--bg);color:var(--tx);font-size:15px;font-weight:700;line-height:1.15;white-space:nowrap}
+#tuModeSeg button+button,#prSndChips button+button{border-left:0}
+#abSetup #abInst button,#abSetup #abSound button{border:0} #abSetup #abInst button+button,#abSetup #abSound button+button{border-left:1px solid var(--bd)}
+#tuModeSeg button:first-of-type,#prSndChips button:first-child{border-radius:12px 0 0 12px} #tuModeSeg button:last-of-type,#prSndChips button:last-child{border-radius:0 12px 12px 0}
+#tuModeSeg button[aria-pressed="true"],#prSndChips button[aria-pressed="true"],#abSetup #abInst button[aria-pressed="true"],#abSetup #abSound button[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
+#tuModeSeg button .tick{display:none}
+#prSndChips button,#abSetup #abSound button{font-size:13.5px}
+#tuModeSeg button img,#prSndChips button img,#abSetup #abInst button img.pic,#abSetup #abSound button img.pic{display:block;width:auto;height:42px;max-width:78px;margin:0;object-fit:contain;flex:none}
+#abInst,#abSound{border-radius:12px} .ab-lrow.ab-stack>span{width:auto}
+@media (max-width:360px){#prSndChips button,#abSetup #abSound button{font-size:12.5px} #prSndChips button img,#abSetup #abSound button img.pic{max-width:66px}}
 </style>
 </head>
 <body>
@@ -2810,7 +2824,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-23f';
+const BUILD = '2026-12-23g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10642,7 +10656,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,946],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1337],"sadhana-walk":[390,1032],"sadhana-hold":[390,1320],"sadhana-round":[390,844],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,852],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,970],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1351],"sadhana-walk":[390,1046],"sadhana-hold":[390,1334],"sadhana-round":[390,844],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -10858,13 +10872,13 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-23f', date:'23 Dec 2026', items:[
+  {id:'2026-12-23g', date:'23 Dec 2026', items:[
     {t:'Results in plain words', p:'Sadhana and lesson results now say what happened and what to work on. Tap a svara for the cents and what the app noticed, such as a shaky voice or running out of breath.', img:'sadhana-res-call', pos:'50% 40%'},
     {t:'Fairer lesson marks', p:'With Bluetooth earphones, or a phone with a long delay, svaras sung on time could be marked late. The app now allows for up to one second.', img:'abhyasa-res-score', pos:'50% 30%'},
     {t:'Hold every svara', p:'Hold a note can take you through every svara of the raga in up to three octaves, with a 5 second countdown before each.'},
     {t:'Every svara gets its turn', p:'In Svara call each svara comes once before any repeats. Rounds go from 5 to 30, and Voice goes down to lower Ma.'},
     {t:'Full range in Scale walk', p:'From Sa up to upper Pa, down to the lowest svara, and back to Sa.'}],
-   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.']},
+   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.']},
   {id:'2026-12-23d', date:'23 Dec 2026', items:[
     {t:'Sadhana in full screen', p:'Svara call, Scale walk and Hold a note now fit one screen while you practise, with Hear again, Skip, Stop and the Tanpura always at the bottom.', img:'sadhana-round', pos:'50% 30%'},
     {t:'The svara and the board together', p:'Switch between Note and Violin board. On the board the svara asked stays in a big circle, beside a flat and sharp bar that says which way to go.', img:'sadhana-round', pos:'50% 62%'},
