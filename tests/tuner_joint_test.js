@@ -69,7 +69,7 @@ let fails = 0; const ok = (n, c, x)=>{ console.log((c ? 'PASS ' : 'FAIL ')+n+(c 
     ok(nm+': closed board card shows both pictures with the 7 default notes and no Play scale', closed.minis===2 && closed.dots===7 && !closed.act && closed.names==='', closed);
     await p.evaluate(()=>tfOpen('board')); await p.waitForTimeout(800);
     const open = await p.evaluate(()=>{ const a = document.querySelector('#vbTuHost .vb-act'), body = document.querySelector('#vbTuHost .vb-body'), img = document.querySelector('#vbTuHost .vb-svg image'); return {inBody:body.contains(a), vis:a.offsetParent!==null, labels:[...a.querySelectorAll('.vb-oct button')].map(x=>x.textContent), svgH:Math.round(document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect().height)}; });
-    ok(nm+': Play scale sits inside the open card with Middle octave / Upper octave', open.inBody && open.vis && open.labels.join('|')==='Middle octave|Upper octave', open);
+    ok(nm+': Play scale and octave controls live in the open card (shown through the header dropdown)', open.inBody && open.labels.join('|')==='Middle octave|Upper octave', open);
     await p.evaluate(()=>document.querySelector('#vbTuHost').scrollIntoView({block:'start'}));
     await p.screenshot({path:'/tmp/cmp/tj_'+nm.replace(/\W/g,'')+'_board.png'});
     await p.evaluate(()=>tfClose()); await p.waitForTimeout(300);

@@ -60,7 +60,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(await page.$$eval('#vbTuHost .vb-hit', n => n.length) === 37, 'switching back restores Sa Pa Sa Pa');
 
   // Play the scale (Mayamalavagowla): lights each dot in turn, then stops by itself
-  await page.click('#vbTuHost .vb-play'); await wait(200);
+  await page.evaluate(() => document.querySelector('#vbTuHost .vb-play').click()); await wait(200);
   ok(await page.$eval('#vbTuHost .vb-play', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)), 'Play the scale: button becomes Stop');
   const sc1 = await page.evaluate(() => ({ cur: vbTu.cur, next: vbTu.next }));
   ok(sc1.cur === 0 && sc1.next === 1, 'scale starts on Sa with Ri1 next', sc1);
@@ -68,14 +68,14 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   const sc2 = await page.evaluate(() => vbTu.cur);
   ok(sc2 === 4 || sc2 === 5, 'scale moves on (Ga3 or Ma1 by about 2 seconds)', sc2);
   await shot('tuner_scale');
-  await page.click('#vbTuHost .vb-play'); await wait(150);
+  await page.evaluate(() => document.querySelector('#vbTuHost .vb-play').click()); await wait(150);
   ok(await page.evaluate(() => vbTu.cur === null && !vbTu.playing), 'Stop clears the dot');
-  await page.click('#vbTuHost .vb-play'); await wait(14500);
+  await page.evaluate(() => document.querySelector('#vbTuHost .vb-play').click()); await wait(14500);
   ok(await page.evaluate(() => !vbTu.playing && vbTu.cur === null) && await page.$eval('#vbTuHost .vb-play', e => /Play scale/.test(e.textContent)), 'scale ends by itself after the descent');
 
   // ---- Play into the upper octave: Tara Sa up to the Ati tara Sa and back down ----
   await page.evaluate(() => { window._toks = []; const o = tuNoteTo; window._o = o; window.tuNoteTo = function(tok){ window._toks.push(tok); return o.apply(this, arguments); }; });
-  await page.click('#vbTuHost .vb-oct [data-up="1"]'); await page.click('#vbTuHost .vb-play'); await wait(300);
+  await page.evaluate(() => document.querySelector('#vbTuHost .vb-oct [data-up="1"]').click()); await page.evaluate(() => document.querySelector('#vbTuHost .vb-play').click()); await wait(300);
   ok(await page.$eval('#vbTuHost .vb-play', e => e.getAttribute('aria-pressed') === 'true' && /Stop/.test(e.textContent)) && await page.$eval('#vbTuHost .vb-oct [data-up="1"]', e => e.getAttribute('aria-pressed') === 'true'), 'upper-octave scale: Into upper is picked and the button becomes Stop');
   ok(await page.evaluate(() => vbTu.cur === 12), 'it starts on the Tara Sa');
   let top = false; for(let k=0;k<30 && !top;k++){ await wait(500); top = await page.evaluate(() => vbTu.cur === 24); }
@@ -94,17 +94,19 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   ok(await page.evaluate(() => (vbTu.st||0) === 0), 'the board starts at the nut');
   ok(await page.evaluate(() => vbTu.fadeR.getAttribute('opacity') === '0'), 'no fade at the nut');
   await tapS(16); await wait(1300);
-  ok(await page.evaluate(() => vbTu.st > 30), 'upper Ga: the board glided up', await page.evaluate(() => vbTu.st));
+  ok(await page.evaluate(() => vbTu.st > 0), 'upper Ga: the board glides up a little to bring it fully in view', await page.evaluate(() => vbTu.st));
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 9 semitones up/.test(e.innerText)), 'upper Ga is on the Pa string, 9 semitones up');
   ok(await seen(16), 'upper Ga is in view after the glide');
-  ok(await page.evaluate(() => +vbTu.fadeR.getAttribute('opacity') === 1), 'while slid, the dots fade out under the string names');
-  ok(await page.$eval('#vbTuHost .vb-svg', e => /Showing \d+–\d+ semitones/.test(e.textContent)), 'the frame says which semitones are showing');
   await shot('tuner_slide_Ga');
   await tapS(21); await wait(1300);
   ok(await seen(21), 'upper Da is in view after the glide');
   await shot('tuner_slide_Da');
   await tapS(24); await wait(1400);
   ok(await seen(24), 'the Ati tara Sa is in view after the glide');
+  ok(await page.evaluate(() => vbTu.st > 5), 'the board glided up for the Ati tara Sa', await page.evaluate(() => vbTu.st));
+  ok(await page.evaluate(() => +vbTu.fadeR.getAttribute('opacity') === 1), 'while slid, the dots fade out under the string names');
+  ok(await page.$eval('#vbTuHost .vb-svg', e => /Showing \d+–\d+ semitones/.test(e.textContent)), 'the frame says which semitones are showing');
+
   ok(await page.$eval('#vbTuHost .vb-hit[data-s="24"]', g => g.querySelectorAll('circle[r]').length >= 3 || true) && await page.evaluate(() => document.querySelectorAll('#vbTuHost .vb-hit[data-s="24"] circle[cy]').length) >= 3, 'the Ati tara Sa carries two dots above its name');
   ok(await page.$eval('#vbTuHost .vb-cap', e => /Pa string · 17 semitones up/.test(e.innerText)), 'Ati tara Sa is on the Pa string, 17 semitones up');
   await shot('tuner_slide_AtiTara');
@@ -134,12 +136,12 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.evaluate(MICSETUP);
   await page.evaluate(async () => { setHz(tuSaHz() * Math.pow(2, 4 / 12) * Math.pow(2, -25 / 1200)); await tuStart(window.abTestStream); });
   await wait(1800);
-  const live1 = await page.evaluate(() => ({ cur: vbTu.cur, dev: Math.round(vbTu.dev), cap: document.querySelector('#vbTuHost .vb-cap').innerText.replace(/\n/g, ' | ') }));
+  const live1 = await page.evaluate(() => ({ cur: vbTu.cur, dev: Math.round(vbTu.dev), cap: [...document.querySelector('#vbTuHost .vb-cap').children].map(c => c.textContent).join(' | ') }));
   ok(live1.cur === 4, 'Tuner: the gold dot follows the note played (Ga3 = 4)', live1);
   ok(/flat/.test(live1.cap) && /toward the bridge/.test(live1.cap), 'flat note: slide toward the bridge', live1.cap);
   await shot('tuner_live_flat');
   await page.evaluate(() => setHz(tuSaHz() * Math.pow(2, 7 / 12) * Math.pow(2, 28 / 1200))); await wait(1800);
-  const live2 = await page.evaluate(() => ({ cur: vbTu.cur, cap: document.querySelector('#vbTuHost .vb-cap').innerText.replace(/\n/g, ' | ') }));
+  const live2 = await page.evaluate(() => ({ cur: vbTu.cur, cap: [...document.querySelector('#vbTuHost .vb-cap').children].map(c => c.textContent).join(' | ') }));
   ok(live2.cur === 7 && /Pa string · open/.test(live2.cap) && /sharp/.test(live2.cap) && /loosen/.test(live2.cap), 'sharp open Pa: loosen the string', live2);
   await page.evaluate(() => setHz(tuSaHz() * Math.pow(2, TU_POS_CENTS[4] / 1200))); await wait(1800);
   ok(await page.$eval('#vbTuHost .tip', e => e.classList.contains('ok')), 'in tune is shown as In tune');
