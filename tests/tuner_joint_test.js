@@ -76,9 +76,9 @@ let fails = 0; const ok = (n, c, x)=>{ console.log((c ? 'PASS ' : 'FAIL ')+n+(c 
     // 6 Sadhana back
     await p.evaluate(()=>window.scrollTo(0,0)); await p.click('#tuViewSeg [data-view="practice"]'); await p.waitForTimeout(500);
     await p.click('.pr-mode[data-pmode="call"]'); await p.waitForTimeout(600);
-    const back = await p.evaluate(()=>{ const b = document.querySelector('#prBack'); return {txt:b.innerText.trim(), small:!!b.querySelector('small'), arrow:!!b.querySelector('.pr-arrow'), tpInSlot:document.querySelector('#prTpSlot').contains(document.querySelector('#tuTp')), dockHidden:document.querySelector('#tuDock').offsetParent===null}; });
+    const back = await p.evaluate(()=>{ const b = document.querySelector('#prBack'); return {txt:b.innerText.trim(), small:!!b.querySelector('small'), arrow:!!b.querySelector('.pr-arrow'), tpGone:document.querySelector('#tuTp').getBoundingClientRect().height===0, dockHidden:document.querySelector('#tuDock').offsetParent===null}; });
     ok(nm+': Sadhana tool heading has the arrow and no Back word', !back.small && back.arrow && !/Back/.test(back.txt), back);
-    ok(nm+': in a Sadhana tool the Tanpura moves out of the pinned card', back.tpInSlot && back.dockHidden, back);
+    ok(nm+': a Sadhana tool\'s settings have no Tanpura card', back.tpGone && back.dockHidden, back);
     await p.click('#tuViewSeg [data-view="tuner"]'); await p.waitForTimeout(500);
     ok(nm+': back in the Tuner the Tanpura returns to the card', await p.evaluate(()=>document.querySelector('#tuDock').contains(document.querySelector('#tuTp'))));
     ok(nm+': no page errors', errs.length===0, errs);

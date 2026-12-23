@@ -36,46 +36,57 @@ const MIC = () => {
   const again = async mode => { if(await page.isVisible('#prDone')){ await page.click('#prDone'); await wait(300); } if(await page.isVisible('#prBack')){ await page.click('#prBack'); await wait(300); } await page.click(`.pr-mode[data-pmode=${mode}]`); await wait(300); };
   await page.click('.pr-mode[data-pmode=call]'); await wait(300);
   await round('call', [-3, 4, -12, 2, 'miss']);
-  const chips = await page.$$eval('#prChips .pr-chip', n => n.map(e => e.innerText.replace(/\s+/g, ' ')));
-  ok(chips.some(c => /3 flat/.test(c)) && chips.some(c => /4 sharp/.test(c)) && chips.some(c => /missed/.test(c)), 'chips say flat or sharp', chips);
-  ok(/Mohanam · Sa = C · Voice|Mohanam · Sa = C · Violin/.test(await txt('#prSumCtx')), 'the result says raga, Sa and Violin/Voice', await txt('#prSumCtx'));
-  ok(/Green: within 10 cents\. Amber: within 25/.test(await txt('#prLeg')) || /Green: within 5 cents\. Amber: within 15/.test(await txt('#prLeg')), 'colour key shows the real limits', await txt('#prLeg'));
+  const rows = () => page.$$eval('#prRows .rs-row', n => n.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+  const r1 = await rows();
+  ok(r1.some(c => /In tune/.test(c)) && r1.some(c => /A little flat/.test(c)) && r1.some(c => /Missed/.test(c)) && !r1.some(c => /cent/.test(c)), 'rows say it in plain words, without cents', r1);
+  ok(/(Voice|Violin) · Sa = C · Mohanam/.test(await txt('#prSumCtx')), 'the result says Violin/Voice, Sa and raga', await txt('#prSumCtx'));
   ok(await page.$eval('#prLast', e => e.hidden), 'first round: no Last time line');
-  ok(await page.$eval('#prTend', e => e.hidden), 'mixed round: no lean message');
-  const mark = await page.$eval('#prChips .pr-chip.c-ok', e => getComputedStyle(e, '::after').content);
-  ok(/✓/.test(mark), 'a green chip carries a tick, so colour is not the only cue', mark);
-  // tap to hear
+  ok(/^Work on/.test(await txt('#prTip')), 'mixed round: one tip', await txt('#prTip'));
+  ok(await page.evaluate(() => $('#tuTp').getBoundingClientRect().height === 0), 'no Tanpura card on the results');
+  // tap for the details, then hear it
   await page.evaluate(() => { window._heard = []; const o = tuNoteTo; window._o = o; window.tuNoteTo = function (tok) { window._heard.push(tok); return o.apply(this, arguments); }; });
-  await page.click('#prChips .pr-chip >> nth=1'); await wait(200);
-  ok((await page.evaluate(() => window._heard.length)) === 1, 'tapping a chip plays that svara');
+  await page.click('#prRows .rs-row >> nth=2'); await wait(100);
+  ok(/12 cents flat/.test(await page.$eval('#prRows .rs-item:nth-child(3) .rs-more', e => e.innerText)), 'tapping a row shows the cents');
+  await page.click('#prRows .rs-item:nth-child(3) .rs-hear'); await wait(150);
+  ok((await page.evaluate(() => window._heard.length)) === 1, 'Hear plays that svara');
+  await page.click('#prRows .rs-row >> nth=0'); await wait(80);
+  ok((await page.$$eval('#prRows .rs-more', n => n.filter(e => !e.hidden).length)) === 1, 'one row is open at a time');
   await page.evaluate(() => { window.tuNoteTo = window._o; });
-  // second round: Last time
+  // second round: Last time, and a lean to one side
   await again('call');
   await round('call', [-14, -12, -16, -9, -18]);
-  ok(/Last time: \d of 5 right first time/.test(await txt('#prLast')), 'second round shows Last time', await txt('#prLast'));
-  ok(!(await page.$eval('#prTend', e => e.hidden)) && /flat on every svara/.test(await txt('#prTend')), 'a lean to one side is called out', await txt('#prTend'));
+  ok(/Last time: \d \/ 5/.test(await txt('#prLast')), 'second round shows Last time', await txt('#prLast'));
+  ok(/^You were a little flat almost all the time/.test(await txt('#prTip')), 'a lean to one side is called out', await txt('#prTip'));
   await page.screenshot({ path: out + '/call_lean.png' });
-  // marking strictness changes the colour limits
-  await page.evaluate(() => { tuPrefs().mark = 'strict'; });
-  await round('call', [-8, 4, -12, 2, 5]);
-  const tm = await page.evaluate(() => tuMode); const k = tm === 'voice' ? [7, 17] : [4, 11];
-  ok(new RegExp('Green: within ' + k[0] + ' cents\\. Amber: within ' + k[1]).test(await txt('#prLeg')), 'Strict: limits shrink', await txt('#prLeg'));
-  await page.evaluate(() => { tuPrefs().mark = 'easy'; });
-  await round('call', [-8, 4, -12, 2, 5]);
-  const e2 = tm === 'voice' ? [15, 38] : [8, 23];
-  ok(new RegExp('Green: within ' + e2[0] + ' cents\\. Amber: within ' + e2[1]).test(await txt('#prLeg')), 'Relaxed: limits grow', await txt('#prLeg'));
+  // marking strictness changes the words
+  const word = async (mark) => { await page.evaluate(m => { tuPrefs().mark = m; }, mark); await round('call', [-8, 4, -12, 2, 5]); return (await rows())[2]; };
+  const tm = await page.evaluate(() => tuMode);
+  const strict = await word('strict'), easy = await word('easy');
+  ok(/Flat|A little flat/.test(strict) && (tm === 'voice' ? /In tune/ : /A little flat/).test(easy), 'Strict and Relaxed change what counts as in tune', [tm, strict, easy]);
   await page.evaluate(() => { tuPrefs().mark = 'normal'; });
-  // walk
+  // walk: the ones to work on first, then all in order
   await again('walk');
-  await round('walk', [-3, 4, -12, 2, 'miss', 18, -6, 7]);
-  ok(/Scale walk done/.test(await txt('#prSumHd')) && (await page.$$eval('#prChips .pr-chip', n => n.length)) >= 6, 'walk result shows its chips');
+  await round('walk', [-3, 4, -12, 2, 'miss', 38, -6, 7, 1, 2, 3]);
+  const w1 = await rows(); ok(w1.length < 11 && /Missed/.test(w1[0]) && /to work on/.test(await txt('#prSec')), 'walk result opens with the svaras to work on, worst first', w1);
+  await page.click('#prAll'); ok((await rows()).length === 11 && await page.$eval('#prAll', e => e.hidden), 'Show all lists the whole walk');
   // hold
   await again('hold');
   for (const pass of [1, 2]) {
-    await page.evaluate(() => { const pool = prPool(), t = pool.find(x => x.oct === 0) || pool[0]; pr = { kind: 'hold', target: t, len: 8000, startedAt: performance.now() - 9000, samples: [], results: [], list: [], timer: null }; for (let i = 0; i < 80; i++) pr.samples.push({ t: i * 100, dev: i < 6 ? null : Math.round(Math.sin(i / 5) * 9 + 3) }); prFinishHold(); });
-    ok(await page.$eval('#prLeg', e => e.hidden) && await page.$eval('#prTend', e => e.hidden), 'hold result: no chip key or lean message');
-    if (pass === 2) ok(/Last time with .*in tune \d+% of the time/.test(await txt('#prLast')), 'hold: Last time', await txt('#prLast'));
+    await page.evaluate(() => { const t = prStep('P'); pr = { kind: 'hold', target: t, len: 8000, startedAt: performance.now() - 9000, samples: [], timer: null }; for (let i = 0; i < 80; i++) pr.samples.push({ t: i * 100, dev: i < 6 ? null : Math.round(Math.sin(i / 5) * 3), lv: .1 }); prFinishHold(); });
+    ok(/^\d+%$/.test(await txt('#prSumBig')) && await page.evaluate(() => $('#prRows .pr-trace').getBoundingClientRect().height > 40 && !$('#prRows .rs-more').hidden), 'hold result: the share in tune, with the graph and details open');
+    if (pass === 2) ok(/Last time with Pa: \d+%/.test(await txt('#prLast')), 'hold: Last time', await txt('#prLast'));
   }
+  // what the app says it noticed really is in the readings
+  const seen = await page.evaluate(() => { const keep = tuMode; tuMode = 'voice'; const S = (f, lv) => Array.from({ length: 200 }, (_, i) => ({ t: i * 25, dev: f(i), lv: lv ? lv(i) : .1 })), o = {
+    steady: noteObs(S(i => 2 * Math.sin(i / 9)), true), shaky: noteObs(S(i => 14 * Math.sin(i * 1.0)), true), breath: noteObs(S(i => -i * .12, i => .1 * Math.pow(.99, i)), true), broke: noteObs(S(i => i > 90 && i < 110 ? null : 1), true),
+    slow: noteObs(S(i => 16 * Math.sin(i / 16)), true), slid: noteObs(S(i => i * .12), true), up: noteObs(S(i => -30 + i).slice(0, 32), false), clean: noteObs(S(() => 1).slice(0, 32), false) }; tuMode = keep; return o; });
+  ok(seen.steady.length === 0 && seen.clean.length === 0, 'a steady note: nothing to remark', [seen.steady, seen.clean]);
+  ok(/shaky/.test(seen.shaky.join()) && !/breath first|broke/.test(seen.shaky.join()), 'fast small swings: shaky', seen.shaky);
+  ok(/running out of breath/.test(seen.breath.join()), 'softer and flatter towards the end: short of breath', seen.breath);
+  ok(/broke off or left the svara once/.test(seen.broke.join()), 'a break is counted', seen.broke);
+  ok(/drifted slowly/.test(seen.slow.join()) && !/shaky/.test(seen.slow.join()), 'slow swings: drifting, not shaky', seen.slow);
+  ok(/slid sharp/.test(seen.slid.join()) && !/breath/.test(seen.slid.join()), 'sliding without getting softer says nothing about breath', seen.slid);
+  ok(/slid up to it/.test(seen.up.join()), 'sliding up to a short note', seen.up);
   // Settings
   await page.click('#btnSettings'); await wait(300);
   await page.click('#markSeg [data-mark=strict]'); await wait(100);
@@ -95,15 +106,15 @@ const MIC = () => {
   };
   await turn(-16);
   const res1 = await page.$eval('#abResPage', e => e.innerText.replace(/\s+/g, ' '));
-  ok(/You were flat on (every svara|\d+ of \d+ svaras)/.test(res1), 'lesson: a lean to one side is called out', res1.slice(0, 400));
-  ok(/✓ right · ~ a little off · ✕ wrong svara or not heard\. Pitch counts as right within \d+ cents\. Marking: Normal/.test(res1), 'lesson: key with the pitch limit and the marking choice');
+  ok(/You were a little flat almost all the time/.test(res1), 'lesson: a lean to one side is called out', res1.slice(0, 400));
+  ok(/✓ right ~ a little off ✕ wrong or not heard/.test(res1), 'lesson: a short key');
   ok(!/Last time/.test(res1), 'lesson: first turn has no Last time');
   await page.screenshot({ path: out + '/lesson_lean.png' });
   await page.click('#abHead'); await wait(200); await page.click('#abStop'); await wait(200);
   await turn(0);
   const res2 = await page.$eval('#abResPage', e => e.innerText.replace(/\s+/g, ' '));
-  ok(/Last time: \d+ of 32 right/.test(res2), 'lesson: second turn shows Last time', res2.slice(0, 200));
-  ok(!/flat on/.test(res2), 'lesson: a good turn has no lean message');
+  ok(/Last time: \d+ \/ 32/.test(res2), 'lesson: second turn shows Last time', res2.slice(0, 200));
+  ok(!/almost all the time/.test(res2), 'lesson: a good turn has no lean message');
   ok(errors.length === 0, 'no page errors', errors);
   await browser.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

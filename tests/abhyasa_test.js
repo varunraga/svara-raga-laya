@@ -168,9 +168,9 @@ async function run(name, vp, dark) {
   const good = Object.entries(res.marks).filter(([k]) => !['2', '5', '9'].includes(k)).map(([, v]) => v);
   ok(good.length === 13 && good.every(v => v === 'ok'), 'the phone delay is not counted as late: the other 13 svaras green', good);
   ok(res.off > 0.2 && res.off < 0.42, 'the phone delay is measured from the playing', res.off);
-  ok(/13 of 16 right/.test(res.page) && /Shruti \(pitch\)\s*13 \/ 16/.test(res.page) && /Laya \(timing\)\s*14 \/ 16/.test(res.page), 'score, shruti and laya shown separately', res.page.slice(0, 200));
-  ok(/allows for this phone's 0\.[234]\d? s delay/.test(res.page), 'the delay allowed is shown');
-  ok(/Line 1\s*6 of 8 right/.test(res.page) && /flat by \d+ cents/.test(res.page) && /Line 2\s*7 of 8 right/.test(res.page) && /not heard/.test(res.page), 'line by line: a comment for each svara that was not green', res.page);
+  ok(/13 \/ 16/.test(res.page) && /Shruti \(pitch\)\s*13 \/ 16/.test(res.page) && /Laya \(timing\)\s*14 \/ 16/.test(res.page), 'score, shruti and laya shown separately', res.page.slice(0, 200));
+  ok(!/delay/.test(res.page), 'an ordinary delay is not mentioned');
+  ok(/Line 1\s*6 of 8 right/.test(res.page) && /A little flat/.test(res.page) && /You (sang|played) Ma1 instead/.test(res.page) && /Line 2\s*7 of 8 right/.test(res.page) && /Not heard/.test(res.page), 'line by line: a comment for each svara that was not green', res.page);
   await page.evaluate(() => window.scrollTo(0, 0)); await shot('6-result');
   // Back (title bar) returns to the lesson, its svaras still coloured
   await page.click('#abHead'); await wait(150);
@@ -186,7 +186,7 @@ async function run(name, vp, dark) {
   ok(/^near:late by 0\.[234]\d? s$/.test(lt[3] || '') && /^near:early by 0\.[234]\d? s$/.test(lt[10] || '') && Object.keys(lt).length === 2, 'a late svara and an early svara are marked, nothing else', lt);
   ok(await page.evaluate(() => /Laya \(timing\)\s*14 \/ 16/.test($('#abResPage').innerText) && /Shruti \(pitch\)\s*16 \/ 16/.test($('#abResPage').innerText)), 'timing mistakes count against laya only');
   await shot('6b-result-timing');
-  await page.click('#abDone'); await wait(100);
+  await page.click('#abHead'); await wait(100);
   ok(await page.evaluate(() => abView === 'practice'), '"Back to the lesson" returns to the lesson');
   await page.click('#abStop'); await wait(100);
 
@@ -199,8 +199,8 @@ async function run(name, vp, dark) {
   ok(plan.app === 16 && plan.you === 16, 'Echo: the app plays each line, then you', plan);
   await page.evaluate(() => M.playRun({}, [], { delay: 0.15 }));
   await until(page, () => !abRun, 30000);
-  ok(await page.evaluate(() => abView === 'result' && /16 of 16 right/.test($('#abResPage').innerText) && /Every svara right/.test($('#abResPage').innerText)), 'Echo all right, shown on the results page', await page.evaluate(() => $('#abResPage').innerText.slice(0, 120)));
-  await page.click('#abDone'); await page.click('#abStop');
+  ok(await page.evaluate(() => abView === 'result' && /16 \/ 16/.test($('#abResPage').innerText) && /Every svara right/.test($('#abResPage').innerText)), 'Echo all right, shown on the results page', await page.evaluate(() => $('#abResPage').innerText.slice(0, 120)));
+  await page.click('#abHead'); await page.click('#abStop');
 
   // ---- Next lesson (inside a type only) ----
   ok(await page.evaluate(() => !$('#abNext').hidden && /^Next: Sarali varisai 2/.test($('#abNext').textContent) || abN !== 1), 'Next: shows the next lesson of the same type', await page.textContent('#abNext'));
@@ -232,8 +232,8 @@ async function run(name, vp, dark) {
   await page.evaluate(() => M.playRun({}, [], { delay: 0.2 }));
   await until(page, () => !abRun, 40000);
   const tr = await page.evaluate(() => ({ view: abView, txt: $('#abResPage').innerText }));
-  ok(tr.view === 'result' && /64 of 64 right/.test(tr.txt) && /3rd speed is not marked/.test(tr.txt) && /Every svara right/.test(tr.txt), 'Trikalam results: all 64 marked svaras (32 in 1st, 32 in 2nd) right, 3rd speed noted', tr.txt.slice(0, 260));
-  await page.click('#abDone'); await page.click('#abStop');
+  ok(tr.view === 'result' && /64 \/ 64/.test(tr.txt) && /3rd speed is not marked/.test(tr.txt) && /Every svara right/.test(tr.txt), 'Trikalam results: all 64 marked svaras (32 in 1st, 32 in 2nd) right, 3rd speed noted', tr.txt.slice(0, 260));
+  await page.click('#abHead'); await page.click('#abStop');
 
   // ---- Get faster ----
   await page.evaluate(() => abOpenLesson('sarali', 1)); await wait(100);
@@ -251,7 +251,7 @@ async function run(name, vp, dark) {
   const fr = await page.evaluate(() => $('#abResPage').innerText);
   ok(/Round by round/.test(fr) && /Round 1\s*100 beats a minute\s*16 \/ 16/.test(fr) && /Round 2\s*105 beats a minute\s*15 \/ 16/.test(fr) && /Round 3\s*110 beats a minute\s*16 \/ 16/.test(fr) && /round 2 \(105\)/.test(fr), 'results round by round, the flat svara in round 2', fr.slice(0, 400));
   await shot('9b-faster-result');
-  await page.click('#abDone'); await page.click('#abStop');
+  await page.click('#abHead'); await page.click('#abStop');
   await page.evaluate(() => { const p = abPrefs(); p.faster = false; p.tri = ''; p.speed = 1; p.bpm = 140; persistLazy(); abRenderLesson(); });
 
   // ---- Bigger svaras ----
@@ -272,7 +272,7 @@ async function run(name, vp, dark) {
   ok(stp.stages === 'listen,along,turn' && stp.play && stp.turn && stp.beats === 3 * 16 && stp.n === 16, 'Step by step: Listen, Play along, then Your turn (only that part marked), tala continuous', stp);
   await page.evaluate(() => M.playRun({}, [], { delay: 0.15 }));
   await until(page, () => !abRun, 40000);
-  ok(await page.evaluate(() => abView === 'result' && /16 of 16 right/.test($('#abResPage').innerText)), 'Step by step: the Your turn part is marked', await page.evaluate(() => $('#abResPage').innerText.slice(0, 80)));
+  ok(await page.evaluate(() => abView === 'result' && /16 \/ 16/.test($('#abResPage').innerText)), 'Step by step: the Your turn part is marked', await page.evaluate(() => $('#abResPage').innerText.slice(0, 80)));
   // ---- Hear yourself ----
   const hr = await page.evaluate(() => { const ms = abResult.all, [a, z] = abHearSpan(ms), r = abRec;
     let e = 0, n = 0; for (const c of r.chunks) if (c.t >= a && c.t < z) for (const v of c.d) { e += v * v; n++; }
@@ -283,7 +283,7 @@ async function run(name, vp, dark) {
   await shot('14-hear');
   await page.click('#abHearAll'); await wait(80);
   ok(await page.evaluate(() => !abHear && /Hear yourself/.test($('#abHearAll').textContent)), 'tapping again stops it');
-  await page.click('#abDone'); await wait(80);
+  await page.click('#abHead'); await wait(80);
   ok(await page.evaluate(() => abRec === null), 'leaving the results page drops the recording');
   await page.click('#abStop');
 
@@ -302,7 +302,7 @@ async function run(name, vp, dark) {
   const lr = await page.evaluate(() => ({ view: abView, txt: $('#abResPage').innerText }));
   ok(lr.view === 'result' && /Line 2 · time 2/.test(lr.txt), 'Stop during a marked line practice shows the results so far', lr.txt.slice(0, 300));
   await shot('12-line-result');
-  await page.click('#abDone'); await page.click('#abStop'); await wait(80);
+  await page.click('#abHead'); await page.click('#abStop'); await wait(80);
   ok(await page.evaluate(() => abView === 'practice' && abSess.only === null), 'Stop leaves the line first (whole lesson again)');
   await page.click('#abStop');
   // results page: Practise this line where 2 or more svaras went wrong

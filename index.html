@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-23e -->
+<!-- Build: 2026-12-23f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1924,6 +1924,29 @@ body.tf-full #paneRaga{padding-bottom:0}
   #tuHost #prRun #prGauge{max-height:calc(22dvh - 18px*var(--rows,0))}
   #prRun.v-board .pr-card{min-height:96px}#prRun.v-board .pr-orb{width:76px;height:76px}#prRun.v-board .pr-big{font-size:28px}#prRun.v-board #vbPrHost{margin:6px 0}#prRun.v-note .pr-line+.pr-card{padding:0}
 }
+/* ---------- results in plain words: a row for each svara; tap one for the numbers ---------- */
+.rs-top{display:flex;align-items:center;gap:14px;margin:4px 2px 12px}
+.rs-big{flex:none;font-size:34px;font-weight:800;line-height:1.05;color:var(--tx);white-space:nowrap}
+.rs-hd{font-size:18px;font-weight:700;line-height:1.25;color:var(--tx)} .rs-ctx{font-size:14px;line-height:1.35;color:var(--mut);margin-top:2px}
+.rs-sec{font-size:15px;font-weight:700;color:var(--tx);margin:4px 2px 6px}
+.rs-item{border-top:1px solid var(--trk)} .rs-rows .rs-item:last-child{border-bottom:1px solid var(--trk)}
+.rs-row{display:grid;grid-template-columns:52px 1fr minmax(100px,auto) 14px;gap:10px;align-items:center;width:100%;min-height:46px;padding:4px 2px;border:0;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.rs-row b{font-size:17px;font-weight:800} .rs-row .w{font-size:15px;font-weight:700;text-align:right}
+.rs-row .ch{width:14px;height:14px;fill:none;stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s} .rs-row[aria-expanded="true"] .ch{transform:rotate(180deg)}
+.rs-bar{position:relative;height:12px;border-radius:6px;background:#e2b9b6} .rs-bar u{position:absolute;top:0;height:12px} .rs-bar .n{background:#ebd283} .rs-bar .o{background:#a5c5b4}
+.rs-bar i{position:absolute;top:-4px;width:5px;height:20px;margin-left:-2.5px;border-radius:3px;background:var(--tx);box-shadow:0 0 0 1px var(--card)}
+.rs-bar.none{opacity:.45} .rs-bar.pc{background:var(--trk);overflow:hidden} .rs-bar.pc u{left:0;border-radius:6px} .rs-bar.pc.ok u{background:var(--tuOk)} .rs-bar.pc.near u{background:var(--tuNear)} .rs-bar.pc.off u{background:var(--tuOff)}
+.w.ok{color:var(--tuOk)} .w.near{color:var(--tuNearTxt)} .w.off{color:var(--tuOffTxt)}
+.rs-more{padding:2px 2px 12px;font-size:14.5px;line-height:1.45;color:var(--tx)} .rs-more ul{margin:0;padding:0 0 0 18px} .rs-more li{margin:2px 0} .rs-more .pr-trace{max-width:none;margin:4px 0 8px}
+.rs-hear{margin-top:8px;min-height:40px;padding:0 16px;border:1.5px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--tx);font:inherit;font-size:14.5px;font-weight:700}
+.rs-all{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:var(--on);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer} :root[data-theme="dark"] .rs-all{color:var(--acc)}
+.rs-tip{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:var(--prOrb);color:var(--tx);font-size:15.5px;font-weight:600;line-height:1.38}
+#abResPage .rs-tip{margin:12px 0} #abResPage .ab-rpleg{text-align:center;margin:10px 2px 12px;font-size:14px}
+.ab-rpsv button.sv,.ab-rpw button.sv{border:0;font:inherit;font-weight:inherit;cursor:pointer}
+.ab-rpw .wr{display:flex;align-items:center;width:100%;min-height:38px;padding:0;border:0;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer} .ab-rpw .wr .ch{margin-left:auto;width:14px;height:14px;fill:none;stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ab-rpd{margin:2px 0 8px;padding:9px 12px;border-radius:10px;background:var(--bg);font-size:14.5px;line-height:1.45} .ab-rpd ul{margin:0;padding:0 0 0 18px} .ab-rpd b{display:block;margin-bottom:2px}
+/* the countdown between two svaras in Hold a note */
+#prRun .pr-card.gap .pr-ask{font-size:22px;font-weight:800;color:var(--tx)} #prRun.v-board .pr-card.gap .pr-ask{font-size:18px} .pr-card.gap .pr-ring .fg{stroke:var(--acc)}
 </style>
 </head>
 <body>
@@ -2102,16 +2125,17 @@ body.tf-full #paneRaga{padding-bottom:0}
               </div></div>
             <div class="pr-set">
               <label class="pr-row" data-for="call walk hold"><span class="pr-lab"><span id="prCallLab">How it calls</span><small class="pr-sd">Whether you see the svara, hear it, or both.</small></span><select id="prCall"><option value="both" data-desc="The svara is shown on screen and played, so you see it and hear it.">Show and play</option><option value="show" data-desc="The svara is only shown. Nothing is played: find it yourself.">Show only</option><option value="play" data-desc="The svara is only played, not shown: find it by ear (ear training).">Play only (ear training)</option></select></label>
-              <label class="pr-row" data-for="walk"><span class="pr-lab"><span>Direction</span><small class="pr-sd">Which way along the scale you go.</small></span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option></select></label>
-              <label class="pr-row" data-for="hold"><span class="pr-lab"><span>Svara</span><small class="pr-sd">The svara you will hold.</small></span><select id="prHoldTok"></select></label>
+              <label class="pr-row" data-for="walk"><span class="pr-lab"><span>Direction</span><small class="pr-sd">Which way along the scale you go.</small></span><select id="prDir"><option value="both">Up and down</option><option value="up">Going up only</option><option value="down">Coming down only</option><option value="full">Full range</option></select></label>
+              <label class="pr-row" data-for="hold"><span class="pr-lab"><span>What to hold</span><small class="pr-sd">One svara you choose, or every svara in turn.</small></span><select id="prHoldWhat"><option value="one">One svara</option><option value="all" data-desc="Each svara comes once, in no fixed order, with a 5 second countdown before it.">Every svara</option></select></label>
+              <label class="pr-row" data-for="hold" data-hw="one"><span class="pr-lab"><span>Svara</span><small class="pr-sd">The svara you will hold.</small></span><select id="prHoldTok"></select></label>
               <label class="pr-row" data-for="hold"><span class="pr-lab"><span>Hold for</span><small class="pr-sd">How long you hold the note.</small></span><select id="prHoldLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
+              <label class="pr-row" data-for="hold" data-hw="all"><span class="pr-lab"><span>Octaves</span><small class="pr-sd" id="prHoctSd"></small></span><select id="prHoldOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
               <label class="pr-row" data-for="call"><span class="pr-lab"><span>Notes</span><small class="pr-sd">Which svaras can be called.</small></span><select id="prNotes"><option value="raga" data-desc="Only the svaras of the raga you chose.">This raga's notes</option><option value="all" data-desc="Any of the 12 svaras, whatever the raga.">All 12 notes</option></select></label>
-              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Octaves</span><small class="pr-sd">Which octaves the svaras are called in.</small></span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
-              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Round</span><small class="pr-sd">How many svaras are called before the round ends.</small></span><select id="prRound"><option value="10">10 svaras</option><option value="20">20 svaras</option><option value="30">30 svaras</option></select></label>
+              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Octaves</span><small class="pr-sd" id="prOctSd"></small></span><select id="prOct"><option value="m">Middle only</option><option value="mu">Middle and upper</option><option value="lm">Lower and middle</option><option value="lmu">All three</option></select></label>
+              <label class="pr-row" data-for="call"><span class="pr-lab"><span>Round</span><small class="pr-sd">How many svaras are called: 5 to 30, in fives.</small></span><select id="prRound"><option value="5">5 svaras</option><option value="10">10 svaras</option><option value="15">15 svaras</option><option value="20">20 svaras</option><option value="25">25 svaras</option><option value="30">30 svaras</option></select></label>
               <label class="pr-row pr-chk"><span>Any octave counts<small class="pr-chdesc">On: the right svara in any octave counts as right. Off: it must be in the octave asked.</small></span><input type="checkbox" id="prAnyOct"></label>
             </div>
             <p class="pr-note" id="prNoteLine"></p>
-            <div id="prTpSlot"></div>
             <button type="button" class="tu-start" id="prStart">Start</button>
             </div>
           </div>
@@ -2155,15 +2179,11 @@ body.tf-full #paneRaga{padding-bottom:0}
             </div>
           </div>
           <div id="prSum" hidden>
-            <div class="pr-sumhd" id="prSumHd"></div>
-            <div class="pr-sumsub" id="prSumCtx"></div>
-            <div class="pr-sumsub" id="prSumSub"></div>
-            <div class="pr-sumsub" id="prLast" hidden></div>
-            <div class="pr-chips" id="prChips"></div>
-            <p class="pr-leg" id="prLeg" hidden></p>
-            <p class="pr-tend" id="prTend" hidden></p>
-            <svg class="pr-trace" id="prSumTrace" viewBox="0 0 300 110" hidden role="img" aria-label="Your pitch while holding the note"></svg>
-            <p class="pr-note" id="prWeak"></p>
+            <div class="rs-top"><div class="rs-big" id="prSumBig"></div><div><div class="rs-hd" id="prSumHd"></div><div class="rs-ctx" id="prSumCtx"></div><div class="rs-ctx" id="prLast" hidden></div></div></div>
+            <div class="rs-sec" id="prSec" hidden>Svaras to work on</div>
+            <div class="rs-rows" id="prRows"></div>
+            <button type="button" class="rs-all" id="prAll" hidden></button>
+            <p class="rs-tip" id="prTip"></p>
             <div class="pr-btns">
               <button type="button" class="tu-btn gold" id="prAgain">Again</button>
               <button type="button" class="tu-btn" id="prDone">Done</button>
@@ -2790,7 +2810,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-23e';
+const BUILD = '2026-12-23f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6765,7 +6785,7 @@ const TU_EDIT_TOKENS = ['S','R1','R2','R3','G1','G2','G3','M1','M2','P','D1','D2
 const TU_OCT_NAME = {'-2':'below mandra sthayi','-1':'mandra sthayi','0':'madhya sthayi','1':'tara sthayi','2':'ati-tara sthayi'};
 const TU_NOTE_LETTERS = ['A','A#','B','C','C#','D','D#','E','F','F#','G','G#'];   // semitones above A
 const TU_MODES = {
-  violin:{bandOk:5, bandNear:15, med:3, hold:3, slide:28, minHz:150, maxHz:2400, octDown:0},
+  violin:{bandOk:5, bandNear:15, med:3, hold:3, slide:28, minHz:115, maxHz:2400, octDown:0},
   voice: {bandOk:10, bandNear:25, med:5, hold:4, slide:40, minHz:70,  maxHz:1100, octDown:1}
 };
 const TU_N = 4096, TU_W = 2048, TU_FRAME_MS = 25;
@@ -7732,7 +7752,7 @@ function vbFeedTu(){
 }
 function vbFeedPr(){
   if(!vbPr || (tuMode!=='violin' && tuMode!=='voice') || !pr || !pr.cur) return;
-  const c = pr.cur.c, s = tuState, hide = pr.kind!=='hold' && prPrefs().call==='play' && pr.phase!=='right' && pr.phase!=='missed';
+  const c = pr.cur.c, s = tuState, hide = prHidden();
   const live = s.listening && s.state==='note' && tuCur!==null, same = live && (tuCur===c.idx || (prPrefs().anyOct && (tuCur - c.idx) % 12 === 0));
   vbFeed(vbPr, hide ? null : c.idx, null, live ? tuCur : null, same ? s.dev : null, 'pr');
 }
@@ -8282,9 +8302,11 @@ function prPrefs(){ const t = tuPrefs(); t.pr = t.pr || {}; const p = t.pr;
   if(!['both','show','play'].includes(p.call)) p.call = 'both';
   if(!['raga','all'].includes(p.notes)) p.notes = 'raga';
   if(!['m','mu','lm','lmu'].includes(p.oct)) p.oct = 'm';
-  if(![10,20,30].includes(p.round)) p.round = 10;
+  if(![5,10,15,20,25,30].includes(p.round)) p.round = 10;
   if(!['call','walk','hold'].includes(p.mode)) p.mode = 'call';
-  if(!['both','up','down'].includes(p.dir)) p.dir = 'both';
+  if(!['both','up','down','full'].includes(p.dir)) p.dir = 'both';
+  if(!['one','all'].includes(p.holdWhat)) p.holdWhat = 'one';
+  if(!['m','mu','lm','lmu'].includes(p.hoct)) p.hoct = 'm';
   if(![5,8,10].includes(p.holdLen)) p.holdLen = 8;
   if(!['piano','pianosyn','violin'].includes(p.sound)) p.sound = 'piano';
   if(typeof p.holdTok !== 'string') p.holdTok = 'P';
@@ -8294,18 +8316,27 @@ let tuView = (S.tuner && S.tuner.view==='practice') ? 'practice' : 'tuner';
 let pr = null;   // the round in progress
 
 /* ---------- what can be called ---------- */
-function prPool(){
-  const p = prPrefs(), octs = {m:[0], mu:[0,1], lm:[-1,0], lmu:[-1,0,1]}[p.oct];
-  const useRaga = p.notes==='raga' && tuRaga;
+/* The lowest and highest svara asked. Voice: lower Ma to upper Pa (holding a note: lower Pa to upper Ma, as the ends are hard to hold).
+   Violin: from the lowest open string. */
+function prRange(kind){ const hold = kind==='hold'; return {lo: tuMode==='violin' ? VB_OPEN[0] : hold ? -5 : -7, hi: hold ? 18 : 19}; }
+function prPool(kind){
+  const p = prPrefs(), octs = {m:[0], mu:[0,1], lm:[-1,0], lmu:[-1,0,1]}[kind==='hold' ? p.hoct : p.oct], R = prRange(kind);
+  const useRaga = (kind==='hold' || p.notes==='raga') && tuRaga;
   const toks = [];
   for(let pos=0; pos<12; pos++){ const t = useRaga ? tuRagaTokenAt(pos) : TU_DEFAULT_TOKEN[pos]; if(t) toks.push(t); }
   const out = [];
-  for(const o of octs) for(const t of toks){
-    const c = o*1200 + TU_POS_CENTS[TU_TOKEN_POS[t]];
-    if(c < -498 || c > 1902) continue;   // mandra Pa to tara Pa: the range a violin's open strings and most voices cover
-    out.push({tok:t, oct:o, idx:o*12 + TU_TOKEN_POS[t]});
-  }
+  for(const o of octs) for(const t of toks){ const idx = o*12 + TU_TOKEN_POS[t]; if(idx >= R.lo && idx <= R.hi) out.push({tok:t, oct:o, idx}); }
   return out;
+}
+function prShuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+/* Equal chances: every svara is called once, in a mixed order, before any comes again. What is left at the end of a round opens the next one. */
+let prBag = {key:'', left:[]};
+function prFromBag(pool, prev){
+  const key = pool.map(c=>c.idx).join();
+  if(prBag.key !== key) prBag = {key, left:[]};
+  if(!prBag.left.length){ const a = prShuffle(pool); if(prev && a.length > 1 && a[0].idx===prev.idx) a.push(a.shift()); prBag.left = a; }
+  if(prev && prBag.left.length > 1 && prBag.left[0].idx===prev.idx) prBag.left.push(prBag.left.shift());
+  return prBag.left.shift();
 }
 function prTokOct(c){ return c.tok + (c.oct>0 ? "'".repeat(c.oct) : c.oct<0 ? ','.repeat(-c.oct) : ''); }
 function prName(c){ return TU_SHORT[c.tok]; }
@@ -8334,18 +8365,27 @@ function prWalkSeq(){
   // The raga's own order (zig-zag kept), with its octave dots. Going up ends on upper Sa and coming down starts
   // from it, so the shared upper Sa is asked once.
   if(!tuRaga) return null;
-  const dir = prPrefs().dir, up = tuRaga.aro.map(prStep), down = tuRaga.avaro.map(prStep);
+  const dir = prPrefs().dir, up = tuRaga.aro.map(prStep), down = tuRaga.avaro.map(prStep), mk = (a, way)=>a.map(c=>Object.assign({}, c, {way}));
   let list, turnAt = -1;
-  if(dir==='up') list = up;
-  else if(dir==='down') list = down;
-  else { const d = down.length && up.length && down[0].idx===up[up.length-1].idx ? down.slice(1) : down; turnAt = up.length; list = up.concat(d); }
+  if(dir==='up') list = mk(up, 'up');
+  else if(dir==='down') list = mk(down, 'down');
+  else if(dir==='full') list = prFullWalk(up, down);
+  else { const d = down.length && up.length && down[0].idx===up[up.length-1].idx ? down.slice(1) : down; turnAt = up.length; list = mk(up, 'up').concat(mk(d, 'down')); }
   return list.length >= 2 ? {list, turnAt} : null;
+}
+function prFullWalk(up, down){   // Sa up to the highest svara, down to the lowest, and back to Sa, in the raga's own order
+  const R = prRange('walk'), at = (a, o)=>a.map(c=>({tok:c.tok, oct:c.oct + o, idx:c.idx + 12*o})), last = a=>a[a.length-1];
+  const tail = (a, ok, far)=>{ let k = a.findIndex(c=>!ok(c)); a = k<0 ? a : a.slice(0, k); const m = far(...a.map(c=>c.idx)); while(a.length && last(a).idx !== m) a.pop(); return a; };   // stop at the edge of the range, on the furthest svara
+  const from = (a, idx)=>{ const k = a.findIndex(c=>c.idx <= idx); return k<0 ? [] : a.slice(a[k].idx===idx ? k+1 : k); };
+  const join = (a, b)=>a.concat(a.length && b.length && last(a).idx===b[0].idx ? b.slice(1) : b);
+  const u = tail(join(up, at(up, 1)), c=>c.idx <= R.hi, Math.max), hi = last(u).idx;
+  const d = tail(from(join(join(at(down, 1), down), at(down, -1)), hi), c=>c.idx >= R.lo, Math.min), lo = d.length ? last(d).idx : hi;
+  const lowUp = at(up, -1), b = lo < 0 ? lowUp.slice(lowUp.map(c=>c.idx <= lo).lastIndexOf(true) + 1) : [];   // a zig-zag raga may dip below the lowest svara: start after the dip
+  return u.map(c=>Object.assign({way:'up'}, c)).concat(d.map(c=>Object.assign({way:'down'}, c)), b.map(c=>Object.assign({way:'up'}, c)));
 }
 function prPick(){
   if(pr.list) return pr.list[pr.i];
-  const prev = pr.calls[pr.calls.length-1];
-  const choices = pr.pool.filter(c=>!prev || c.idx !== prev.idx);
-  return choices[Math.floor(Math.random()*choices.length)];
+  return prFromBag(pr.pool, pr.calls[pr.calls.length-1]);
 }
 function prNext(){
   if(!pr) return;
@@ -8357,6 +8397,7 @@ function prNext(){
   if(pr.i === 0){ pr.needFresh = false; pr.candIdx = null; pr.candSince = 0; pr.devBuf = []; }   // later calls: set when answered, cleared by a 0.2 s pause (see prTick)
   prRenderRun();
   if(prPrefs().call !== 'show') prPlayTarget();
+  pr.cur.askT = Math.max(performance.now(), tuToneUntil);
 }
 /* the sound Sadhana plays its notes in: Violin when you are practising on a violin, otherwise your choice (Piano unless changed) */
 function prVoice(){ return tuMode==='violin' ? 'violin' : prPrefs().sound; }
@@ -8366,11 +8407,11 @@ function prPlayTarget(){
   const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v);
   tuNoteTo(prTokOct(pr.cur.c), ctx.currentTime + 0.05, 0.9, ctx.destination, v);   // the tuner ignores the app's own note while it plays
 }
-function prAnswer(idx, dev){
+function prAnswer(idx, dev, raw, since){
   const c = pr.cur.c, p = prPrefs();
   const same = idx === c.idx || (p.anyOct && ((idx - c.idx) % 12 === 0));
   if(same){
-    pr.cur.result = pr.cur.tries === 0 ? 'first' : 'retry'; pr.cur.cents = dev; pr.needFresh = true;   // that note can't answer the next call
+    pr.cur.result = pr.cur.tries === 0 ? 'first' : 'retry'; pr.cur.cents = dev; pr.cur.raw = raw; pr.cur.took = since ? Math.max(0, since - pr.cur.askT) : null; pr.needFresh = true;   // that note can't answer the next call
     pr.results.push(pr.cur); pr.phase = 'right';
     prRenderRun(); pr.timer = setTimeout(prNext, pr.kind==='walk' ? 350 : 1100);   // a scale walk moves on quickly, at playing pace
     return;
@@ -8384,12 +8425,17 @@ function prAnswer(idx, dev){
   pr.phase = 'wrong'; pr.lastWrong = idx; prRenderRun();
 }
 function prSkip(){
+  if(pr && pr.kind==='hold'){ if(pr.all && pr.phase!=='done'){ pr.holds.push({c:pr.target, skipped:true}); prHoldNext(); } return; }
   if(!pr || !pr.cur || pr.phase==='right' || pr.phase==='missed') return;
   pr.cur.result = 'skipped'; pr.results.push(pr.cur); pr.phase = 'missed';
   prRenderRun(); prPlayTarget(); clearTimeout(pr.timer); pr.timer = setTimeout(prNext, 2000);
 }
-function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); if(pr.kind==='hold'){ pr = null; prShow('home'); prRenderHome(); return; } const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
+function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); if(pr.kind==='hold'){ if(pr.all && pr.holds.some(h=>!h.skipped)){ prFinishHoldAll(); return; } pr = null; prShow('home'); prRenderHome(); return; } const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
 
+function prSample(t, idx){   // one reading as heard (not smoothed), against the svara it belongs to
+  const h = tuHist[tuHist.length-1], tgt = Math.floor(idx/12)*1200 + TU_POS_CENTS[((idx%12)+12)%12]; let dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev;
+  return {t, dev, lv:tuState.level};
+}
 /* ---------- the shared checker: called on every tuner reading ---------- */
 function prTick(){
   if(pr && pr.kind==='hold'){ prHoldTick(); return; }
@@ -8405,8 +8451,8 @@ function prTick(){
   // The note being played is followed all the time (also while Right is showing), and timed from when it began,
   // so a scale played at a steady pace is not left behind by the app's own pauses.
   const idx = tuCur;
-  if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; }
-  pr.devBuf.push(s.dev);
+  if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; pr.rawBuf = []; }
+  pr.devBuf.push(s.dev); (pr.rawBuf = pr.rawBuf || []).push(prSample(now, idx));
   if(!asking) return;
   if(pr.needFresh){
     const last = pr.cur.wrongs.length ? pr.cur.wrongs[pr.cur.wrongs.length-1] : pr.prevIdx;
@@ -8416,8 +8462,8 @@ function prTick(){
   prRenderLive();
   if(now - pr.candSince >= PR_HOLD[tuMode]){
     const d = pr.devBuf.slice().sort((a,b)=>a-b)[pr.devBuf.length>>1];   // middle reading of the held note
-    pr.prevIdx = idx; pr.candIdx = null; pr.devBuf = [];
-    prAnswer(idx, d);
+    const raw = pr.rawBuf, since = pr.candSince; pr.prevIdx = idx; pr.candIdx = null; pr.devBuf = []; pr.rawBuf = [];
+    prAnswer(idx, d, raw, since);
   }
 }
 
@@ -8480,9 +8526,9 @@ function prRenderRun(){
   if(!pr || !pr.cur) return;
   const c = pr.cur.c, p = prPrefs(), card = $('#prCard');
   const walk = pr.kind==='walk';
-  const way = pr.turnAt>0 ? (pr.i < pr.turnAt ? 'Going up' : 'Coming down') : (prPrefs().dir==='down' ? 'Coming down' : 'Going up');
+  const way = c.way==='down' ? 'Coming down' : 'Going up';
   $('#prProg').textContent = (pr.i+1)+' of '+pr.n; $('#prRun').classList.remove('holding'); $('#prRing').toggleAttribute('hidden', true);
-  $('#prLine').hidden = !walk; $('#prRun').style.setProperty('--rows', walk ? Math.ceil(pr.n/11) : 0); $('#prTrace').toggleAttribute('hidden', true); $('#prSkip').hidden = false;
+  $('#prLine').hidden = !walk; $('#prRun').style.setProperty('--rows', walk ? Math.min(2, Math.ceil(pr.n/11)) : 0); $('#prTrace').toggleAttribute('hidden', true); $('#prSkip').hidden = false;
   if(walk) prRenderLine();
   $('#prTries').textContent = (pr.phase==='ask' || pr.phase==='wrong') && pr.cur.tries && pr.cur.tries < PR_TRIES ? 'Try '+(pr.cur.tries+1)+' of '+PR_TRIES : '';
   const hide = p.call==='play' && pr.phase!=='right' && pr.phase!=='missed';
@@ -8502,6 +8548,10 @@ function prRenderRun(){
   $('#prHear').disabled = false;
   prRenderLive();
 }
+function prHidden(){   // Play only: the svara stays hidden until it is found (one held svara is your own choice, so it always shows)
+  if(!pr || !pr.cur || prPrefs().call!=='play') return false;
+  return pr.kind==='hold' ? !!pr.all && pr.phase!=='hold' : pr.phase!=='right' && pr.phase!=='missed';
+}
 function prRenderLive(){
   if(!pr || !pr.cur) return;
   const s = tuState, mark = $('#prMark'), you = $('#prYou'); let live = false;
@@ -8519,8 +8569,9 @@ function prRenderLive(){
 }
 function prRenderLine(){
   const host = $('#prLine'), M = TU_MODES[tuMode], play = prPrefs().call==='play'; host.innerHTML = '';
-  { const n = pr.list.length, rows = Math.ceil(n/11); host.style.gridTemplateColumns = 'repeat('+Math.ceil(n/rows)+',minmax(0,1fr))'; }   // one row up to 11 notes, then even rows
-  pr.list.forEach((c,i)=>{
+  const n = pr.list.length, long = n > 22, from = long ? Math.floor(pr.i/20)*20 : 0, to = long ? from + 20 : n, rows = Math.ceil((to - from)/11);   // one row up to 11 notes, then two; a longer walk shows 20 notes at a time
+  host.style.gridTemplateColumns = 'repeat('+Math.ceil((to - from)/rows)+',minmax(0,1fr))';
+  pr.list.forEach((c,i)=>{ if(i < from || i >= to) return;
     const el = document.createElement('div'); el.className = 'pr-step';
     if(i === pr.turnAt) el.classList.add('turn');
     const r = pr.results[i];
@@ -8531,74 +8582,123 @@ function prRenderLine(){
     host.append(el);
   });
 }
+/* ---------- what can be said about a sung or played note ----------
+   sm: readings {t (ms), dev (cents, null when off the svara), lv (loudness)}. Only what the readings really show is said; a cause
+   such as breath is worded as a likely one. */
+function noteObs(sm, long){
+  const on = (sm || []).filter(x=>x.dev !== null); if(on.length < 6) return [];
+  const M = TU_MODES[tuMode], voice = tuMode==='voice', t0 = sm[0].t, T = sm[sm.length-1].t - t0, out = [];
+  const mean = a=>a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0, half = a=>{ const b = a.slice().sort((x,y)=>x-y), q = f=>b[Math.round(f*(b.length-1))]; return b.length ? (q(.9) - q(.1))/2 : 0; };
+  const w = long ? 220 : 120, slow = on.map(x=>mean(on.filter(y=>Math.abs(y.t - x.t) <= w).map(y=>y.dev))), fast = half(on.map((x,i)=>x.dev - slow[i]));
+  const part = (a, b)=>on.filter(x=>x.t - t0 >= a*T && x.t - t0 <= b*T), d1 = mean(part(0,.3).map(x=>x.dev)), d3 = mean(part(.7,1).map(x=>x.dev));
+  if(!long){
+    if(T >= 250 && Math.abs(d3 - d1) > Math.max(12, M.bandOk*1.2) && Math.abs(d1) > Math.abs(d3)) out.push(d1 < d3 ? 'You slid up to it from below.' : 'You slid down to it from above.');
+    if(fast > M.bandOk*1.2) out.push(voice ? 'Your voice was shaky.' : 'The note shook.');
+    return out;
+  }
+  let gaps = 0, g = null; sm.forEach(x=>{ if(x.dev===null){ if(g===null) g = x.t; } else { if(g!==null && x.t - g >= 250) gaps++; g = null; } }); if(g!==null && sm[sm.length-1].t - g >= 250) gaps++;
+  if(gaps) out.push((voice ? 'Your voice broke off or left the svara ' : 'The sound broke off or left the svara ')+(gaps===1 ? 'once' : gaps+' times')+'. '+(voice ? 'Take a fuller breath before you start.' : 'Keep the bow moving evenly.'));
+  const l1 = mean(part(0,.3).map(x=>x.lv||0)), l3 = mean(part(.7,1).map(x=>x.lv||0)), fade = l1 > 0 && l3 > 0 ? 20*Math.log10(l3/l1) : 0, drift = d3 - d1;
+  if(fade <= -5 && drift < -M.bandOk*.8) out.push('It got softer and slid flat towards the end'+(voice ? ', as if you were running out of breath. Take a deeper breath first.' : '. Keep the bow\'s weight and speed the same to the end.'));
+  else if(fade <= -8) out.push('It got softer towards the end. '+(voice ? 'Save some breath for the finish.' : 'Save some bow for the finish.'));
+  else if(Math.abs(drift) > M.bandOk*1.2) out.push('It slid '+(drift < 0 ? 'flat' : 'sharp')+' by the end.');
+  if(fast > M.bandOk*.8) out.push(voice ? 'Your voice was shaky. Relax, and keep the breath slow and even.' : 'The note shook. Press the finger down firmly and bow evenly.');
+  else if(half(slow.map((x,i)=>x - (d1 + (d3 - d1)*(on[i].t - t0)/Math.max(1, T)))) > M.bandOk) out.push('The pitch drifted slowly up and down. Listen to the Tanpura as you hold.');
+  return out;
+}
+/* ---------- results in plain words ---------- */
+function rsBand(dev, M){ const a = Math.round(Math.abs(dev)); return a <= Math.round(M.bandOk) ? 'ok' : a <= Math.round(M.bandNear) ? 'near' : 'off'; }
+function rsWord(dev, M){ const b = rsBand(dev, M), d = dev < 0 ? 'flat' : 'sharp'; return b==='ok' ? 'In tune' : b==='near' ? 'A little '+d : dev < 0 ? 'Flat' : 'Sharp'; }
+function rsCents(dev){ const r = Math.round(Math.abs(dev)); return r===0 ? 'Exactly on pitch' : r+(r===1 ? ' cent ' : ' cents ')+(dev < 0 ? 'flat' : 'sharp'); }
+function rsSang(){ return tuMode==='voice' ? 'sang' : 'played'; }
+function rsTend(devs){ const t = markTend(devs); if(!t) return ''; const flat = /flat/.test(t.slice(0, 20)); return 'You were a little '+(flat ? 'flat' : 'sharp')+' almost all the time. '+(tuMode==='violin' ? 'Check your open strings first.' : 'Sing Sa with the Tanpura first, until the two sound like one.'); }
+const RS_CH = '<svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function rsItem(e, M){   // e: {c, name, cls, word, dev | pct, lines, trace, len}
+  const it = document.createElement('div'); it.className = 'rs-item'; const X = v=>(50 + Math.max(-50, Math.min(50, v))).toFixed(1)+'%';
+  const bar = e.pct !== undefined ? '<span class="rs-bar pc '+e.cls+'"><u style="width:'+e.pct+'%"></u></span>'
+    : '<span class="rs-bar'+(e.dev===null ? ' none' : '')+'"><u class="n" style="left:'+X(-M.bandNear)+';width:'+2*M.bandNear+'%"></u><u class="o" style="left:'+X(-M.bandOk)+';width:'+2*M.bandOk+'%"></u>'+(e.dev===null ? '' : '<i style="left:'+X(e.dev)+'"></i>')+'</span>';
+  it.innerHTML = '<button type="button" class="rs-row" aria-expanded="false"><b>'+esc(e.name)+'</b>'+bar+'<span class="w '+e.cls+'">'+esc(e.word)+'</span>'+RS_CH+'</button><div class="rs-more" hidden></div>';
+  const row = it.firstChild, more = it.lastChild;
+  row.addEventListener('click', ()=>{ const open = more.hidden;
+    $$('#prRows .rs-more').forEach(m=>{ m.hidden = true; m.previousSibling.setAttribute('aria-expanded', 'false'); });
+    if(!open) return;
+    if(!more.firstChild){
+      if(e.trace){ const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'pr-trace'); sv.setAttribute('viewBox', '0 0 300 110'); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', 'Your pitch while holding the note'); prTraceDraw(sv, e.trace, e.len); more.append(sv); }
+      const ul = document.createElement('ul'); e.lines.forEach(t=>{ const li = document.createElement('li'); li.textContent = t; ul.append(li); }); more.append(ul);
+      const h = document.createElement('button'); h.type = 'button'; h.className = 'rs-hear'; h.innerHTML = '&#9654; Hear '+esc(e.name); h.addEventListener('click', ()=>prHearSvara(e.c)); more.append(h);
+    }
+    more.hidden = false; row.setAttribute('aria-expanded', 'true');
+  });
+  return it;
+}
+function rsRows(list, M){   // up to 8 rows: all of them; more: the ones to work on, and a button for the rest
+  const host = $('#prRows'), all = $('#prAll'), sec = $('#prSec'); host.innerHTML = '';
+  const need = list.filter(e=>e.cls!=='ok').sort((a,b)=>b.bad - a.bad).slice(0, 6), few = list.length <= 8;
+  (few ? list : need).forEach(e=>host.append(rsItem(e, M)));
+  sec.hidden = few || !need.length; sec.textContent = 'Svaras to work on'; all.hidden = few; all.textContent = 'Show all '+list.length+' svaras';
+  all.onclick = ()=>{ host.innerHTML = ''; list.forEach(e=>host.append(rsItem(e, M))); all.hidden = true; sec.hidden = false; sec.textContent = 'All svaras, in order'; };
+}
+function prHearSvara(c){ try{ const ctx = getSharedAudioCtx(); ctx.resume(); const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v); tuNoteTo(prTokOct(c), ctx.currentTime + 0.03, 0.9, ctx.destination, v); }catch(_){ dbgCatch('prHearSvara', _); } }
+function prCtx(extra){ return (tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 Sa = '+$('#tpPitch').value+' \u00b7 '+(tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes')+(extra ? ' \u00b7 '+extra : ''); }
+function prLastLine(key, cur, txt){ const prev = lastGet(key), L = $('#prLast'); L.hidden = !prev; if(prev) L.textContent = txt(prev); lastSet(key, cur); }
+function prIdxName(i){ const o = Math.floor(i/12), pos = ((i%12)+12)%12, t = tuRagaTokenAt(pos) || TU_DEFAULT_TOKEN[pos]; return prShort({tok:t, oct:o}); }
 function prFinish(){
   if(!pr) return;
   clearTimeout(pr.timer);
-  const res = pr.results, first = res.filter(r=>r.result==='first').length, retry = res.filter(r=>r.result==='retry').length;
-  const missed = res.filter(r=>r.result==='missed' || r.result==='skipped').length;
-  const rights = res.filter(r=>r.cents!==undefined), avg = rights.length ? rights.reduce((a,r)=>a+Math.abs(r.cents),0)/rights.length : 0;
+  const res = pr.results, walk = pr.kind==='walk', M = Object.assign({}, TU_MODES[tuMode], tuMark()), avg = a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const first = res.filter(r=>r.result==='first').length, retry = res.filter(r=>r.result==='retry').length, missed = res.filter(r=>r.result==='missed').length, skipped = res.filter(r=>r.result==='skipped').length;
   const secs = Math.round((performance.now() - pr.startedAt)/1000);
-  $('#prSumHd').textContent = (pr.kind==='walk' ? 'Scale walk done \u00b7 ' : 'Round done \u00b7 ')+first+' of '+res.length+' right first time';
-  $('#prSumTrace').toggleAttribute('hidden', true); $('#prWeakBtn').hidden = pr.kind==='walk';
-  $('#prSumSub').textContent = (retry ? retry+' right after trying again · ' : '') + (missed ? missed+' missed · ' : '') + (rights.length ? 'average '+Math.round(avg)+(Math.round(avg)===1?' cent':' cents')+' off · ' : '') + (secs>=60 ? Math.floor(secs/60)+' min '+(secs%60)+' s' : secs+' s');
-  // one chip per svara asked (by svara and octave): worst result and average cents
-  const by = new Map();
-  for(const r of res){ const k = r.c.idx; const e = by.get(k) || {c:r.c, n:0, miss:0, cents:[], sg:[]}; e.n++; if(r.cents===undefined) e.miss++; else { e.cents.push(Math.abs(r.cents)); e.sg.push(r.cents); } by.set(k, e); }
-  const M = Object.assign({}, TU_MODES[tuMode], tuMark()), chips = $('#prChips'); chips.innerHTML = '';
-  const list = [...by.values()].sort((a,b)=>a.c.idx-b.c.idx);
-  if(pr.kind==='walk'){   // the walk in its own order, note by note
-    for(const r of res){
-      const a = r.cents===undefined ? null : Math.abs(r.cents), el = document.createElement('div');
-      el.className = 'pr-chip '+(a===null ? 'c-off' : a <= M.bandOk ? 'c-ok' : a <= M.bandNear ? 'c-near' : 'c-off');
-      el.innerHTML = '<span></span><small></small>'; el.firstChild.textContent = prShort(r.c);
-      el.lastChild.textContent = a===null ? (r.result==='skipped' ? 'skipped' : 'missed') : centTxt(r.cents);
-      prChipHear(el, r.c); chips.append(el);
-    }
-  } else for(const e of list){
-    const avgC = e.cents.length ? e.cents.reduce((a,b)=>a+b,0)/e.cents.length : null;
-    const cls = e.miss ? 'c-off' : avgC <= M.bandOk ? 'c-ok' : avgC <= M.bandNear ? 'c-near' : 'c-off';
-    const el = document.createElement('div'); el.className = 'pr-chip '+cls;
-    el.innerHTML = '<span></span><small></small>';
-    el.firstChild.textContent = prShort(e.c);
-    el.lastChild.textContent = e.miss ? (e.miss===e.n ? 'missed' : e.miss+' missed') : centTxt(e.sg.reduce((a,b)=>a+b,0) < 0 ? -avgC : avgC);
-    prChipHear(el, e.c); chips.append(el);
-  }
-  const weak = list.filter(e=>e.miss || (e.cents.length && e.cents.reduce((a,b)=>a+b,0)/e.cents.length > M.bandOk))
-    .sort((a,b)=>(b.miss - a.miss) || ((b.cents.reduce((x,y)=>x+y,0)/Math.max(1,b.cents.length)) - (a.cents.reduce((x,y)=>x+y,0)/Math.max(1,a.cents.length))));
-  pr.weak = weak.slice(0,3).map(e=>e.c);
-  $('#prWeak').textContent = weak.length ? 'Weakest: '+pr.weak.map(prShort).join(', ') : 'All in tune. Well played.';
-  $('#prWeakBtn').disabled = !pr.weak.length;
-  prSumExtra(M, res.filter(r=>r.cents!==undefined).map(r=>r.cents), 'pr|'+pr.kind+'|'+tuMode, {a:first, b:res.length}, v=>'Last time: '+v.a+' of '+v.b+' right first time', true);
+  $('#prSumBig').textContent = first+' / '+res.length;
+  $('#prSumHd').textContent = first===res.length ? 'All svaras found first time' : 'svaras found first time';
+  $('#prSumCtx').textContent = prCtx([retry ? retry+' on a later try' : '', missed ? missed+' missed' : '', skipped ? skipped+' skipped' : '', secs>=60 ? Math.floor(secs/60)+' min '+(secs%60)+' s' : secs+' seconds'].filter(Boolean).join(' \u00b7 '));
+  prLastLine('pr|'+pr.kind+'|'+tuMode, {a:first, b:res.length}, v=>'Last time: '+v.a+' / '+v.b);
+  // a walk: note by note in its own order. A svara call: one row for each svara, from low to high
+  let groups; if(walk) groups = res.map(r=>[r]); else { const by = new Map(); for(const r of res){ if(!by.has(r.c.idx)) by.set(r.c.idx, []); by.get(r.c.idx).push(r); } groups = [...by.values()].sort((a,b)=>a[0].c.idx - b[0].c.idx); }
+  const list = groups.map(rs=>{
+    const c = rs[0].c, hit = rs.filter(r=>r.cents!==undefined), mi = rs.filter(r=>r.result==='missed'), sk = rs.filter(r=>r.result==='skipped'), dev = hit.length ? avg(hit.map(r=>r.cents)) : null, lines = [];
+    // several tries at the same svara: the pitch is judged by how far each was, so a flat one and a sharp one do not cancel out
+    const size = hit.length ? avg(hit.map(r=>Math.abs(r.cents)))*(dev < 0 ? -1 : 1) : null;
+    if(hit.length===1) lines.push(rsCents(hit[0].cents)); else if(hit.length > 1) lines.push('Asked '+rs.length+' times: '+hit.map(r=>rsCents(r.cents).toLowerCase()).join(', '));
+    if(!walk && hit.length && hit[0].took !== null && hit[0].took !== undefined) lines.push('Found in '+(avg(hit.map(r=>r.took||0))/1000).toFixed(1)+' seconds'+(hit.length > 1 ? ' on average' : ''));
+    rs.forEach(r=>{ const w = (r.wrongs||[]).map(prIdxName).join(', '); if(r.result==='retry') lines.push('Right on try '+(r.tries+1)+'. First you '+rsSang()+' '+w+'.'); else if(r.result==='missed') lines.push('Not found in 3 tries'+(w ? '. You '+rsSang()+' '+w : '')+'.'); else if(r.result==='skipped') lines.push('Skipped.'); });
+    const obs = [...new Set([].concat(...hit.map(r=>noteObs(r.raw, false))))]; lines.push(...obs);
+    const lost = mi.length + sk.length, cls = lost ? 'off' : rsBand(size, M);
+    return {c, name:prShort(c), way:walk ? c.way : '', dev:size, cls, word:mi.length ? 'Missed' : sk.length ? 'Skipped' : rsWord(size, M), lost, bad:lost*100 + (size===null ? 0 : Math.abs(size)), lines, obs};
+  });
+  rsRows(list, M);
+  const weak = list.filter(e=>e.cls!=='ok').sort((a,b)=>b.bad - a.bad), top = weak[0], tend = rsTend(res.filter(r=>r.cents!==undefined).map(r=>r.cents));
+  const where = e=>e.name+(e.way ? (e.way==='down' ? ' coming down' : ' going up') : '');
+  $('#prTip').textContent = tend || (!top ? 'All in tune. Well '+(tuMode==='voice' ? 'sung' : 'played')+'.' : 'Work on '+where(top)+(top.lost ? ': you did not find it'+(top.word==='Skipped' ? ' this time' : '')+'. Tap it above, then Hear.' : ': you '+rsSang()+' it '+top.word.toLowerCase()+'.'+(top.obs.length ? ' '+top.obs[0] : '')));
+  const seen = new Set(); pr.weak = weak.filter(e=>!seen.has(e.c.idx) && seen.add(e.c.idx)).slice(0,3).map(e=>e.c);
+  $('#prWeakBtn').hidden = walk; $('#prWeakBtn').disabled = !pr.weak.length;
   pr.phase = 'done'; pr.cur = null; prShow('sum');
-}
-function prChipHear(el, c){   // tap a chip to hear that svara
-  el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', 'Hear '+prShort(c));
-  const go = ()=>{ try{ const ctx = getSharedAudioCtx(); ctx.resume(); const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v); tuNoteTo(prTokOct(c), ctx.currentTime + 0.03, 0.9, ctx.destination, v); }catch(_){ dbgCatch('prChipHear', _); } };
-  el.addEventListener('click', go); el.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); go(); } });
-}
-function prSumExtra(M, devs, key, cur, lastTxt, legend){   // context line, last time, colour key and a lean to one side
-  $('#prSumCtx').textContent = (tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes')+' \u00b7 Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice');
-  const prev = lastGet(key), L = $('#prLast'); L.hidden = !prev; if(prev) L.textContent = lastTxt(prev);
-  lastSet(key, cur);
-  const g = $('#prLeg'); g.hidden = !legend;
-  if(legend) g.textContent = 'Tap a svara to hear it. Green: within '+Math.round(M.bandOk)+' cents. Amber: within '+Math.round(M.bandNear)+'. Red: further, or missed. 100 cents is one semitone.';
-  const t = legend ? markTend(devs) : '', T = $('#prTend'); T.hidden = !t; T.textContent = t;
 }
 
 /* ---------- Hold a note: settle on the svara, then every reading for the chosen time is recorded ---------- */
+const PR_GAP = 5000;   // Every svara: the countdown before each one
 function prStartHold(){
-  const p = prPrefs(), target = prStep(p.holdTok);
-  pr = {kind:'hold', target, cur:{c:target}, len:p.holdLen*1000, phase:'wait', samples:[], t0:0, settleSince:0, startedAt:performance.now()};
+  const p = prPrefs();
+  if(p.holdWhat==='all'){
+    const list = prShuffle(prPool('hold'));
+    pr = {kind:'hold', all:true, list, i:-1, n:list.length, holds:[], len:p.holdLen*1000, target:list[0], cur:{c:list[0]}, phase:'gap', gapT0:performance.now(), samples:[], startedAt:performance.now()};
+  } else { const target = prStep(p.holdTok); pr = {kind:'hold', target, cur:{c:target}, len:p.holdLen*1000, phase:'wait', samples:[], t0:0, settleSince:0, startedAt:performance.now()}; }
   prShow('run');
-  const go = ()=>{ prRenderHold(); if(p.call !== 'show') prPlayTarget(); };
+  const go = ()=>{ if(!pr || pr.kind!=='hold') return; if(pr.all) prHoldNext(); else { prRenderHold(); if(p.call !== 'show') prPlayTarget(); } };
   if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+}
+function prHoldNext(){   // Every svara: count down to the next one, then wait for you to settle on it
+  clearInterval(pr.timer); pr.i++;
+  if(pr.i >= pr.n){ prFinishHoldAll(); return; }
+  Object.assign(pr, {target:pr.list[pr.i], cur:{c:pr.list[pr.i]}, samples:[], settleSince:0, t0:0, phase:'gap', gapT0:performance.now()});
+  prRenderHold(); if(prPrefs().call !== 'show') prPlayTarget();
+  const me = pr; pr.timer = setInterval(()=>{ if(pr !== me || pr.phase!=='gap'){ clearInterval(me.timer); return; } if(performance.now() - pr.gapT0 >= PR_GAP){ pr.phase = 'wait'; clearInterval(pr.timer); } prRenderHold(); }, 100);
 }
 function prOnTarget(){
   const s = tuState; if(!(s.listening && s.state==='note' && tuCur!==null)) return false;
   return tuCur === pr.target.idx || (prPrefs().anyOct && (tuCur - pr.target.idx) % 12 === 0);
 }
 function prHoldTick(){
-  if(!pr || pr.phase==='done') return;
+  if(!pr || pr.phase==='done' || pr.phase==='gap') return;
   const now = performance.now(), on = prOnTarget();
   if(pr.phase==='wait'){
     // the timer starts once the player has settled on the svara for 0.3 s (the app's own note never counts)
@@ -8611,7 +8711,7 @@ function prHoldTick(){
   // Off the svara (or a slide) counts as not in tune.
   let dev = null;
   if(on){ const h = tuHist[tuHist.length-1], tgt = Math.floor(tuCur/12)*1200 + TU_POS_CENTS[((tuCur%12)+12)%12]; dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev; }
-  pr.samples.push({t, dev});
+  pr.samples.push({t, dev, lv:tuState.level});
   if(t >= pr.len){ prFinishHold(); return; }
   prRenderHold();
 }
@@ -8637,23 +8737,26 @@ function prTraceDraw(svg, samples, len){
 function prRenderHold(){
   if(!pr || pr.kind!=='hold') return;
   const c = pr.target, M = TU_MODES[tuMode];
-  $('#prLine').hidden = true; $('#prRun').style.setProperty('--rows', 0); $('#prSkip').hidden = true; $('#prTries').textContent = '';
-  $('#prProg').textContent = (pr.len/1000)+' sec'; $('#prRing').toggleAttribute('hidden', false); $('#prRun').classList.toggle('holding', pr.phase==='hold');
-  $('#prAsk').textContent = 'Hold this';
-  $('#prBig').textContent = prName(c); prDots(c);
-  $('#prFull').textContent = TU_FULL[c.tok] + (c.oct ? ' · '+TU_OCT_NAME[String(c.oct)] : '');
-  $('#prCard').className = 'pr-card';
+  $('#prLine').hidden = true; $('#prRun').style.setProperty('--rows', 0); $('#prSkip').hidden = !pr.all; $('#prTries').textContent = '';
+  $('#prProg').textContent = pr.all ? (Math.max(0, pr.i)+1)+' of '+pr.n : (pr.len/1000)+' sec'; const gap = pr.phase==='gap', left = gap ? Math.max(1, Math.ceil((PR_GAP - (performance.now() - pr.gapT0))/1000)) : 0, hide = prHidden(); $('#prRing').toggleAttribute('hidden', false); $('#prRun').classList.toggle('holding', pr.phase==='hold');
+  $('#prAsk').textContent = gap ? (pr.i > 0 ? 'Next' : 'First')+' svara in '+left : hide ? 'Listen, then hold it' : 'Hold this';
+  $('#prBig').textContent = hide ? '?' : prName(c); prDots(hide ? null : c);
+  $('#prFull').textContent = hide ? '' : TU_FULL[c.tok] + (c.oct ? ' · '+TU_OCT_NAME[String(c.oct)] : '');
+  $('#prCard').className = 'pr-card'+(gap ? ' gap' : '');
   const X = v=> (50 + Math.max(-50, Math.min(50, v)))+'%';
   $('#prZoneNear').style.left = X(-M.bandNear); $('#prZoneNear').style.width = (2*M.bandNear)+'%';
   $('#prZoneOk').style.left = X(-M.bandOk); $('#prZoneOk').style.width = (2*M.bandOk)+'%';
-  const on = prOnTarget(), mark = $('#prMark'), you = $('#prYou'), msg = $('#prMsg'), tr = $('#prTrace');
+  const on = !gap && prOnTarget(), mark = $('#prMark'), you = $('#prYou'), msg = $('#prMsg'), tr = $('#prTrace');
   if(on){ mark.style.visibility = ''; mark.style.left = X(tuState.dev); } else mark.style.visibility = 'hidden';
   const z = on ? prZone(tuState.dev, 'Keep holding') : null, zh = z ? tuHold('prz', z.t, z.c) : (tuHoldSlots.prz = null); you.className = 'pr-you '+(zh ? zh.cls : ''); prGaugePaint(on ? tuState.dev : null, z ? z.c : '');
-  $('#prRingFg').style.strokeDasharray = (pr.phase==='hold' ? Math.min(100, (performance.now() - pr.t0)/pr.len*100).toFixed(1) : 0)+' 100';
-  if(pr.phase==='wait'){
+  $('#prRingFg').style.strokeDasharray = (gap ? Math.min(100, (performance.now() - pr.gapT0)/PR_GAP*100).toFixed(1) : pr.phase==='hold' ? Math.min(100, (performance.now() - pr.t0)/pr.len*100).toFixed(1) : 0)+' 100';
+  if(gap){
+    const h = pr.holds[pr.holds.length-1]; you.textContent = ''; tr.toggleAttribute('hidden', true);
+    msg.textContent = (h && !h.skipped ? prShort(h.c)+' was in tune '+Math.round(h.st.inTune*100)+'% of the time. ' : '')+(tuMode==='voice' ? 'Take a breath.' : 'Get ready.');
+  } else if(pr.phase==='wait'){
     msg.textContent = (tuMode==='voice' ? 'Sing' : 'Play')+' and hold it. The timer starts when you settle on it.';
     const s = tuState, other = s.listening && s.state==='note' && tuCur!==null && !on;
-    you.textContent = other ? 'You: '+TU_SHORT[tuRagaTokenAt(((tuCur%12)+12)%12) || TU_DEFAULT_TOKEN[((tuCur%12)+12)%12]]+'. Find '+prShort(c)+'.' : (s.state==='masked' || s.state==='quiet' || s.state==='paused' ? $('#tuFull').textContent : on ? 'Settling…' : 'Listening…');
+    you.textContent = other ? 'You: '+TU_SHORT[tuRagaTokenAt(((tuCur%12)+12)%12) || TU_DEFAULT_TOKEN[((tuCur%12)+12)%12]]+(hide ? '. Keep looking.' : '. Find '+prShort(c)+'.') : (s.state==='masked' || s.state==='quiet' || s.state==='paused' ? $('#tuFull').textContent : on ? 'Settling…' : 'Listening…');
     tr.toggleAttribute('hidden', true);
   } else {
     const t = Math.min(pr.len, performance.now() - pr.t0), st = prHoldStats();
@@ -8661,34 +8764,51 @@ function prRenderHold(){
     you.textContent = on ? zh.text : 'Back to '+prShort(c)+'…'; $('#prTries').textContent = Math.floor(t/1000)+' of '+(pr.len/1000)+' s';
     tr.toggleAttribute('hidden', false); prTraceDraw(tr, pr.samples, pr.len);
   }
-  prSay(on);
+  prSay(on); if(gap) $('#prCard').dataset.say = 'msg';
   try{ vbFeedPr(); }catch(_){ dbgCatch('prRenderHold', _); }
 }
+function prHoldRow(h){   // one held svara as a results row
+  if(h.skipped) return {c:h.c, name:prShort(h.c), pct:0, cls:'off', word:'Skipped', bad:200, lines:['Skipped.'], obs:[]};
+  const st = h.st, p = Math.round(st.inTune*100), M = TU_MODES[tuMode], obs = noteObs(h.samples, true), off = Math.round((1 - st.onShare)*100);
+  const lines = [st.avg===0 ? 'Exactly on pitch on average' : rsCents(st.avg)+' on average', Math.round(st.wob) < 2 ? 'No wobble' : 'Wobble: about '+Math.round(st.wob)+' cents either side'];
+  if(off >= 5) lines.push('Off the svara for '+off+'% of the time');
+  lines.push(...(obs.length ? obs : Math.abs(st.avg) > M.bandOk ? [] : ['Steady all the way.']));
+  return {c:h.c, name:prShort(h.c), pct:p, cls:p >= 75 ? 'ok' : p >= 45 ? 'near' : 'off', word:p+'% in tune', bad:100 - p, lines, obs, trace:h.samples, len:h.len, st};
+}
+function prHoldTip(e){
+  const M = TU_MODES[tuMode], t = []; if(Math.abs(e.st.avg) > M.bandOk) t.push('On average it was a little '+(e.st.avg > 0 ? 'sharp' : 'flat')+'.'); t.push(...e.obs.slice(0, 2));
+  return t.join(' ');
+}
 function prFinishHold(){
-  const st = prHoldStats(), M = Object.assign({}, TU_MODES[tuMode], tuMark()), c = pr.target, r = Math.round(st.avg), w = Math.round(st.wob);
-  pr.phase = 'done';
-  $('#prSumHd').textContent = 'Held '+prShort(c)+' for '+(pr.len/1000)+' seconds';
-  $('#prSumSub').textContent = 'In tune '+Math.round(st.inTune*100)+'% of the time · average '+(r>0?'+':'')+r+(Math.abs(r)===1?' cent':' cents')+' · wobble ±'+w;
-  $('#prChips').innerHTML = '';
-  const tr = $('#prSumTrace'); tr.toggleAttribute('hidden', false); prTraceDraw(tr, pr.samples, pr.len);   // a graph (svg) has no .hidden switch, so set the attribute itself
-  const tips = [];
-  if(st.onShare < 0.9) tips.push('You left the svara for part of the time.');
-  if(Math.abs(st.avg) > M.bandOk) tips.push('On average a little '+(st.avg>0?'sharp':'flat')+'.');
-  if(st.wob > M.bandOk) tips.push('The note wavers; try a slower, even bow or breath.');
-  $('#prWeak').textContent = tips.length ? tips.join(' ') : 'Steady and in tune. Well held.';
-  $('#prWeakBtn').hidden = true;
-  prSumExtra(M, [], 'hold|'+tuMode+'|'+prShort(c), {p:Math.round(st.inTune*100)}, v=>'Last time with '+prShort(c)+': in tune '+v.p+'% of the time', false);
-  prShow('sum');
+  const h = {c:pr.target, st:prHoldStats(), samples:pr.samples, len:pr.len};
+  if(pr.all){ pr.holds.push(h); prHoldNext(); return; }
+  const e = prHoldRow(h); pr.phase = 'done';
+  $('#prSumBig').textContent = e.pct+'%'; $('#prSumHd').textContent = 'of the time '+e.name+' was in tune'; $('#prSumCtx').textContent = prCtx('held for '+(pr.len/1000)+' seconds');
+  prLastLine('hold|'+tuMode+'|'+e.name, {p:e.pct}, v=>'Last time with '+e.name+': '+v.p+'%');
+  rsRows([e], TU_MODES[tuMode]); $('#prRows .rs-row').click();   // one svara: its details are open
+  $('#prTip').textContent = prHoldTip(e) || (e.pct >= 75 ? 'Steady and in tune. Well held.' : 'Close. Listen to the Tanpura\'s Sa and hold it once more.');
+  $('#prWeakBtn').hidden = true; prShow('sum');
+}
+function prFinishHoldAll(){
+  clearInterval(pr.timer);
+  const list = pr.holds.map(prHoldRow).sort((a,b)=>a.c.idx - b.c.idx), good = list.filter(e=>e.cls==='ok').length, worst = list.filter(e=>e.st && e.cls!=='ok').sort((a,b)=>b.bad - a.bad)[0]; pr.phase = 'done';
+  $('#prSumBig').textContent = good+' / '+list.length; $('#prSumHd').textContent = good===list.length ? 'All svaras held in tune' : 'svaras held in tune'; $('#prSumCtx').textContent = prCtx((pr.len/1000)+' seconds each');
+  prLastLine('holdall|'+tuMode, {a:good, b:list.length}, v=>'Last time: '+v.a+' / '+v.b);
+  rsRows(list, TU_MODES[tuMode]);
+  $('#prTip').textContent = worst ? 'Work on '+worst.name+'. '+(prHoldTip(worst) || 'It was in tune '+worst.pct+'% of the time.') : good ? 'Steady and in tune. Well held.' : 'Nothing was held this time.';
+  $('#prWeakBtn').hidden = true; prShow('sum');
 }
 function prHomeNote(){
   const p = prPrefs(), pool = prPool();
   $('#prNotes').disabled = !tuRaga; if(!tuRaga) $('#prNotes').value = 'all';
   if(p.mode==='walk'){
     const seq = prWalkSeq();
-    $('#prNoteLine').textContent = !tuRaga ? 'Choose a raga first (Raga, above). Start opens the list.' : seq.list.length+' notes in '+tuRaga.name.replace(/ \(.*\)$/,'')+': '+seq.list.map(prShort).join(' ');
+    const nm = f=>prShort(seq.list.find(c=>c.idx===f(...seq.list.map(x=>x.idx))));
+    $('#prNoteLine').textContent = !tuRaga ? 'Choose a raga first (Raga, above). Start opens the list.' : p.dir==='full' ? seq.list.length+' notes: from Sa up to '+nm(Math.max)+', down to '+nm(Math.min)+', and back to Sa.' : seq.list.length+' notes in '+tuRaga.name.replace(/ \(.*\)$/,'')+': '+seq.list.map(prShort).join(' ');
   } else if(p.mode==='hold'){
-    $('#prNoteLine').textContent = 'The timer starts when you settle on the svara. Green on the line is in tune.';
-  } else $('#prNoteLine').textContent = pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
+    const n = prPool('hold').length, min = n*(p.holdLen + 6.5)/60;
+    $('#prNoteLine').textContent = p.holdWhat==='all' ? n+' svaras, '+p.holdLen+' seconds each with a 5 second countdown between them: about '+(min < 1.5 ? 'a minute' : Math.round(min)+' minutes')+'.' : 'The timer starts when you settle on the svara.';
+  } else $('#prNoteLine').textContent = (pool.length > 1 ? 'Every svara comes once before any comes again. ' : '')+pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
 }
 function prHoldOptions(){
   const sel = $('#prHoldTok'), toks = []; sel.innerHTML = '';
@@ -8716,7 +8836,7 @@ function prChipsFor(id){
   const cur = opts.find(o=>o.value===sel.value), dsc = cur && cur.dataset.desc; let dp = row.querySelector('.pr-chdesc');
   if(dsc){ if(!dp){ dp = document.createElement('p'); dp.className = 'pr-chdesc'; row.append(dp); } dp.textContent = dsc; } else if(dp) dp.remove();
 }
-function prChipsAll(){ ['prCall','prDir','prHoldTok','prHoldLen','prNotes','prOct','prRound'].forEach(prChipsFor); }
+function prChipsAll(){ ['prCall','prDir','prHoldWhat','prHoldTok','prHoldLen','prHoldOct','prNotes','prOct','prRound'].forEach(prChipsFor); }
 $('#prSetup').addEventListener('click', e=>{
   const b = e.target.closest('.pr-chipset .pr-ch'); if(!b || b.disabled) return;
   const id = b.closest('.pr-chipset').dataset.chipfor, sel = $('#'+id);
@@ -8724,15 +8844,14 @@ $('#prSetup').addEventListener('click', e=>{
   else sel.value = b.dataset.v;
   sel.dispatchEvent(new Event('change', {bubbles:true})); prChipsFor(id);
 });
-// the Tanpura card sits on a practice type's own page (above Start), elsewhere in its usual place; hidden on the list of types
+// the Tanpura card: in the Tuner's bottom bar, and in a round's bottom bar; not on the Sadhana settings or results
 const tuTpHome = { parent: $('#tuTp').parentNode, next: $('#tuTp').nextSibling };
 function prPlaceTp(){
-  const tp = $('#tuTp'), inPr = tuView==='practice', onHome = inPr && !$('#prHome').hidden;
-  if(onHome && prStage==='setup'){ if(tp.parentNode!==$('#prTpSlot')) $('#prTpSlot').append(tp); }
-  else if(inPr && !$('#prRun').hidden){ if(tp.parentNode!==$('#prDock')) $('#prDock').append(tp); }   // during a round it shares the bottom bar with Hear again, Skip and Stop
+  const tp = $('#tuTp'), inPr = tuView==='practice';
+  if(inPr && !$('#prRun').hidden){ if(tp.parentNode!==$('#prDock')) $('#prDock').append(tp); }   // during a round it shares the bottom bar with Hear again, Skip and Stop
   else if(tuView==='tuner'){ if(tp.parentNode!==$('#tuDock')) $('#tuDock').append(tp); }   // in the Tuner the Tanpura shares the pinned card with Tuner on
   else if(tp.parentNode!==tuTpHome.parent) tuTpHome.parent.insertBefore(tp, tuTpHome.next);
-  tp.hidden = onHome && prStage==='pick';
+  tp.hidden = inPr && $('#prRun').hidden;   // not on the settings or the results
   stCardSync();
 }
 function prPreviews(){
@@ -8757,7 +8876,9 @@ function prRenderHome(){
   $('#prPick').hidden = prStage!=='pick'; $('#prSetup').hidden = prStage!=='setup';
   $('#prHeadIc').innerHTML = PR_ICON[p.mode]; $('#prHeadTitle').textContent = PR_TITLE[p.mode];
   prPreviews();
-  $$('#prHome .pr-row[data-for]').forEach(r=>{ r.hidden = !r.dataset.for.split(' ').includes(p.mode); });
+  $$('#prHome .pr-row[data-for]').forEach(r=>{ r.hidden = !r.dataset.for.split(' ').includes(p.mode) || !!(r.dataset.hw && r.dataset.hw!==p.holdWhat); });
+  { const low = tuMode==='violin' ? 'the open '+VB_NAMES[0].toLowerCase().replace(/sa|pa/, x=>x[0].toUpperCase()+x[1])+' string' : null; $('#prOctSd').textContent = 'The lowest is '+(low || 'lower Ma')+', the highest is upper Pa.'; $('#prHoctSd').textContent = 'The lowest is '+(low || 'lower Pa')+', the highest is upper Ma.'; }
+  $('#prHoldWhat').value = p.holdWhat; $('#prHoldOct').value = p.hoct;
   $('#prCallLab').textContent = p.mode==='call' ? 'How it calls' : p.mode==='walk' ? 'How each note is given' : 'How the svara is given';
   $('#prDir').value = p.dir; $('#prHoldLen').value = String(p.holdLen); prHoldOptions();
   $('#prCall').value = p.call; $('#prNotes').value = tuRaga ? p.notes : 'all'; $('#prOct').value = p.oct; $('#prRound').value = String(p.round); $('#prAnyOct').checked = p.anyOct;
@@ -8782,8 +8903,10 @@ $$('.pr-mode').forEach(b=>b.addEventListener('click', ()=>{ prPrefs().mode = b.d
 $('#prBack').addEventListener('click', ()=>{ prStage = 'pick'; prRenderHome(); prIntoView(); });
 function prIntoView(){ const r = $('#prView').getBoundingClientRect(), top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barH'))||56) + 8; if(r.top < top) window.scrollBy({top: r.top - top}); }
 $('#prDir').addEventListener('change', ()=>{ prPrefs().dir = $('#prDir').value; persistLazy(); prHomeNote(); });
+$('#prHoldWhat').addEventListener('change', ()=>{ prPrefs().holdWhat = $('#prHoldWhat').value; persistLazy(); prRenderHome(); });
+$('#prHoldOct').addEventListener('change', ()=>{ prPrefs().hoct = $('#prHoldOct').value; persistLazy(); prHomeNote(); });
 $('#prHoldTok').addEventListener('change', ()=>{ prPrefs().holdTok = $('#prHoldTok').value; persistLazy(); });
-$('#prHoldLen').addEventListener('change', ()=>{ prPrefs().holdLen = +$('#prHoldLen').value; persistLazy(); });
+$('#prHoldLen').addEventListener('change', ()=>{ prPrefs().holdLen = +$('#prHoldLen').value; persistLazy(); prHomeNote(); });
 $('#prHear').addEventListener('click', prPlayTarget);
 $('#prSndChips').addEventListener('click', e=>{ const b = e.target.closest('button[data-snd]'); if(!b) return;
   prPrefs().sound = b.dataset.snd; persistLazy(); tuPlacePick();
@@ -8793,7 +8916,7 @@ $('#prSndChips').addEventListener('click', e=>{ const b = e.target.closest('butt
 $('#prSkip').addEventListener('click', prSkip);
 $('#prStop').addEventListener('click', prStopRound);
 $('#prAgain').addEventListener('click', ()=>{ pr = null; prStart(); });
-$('#prWeakBtn').addEventListener('click', ()=>{ const w = pr && pr.weak || []; if(!w.length) return; const list = []; for(let i=0;i<10;i++){ let c; do{ c = w[Math.floor(Math.random()*w.length)]; } while(w.length>1 && list.length && c.idx===list[list.length-1].idx); list.push(c); } pr = null; prStartRound(list); });
+$('#prWeakBtn').addEventListener('click', ()=>{ const w = pr && pr.weak || []; if(!w.length) return; const list = []; while(list.length < 10){ let a = prShuffle(w); if(a.length > 1 && list.length && a[0].idx===list[list.length-1].idx) a = a.slice(1).concat(a[0]); list.push(...a); } list.length = 10; pr = null; prStartRound(list); });
 $('#prDone').addEventListener('click', ()=>{ pr = null; prShow('home'); prRenderHome(); });
 document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && pr && pr.phase!=='done') prStopRound(); });
 tuSetView(tuView);
@@ -10043,8 +10166,8 @@ function abTick(){
   if(R.mode==='echo') for(const y of P.you){ const ys = R.t0 + y.ys, ye = R.t0 + y.ye; if(now > ys - 0.35 && now < ye) tuToneUntil = Math.min(tuToneUntil, performance.now() + Math.max(0, ys - now + 0.03)*1000); }
   // what the microphone hears (the tuner runs in the background); the time is when that sound was made; the tala ticks themselves are left out
   if(tuOn && (tuState.state==='note' || tuState.state==='sliding') && tuState.f>0){
-    const t = now - 0.07; if(!R.ticks.some(w=>t > w - 0.02 && t < w + 0.11)){ R.readings.push({t, c: tuState.cents}); R.lastHeard = now; } }
-  if(R.readings.length > 30000) R.readings = R.readings.slice(-20000);
+    const t = now - 0.07; if(!R.ticks.some(w=>t > w - 0.02 && t < w + 0.11)){ { const h = tuHist[tuHist.length-1]; R.readings.push({t, c: tuState.cents, r: h && Math.abs(h.c - tuState.cents) < 60 ? h.c : tuState.cents}); } R.lastHeard = now; } }
+  if(R.readings.length > 60000) R.readings = R.readings.slice(-40000);
   if(R.ticks.length > 40) R.ticks = R.ticks.slice(-20);
   const off = abDelay(R);
   for(const e of ev){ if(!e.score || !R.B.seq[e.i] || e.at < R.startAt || R.scored.has(e)) continue; const end = R.t0 + e.ts + e.td + off; if(now < end + 0.15) break; R.scored.add(e); R.scoredList.push(e); abMark(e, off); }
@@ -10056,14 +10179,23 @@ function abTarget(tok){ return tuOct(tok)*1200 + TU_POS_CENTS[TU_TOKEN_POS[tuBas
    starts). The phone hears you a little late (speaker + microphone + the tuner settling), so that delay is measured
    from your own playing: the typical lag over all your svaras is the phone's, and only svaras late or early compared
    with the rest are marked. A svara is green when both are right; amber lists every reason; red is wrong or not heard. */
-function abDelay(R){
+const AB_DELAY_MAX = 1;   // seconds. Bluetooth earphones alone can add half a second; the old limit of 0.45 s marked every svara of such a phone late
+function abDelay(R, final){
+  const evs = R.scoredList.filter(e=>!e.rep), rd = R.readings; if(evs.length < 4) return R.off0;
+  if(!final && R.offN===evs.length) return R.offC;   // while playing: only when one more svara has been marked
+  const use = final ? evs : evs.slice(-24), at = t=>{ let a = 0, b = rd.length; while(a < b){ const m = (a+b)>>1; if(rd[m].t < t) a = m+1; else b = m; } return a; };
+  // 1) slide the whole line against what was heard: where do most svaras fall on their own pitch? (a small delay wins a tie)
+  let best = 0, top = -1;
+  for(let off = 0; off <= AB_DELAY_MAX + 1e-9; off += 0.05){ let sc = 0;
+    for(const e of use){ const T = abTarget(R.B.seq[e.i].tok), s = R.t0 + e.ts + off, z = s + .85*e.td; let n = 0, k = 0; for(let i = at(s + .15*e.td); i < rd.length && rd[i].t < z; i++){ n++; if(Math.abs(rd[i].c - T) < 50) k++; } if(n) sc += k/n; }
+    sc -= off*0.05*use.length; if(sc > top + 1e-6){ top = sc; best = off; } }
+  // 2) then exactly: the typical lag of the svaras near there
   const lags = [];
-  for(const e of R.scoredList){ if(e.rep) continue;
-    const T = abTarget(R.B.seq[e.i].tok), s = R.t0 + e.ts, d = e.td;
-    const h = R.readings.find(x=>x.t >= s - 0.1 && x.t < s + d + 0.45 && Math.abs(x.c - T) < 50);
-    if(h) lags.push(abOnset(R, T, h) - s); }
-  if(lags.length < 4) return R.off0;
-  lags.sort((a,b)=>a-b); return Math.max(0, Math.min(0.45, lags[lags.length>>1]));
+  if(top > use.length*0.2) for(const e of use){ const T = abTarget(R.B.seq[e.i].tok), s = R.t0 + e.ts, z = s + best + Math.min(.4, .8*e.td);
+    for(let i = at(s + best - .3); i < rd.length && rd[i].t < z; i++) if(Math.abs(rd[i].c - T) < 50){ lags.push(abOnset(R, T, rd[i]) - s); break; } }
+  lags.sort((a,b)=>a-b);
+  R.offN = evs.length; R.offC = lags.length < 4 ? R.off0 : Math.max(0, Math.min(AB_DELAY_MAX, lags[lags.length>>1]));
+  return R.offC;
 }
 // when a svara began, as heard: halfway between the last reading of what came before and the first reading at
 // its own pitch (the tuner takes a moment to settle on a new svara, so its first reading alone is a little late)
@@ -10105,7 +10237,11 @@ function abJudge(R, e, off){
     } else m.why.push('not heard');
   }
   m.text = m.why.join(' · ');
+  if(hit.length >= 2) m.sm = R.readings.filter(x=>x.t >= hit[0].t && x.t < end + 0.02).map(x=>({t:x.t*1000, dev:Math.abs(x.c - T) < 50 ? x.r - T : null}));
   return m;
+}
+function abCutOff(R, e, off){   // Echo with a long delay: the end of your line reaches the app after its own next line has begun, so it could not hear it. Not a mistake of yours: left out
+  if(R.mode!=='echo') return false; const y = R.plan.you.find(y=>e.ts >= y.ys - 1e-3 && e.ts < y.ye - 1e-3); return !!y && e.ts + off + e.td*.5 > y.ye;
 }
 function abKeep(R, m){
   const old = R.marks[m.i], rank = {ok:0, near:1, off:2};
@@ -10113,7 +10249,7 @@ function abKeep(R, m){
   R.all.push(m);
 }
 function abMark(e, off){
-  const R = abRun, m = abJudge(R, e, off); abKeep(R, m);
+  const R = abRun, m = abJudge(R, e, off); if(m.c!=='ok' && abCutOff(R, e, off)) return; abKeep(R, m);
   const el = $('#abNotes [data-i="'+e.i+'"]'); if(el){ el.classList.remove('c-ok','c-near','c-off'); el.classList.add('c-'+R.marks[e.i].c); }
 }
 function abPaint(){
@@ -10173,8 +10309,8 @@ function abResults(R, upto, silent){   // re-check the whole turn with the measu
   if(upto!=null){   // stopped part-way: only the times through the line that were played to the end
     const cut = new Set(R.plan.ev.filter(e=>e.score && R.B.seq[e.i] && R.t0 + e.ts + e.td > upto).map(e=>e.time));
     R.scoredList = R.scoredList.filter(e=>!cut.has(e.time)); R.scored = new Set(R.scoredList); }
-  R.done = true; const off = abDelay(R); R.off = off; R.marks = {}; R.all = [];
-  for(const e of R.scoredList) abKeep(R, abJudge(R, e, off));
+  R.done = true; const off = abDelay(R, true); R.off = off; R.marks = {}; R.all = [];
+  for(const e of R.scoredList){ const m = abJudge(R, e, off); if(m.c==='ok' || !abCutOff(R, e, off)) abKeep(R, m); }
   abResult = {marks:R.marks, all:R.all, mode:R.mode, B:R.B, off, bpm:R.bpm, tri:R.tri, plan:R.plan, line:R.plan.line};
   if(R.all.length && !silent){ abView = 'result'; abRenderResult(); window.scrollTo(0, 0); }
 }
@@ -10187,12 +10323,39 @@ function abFinish(){
   abSyncRunUI(); window.abLastResult = abResult;
 }
 let abResGroups = [];
+/* The results page says it in plain words; tapping a svara gives the numbers and anything else that was heard. */
+function abWords(m){
+  if(m.c==='ok') return 'Right';
+  if(m.dev===undefined) return m.heard ? 'You '+rsSang()+' '+m.heard+' instead' : 'Not heard';
+  const w = []; if(!m.timeOk) w.push((Math.abs(m.lag) > 0.3 ? '' : 'a little ')+(m.lag > 0 ? 'late' : 'early')); if(!m.pitchOk) w.push((Math.abs(m.dev) > 40 ? '' : 'a little ')+(m.dev < 0 ? 'flat' : 'sharp'));
+  const t = w.join(', and '); return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function abMore(m){
+  if(m.dev===undefined) return [m.heard ? 'The microphone heard '+m.heard+' in its place.' : 'The microphone heard nothing in its place. If you did '+(tuMode==='voice' ? 'sing' : 'play')+' it, come closer to the phone.'];
+  const out = [rsCents(m.dev)], l = m.lag; out.push(Math.abs(l) < 0.06 ? 'On the beat' : abSecs(l)+(l > 0 ? ' after' : ' before')+' the beat'+(m.timeOk ? ', which is close enough' : ''));
+  out.push(...noteObs(m.sm, m.td >= 2.5));
+  const on = (m.sm||[]).filter(x=>x.dev!==null), held = on.length ? (on[on.length-1].t - on[0].t)/1000 : 0;
+  if(m.td >= 0.7 && held < (m.td - Math.max(0, l))*0.5) out.push('It stopped early, after '+abSecs(held)+' of '+abSecs(m.td)+'.'+(tuMode==='voice' ? ' If you needed a breath, take it before the line starts.' : ' Keep the bow going to the end of the svara.'));
+  return out;
+}
+function abTip(all, tend){
+  if(tend) return tend;
+  const near = all.filter(m=>m.dev!==undefined), wrong = all.filter(m=>m.dev===undefined), nm = m=>TU_SHORT[tuBase(m.tok)], by = {};
+  if(!all.some(m=>m.c!=='ok')) return 'Shruti and laya both right in every line. Well '+(tuMode==='voice' ? 'sung' : 'played')+'.';
+  near.filter(m=>!m.pitchOk).forEach(m=>{ const k = nm(m)+(m.dev < 0 ? '|flat' : '|sharp'); by[k] = (by[k]||0)+1; });
+  const late = near.filter(m=>!m.timeOk && m.lag > 0).length, early = near.filter(m=>!m.timeOk && m.lag < 0).length, pit = Object.entries(by).sort((a,b)=>b[1]-a[1]), np = pit.reduce((a,b)=>a+b[1],0);
+  if(wrong.length > Math.max(np, late, early)){ const ln = {}; wrong.forEach(m=>ln[m.line] = (ln[m.line]||0)+1); const w = +Object.entries(ln).sort((a,b)=>b[1]-a[1])[0][0]; return 'Start with line '+(w+1)+': '+ln[w]+(ln[w]===1 ? ' svara was' : ' svaras were')+' different or not heard.'; }
+  if(late > np || early > np) return late >= early ? 'You came in late on '+late+(late===1 ? ' svara' : ' svaras')+'. Keep the tala going in your hand as you '+(tuMode==='voice' ? 'sing' : 'play')+'.' : 'You came in early on '+early+(early===1 ? ' svara' : ' svaras')+'. Wait for the beat.';
+  if(pit.length){ const dir = pit[0][0].split('|')[1], n = [...new Set(pit.filter(x=>x[0].endsWith('|'+dir) && x[1]===pit[0][1]).map(x=>x[0].split('|')[0]))].slice(0, 3);
+    return 'Work on '+(n.length > 1 ? n.slice(0,-1).join(', ')+' and '+n[n.length-1] : n[0])+': you '+rsSang()+' '+(n.length > 2 ? 'them' : n.length===2 ? 'both' : 'it')+' a little '+dir+'.'; }
+  return '';
+}
 function abRenderResult(){   // the results page: the whole turn, then line by line with a comment on every svara that was not green
   const r = abResult, all = r.all, n = all.length, ok = all.filter(m=>m.c==='ok').length, style = abPrefs().write || 'sa';
   const shr = all.filter(m=>m.pitchOk).length, lay = all.filter(m=>m.timeOk).length, tl = abTalaOf(abType, abN);
   $('#abLessonTitle').textContent = 'Your result';
   if(r.prev===undefined){ const key = 'ab|'+abType+'|'+abN+'|'+r.mode; r.prev = lastGet(key); lastSet(key, {ok, n}); }
-  const devs = all.filter(m=>m.dev!==undefined).map(m=>m.dev), tend = markTend(devs), mk = tuMark();
+  const devs = all.filter(m=>m.dev!==undefined).map(m=>m.dev), tend = rsTend(devs);
   const P = r.plan, bpms = P.tempos;
   $('#abLessonSub').textContent = abLessonName(abType, abN)+' · '+AB_MODES.find(x=>x.id===r.mode).label+(r.B.pc ? '' : ' · '+(r.tri ? 'Trikalam' : abSpeedLabel(r.B.sp)))+(r.line!=null ? ' · line '+(r.line+1) : '');
   const groups = []; for(const m of all){ const k = [m.round, m.part, m.time, m.line].join('|'); let g = groups.find(x=>x.k===k); if(!g){ g = {k, line:m.line, round:m.round, part:m.part, time:m.time, sp:m.sp, bpm:m.bpm, ms:[]}; groups.push(g); } g.ms.push(m); }
@@ -10200,33 +10363,30 @@ function abRenderResult(){   // the results page: the whole turn, then line by l
   abResGroups = groups;
   const name = g=>'Line '+(g.line+1)+(g.part!=null ? ' · '+AB_SPEED_NAME[g.sp] : '')+(times ? ' · time '+(g.time+1) : '')+(rounds ? ' · round '+(g.round+1)+' ('+g.bpm+')' : '');
   const bad = groups.filter(g=>g.ms.some(m=>m.c!=='ok')).sort((a,b)=>b.ms.filter(m=>m.c!=='ok').length - a.ms.filter(m=>m.c!=='ok').length), good = groups.filter(g=>g.ms.every(m=>m.c==='ok'));
-  const sv = (m, extra)=>'<span class="sv c-'+m.c+'">'+abSvara(m.tok, style)+'</span>';
+  const sv = m=>'<button type="button" class="sv c-'+m.c+'" data-m="'+all.indexOf(m)+'" aria-label="'+esc(TU_SHORT[tuBase(m.tok)]+': '+abWords(m))+'">'+abSvara(m.tok, style)+'</button>', chip = m=>'<span class="sv c-'+m.c+'">'+abSvara(m.tok, style)+'</span>';
   const card = g=>{
     const okN = g.ms.filter(m=>m.c==='ok').length;
     let row = ''; g.ms.forEach((m, j)=>{ const idx = m.i % r.B.per, bi = Math.floor(idx / r.B.sp);   // a | where each part of the tala begins
       if(j && idx % r.B.sp === 0 && bi > 0 && r.B.beats[bi] && r.B.beats[bi].g==='clap') row += '<span class="bar">|</span>'; row += sv(m); });
     return '<div class="ab-rpl"><div class="ab-rplh"><b>'+esc(name(g))+'</b><span>'+okN+' of '+g.ms.length+' right</span>'+(hasRec ? '<button type="button" class="ab-hear" data-g="'+groups.indexOf(g)+'">&#9654; Hear</button>' : '')+'</div><div class="ab-rpsv">'+row+'</div>'+
-      (()=>{ const rows = g.ms.filter(m=>m.c!=='ok' && !(tend && m.why.length===1 && /^(flat|sharp) by/.test(m.why[0]))); return rows.length ? '<div class="ab-rpw">'+rows.map(m=>'<div>'+sv(m)+esc(m.text)+'</div>').join('')+'</div>' : ''; })()+
+      (()=>{ const rows = g.ms.filter(m=>m.c!=='ok' && !(tend && m.why.length===1 && /^(flat|sharp) by/.test(m.why[0]))); return rows.length ? '<div class="ab-rpw">'+rows.map(m=>'<button type="button" class="wr" data-m="'+all.indexOf(m)+'">'+chip(m)+esc(abWords(m))+RS_CH+'</button>').join('')+'</div>' : ''; })()+
       (g.ms.length - okN >= 2 && r.mode!=='steps' || g.ms.length - okN >= 2 ? '<button type="button" class="tu-btn ab-rpline" data-line="'+g.line+'">&#10227; Practise this line</button>' : '')+'</div>';
   };
   const list = (arr)=>{ const nums = arr.map(g=>g.line+1); if(rounds || times || r.tri) return arr.map(name).join(', ');
     const out = []; for(let i=0;i<nums.length;i++){ let j = i; while(j+1<nums.length && nums[j+1]===nums[j]+1) j++; out.push(j-i>=2 ? nums[i]+' to '+nums[j] : j>i ? nums[i]+', '+nums[j] : String(nums[i])); i = j; } return out.join(', '); };
   const pct = x=>(n ? Math.round(100*x/n) : 0)+'%';
   $('#abResPage').innerHTML = '<div class="ab-rp">'+
-    '<div class="ab-rpbig">'+ok+' of '+n+' right</div>'+
-    '<div class="ab-rpsub">'+esc(r.B.raga.name)+' · Sa = '+esc($('#tpPitch').value)+' · '+esc(abTalaText(tl))+' · '+(bpms.length>1 ? bpms[0]+' to '+bpms[bpms.length-1] : bpms[0])+' beats a minute</div>'+
-    (r.prev ? '<div class="ab-rplast">Last time: '+r.prev.ok+' of '+r.prev.n+' right</div>' : '')+
+    '<div class="rs-top"><div class="rs-big ab-rpbig2">'+ok+' / '+n+'</div><div><div class="rs-hd">'+(ok===n ? 'Every svara right' : 'svaras right')+'</div><div class="rs-ctx">'+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 Sa = '+esc($('#tpPitch').value)+' \u00b7 '+esc(r.B.raga.name)+' \u00b7 '+(bpms.length>1 ? bpms[0]+' to '+bpms[bpms.length-1] : bpms[0])+' beats a minute'+(r.prev ? '<br>Last time: '+r.prev.ok+' / '+r.prev.n : '')+'</div></div></div>'+
     '<div class="ab-rpgrid"><div class="ab-rpk"><small>Shruti (pitch)</small><b>'+shr+' / '+n+'</b><i><u style="width:'+pct(shr)+'"></u></i></div>'+
     '<div class="ab-rpk"><small>Laya (timing)</small><b>'+lay+' / '+n+'</b><i><u style="width:'+pct(lay)+'"></u></i></div></div>'+
+    (r.off >= 0.5 ? '<div class="ab-rpnote">Everything reached the app about '+(Math.round(r.off*10)/10)+' s after the beat, and that is allowed for. Bluetooth earphones do this.</div>' : '')+
+    '<p class="rs-tip">'+esc(abTip(all, tend))+'</p>'+
     (rounds ? '<div class="ab-rph">Round by round</div><div class="ab-rprounds">'+bpms.map((b,k)=>{ const ms = all.filter(m=>m.round===k), o2 = ms.filter(m=>m.c==='ok').length; return '<div><span>Round '+(k+1)+'</span><span>'+b+' beats a minute</span><span>'+o2+' / '+ms.length+'</span></div>'; }).join('')+'</div>' : '')+
     (r.tri && r.mode==='turn' ? '<div class="ab-rpall">3rd speed is not marked: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.</div>' : '')+
-    (hasRec ? '<button type="button" class="tu-btn wide ab-hearall" id="abHearAll">&#9654; Hear yourself</button><div class="ab-rpnote">What the microphone heard. It stays on this page only and is not saved.</div>' : '')+
-    '<div class="ab-rpdel">'+(r.off >= 0.02 ? 'Timing allows for this phone\'s '+abSecs(r.off)+' delay (speaker and microphone).' : 'Timing checked against the tala beat.')+'</div>'+
-    (tend ? '<div class="ab-rptend">'+esc(tend)+' The svaras marked ~ below are off by about that much.</div>' : '')+
-    '<div class="ab-rpleg">\u2713 right \u00b7 ~ a little off \u00b7 \u2715 wrong svara or not heard. Pitch counts as right within '+Math.round(mk.bandNear)+' cents. Marking: '+({easy:'Relaxed', strict:'Strict'}[tuPrefs().mark] || 'Normal')+' (change it in Settings).</div>'+
-    (bad.length ? '<div class="ab-rph">Line by line</div>'+bad.map(card).join('')+(good.length ? '<div class="ab-rpall">'+(good.length===1 ? 'Line ' : 'Lines ')+list(good)+': all right</div>' : '')
-                : '<div class="ab-rph">Every svara right</div><div class="ab-rpall">Shruti and laya both right in every line.</div>')+
-    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abAgain">Try again</button><button type="button" class="tu-btn" id="abSlower">Practise slower</button><button type="button" class="tu-btn wide" id="abDone">Back to the lesson</button>'+(abNextN()!==null ? '<button type="button" class="tu-btn wide" id="abResNext">Next: '+esc(abLessonName(abType, abNextN()))+' &#8594;</button>' : '')+'</div></div>';
+    (hasRec ? '<button type="button" class="tu-btn wide ab-hearall" id="abHearAll">&#9654; Hear yourself</button>' : '')+
+    '<div class="ab-rpleg">\u2713 right &nbsp; ~ a little off &nbsp; \u2715 wrong or not heard<br>Tap a svara for the details.</div>'+
+    bad.map(card).join('')+(good.length ? (bad.length ? '<div class="ab-rpall">'+(good.length===1 ? 'Line ' : 'Lines ')+list(good)+': all right</div>' : good.map(card).join('')) : '')+
+    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abAgain">Try again</button><button type="button" class="tu-btn" id="abSlower">Practise slower</button>'+(abNextN()!==null ? '<button type="button" class="tu-btn wide" id="abResNext">Next: '+esc(abLessonName(abType, abNextN()))+' &#8594;</button>' : '')+'</div></div>';
   abRenderNotes(r.marks); abSyncRunUI();
 }
 function abResBack(){   // from the results page back to the lesson (its svaras keep their colours)
@@ -10374,6 +10534,10 @@ $('#abTpBtn').addEventListener('click', ()=>{ if(tpPlaying && tpHeld){ tpResumeN
 $('#abLsVol').addEventListener('input', ()=>{ abPrefs().lvol = +$('#abLsVol').value; persistLazy(); if(abBus){ const p = abBus.g.gain; p.setTargetAtTime(abLessonGain(), abBus.ctx.currentTime, 0.04); } });
 $('#abTpVol').addEventListener('input', ()=>{ const t = $('#tpVol'); t.value = $('#abTpVol').value; t.dispatchEvent(new Event('input', {bubbles:true})); });
 $('#abResPage').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.m!==undefined && abResult){   // a svara: its numbers and what else was heard, under it
+    const row = b.classList.contains('wr'), after = row ? b : b.closest('.ab-rpsv'), old = $('#abResPage .ab-rpd'), same = old && old.dataset.m===b.dataset.m+(row ? 'r' : 'c'); if(old) old.remove(); if(same) return;
+    const m = abResult.all[+b.dataset.m], d = document.createElement('div'); d.className = 'ab-rpd'; d.dataset.m = b.dataset.m+(row ? 'r' : 'c'); d.setAttribute('aria-live', 'polite');
+    const h = document.createElement('b'); h.textContent = TU_SHORT[tuBase(m.tok)]+': '+abWords(m).toLowerCase().replace(/^you /, 'you ').replace(/(sang|played) (\w)/, (x,a,c)=>a+' '+c.toUpperCase()); const ul = document.createElement('ul'); abMore(m).forEach(t=>{ const li = document.createElement('li'); li.textContent = t; ul.append(li); }); d.append(h, ul); after.after(d); return; }
   if(b.id==='abRtHome'){ abRtLeavePage(); return; }
   if(b.id==='abRtAgain'){ abRtPage = false; document.body.classList.remove('ab-rtpage'); abRtStart(); return; }
   if(b.id==='abHearAll'){ const [a, z] = abHearSpan(abResult.all); abHearPlay(a, z, b); return; }
@@ -10478,7 +10642,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v12","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,946],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1391],"sadhana-walk":[390,1104],"sadhana-hold":[390,1280],"sadhana-round":[390,844],"sadhana-res-call":[390,441],"sadhana-res-walk":[390,511],"sadhana-res-hold":[390,446],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,852],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,359],"abhyasa-res-lines":[390,463],"abhyasa-res-btns":[390,214],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,946],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1337],"sadhana-walk":[390,1032],"sadhana-hold":[390,1320],"sadhana-round":[390,844],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,852],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+GUIDE_IMG.v+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
 const gdList = items=>'<ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
@@ -10522,13 +10686,13 @@ const GUIDE = [
   {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. In the full screen, a dotted window on the violin appears while a note sounds. It is magnified and follows the note. It appears in the Tuner and in Sadhana, for Violin and for Voice, and in Abhyasa (Violin mode). When you play, the dot shows the exact place you played. When you sing, it shows where a violin plays the same svara: your Sa is the open Sa string, the third from the left, so a violinist can follow you. On the Tuner page the preview shows the whole violin and a photo of the neck with the svaras of your raga named on their dots; tap it to open the whole board.', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The line under the board counts the semitones up from the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it. In the Tuner it also becomes the Tuning note, ringed in amber.'],['The caption.','Says which string the svara is on and how many semitones up.'],['The strip.','Flat on the left, sharp on the right, with the note name. The line under it says whether to play higher or lower.'],['The drop-down.','Tap Play scale, then Middle octave or Upper octave. The raga plays up and down straight away and lights each dot. Upper octave runs from the Tara Sa to the Ati tara Sa and back. While it plays, the button says Stop.']],
    more:gdList(['<b>Gold dot:</b> the svara now, in the Tuner the note you are playing. A small marker beside it shows whether you are a little sharp or flat. It is exaggerated so you can see even a few cents.','<b>Dashed ring:</b> the next svara, in a lesson. It shows where your finger goes next, so you can get ready before the note comes.','<b>White ring:</b> in Sadhana, where the note you are playing now is, so you can see how far it is from the svara asked.','<b>Sliding neck:</b> when a note is higher than the first position, the close-up glides up the neck by itself and returns to the nut when the notes come down. The dashed gold frame on the small violin shows which part of the neck you are seeing. Drag the close-up with your finger, or use the two arrows: the down arrow slides further down the neck to higher notes, the up arrow slides back toward the nut.','<b>Reach:</b> the board goes up to the Ati tara Sa, 17 semitones above the open Pa string.','<b>Dots above a name:</b> one dot for the upper octave (Tara), two for the Ati tara. Dots below mean the lower octave.'])+'<p>The dot positions come from a standard 328 mm string, so they are a guide. In simple words: the dots are placed for an average violin. On yours they may sit a little nearer or farther from the nut, so trust your ear and the tuner first, and use the board to know where to look.</p>'},
   {t:'Sadhana', img:'raga-sadhana', alt:'The Sadhana page', p:'Three kinds of practice. In all of them, a svara counts once you hold the right note steadily for a moment.', legend:[['Tuner / Sadhana.','Switch here.'],['Svara call.','The app calls a svara and you play or sing it.'],['Scale walk.','The raga\'s own arohanam and avarohanam, note by note.'],['Hold a note.','Choose a svara and hold it.']], go:{label:'Open Sadhana', tab:'raga', fn:'sadhana'}},
-  {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', p:'The app calls a svara and you play or sing it. You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How it calls.','Show and play: the svara appears on screen and is also played. Show only: it appears with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear (ear training).'],['Notes.','The particular raga\'s notes, or all 12 notes.'],['Octaves.','Middle only, Middle and upper, Lower and middle, or All three.'],['Round.','How many svaras are called before the round ends: 10, 20 or 30.'],['Any octave counts.','On: the right svara in any octave counts as right. Off: it must be in the octave asked.'],['Start.','Begins the round. Hear again plays the target again, and Skip moves on.']]},
-  {t:'Scale walk', img:'sadhana-walk', alt:'The Scale walk page', p:'The raga\'s own arohanam and avarohanam, note by note. The app gives the next note and you play or sing it. Choose a raga first.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How each note is given.','Show and play, Show only, or Play only, the same as in Svara call.'],['Direction.','Up and down, Going up only, or Coming down only.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the walk.']]},
-  {t:'Hold a note', img:'sadhana-hold', alt:'The Hold a note page', p:'Choose a svara and hold it steady. The timer starts when you settle on the svara.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How the svara is given.','Show and play, Show only, or Play only.'],['Svara.','The svara you will hold.'],['Hold for.','5, 8 or 10 seconds.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the hold. A green ring fills around the svara as you hold it, and the Note view also draws your pitch as a line.']]},
-  {t:'During a round', img:'sadhana-round', alt:'A Svara call round on the Violin board', p:'Every round opens in full screen. The top row shows how far you are and the raga. You can switch between Note and Violin board at any time, or swipe sideways.', legend:[['Back.','Leaves the round and returns to its settings. Your result so far is not shown; use Stop for that.'],['Note or Violin board.','Note shows a bigger circle with the gauge. Violin board shows where the svara is pressed.'],['The svara asked.','In a big circle, with its full name and the line that says whether you are flat or sharp. It turns green when you are right. In Play only it shows a question mark until you answer. In Hold a note, a green ring fills as you hold.'],['The board.','The svara asked is lit in gold. A white ring shows where your own note is. In Play only nothing is lit until you answer.'],['The bottom bar.','Hear again plays the svara, Skip moves on, and Stop ends the round and shows your result. The Tanpura is here too.']]},
-  {t:'Sadhana results: Svara call', img:'sadhana-res-call', alt:'The result of a Svara call round', p:'At the end of a round you see a summary. Green is in tune, amber is close and red is out of tune or missed. Voice allows a little more than Violin, and Marking in Settings (Relaxed, Normal or Strict) makes the limits wider or narrower. A key under the chips shows the exact limits.', legend:[['The headline.','How many svaras were right the first time.'],['Under the headline.','The raga, your Sa and Violin or Voice, then how many were right after trying again, how many were missed, your average cents off and the time. If you did this round before, a Last time line shows that score.'],['One chip for each svara asked.','Shows how far off you were and which way, for example 12 flat or 4 sharp, or "missed". Each chip has a mark as well as a colour: a tick, a wave or a cross. Tap a chip to hear that svara.'],['Weakest.','The svaras that need the most work. If you were flat or sharp on almost every svara, a box above this says so, because that usually points to your Sa or your strings and not to single notes.'],['Again.','Another round with the same settings.'],['Done.','Back to the list of Sadhana types.'],['Practise weak svaras.','Starts a round on the ones you missed.']]},
-  {t:'Sadhana results: Scale walk', img:'sadhana-res-walk', alt:'The result of a Scale walk', p:'The chips follow the walk in order, note by note, so you can see where it went off.', legend:[['The headline.','How many notes were right the first time.'],['The line under it.','Right after trying again, missed, average cents off and the time.'],['The walk, note by note.','Each chip is one note of the walk, with how far off you were and which way (flat or sharp), or "missed". Tap a chip to hear it.'],['Weakest.','The notes that need the most work.'],['Again.','Walk the scale again.'],['Done.','Back to the list of Sadhana types.']]},
-  {t:'Sadhana results: Hold a note', img:'sadhana-res-hold', alt:'The result of Hold a note', p:'The graph is your pitch over the time you held. The middle line is the svara exactly, the dark band is in tune and the light band is close, up to 25 cents either side.', legend:[['The headline.','Which svara you held and for how long.'],['The numbers.','Under the headline, the raga and your Sa, and your last time if you held this svara before. Then how much of the time you were in tune, your average in cents (plus is sharp, minus is flat), and the wobble: how far the note swung either side.'],['The graph.','Your pitch against the time. A flat line along the middle is a steady note.'],['The tip.','Says what to work on: leaving the svara, being a little sharp or flat, or a wavering note.'],['Again.','Hold it again.'],['Done.','Back to the list of Sadhana types.']]}, ]},
+  {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', p:'The app calls a svara and you play or sing it. You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you. Every svara comes once, in a mixed order, before any comes again.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How it calls.','Show and play: the svara appears on screen and is also played. Show only: it appears with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear (ear training).'],['Notes.','The particular raga\'s notes, or all 12 notes.'],['Octaves.','Middle only, Middle and upper, Lower and middle, or All three. For Voice the lowest svara is lower Ma, and for Violin it is the lowest open string. The highest is upper Pa.'],['Round.','How many svaras are called before the round ends: 5 to 30, in fives.'],['Any octave counts.','On: the right svara in any octave counts as right. Off: it must be in the octave asked.'],['Start.','Begins the round. Hear again plays the target again, and Skip moves on.']]},
+  {t:'Scale walk', img:'sadhana-walk', alt:'The Scale walk page', p:'The raga\'s own arohanam and avarohanam, note by note. The app gives the next note and you play or sing it. Choose a raga first.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How each note is given.','Show and play, Show only, or Play only, the same as in Svara call.'],['Direction.','Up and down, Going up only, or Coming down only. Full range goes from Sa up to upper Pa, down to the lowest svara, and back to Sa.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the walk.']]},
+  {t:'Hold a note', img:'sadhana-hold', alt:'The Hold a note page', p:'Hold one svara steady, or go through every svara of the raga. The timer starts when you settle on the svara.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How the svara is given.','Show and play, Show only, or Play only.'],['What to hold.','One svara that you choose, or Every svara. Every svara brings each one once, in a mixed order. A 5 second countdown before each shows what comes next, so you can take a breath. You can choose the octaves too, from lower Pa (Violin: the lowest open string) to upper Ma.'],['Svara.','For One svara: the svara you will hold.'],['Hold for.','5, 8 or 10 seconds.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the hold. A green ring fills around the svara as you hold it, and the Note view also draws your pitch as a line.']]},
+  {t:'During a round', img:'sadhana-round', alt:'A Svara call round on the Violin board', p:'Every round opens in full screen. The top row shows how far you are and the raga. You can switch between Note and Violin board at any time, or swipe sideways.', legend:[['Back.','Leaves the round and returns to its settings. Your result so far is not shown; use Stop for that.'],['Note or Violin board.','Note shows a bigger circle with the gauge. Violin board shows where the svara is pressed.'],['The svara asked.','In a big circle, with its full name and the line that says whether you are flat or sharp. It turns green when you are right. In Play only it shows a question mark until you answer. In Hold a note, a green ring fills as you hold, and an amber ring counts down to the next svara.'],['The board.','The svara asked is lit in gold. A white ring shows where your own note is. In Play only nothing is lit until you answer.'],['The bottom bar.','Hear again plays the svara, Skip moves on, and Stop ends the round and shows your result. The Tanpura is here too.']]},
+  {t:'Sadhana results: Svara call', img:'sadhana-res-call', alt:'The result of a Svara call round', p:'At the end of a round you see how each svara went, in plain words. Tap a svara for the numbers. 100 cents is one semitone. Voice is in tune within 10 cents and close within 25; Violin within 5 and 15. Marking in Settings (Relaxed, Normal or Strict) makes these wider or narrower.', legend:[['The score.','How many svaras you found on the first try. Beside it, Violin or Voice, your Sa, the raga and the time, and your last score.'],['A row for each svara.','The mark on the bar shows where you were: green in the middle is in tune, left is flat, right is sharp. Tap a row for the cents, how fast you found it, and anything the app noticed, such as a shaky voice or sliding up to the note. Hear plays the svara.'],['The tip.','The one thing to work on first. If you were flat or sharp almost all the time, it says so, because that usually points to your Sa or your strings.'],['Again.','Another round with the same settings.'],['Done.','Back to the settings of this practice.'],['Practise weak svaras.','Starts a round on up to 3 svaras that were furthest off.']]},
+  {t:'Sadhana results: Scale walk', img:'sadhana-res-walk', alt:'The result of a Scale walk', p:'A walk has many notes, so the page opens with the ones to work on.', legend:[['The score.','How many notes you found on the first try.'],['Svaras to work on.','The notes furthest off, worst first. Tap one for the details.'],['Show all svaras.','Lists the whole walk, note by note, in its own order.'],['The tip.','What to work on first, and whether it was going up or coming down.'],['Again.','Walk the scale again.'],['Done.','Back to the settings of this practice.']]},
+  {t:'Sadhana results: Hold a note', img:'sadhana-res-hold', alt:'The result of Hold a note', p:'How much of the time each svara was in tune. If you held only one svara, its details are open.', legend:[['The score.','For Every svara: how many were in tune for at least three quarters of the time. For One svara: the share of the time it was in tune.'],['A row for each svara.','Tap a row for the graph and the details.'],['The graph.','Your pitch against the time. The middle line is the svara exactly, the dark band is in tune and the light band is close. A flat line along the middle is a steady note.'],['The details.','Your average, the wobble (how far the note swung either side), and what the app noticed: a shaky voice, the sound breaking off, or getting softer and flatter towards the end, which often means you were short of breath.'],['The tip.','What to work on first.'],['Again.','Hold again.'],['Done.','Back to the settings of this practice.']]}, ]},
  {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
   {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. Choose Custom to build your own. Lower down, the seven Suladi Sapta Talas of the Fundamental Alankaras are ready as fixed cards: tap one to load it, or press Play.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own tala.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
@@ -10544,9 +10708,9 @@ const GUIDE = [
    {t:'Five ways to practise', img:'abhyasa-modes', alt:'The five practice modes', p:'Pick one in the "How you practise" card. A good order is Listen, then Play along, then Your turn. Step by step does those three for you in a row.', legend:[['Listen.','The app plays the lesson with the tala beat. You listen and follow the svaras on screen. Nothing is marked.'],['Play along.','The app plays the lesson and you play or sing together with it. Nothing is marked.'],['Your turn.','The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'],['Echo.','The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'],['Step by step.','Listen once, play along once, then Your turn on your own, with the tala carrying on between the three. Only Your turn is marked.']]},
    {t:'The practice page', img:'abhyasa-practice', alt:'The practice page with the violin board', legend:[['Hand gesture.','At the top, with the lesson name. In full screen the app bars are hidden: tap the hand, or swipe down from the top, to show them again.'],['The violin board.','Shows where your fingers go (Violin mode only).'],['The running line.','The lesson as one line of svaras. It follows the note being played, which stays at the gold marker. Slide it with your finger or the mouse, or tap a svara or a "Line" tag, to choose where to start. While it plays, sliding jumps the lesson to that point.'],['Violin button.','Shows or hides the violin board. It appears only on the practice page, not on the settings page.'],['Bottom bar.','Tanpura, Violin, Play and Stop. It is the same short bar everywhere, and it never shrinks the lesson.']],
    more:'<p><b>Full screen.</b> On the practice page the app heading and the tab bar go away, so the hand and the violin board get more room. Tap the hand, or swipe down from the top edge, to bring them back. Stop also brings them back.</p><p><b>Lines.</b> Open the list of lines to start from a line (Start from here) or to repeat one line up to 12 times (Practise this line).</p><p><b>Up and down.</b> The Play up and down button plays the upper Sa twice, once at the top of the way up and again as the way down begins.</p><p><b>Notation:</b> choose how svaras are written, sa ri ga, S R G, or Kannada, and the size.</p>'},
-  {t:'Your result: the score', img:'abhyasa-res-score', alt:'The top of a lesson result', p:'Your turn, Echo and Step by step end on a result page. Every svara you played is marked, and the page opens with the whole turn.', legend:[['The score.','How many svaras were right in both pitch and timing. Under it, Last time shows your previous turn of this lesson.'],['Shruti (pitch).','How many svaras were the right note.'],['Laya (timing).','How many svaras were on time.'],['Hear yourself.','Plays back what the microphone heard. It stays on this page only and is not saved.'],['The phone delay.','Every phone adds a small delay between speaker and microphone. The app measures it from your playing and does not count it against you.']]},
-  {t:'Your result: line by line', img:'abhyasa-res-lines', alt:'A line of a lesson result', p:'Under the score, every line is shown with its svaras coloured. Lines where every svara was right are grouped at the end as "all right".', legend:[['The line.','Each svara of the line in its place. The bars are the tala splits.'],['Red.','A wrong svara, or one that was not heard. It has a cross as well as the colour.'],['Amber.','The right svara, but a little flat or sharp, or a little late or early. It has a wave mark; green has a tick.'],['The comment.','Says what happened to each svara that was not green, for example wrong svara (heard Ma1), flat by 30 cents, late by 0.4 s, or not heard. If you were flat or sharp on almost every svara, a box above the lines says so once, instead of repeating it for each svara.'],['Hear.','Plays back what the microphone heard on this line.'],['Practise this line.','Plays only this line again and again, up to 12 times, until you press Stop.']]},
-  {t:'Your result: what next', img:'abhyasa-res-btns', alt:'The buttons at the end of a lesson result', p:'The Daily routine ends on its own page, with the score of each lesson that was marked.', legend:[['All right.','The lines where every svara was green.'],['Try again.','Plays the whole lesson again with the same settings.'],['Practise slower.','Plays it again one speed step lower, or 10 beats a minute slower if it is already on 1st speed.'],['Back to the lesson.','Returns to the lesson with the svaras still coloured.'],['Next.','Goes to the next lesson of the same type.']]},
+  {t:'Your result: the score', img:'abhyasa-res-score', alt:'The top of a lesson result', p:'Your turn, Echo and Step by step end on a result page. Every svara you played or sang is marked. Sound reaches the app a little late, and Bluetooth earphones make it later still. The app measures this delay from your playing, up to one second, and does not count it against you.', legend:[['The score.','How many svaras were right in both pitch and timing. Beside it, Last time shows your previous turn of this lesson.'],['Shruti (pitch).','How many svaras were the right note, and close enough in pitch.'],['Laya (timing).','How many svaras were on time.'],['The tip.','The one thing to work on first.'],['Hear yourself.','Plays back what the microphone heard. It stays on this page only and is not saved.']]},
+  {t:'Your result: line by line', img:'abhyasa-res-lines', alt:'A line of a lesson result', p:'Under the score, every line is shown with its svaras coloured. Lines where every svara was right are grouped at the end as "all right".', legend:[['The line.','Each svara of the line in its place. The bars are the tala splits.'],['Red.','A wrong svara, or one that was not heard. It has a cross as well as the colour.'],['Amber.','The right svara, but a little flat or sharp, or a little late or early. It has a wave mark; green has a tick.'],['What happened.','Says it in plain words for each svara that was not green, for example You sang Ma1 instead, A little flat, or Late. Tap a line here, or any svara above, for the cents, the seconds, and anything the app noticed, such as a shaky voice or stopping early.'],['Hear.','Plays back what the microphone heard on this line.'],['Practise this line.','Plays only this line again and again, up to 12 times, until you press Stop.']]},
+  {t:'Your result: what next', img:'abhyasa-res-btns', alt:'The buttons at the end of a lesson result', p:'The arrow at the top goes back to the lesson, with the svaras still coloured. The Daily routine ends on its own page, with the score of each lesson that was marked.', legend:[['All right.','The lines where every svara was green.'],['Try again.','Plays the whole lesson again with the same settings.'],['Practise slower.','Plays it again one speed step lower, or 10 beats a minute slower if it is already on 1st speed.'],['Next.','Goes to the next lesson of the same type.']]},
  ]},
  {id:'install', t:'Install on your phone', sub:'Add it to your home screen', lead:'', cards:[
   {t:'Add it to your home screen', live:()=>gdInstHtml()}]},
@@ -10694,6 +10858,13 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-23f', date:'23 Dec 2026', items:[
+    {t:'Results in plain words', p:'Sadhana and lesson results now say what happened and what to work on. Tap a svara for the cents and what the app noticed, such as a shaky voice or running out of breath.', img:'sadhana-res-call', pos:'50% 40%'},
+    {t:'Fairer lesson marks', p:'With Bluetooth earphones, or a phone with a long delay, svaras sung on time could be marked late. The app now allows for up to one second.', img:'abhyasa-res-score', pos:'50% 30%'},
+    {t:'Hold every svara', p:'Hold a note can take you through every svara of the raga in up to three octaves, with a 5 second countdown before each.'},
+    {t:'Every svara gets its turn', p:'In Svara call each svara comes once before any repeats. Rounds go from 5 to 30, and Voice goes down to lower Ma.'},
+    {t:'Full range in Scale walk', p:'From Sa up to upper Pa, down to the lowest svara, and back to Sa.'}],
+   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.']},
   {id:'2026-12-23d', date:'23 Dec 2026', items:[
     {t:'Sadhana in full screen', p:'Svara call, Scale walk and Hold a note now fit one screen while you practise, with Hear again, Skip, Stop and the Tanpura always at the bottom.', img:'sadhana-round', pos:'50% 30%'},
     {t:'The svara and the board together', p:'Switch between Note and Violin board. On the board the svara asked stays in a big circle, beside a flat and sharp bar that says which way to go.', img:'sadhana-round', pos:'50% 62%'},

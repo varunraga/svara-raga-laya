@@ -62,7 +62,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await p.click('.tab[data-tab="raga"]'); await p.evaluate(() => tuStart(window.T.dest.stream)); await wait(300); await begin('call', 'show', 'note'); await p.click('#prSkip'); await wait(100); await p.click('#prStop'); await wait(200);
     ok(await where() === 'result' && await p.evaluate(() => $('.nav').getBoundingClientRect().height > 0), T + 'Stop shows the result, with the tab bar');
     await p.goBack(); await wait(250); ok(await where() === 'setup', T + 'Back from the result: its settings', await where());
-    await begin('call', 'show', 'note'); await p.click('#prRunBack'); await wait(200); ok(await where() === 'setup' && await p.evaluate(() => $('#tuTp').parentNode.id === 'prTpSlot'), T + 'the Sadhana button at the top does the same');
+    await begin('call', 'show', 'note'); await p.click('#prRunBack'); await wait(200); ok(await where() === 'setup' && await p.evaluate(() => $('#tuTp').getBoundingClientRect().height === 0), T + 'the Sadhana button at the top does the same');
     // a long raga name and a long walk
     await p.evaluate(() => { tuPrefs().raga = 'janya-begada'; tuLoadRaga(); tuRender(); }); await begin('walk', 'show', 'board');
     const lw = await p.evaluate(() => ({ n: $$('#prLine .pr-step').length, rows: new Set($$('#prLine .pr-step').map(e => Math.round(e.getBoundingClientRect().top))).size, sh: document.documentElement.scrollHeight }));

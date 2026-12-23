@@ -37,8 +37,8 @@ async function run(name, ctxOpts, shots) {
   ok(pick.cards.join() === 'call,walk,hold' && pick.icons === 3 && pick.settings === 0 && pick.tp === 0 && pick.start === 0 && pick.cur === 'call', name + ': Practice first shows only the three types, as big cards with icons (no settings, no Tanpura, no Start yet)', pick);
   if (shots) await page.screenshot({ path: `${out}/${name}_pick.png` });
   await pickMode('call');
-  const setup = await page.evaluate(() => ({ title: $('#prHeadTitle').textContent, ic: !!$('#prHeadIc svg'), tpIn: !!$('#tuTp').closest('#prSetup'), tpH: $('#tuTp').getBoundingClientRect().height, tpAboveStart: $('#tuTp').getBoundingClientRect().bottom <= $('#prStart').getBoundingClientRect().top, cards: $('#prPick').getBoundingClientRect().height, chips: $$('.pr-chipset[data-chipfor="prCall"] .pr-ch').map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
-  ok(setup.title === 'Svara call' && setup.ic && setup.tpIn && setup.tpH > 40 && setup.tpAboveStart && setup.cards === 0, name + ': tapping Svara call opens its own page: header with icon, its settings, the Tanpura card, then Start', setup);
+  const setup = await page.evaluate(() => ({ title: $('#prHeadTitle').textContent, ic: !!$('#prHeadIc svg'), tpH: $('#tuTp').getBoundingClientRect().height, cards: $('#prPick').getBoundingClientRect().height, chips: $$('.pr-chipset[data-chipfor="prCall"] .pr-ch').map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
+  ok(setup.title === 'Svara call' && setup.ic && setup.tpH === 0 && setup.cards === 0, name + ': tapping Svara call opens its own page: header with icon, its settings, then Start (no Tanpura card)', setup);
   ok(setup.chips.join('|') === 'Show and play*|Show only|Play only (ear training)', name + ': settings are tap chips, the chosen one marked', setup.chips);
   ok(await page.evaluate(() => $('#prCall').value === 'both' && $('#prOct').value === 'm' && $('#prRound').value === '10' && !$('#prAnyOct').checked), name + ': defaults: Show and play, middle octave, 10 svaras, any octave off');
   ok(await page.evaluate(() => $('#prNotes').disabled && $('#prNotes').value === 'all' && /12 svaras can be called/.test($('#prNoteLine').textContent)), name + ': with no raga chosen, all 12 notes are used');
@@ -50,9 +50,11 @@ async function run(name, ctxOpts, shots) {
   ok(await page.evaluate(() => /9 svaras can be called/.test($('#prNoteLine').textContent)), name + ': middle and upper octaves give 9 (upper Pa is the top, so upper Da2 is left out)');
   await chip('prOct', 'm');
   await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="1"]'); await wait(60);
-  ok(await page.evaluate(() => $('#prRound').value === '20' && prPrefs().round === 20 && /20 svaras/.test($('.pr-chipset[data-chipfor="prRound"] b').textContent)), name + ': Round + goes to 20 svaras');
+  ok(await page.evaluate(() => $('#prRound').value === '15' && prPrefs().round === 15 && /15 svaras/.test($('.pr-chipset[data-chipfor="prRound"] b').textContent)), name + ': Round + goes to 15 svaras');
   await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]'); await wait(60);
-  ok(await page.evaluate(() => $('#prRound').value === '10' && $('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]').disabled), name + ': and − back to 10 (the smallest, so − is off)');
+  await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]'); await wait(60);
+  ok(await page.evaluate(() => $('#prRound').value === '5' && $('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]').disabled), name + ': and − goes down to 5 (the smallest, so − is off)');
+  await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="1"]'); await wait(60);
   if (shots) await page.screenshot({ path: `${out}/${name}_home.png`, fullPage: true });
 
   // ----- start a round (test microphone) -----
@@ -124,10 +126,10 @@ async function run(name, ctxOpts, shots) {
   // finish the round with right answers
   for (let i = 5; i < 10; i++) { await nextCall(i); await play(await targetCents()); await until(page, () => pr.phase === 'right' || pr.phase === 'done', 4000); await quiet(); }
   await until(page, () => !$('#prSum').hidden, 5000);
-  const sum = await page.evaluate(() => ({ hd: $('#prSumHd').textContent, sub: $('#prSumSub').textContent, chips: $$('#prChips .pr-chip').map(e => e.textContent), weak: $('#prWeak').textContent }));
-  ok(/^Round done · 7 of 10 right first time$/.test(sum.hd), name + ': summary: 7 of 10 right first time', sum.hd);
-  ok(/2 missed/.test(sum.sub) && /average \d+ cents? off/.test(sum.sub), name + ': summary: 2 missed (3 tries used, skipped) and the average cents', sum.sub);
-  ok(sum.chips.length >= 2 && /missed/.test(sum.chips.join(' ')) && /Weakest: /.test(sum.weak), name + ': a chip per svara, with the missed ones marked, and the weakest named', sum);
+  const sum = await page.evaluate(() => ({ hd: $('#prSumBig').textContent + ' ' + $('#prSumHd').textContent, sub: $('#prSumCtx').textContent, chips: $$('#prRows .rs-row').map(e => e.textContent), weak: $('#prTip').textContent }));
+  ok(/^7 \/ 10 svaras found first time$/.test(sum.hd), name + ': summary: 7 of 10 right first time', sum.hd);
+  ok(/1 missed/.test(sum.sub) && /1 skipped/.test(sum.sub) && !/cent/.test(sum.sub), name + ': summary: 1 missed (3 tries used) and 1 skipped, no cents', sum.sub);
+  ok(sum.chips.length >= 2 && /Missed|Skipped/.test(sum.chips.join(' ')) && /^Work on /.test(sum.weak), name + ': a row per svara, with the missed ones marked, and one tip', sum);
   if (shots) await page.screenshot({ path: `${out}/${name}_summary.png`, fullPage: true });
   // practise weak svaras: a short round of only those
   await page.click('#prWeakBtn'); await wait(150);
@@ -219,9 +221,9 @@ async function runWalkHold(name, ctxOpts, shots) {
     if (i === 4 && shots) { await wait(100); await page.screenshot({ path: `${out}/${name}_walk_run.png` }); await darkShot(`${out}/${name}_walk_run_dark.png`); }
   }
   await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 5000 });
-  const sum = await page.evaluate(() => ({ hd: $('#prSumHd').textContent, chips: $$('#prChips .pr-chip').map(e => e.firstChild.textContent), weakHidden: $('#prWeakBtn').hidden }));
-  ok(sum.hd === 'Scale walk done · 15 of 16 right first time', name + ': walk summary: 15 of 16 right first time (one note needed a second try)', sum.hd);
-  ok(await page.evaluate(() => $('#prSumTrace').getBoundingClientRect().height === 0 && $('#prWeakBtn').getBoundingClientRect().height === 0), name + ': the walk summary has no empty graph space and no weak-svaras button');
+  const sum = await page.evaluate(() => ({ hd: $('#prSumBig').textContent + ' ' + $('#prSumHd').textContent, chips: ($('#prAll').click(), $$('#prRows .rs-row b').map(e => e.textContent)), weakHidden: $('#prWeakBtn').hidden }));
+  ok(sum.hd === '15 / 16 svaras found first time', name + ': walk summary: 15 of 16 right first time (one note needed a second try)', sum.hd);
+  ok(await page.evaluate(() => $('#prWeakBtn').getBoundingClientRect().height === 0), name + ': the walk summary has no empty graph space and no weak-svaras button');
   ok(sum.chips.length === 16 && sum.chips.join(' ') === 'Sa Ga3 Ri2 Ga3 Ma1 Pa Da2 Pa Ṡa Ni3 Da2 Pa Ma1 Ga3 Ri2 Sa' && sum.weakHidden, name + ': the summary shows the walk in its own order, note by note', sum);
   if (shots) await page.screenshot({ path: `${out}/${name}_walk_summary.png`, fullPage: true });
   await quiet();
@@ -230,8 +232,8 @@ async function runWalkHold(name, ctxOpts, shots) {
   await page.click('#prStart'); await wait(150);
   for (let i = 0; i < 16; i++) { if (i > 0 && seq[i].idx === seq[i - 1].idx) { await page.evaluate(() => T.off()); await wait(250); } await play(await cents(seq[i])); await wait(800); }
   await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 5000 }).catch(() => {});
-  const pace = await page.evaluate(() => $('#prSumHd').textContent);
-  ok(pace === 'Scale walk done · 16 of 16 right first time', name + ': played straight through at 0.8 s a note, without waiting, every note counts', pace);
+  const pace = await page.evaluate(() => $('#prSumBig').textContent);
+  ok(pace === '16 / 16', name + ': played straight through at 0.8 s a note, without waiting, every note counts', pace);
   await quiet(); await page.click('#prDone');
   await chip('prDir', 'up');
   ok(await page.evaluate(() => /^9 notes in Begada/.test($('#prNoteLine').textContent)), name + ': Going up only is the 9 notes of the arohanam');
@@ -248,14 +250,14 @@ async function runWalkHold(name, ctxOpts, shots) {
   // ----- Hold a note -----
   await page.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); });
   await pickMode('hold');
-  ok(JSON.stringify(await rows()) === JSON.stringify(['How the svara is given', 'Svara', 'Hold for', 'Any octave counts']), name + ': Hold a note shows only its own settings', await rows());
+  ok(JSON.stringify(await rows()) === JSON.stringify(['How the svara is given', 'What to hold', 'Svara', 'Hold for', 'Any octave counts']), name + ': Hold a note shows only its own settings', await rows());
   ok(await page.evaluate(() => $$('#prHoldTok option').map(o => o.value).join(' ') === "S R2 G3 P D2 S'" && $('#prHoldTok').value === 'P' && $('#prHoldLen').value === '8'), name + ': the svaras of Mohanam (and upper Sa) to choose from; Pa and 8 seconds to start with');
   await chip('prHoldLen', '5'); await chip('prCall', 'show');
   const holdRound = async (fn) => {
     await quiet(); await page.click('#prStart'); await wait(150);
     await fn();
     await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 12000 });
-    const r = await page.evaluate(() => ({ hd: $('#prSumHd').textContent, sub: $('#prSumSub').textContent, tip: $('#prWeak').textContent, path: ($('#prSumTrace path') || {}).getAttribute ? $('#prSumTrace path').getAttribute('d').length : 0, graphH: $('#prSumTrace').getBoundingClientRect().height }));
+    const r = await page.evaluate(() => ({ hd: $('#prSumBig').textContent + ' ' + $('#prSumHd').textContent + ', ' + $('#prSumCtx').textContent, sub: $('#prRows .rs-more').innerText, tip: $('#prTip').textContent, path: $('#prRows .pr-trace .ln').getAttribute('d').length, graphH: $('#prRows .pr-trace').getBoundingClientRect().height }));
     await quiet(); await page.click('#prDone'); return r;
   };
   const pa = 702;
@@ -268,21 +270,21 @@ async function runWalkHold(name, ctxOpts, shots) {
     ok(await page.evaluate(() => pr.phase === 'hold' && /^\d\.\d s of 5 · in tune \d+%$/.test($('#prMsg').textContent) && $('#prTrace').getBoundingClientRect().height > 50), name + ': settling on Pa starts the timer, and the live pitch line is on screen');
     if (shots) { await page.screenshot({ path: `${out}/${name}_hold_run.png` }); await darkShot(`${out}/${name}_hold_run_dark.png`); }
   });
-  const pct = x => +((x.sub.match(/In tune (\d+)%/) || [])[1]);
-  const wob = x => +((x.sub.match(/wobble ±(\d+)/) || [])[1]);
-  const avg = x => +((x.sub.match(/average ([+-]?\d+)/) || [])[1]);
-  ok(r.hd === 'Held Pa for 5 seconds' && pct(r) >= 95 && wob(r) <= 1 && Math.abs(avg(r)) <= 1 && /Steady and in tune/.test(r.tip) && r.path > 50 && r.graphH > 50, name + ': a steady Pa: in tune ' + pct(r) + '%, wobble ±' + wob(r) + ', "Steady and in tune", pitch line graph on screen', r);
+  const pct = x => +((x.hd.match(/^(\d+)%/) || [])[1]);
+  const wob = x => /No wobble/.test(x.sub) ? 0 : +((x.sub.match(/Wobble: about (\d+)/) || [])[1]);
+  const avg = x => { if (/Exactly on pitch/.test(x.sub)) return 0; const m = x.sub.match(/(\d+) cents? (flat|sharp) on average/) || []; return m[2] === 'flat' ? -m[1] : +m[1]; };
+  ok(/of the time Pa was in tune, .*held for 5 seconds$/.test(r.hd) && pct(r) >= 95 && wob(r) <= 1 && Math.abs(avg(r)) <= 1 && /Steady and in tune/.test(r.tip) && r.path > 50 && r.graphH > 50, name + ': a steady Pa: in tune ' + pct(r) + '%, wobble ±' + wob(r) + ', "Steady and in tune", pitch line graph on screen', r);
   if (shots) { await quiet(); await page.click('#prStart'); await play(pa); await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 12000 }); await page.screenshot({ path: `${out}/${name}_hold_summary.png`, fullPage: true }); await darkShot(`${out}/${name}_hold_summary_dark.png`); await quiet(); await page.click('#prDone'); }
   // wavering (±12 cents, 5 per second)
   r = await holdRound(async () => { await page.evaluate(([c]) => T.vibrato(T.at(c), 12, 5), [pa]); });
   await page.evaluate(() => { T.lfoG.gain.value = 0; });
-  ok(pct(r) < 70 && wob(r) >= 9 && wob(r) <= 13 && /wavers/.test(r.tip), name + ': a wavering Pa (±12 cents): in tune ' + pct(r) + '%, wobble ±' + wob(r) + ' (close to the real ±12), "the note wavers"', r);
+  ok(pct(r) < 70 && wob(r) >= 9 && wob(r) <= 13 && /shook/.test(r.tip), name + ': a wavering Pa (±12 cents): in tune ' + pct(r) + '%, wobble ±' + wob(r) + ' (close to the real ±12), "The note shook"', r);
   // flat by 10
   r = await holdRound(async () => { await play(pa - 10); });
   ok(avg(r) >= -11 && avg(r) <= -9 && pct(r) === 0 && /a little flat/.test(r.tip), name + ': a Pa held 10 cents flat: average ' + avg(r) + ', in tune 0%, "a little flat"', r);
   // leaving the svara for part of the time
   r = await holdRound(async () => { await play(pa); await wait(2000); await page.evaluate(() => T.off()); await wait(1400); await play(pa); });
-  ok(/left the svara/.test(r.tip) && pct(r) < 85, name + ': stopping for part of the hold counts as not in tune, and says so', r);
+  ok(/broke off or left the svara once/.test(r.tip) && pct(r) < 85, name + ': stopping for part of the hold counts as not in tune, and says so', r);
   // stop during the hold goes home
   await page.click('#prStart'); await play(pa); await wait(1200); await page.click('#prStop'); await wait(150);
   ok(await page.isVisible('#prHome') && await page.evaluate(() => pr === null), name + ': Stop during a hold goes back home');
