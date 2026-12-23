@@ -21,7 +21,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
   ok(await p.$$eval('#wnOv .wn-row', n => n.length) === 3, 'three items shown as a list', await p.$$eval('#wnOv .wn-row', n => n.length));
   ok(/Also: 2 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
-  ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) === 0, 'items without a Guide picture show none (pictures are being redone)');
+  ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) === 2, 'items with a Guide picture show it');
   ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => getComputedStyle(e).backgroundImage.includes('-v12.webp'))), 'pictures use the current Guide pictures');
   await p.screenshot({ path: out + '/list.png' });
   await p.click('#wnOk'); await wait(300);

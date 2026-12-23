@@ -7,7 +7,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
   for (const [w, h] of [[393, 852], [360, 740]]) {
     const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(String(e)));
-    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-23c'); });
+    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-23d'); });
     await p.goto('http://localhost:' + port + '/index.html'); await p.click('.tab[data-tab="raga"]'); await p.waitForTimeout(400);
     for (const v of ['gauge', 'board']) {
       await p.evaluate(v => tfOpen(v), v); await p.waitForTimeout(700);

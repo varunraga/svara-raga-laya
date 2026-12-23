@@ -154,7 +154,7 @@ async function run(name, ctxOpts, shots) {
   ok(await page.evaluate(() => tuToneUntil === 0 && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': Show only: the name shows and nothing plays');
   if (shots) await page.screenshot({ path: `${out}/${name}_ask.png` });
   // leaving the tab stops the round
-  await page.click('.tab[data-tab="laya"]'); await wait(200);
+  await page.evaluate(() => document.querySelector('.tab[data-tab="laya"]').click()); await wait(200);
   ok(await page.evaluate(() => pr === null && !tuOn), name + ': leaving the Raga tab stops the round and the microphone');
   // remembered
   await page.evaluate(() => persistNow && persist());
@@ -201,7 +201,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   await page.evaluate(SETUP); await wait(300);
   await page.click('#prStart'); await wait(150);
   ok(await page.evaluate(() => $('#prTrace').getBoundingClientRect().height === 0), name + ': no empty pitch line space in the walk card');
-  ok(await page.evaluate(() => pr && pr.kind === 'walk' && pr.n === 16 && !$('#prLine').hidden && $$('#prLine .pr-step').length === 16 && $('#prLine .pr-step').classList.contains('now') && /^Going up · note 1 of 16$/.test($('#prProg').textContent)), name + ': the walk shows the whole line, the first note marked, "Going up · note 1 of 16"');
+  ok(await page.evaluate(() => pr && pr.kind === 'walk' && pr.n === 16 && !$('#prLine').hidden && $$('#prLine .pr-step').length === 16 && $('#prLine .pr-step').classList.contains('now') && $('#prProg').textContent === '1 of 16' && $('#prAsk').textContent === 'Going up'), name + ': the walk shows the whole line, the first note marked, "Going up · note 1 of 16"');
   const seq = await page.evaluate(() => pr.list.map(c => ({ tok: c.tok, oct: c.oct, idx: c.idx })));
   for (let i = 0; i < 16; i++) {
     await page.waitForFunction(([i]) => pr.i === i && pr.phase === 'ask', [i], { timeout: 4000 });
@@ -212,7 +212,7 @@ async function runWalkHold(name, ctxOpts, shots) {
       ok(m === 'You played Ma1, which is higher. Go down to Ga3.', name + ': a wrong note says what was played and which way to go', m);
       if (shots) await page.screenshot({ path: `${out}/${name}_walk_wrong.png` });
     }
-    if (i === 9) ok(await page.evaluate(() => /^Coming down · note 10 of 16$/.test($('#prProg').textContent) && pr.cur.c.tok === 'N3'), name + ': after upper Sa it turns to coming down (upper Sa not asked twice)');
+    if (i === 9) ok(await page.evaluate(() => $('#prProg').textContent === '10 of 16' && $('#prAsk').textContent === 'Coming down' && pr.cur.c.tok === 'N3'), name + ': after upper Sa it turns to coming down (upper Sa not asked twice)');
     if (i > 0 && seq[i].idx === seq[i - 1].idx) await quiet();   // the same note twice in a row needs a fresh stroke
     await play(want + (i % 3) - 1);
     await page.waitForFunction(([i]) => pr.phase === 'done' || (pr.results.length > i), [i], { timeout: 5000 });

@@ -150,8 +150,8 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
 
   // ---- Sadhana ----
   await page.evaluate(() => tuSetView('practice', true)); await wait(200);
-  await page.click('.pr-mode[data-pmode="hold"]'); await wait(150);
-  await page.evaluate(() => { prPrefs().call = 'both'; });
+  await page.click('.pr-mode[data-pmode="call"]'); await wait(150);
+  await page.evaluate(() => { prPrefs().call = 'both'; prPrefs().view = 'board'; });
   await page.click('#prStart'); await wait(1500);
   const prSt = await page.evaluate(() => ({ cur: vbPr.cur, idx: pr.cur.c.idx, host: document.querySelector('#vbPrHost').getBoundingClientRect().height }));
   ok(prSt.cur === prSt.idx && prSt.host > 300, 'Sadhana: the target svara is lit on the board', prSt);
