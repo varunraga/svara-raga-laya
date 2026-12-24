@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24u -->
+<!-- Build: 2026-12-24v -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#0D3B2B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1B1D" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/srl-app-favicon-32-v3.png">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/srl-app-favicon-48-v3.png">
-<link rel="apple-touch-icon" href="icons/srl-app-apple-touch-v3.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/srl-app-favicon-32-v4.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/srl-app-favicon-48-v4.png">
+<link rel="apple-touch-icon" href="icons/srl-app-apple-touch-v4.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Svara Raga Laya">
@@ -2079,7 +2079,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
-  <h1><img class="logo" src="img/srl-app-logo-128-v3.png" alt="" width="34" height="34">Svara Raga Laya</h1>
+  <h1><img class="logo" src="img/srl-app-logo-128-v4.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <div style="display:flex;align-items:center">
   <button class="icon-btn hq" id="btnGuide" aria-label="Guide: how to use this app"><i aria-hidden="true">?</i></button>
   <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">
@@ -2754,7 +2754,7 @@ body.tf-full #paneRaga{padding-bottom:0}
   <div class="wl" id="wl"><div class="wl-in">
     <img class="wl-pic" id="wlPic" alt="Evening by a temple river: a tanpura, violin, mridangam, shruti box and other instruments on a green silk cloth" width="941" height="1672">
     <div class="wl-sh"></div>
-    <div class="wl-top"><img src="icons/srl-app-512-v3.webp" alt="" loading="lazy" width="84" height="84"><small>Welcome to</small><h2 id="wlName">Svara Raga Laya</h2></div>
+    <div class="wl-top"><img src="icons/srl-app-512-v4.webp" alt="" loading="lazy" width="84" height="84"><small>Welcome to</small><h2 id="wlName">Svara Raga Laya</h2></div>
     <div class="wl-bot"><p>Tanpura, tuner, Sadhana, tala and lessons, all&nbsp;in&nbsp;one&nbsp;app.</p><button type="button" id="wlGo">Show me around</button></div>
   </div></div>
   <div class="sp" id="sp" hidden>
@@ -2956,7 +2956,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24u';
+const BUILD = '2026-12-24v';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4285,7 +4285,7 @@ function bgMediaSync(){
   try{
     if(!on){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; return; }
     navigator.mediaSession.metadata = new MediaMetadata({title:bgMediaTitle(), artist:'Svara Raga Laya', album:mtPlaying ? 'Metronome' : 'Tala',
-      artwork: mtPlaying ? [{src:'img/mt-art-192-v1.webp',sizes:'192x192',type:'image/webp'}] : [{src:'icons/srl-app-192-v3.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v3.webp',sizes:'512x512',type:'image/webp'}]});
+      artwork: mtPlaying ? [{src:'img/mt-art-192-v1.webp',sizes:'192x192',type:'image/webp'}] : [{src:'icons/srl-app-192-v4.webp',sizes:'192x192',type:'image/webp'},{src:'icons/srl-app-512-v4.webp',sizes:'512x512',type:'image/webp'}]});
     navigator.mediaSession.playbackState = 'playing';
     const H = (a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){ dbgCatch('bgMediaSync', e); } };
     H('play', ()=>{ if(!talaPlaying && !mtPlaying){ if(bgLast==='mt') mtStart(); else talaStart(); } });
@@ -11514,7 +11514,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-24u', date:'24 Dec 2026', items:[],
+  {id:'2026-12-24v', date:'24 Dec 2026', items:[],
    fixes:['A new picture at the top of the Guide.']},
   {id:'2026-12-24r', date:'24 Dec 2026', items:[],
    fixes:['Tuner and Sadhana now have their own green bar at the top of the Raga tab, with icons, so it is easy to see that the tab has two pages.']},
@@ -11613,7 +11613,7 @@ function wnOpen(rels){
   if(!items.length){ lsSet('whats_seen', WHATSNEW[0].id); return; }
   wnShow = {items, nfix, carousel: items.length <= 2}; wnI = 0;
   const ov = document.createElement('div'); ov.id = 'wnOv'; ov.className = 'wn-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'What\'s new');
-  ov.innerHTML = '<div class="wn-card"><div class="wn-hd"><img src="icons/srl-app-192-v3.webp" width="40" height="40" alt=""><div><div class="wn-h">What\'s new</div><div class="wn-s">The app was updated</div></div></div><div class="wn-body"></div><button type="button" class="wn-ok" id="wnOk">Got it</button></div>';
+  ov.innerHTML = '<div class="wn-card"><div class="wn-hd"><img src="icons/srl-app-192-v4.webp" width="40" height="40" alt=""><div><div class="wn-h">What\'s new</div><div class="wn-s">The app was updated</div></div></div><div class="wn-body"></div><button type="button" class="wn-ok" id="wnOk">Got it</button></div>';
   document.body.append(ov); wnDraw();
   ov.querySelector('#wnOk').addEventListener('click', ()=>{ if(wnShow.carousel && wnI < wnShow.items.length-1){ wnI++; wnDraw(); } else wnClose(); });
   ov.addEventListener('keydown', e=>{ if(e.key==='Escape') wnClose(); });
