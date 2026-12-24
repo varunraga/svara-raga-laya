@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24l -->
+<!-- Build: 2026-12-24m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2019,7 +2019,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 <main>
   <section class="pane" id="paneSvara" data-pane="svara">
     <button type="button" class="gq" data-guide="svara" aria-label="Help for this tab">?</button>
-    <img class="banner" src="img/banner-svara3-1280.webp" srcset="img/banner-svara3-720.webp 720w, img/banner-svara3-1280.webp 1280w"
+    <img class="banner" src="img/banner-svara4-1280.webp" srcset="img/banner-svara4-720.webp 720w, img/banner-svara4-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="427">
     <div class="tab-ttl"><b>Tanpura</b><span>A drone to sing or play along with</span></div>
     <div class="pad">
@@ -2092,7 +2092,7 @@ body.tf-full #paneRaga{padding-bottom:0}
   </section>
   <section class="pane" id="paneRaga" data-pane="raga">
     <button type="button" class="gq" data-guide="raga" aria-label="Help for this tab">?</button>
-    <img class="banner" src="img/banner-raga2-1280.webp" srcset="img/banner-raga2-720.webp 720w, img/banner-raga2-1280.webp 1280w"
+    <img class="banner" src="img/banner-raga3-1280.webp" srcset="img/banner-raga3-720.webp 720w, img/banner-raga3-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="tab-ttl"><b>Tuner and Sadhana</b><span>Check your pitch live, or practise swaras one by one</span></div>
     <div class="pad">
@@ -2874,7 +2874,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24l';
+const BUILD = '2026-12-24m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10905,7 +10905,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,970],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1350,"v14"],"sadhana-walk":[390,1046],"sadhana-hold":[390,1608,"v15"],"sadhana-round":[390,844],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v16"],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,970],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1350,"v14"],"sadhana-walk":[390,1046],"sadhana-hold":[390,1608,"v15"],"sadhana-round":[390,844],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -10988,7 +10988,7 @@ const GUIDE = [
  ]},
 ];
 /* The welcome tour: the welcome screen, then a light that travels through the app, then (only while the app is not installed) how to install it.
-   Each step: tab = where it is; at() = the part or parts to light (elements; [icon, heading] pairs are joined into one shape); r = how round the light is;
+   Each step: tab = where it is; at() = the part or parts to light (elements; [icon, heading] pairs are joined into one shape); r = how round the light is; pad = how far it reaches past the part;
    mid = the bubble goes between two lit parts; prep = what must be open first. Three steps for each tab, and one for the Guide. */
 const SPOT = [
   {tab:'svara', at:()=>[$('#tpPlay')], r:99, h:'Play the Tanpura', p:'Tap this to start and stop the drone.'},
@@ -10997,7 +10997,7 @@ const SPOT = [
   {tab:'raga', prep:()=>tuSetView('tuner'), at:()=>[$('#tuOnG'), $('#tuOnB')], r:16, mid:true, h:'Check your pitch', p:'Both listen to your voice or violin. <b>Gauge</b> shows how close your svara is. <b>Violin board</b> shows where to press it.'},
   {tab:'raga', prep:()=>tuSetView('practice'), at:()=>[$('#tuViewSeg button[data-view="practice"]')], r:14, h:'Open Sadhana', p:'Tap here for guided practice, svara by svara.'},
   {tab:'raga', prep:()=>tuSetView('practice'), at:()=>$$('#prPick .pr-mode').map(b=>[b.querySelector('.pr-ic'), b.querySelector('.pr-mh b')]), r:16, h:'Three ways to practise', p:'<b>Svara call:</b> sing or play the svara.<br><b>Scale walk:</b> go up and down a raga.<br><b>Hold a note:</b> keep a svara steady.'},
-  {tab:'laya', at:()=>[$('#tselBtn')], r:14, h:'Choose a tala', p:'Tap here to see all the talas.'},
+  {tab:'laya', at:()=>[$('#tselBtn'), $('#talaBuildFold summary')], pad:2, r:12, h:'Choose or build a tala', p:'The first box has all the ready talas. <b>Build your own</b> lets you make any tala and save it.'},
   {tab:'laya', at:()=>[$('#talaViewSw')], r:16, h:'Hand or circle', p:'Follow the beats with the hand or a circle. Tap the picture for full screen.'},
   {tab:'laya', at:()=>[$('#talaDock')], r:40, h:'Start the tala', p:'Play starts it. Minus and plus change the speed.'},
   {tab:'abhyasa', at:()=>[$('#abFind')], r:14, h:'Find a lesson', p:'Tap to see every lesson, or type its name or number.'},
@@ -11035,7 +11035,7 @@ function gdInstHtml(){
   const seg = '<div class="seg" role="tablist" style="grid-template-columns:repeat(2,1fr)">'+[['ios','iPhone'],['android','Android']].map(x=>'<button type="button" role="tab" data-inst="'+x[0]+'" aria-selected="'+(x[0]===k)+'" aria-pressed="'+(x[0]===k)+'" style="min-height:44px">'+x[1]+'</button>').join('')+'</div>';
   return '<div id="gdInst">'+seg+'<img src="'+instPicture(k)+'" alt="'+(k==='android'?'Menu, then Install app':'Share, then Add to Home Screen')+'" style="width:100%;height:auto;border-radius:12px;margin:10px 0" width="1280" height="427"><ol class="gd-steps" style="margin:6px 0 0;padding-left:22px;line-height:1.5">'+instSteps(k).map(t=>'<li style="margin:6px 0">'+t+'</li>').join('')+'</ol><p style="color:var(--mut);margin:10px 0 0">An installed app keeps its offline copy and opens full screen.</p>'+(instNeeded()?'<button type="button" class="gd-try" data-instdone="1" style="margin-top:12px">I have already installed it</button>':'')+'</div>';
 }
-const GD_PIC = {svara:'img/banner-svara3-720.webp', raga:'img/banner-raga2-720.webp', laya:'img/banner-laya3-720.webp', abhyasa:'img/banner-abhyasa2-720.webp'};
+const GD_PIC = {svara:'img/banner-svara4-720.webp', raga:'img/banner-raga3-720.webp', laya:'img/banner-laya3-720.webp', abhyasa:'img/banner-abhyasa2-720.webp'};
 const GD_NOTE = {quick:'Thirty seconds to your first practice', svara:'Play the Tanpura and pick your Sa', raga:'Tuner and Sadhana practice', laya:'Tala and the hand gesture', abhyasa:'Lessons, played with a tala', install:'Add it to your home screen', tips:'Settings, install, offline, fixes', about:'Svara Raga Laya'};
 /* the icons are simple drawings for now: replace the <svg> in a .gd-ic with a picture (<img src="...">) whenever you have one */
 const GD_ICON = {
@@ -11167,7 +11167,7 @@ function spShapes(st, all){   // the shapes to light, as rounded boxes on the sc
   for(const it of st.at()){
     if(Array.isArray(it)){ const [ic, hd] = it; if(!ic || !hd || !ic.offsetWidth || !seen(ic)) continue;
       const a = spBox(ic, 5), t = hd.getBoundingClientRect(), x = a.x + a.w/2; out.push({...a, r:a.w/2}, {x, y:t.top + t.height/2 - 15, w:t.right + 12 - x, h:30, r:15}); }
-    else if(it && it.offsetWidth && seen(it)){ const b = spBox(it, 6); out.push({...b, r:Math.min(st.r, b.h/2)}); }
+    else if(it && it.offsetWidth && seen(it)){ const b = spBox(it, st.pad===undefined ? 6 : st.pad); out.push({...b, r:Math.min(st.r, b.h/2)}); }
   }
   return out;
 }
@@ -11203,7 +11203,9 @@ function spBubble(st, L){   // where the bubble goes: under the light, or above 
     else y = Math.max(8, Math.min(H-bh-8, u.y > H-u.Y ? 8 : H-bh-8));
   }
   b.style.left = bx+'px'; b.style.top = y+'px';
-  const ax = Math.max(bx+24, Math.min(bx+bw-24, cx)); [[$('#spA1'), up],[$('#spA2'), dn]].forEach(([a, v])=>{ a.hidden = v===null; if(v!==null){ a.style.left = ax+'px'; a.style.top = v+'px'; } });
+  const ax = x=>Math.max(bx+24, Math.min(bx+bw-24, x)), row = L.length===2 && Math.abs(L[0].y-L[1].y)<12, v = up===null ? dn : up;   // two parts side by side: an arrow to each
+  const A = row && v!==null ? [[ax(L[0].x+L[0].w/2), v],[ax(L[1].x+L[1].w/2), v]] : [[ax(cx), up],[ax(cx), dn]];
+  A.forEach(([x, y], i)=>{ const a = i ? $('#spA2') : $('#spA1'); a.hidden = y===null; if(y!==null){ a.style.left = x+'px'; a.style.top = y+'px'; } });
 }
 function spText(){
   const st = SPOT[trI], T = SPOT.filter(x=>x.tab===st.tab && !x.guide), last = trI===SPOT.length-1;
@@ -11276,9 +11278,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-24l', date:'24 Dec 2026', items:[
+  {id:'2026-12-24m', date:'24 Dec 2026', items:[
     {t:'A new welcome and tour', p:'A light travels through the app and shows the main things in each tab, three at a time. To see it, open Settings, About, and tap Show the welcome tour again.'}],
-   fixes:[]},
+   fixes:['The pictures on the Svara and Raga tabs now show all the svaras, with Ga and Pa in their places.']},
   {id:'2026-12-24k', date:'24 Dec 2026', items:[
     {t:'Swipe through the Guide', p:'Inside a Guide page, swipe left or right to move to the next one, the same way as the tabs. The welcome tour can be swiped too.'}],
    fixes:['Moving between tabs is smooth: both pages slide together and the bars stay still. A swipe on the full-screen Tuner no longer leaves for another tab.']},
