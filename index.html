@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24n -->
+<!-- Build: 2026-12-24o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1999,6 +1999,25 @@ body.tf-full #paneRaga{padding-bottom:0}
 #tuModeSeg button img,#prSndChips button img,#abSetup #abInst button img.pic,#abSetup #abSound button img.pic{display:block;width:auto;height:42px;max-width:78px;margin:0;object-fit:contain;flex:none}
 #abInst,#abSound{border-radius:12px} .ab-lrow.ab-stack>span{width:auto}
 @media (max-width:360px){#prSndChips button,#abSetup #abSound button{font-size:12.5px} #prSndChips button img,#abSetup #abSound button img.pic{max-width:66px}}
+
+/* Text on the Tala page (and the Svara tab's labels): the name of a control 14 px, bold, in the main colour; a section heading 17 px like on the Lessons tab;
+   notes 13 px in the usual note weight. Nothing on the Tala page uses the thin weight or goes under 12 px. */
+#paneLaya .tp-controls .field label,#paneLaya .tp-sl label,#paneLaya .field label,#mdTalaSave .field label,#mdTalaImport .field label,#paneSvara .tp-sl,#paneSvara .tp-sl label{font-size:14px;font-weight:600;color:var(--tx);line-height:1.35}
+#paneLaya .tala-total{font-size:13px;font-weight:500;color:var(--tx)}
+#paneLaya .tala-saved-head{letter-spacing:0;text-transform:none}
+#paneLaya .tala-saved-head>span:first-child{font-size:17px;font-weight:700;color:var(--tx);line-height:1.3}
+#paneLaya .tala-saved-head .tsh-note{font-size:13px;font-weight:500;color:var(--mut);line-height:1.4}
+#paneLaya .tala-saved-head input{font-weight:500}
+#paneLaya .tala-saved-tip,#paneLaya .tsc-meta{font-size:13px;font-weight:500} #paneLaya .tsc-meta{font-weight:600}
+#paneLaya .tala-chip,#talaTickLabel{font-weight:600} #paneLaya #talaPracticeFold .tala-chip{padding:0 6px}
+#paneLaya .tala-train .field label{font-size:13px} #paneLaya .tala-train .field{align-self:end}   /* a label on two lines keeps the boxes level */
+#paneLaya .tala-train .lab{font-size:13px;font-weight:500;line-height:1.4}
+#paneLaya .tala-train .tp-tile span{font-size:12px;font-weight:500;line-height:1.35}
+#paneLaya .tala-tile .pl{font-size:12.5px;font-weight:600}
+#talaPracticeHint{font-weight:500;font-size:12.5px}
+#talaPv #pvSub{font-size:12.5px} #talaPv .tpv-gl{font-size:12px}
+@media (max-width:370px){#paneLaya #talaPracticeFold .tala-chip{font-size:13px} #talaPracticeHint{font-size:12px}}
+#paneLaya .tala-layout>.tp-controls{padding-left:14px;padding-right:14px}   /* Tempo and Click volume line up with the cards above and below */
 </style>
 </head>
 <body>
@@ -2874,7 +2893,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24n';
+const BUILD = '2026-12-24o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6228,7 +6247,7 @@ const TALA_FIXED = [['dhruva','chatushra'],['matya','chatushra'],['rupaka','chat
 function talaFixedBeats(p){ return p.angas.reduce((n,a)=>n+(a.type==='laghu' ? TALA_JAATI_COUNTS[p.jaati] : a.type==='dhruta' ? 2 : 1),0); }
 function renderTalaFixedRow(){
   const wrap = $('#talaFixedRow'); if(!wrap) return;
-  wrap.innerHTML = '<div class="tala-saved-head" style="flex-direction:column;align-items:flex-start;gap:2px"><span>Suladi Sapta Talas</span><span style="text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px">The seven talas of the Fundamental Alankaras. Always here.</span></div>';
+  wrap.innerHTML = '<div class="tala-saved-head" style="flex-direction:column;align-items:flex-start;gap:2px"><span>Suladi Sapta Talas</span><span class="tsh-note">The seven talas of the Fundamental Alankaras. Always here.</span></div>';
   TALA_FIXED.forEach(p=>{
     const chip = document.createElement('div');
     chip.className = 'tala-saved-chip'+(p.id===talaLoadedId ? ' loaded' : '');
@@ -10905,7 +10924,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v16"],"svara-tanpura":[390,520],"svara-synth":[390,486],"svara-metronome":[390,252],"svara-more":[390,549],"raga-tuner":[390,970],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1350,"v14"],"sadhana-walk":[390,1046],"sadhana-hold":[390,1608,"v15"],"sadhana-round":[390,844,"v17"],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844,"v17"],"laya-choose":[390,120],"laya-build":[390,1216],"laya-play":[390,811,"v17"],"laya-practice":[390,272],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v18"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,970],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,329],"raga-sadhana":[390,600],"sadhana-call":[390,1350,"v14"],"sadhana-walk":[390,1046],"sadhana-hold":[390,1608,"v15"],"sadhana-round":[390,844,"v17"],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -11278,6 +11297,8 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24o', date:'24 Dec 2026', items:[],
+   fixes:['Clearer text on the Tala page: headings, control names and notes are bolder and easier to read. The Tanpura page matches.']},
   {id:'2026-12-24n', date:'24 Dec 2026', items:[],
    fixes:['A new Tanpura picture that looks like a real Carnatic tanpura, and the Manjira picture without the white patch.']},
   {id:'2026-12-24m', date:'24 Dec 2026', items:[

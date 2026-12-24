@@ -20,7 +20,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.goto(URL); await wait(2800);
   ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
   ok(await p.$$eval('#wnOv .wn-row', n => n.length) === 6, 'the items of the newer releases (six at most) shown as a list', await p.$$eval('#wnOv .wn-row', n => n.length));
-  ok(/Also: 8 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
+  ok(/Also: 9 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
   ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) === 3, 'items with a Guide picture show it');
   ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => { const m = getComputedStyle(e).backgroundImage.match(/guide\/([a-z0-9-]+)-(v\d+)\.webp/); return m && m[2] === gdVer(m[1]); })), 'pictures use the current Guide pictures');
   await p.screenshot({ path: out + '/list.png' });
