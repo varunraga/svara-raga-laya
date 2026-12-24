@@ -16,10 +16,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await p.$('#wnOv') === null, 'new install: no note');
   ok(await p.evaluate(() => lsGet('whats_seen') === WHATSNEW[0].id), 'new install: marked as told');
   // 2. an older install: the note shows once
-  p = await mk(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_fs_hint', '1'); });
+  p = await mk(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_fs_hint', '1'); if (!localStorage.getItem('srl_whats_seen')) localStorage.setItem('srl_whats_seen', '2026-12-23d'); });
   await p.goto(URL); await wait(2800);
   ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
-  ok(await p.$$eval('#wnOv .wn-row', n => n.length) === 5, 'five items shown as a list', await p.$$eval('#wnOv .wn-row', n => n.length));
+  ok(await p.$$eval('#wnOv .wn-row', n => n.length) === 6, 'the items of both newer releases shown as a list', await p.$$eval('#wnOv .wn-row', n => n.length));
   ok(/Also: 5 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
   ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) === 2, 'items with a Guide picture show it');
   ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => getComputedStyle(e).backgroundImage.includes('-v13.webp'))), 'pictures use the current Guide pictures');

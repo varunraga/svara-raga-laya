@@ -203,10 +203,17 @@ async function run(name, vp, dark) {
   await page.click('#abHead'); await page.click('#abStop');
 
   // ---- Next lesson (inside a type only) ----
-  ok(await page.evaluate(() => !$('#abNext').hidden && /^Next: Sarali varisai 2/.test($('#abNext').textContent) || abN !== 1), 'Next: shows the next lesson of the same type', await page.textContent('#abNext'));
-  await page.evaluate(() => abOpenLesson('sarali', 14)); await wait(100);
-  await page.click('#abNext'); await wait(150);
-  ok(await page.evaluate(() => abType === 'sarali' && abN === 15 && $('#abNext').hidden && $('#abLessonTitle').textContent === 'Sarali varisai 15'), 'Next goes to Sarali 15; after the last of a type there is no Next');
+  const nav = () => page.evaluate(() => ({ prev: $('#abPrev span').textContent, next: $('#abNext span').textContent, p: $('#abPrev').disabled, n: $('#abNext').disabled, title: $('#abLessonTitle').textContent, shown: !$('#abNav').hidden && $('#abNav').getBoundingClientRect().height > 0 }));
+  await page.evaluate(() => abOpenLesson('sarali', 1)); await wait(100);
+  let nv = await nav(); ok(nv.shown && nv.p && nv.prev === 'None' && !nv.n && nv.next === 'Sarali varisai 2', 'first lesson: Previous is faded, Next names the next lesson', nv);
+  const set0 = await page.evaluate(() => JSON.stringify([abPrefs().speed, abPrefs().bpm, abPrefs().mode, abPrefs().sound, abPrefs().raga]));
+  await page.click('#abNext'); await wait(150); nv = await nav(); ok(nv.title === 'Sarali varisai 2' && nv.prev === 'Sarali varisai 1' && nv.next === 'Sarali varisai 3', 'Next opens Sarali 2, with both neighbours named', nv);
+  ok(await page.evaluate(() => JSON.stringify([abPrefs().speed, abPrefs().bpm, abPrefs().mode, abPrefs().sound, abPrefs().raga])) === set0 && await page.evaluate(() => scrollY) === 0, 'the settings stay the same and the page starts at the top');
+  await page.click('#abPrev'); await wait(150); ok((await nav()).title === 'Sarali varisai 1', 'Previous goes back to Sarali 1');
+  const ends = await page.evaluate(() => { const o = []; for (const t of AB_TYPES) { const ns = abNums(t.id); let n = 0; abOpenLesson(t.id, ns[0]); while (!$('#abNext').disabled && n < 60) { $('#abNext').click(); n++; if (abType !== t.id) o.push(t.id + ' left its kind'); } if (n !== ns.length - 1 || abN !== ns[ns.length - 1]) o.push([t.id, n, abN]); n = 0; while (!$('#abPrev').disabled && n < 60) { $('#abPrev').click(); n++; } if (n !== ns.length - 1 || abN !== ns[0]) o.push([t.id, 'back', n, abN]); } return o; });
+  ok(ends.length === 0, 'every kind: Next walks to its last lesson and Previous back to its first, never into another kind', ends);
+  await page.evaluate(() => { abOpenLesson('sarali', 3); abOpenPractice(); }); await wait(150); ok(!(await nav()).shown, 'not shown on the practice page');
+  await page.evaluate(() => { navBackStep(); }); await wait(100); nv = await nav(); const bk = await page.evaluate(() => { navBackStep(); return abStage; }); ok(nv.shown && nv.title === 'Sarali varisai 3' && bk === 'home', 'Back: practice, settings, then the lesson numbers', [nv, bk]);
 
   // ---- Trikalam ----
   await page.evaluate(() => abOpenLesson('jhanti', 3)); await wait(100);

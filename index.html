@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24e -->
+<!-- Build: 2026-12-24f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -620,7 +620,8 @@ button.ab-s{border:0;background:none;color:inherit;font:inherit;cursor:pointer;-
 .ab-fast{margin-top:12px}
 .ab-fastto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;font-size:14px;color:var(--tx)}
 .ab-fastto .ab-bpm{margin-left:auto} .ab-fastto small{flex-basis:100%;font-size:12.5px;color:var(--mut)}
-.ab-next{width:100%;margin:12px 0 0;font-size:15px}
+.ab-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0 2px}.ab-nav[hidden]{display:none}
+.ab-nav button{min-height:52px;padding:6px 12px;line-height:1.25;text-align:left}.ab-nav #abNext{text-align:right}.ab-nav small{display:block;font-size:12px;font-weight:600;opacity:.8}.ab-nav span{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ab-nav button:disabled{opacity:.4}
 .ab-rprounds{border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:8px 12px;margin:0 0 12px;font-size:14px}
 .ab-rprounds div{display:flex;gap:10px;padding:3px 0} .ab-rprounds div span:last-child{margin-left:auto;font-weight:700}
 .ab-rpbig{font-size:26px;font-weight:800;color:var(--tx);margin:4px 2px 0}
@@ -2495,6 +2496,7 @@ body.tf-full #paneRaga{padding-bottom:0}
       <div id="abHome" aria-label="Lessons"></div>
       <div id="abLesson" hidden>
         <button type="button" class="pr-head ab-lhead" id="abHead" aria-label="Back"><span class="pr-back" aria-hidden="true">&#8592;</span><span class="ab-lt"><b id="abLessonTitle"></b><small id="abLessonSub"></small></span></button>
+        <div class="ab-nav" id="abNav" role="group" aria-label="Other lessons of this kind"><button type="button" class="tu-btn" id="abPrev"><small>&#8592; Previous</small><span></span></button><button type="button" class="tu-btn" id="abNext"><small>Next &#8594;</small><span></span></button></div>
         <div class="ab-pin" id="abPin" hidden aria-live="polite">
           <div class="hand-med ab-hand" aria-hidden="true"><div class="hand-canvas" id="abHandCanvas"></div></div>
           <div class="ab-pint"><button type="button" class="ab-pnm" id="abPinName" aria-label="Back"><i aria-hidden="true">&#8592;</i><span id="abPinNameTx"></span></button><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div></div>
@@ -2542,7 +2544,6 @@ body.tf-full #paneRaga{padding-bottom:0}
           </div>
         </div>
         <div id="abResPage" hidden aria-live="polite"></div>
-        <button type="button" class="tu-btn ab-next" id="abNext" hidden></button>
         <div class="card ab-book">
           <div class="ab-bookh"><span id="abNotesSub"></span><div class="ab-seg ab-write" id="abWrite" role="group" aria-label="How svaras are written"></div><div class="ab-seg ab-write" id="abSize" role="group" aria-label="Svara size"></div></div>
           <div class="ab-notes" id="abNotes"></div>
@@ -2824,7 +2825,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24e';
+const BUILD = '2026-12-24f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9788,6 +9789,10 @@ function abTriKind(){ const p = abPrefs(); return abIsPiece() || !p.tri || p.tis
 function abFasterTo(){ const p = abPrefs(); return p.faster ? Math.max(p.bpm, Math.min(500, p.fastTo || p.bpm + 30)) : p.bpm; }
 function abNums(type){ return [...document.querySelectorAll('.ab-n[data-t="'+type+'"]')].map(b=>+b.dataset.n); }
 function abNextN(){ const ns = abNums(abType), k = ns.indexOf(abN); return k>=0 && k<ns.length-1 ? ns[k+1] : null; }
+function abPrevN(){ const ns = abNums(abType), k = ns.indexOf(abN); return k>0 ? ns[k-1] : null; }
+// Previous and Next under the lesson's name: only lessons of the same kind; at either end the button is faded
+function abNavSync(){ [['#abPrev', abPrevN(), 'Previous lesson'], ['#abNext', abNextN(), 'Next lesson']].forEach(([id, n, w])=>{ const b = $(id), t = n===null ? 'None' : abLessonName(abType, n); b.disabled = n===null; $('span', b).textContent = t; b.setAttribute('aria-label', w+': '+t); }); }
+function abStepTo(n){ if(n===null) return; abScaleStop(); abOpenLesson(abType, n); }
 function abRenderLesson(){
   const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), mode = abMode(), pz = abIsPiece();
   $('#abLessonTitle').textContent = abLessonName(abType, abN); $('#abLessonSub').textContent = abTalaText(tl);
@@ -9814,7 +9819,7 @@ function abRenderLesson(){
     $('#abFastSum').textContent = n<=1 ? 'Set a speed above '+p.bpm+' to get faster' : (n<=5 ? list.join(', ') : list.slice(0,3).join(', ')+' … '+list[list.length-1])+': '+n+' times through, then it stops'; }
   abChips($('#abMode'), abModesFor(abSpd(), !!tri).map(m=>({v:m.id, label:m.label})), mode);
   $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && abSpd()===4 ? ' (Your turn and Echo are for 1st and 2nd speed: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.)' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked (in 3rd speed, at 4 svaras a beat, the app cannot follow every note).' : '');
-  const nx = abNextN(); $('#abNext').hidden = nx===null; if(nx!==null) $('#abNext').innerHTML = 'Next: '+esc(abLessonName(abType, nx))+' &#8594;';
+  abNavSync();
   abChips($('#abInst'), [{v:'violin', label:'Violin', pic:'violin'}, {v:'voice', label:'Voice', pic:'voice'}], tuMode);
   abChips($('#abSound'), [{v:'piano', label:'Piano', pic:'piano'}, {v:'pianosyn', label:'Piano (synth.)', pic:'synth'}, {v:'violin', label:'Violin', pic:'violin'}], abVoice());
   $('#abSoundRow').hidden = mode==='turn';
@@ -10497,7 +10502,7 @@ function abSyncRunUI(){
   $('#abSetup').hidden = prac; $('#abPin').hidden = !prac || resv; $('#abResPage').hidden = !resv; abPinTop();
   $('#abLesson').classList.toggle('resv', resv); document.body.classList.toggle('ab-resv', resv && abStage==='lesson');
   $('#abWrite').hidden = prac && !!abRun; $('#abSize').hidden = prac && !!abRun;
-  $('#abNext').hidden = prac || abNextN()===null;
+  $('#abNav').hidden = prac;
   $('#abLesson').classList.toggle('prac', prac);
   abBarSync();
 }
@@ -10599,7 +10604,7 @@ $('#abTisra').addEventListener('click', e=>{ const b = e.target.closest('button'
 $('#abTri').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; abPrefs().tri = b.dataset.v; persistLazy(); abRenderLesson(); });
 $('#abFast').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const p = abPrefs(); p.faster = b.dataset.v==='on'; if(p.faster && !(p.fastTo > p.bpm)) p.fastTo = Math.min(500, p.bpm + 30); persistLazy(); abRenderLesson(); });
 [['#abToDown',-5],['#abToUp',5]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.fastTo = Math.max(p.bpm, Math.min(500, abFasterTo() + d)); persistLazy(); abRenderLesson(); }));
-$('#abNext').addEventListener('click', ()=>{ const n = abNextN(); if(n!==null) abOpenLesson(abType, n); });
+$('#abPrev').addEventListener('click', ()=>abStepTo(abPrevN())); $('#abNext').addEventListener('click', ()=>abStepTo(abNextN()));
 $('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); $('#paneAbhyasa').dataset.size = abPrefs().size; abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], b.dataset.v); });
 $('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
@@ -10803,7 +10808,7 @@ const GUIDE = [
  ]},
  {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
   {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras, Geethams and Swarajathis. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
-  {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.']]},
+  {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note. Previous and Next, under the lesson name, open the other lessons of the same kind with the same settings.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.']]},
    {t:'How you practise', img:'abhyasa-settings2', alt:'The lower settings cards', legend:[['How you practise.','Choose what the app does while the lesson plays (below).'],['Sound.','What you play or sing (Violin or Voice), and the instrument the app plays the lesson on. Songs with a repeat also have a "When the song repeats" card above.'],['Advanced.','Tisra nadai, "At the repeat" and other extras.']]},
    {t:'Five ways to practise', img:'abhyasa-modes', alt:'The five practice modes', p:'Pick one in the "How you practise" card. A good order is Listen, then Play along, then Your turn. Step by step does those three for you in a row.', legend:[['Listen.','The app plays the lesson with the tala beat. You listen and follow the svaras on screen. Nothing is marked.'],['Play along.','The app plays the lesson and you play or sing together with it. Nothing is marked.'],['Your turn.','The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'],['Echo.','The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'],['Step by step.','Listen once, play along once, then Your turn on your own, with the tala carrying on between the three. Only Your turn is marked.']]},
    {t:'The practice page', img:'abhyasa-practice', alt:'The practice page with the violin board', legend:[['Hand gesture.','At the top, with the lesson name. In full screen the app bars are hidden: tap the hand, or swipe down from the top, to show them again.'],['The violin board.','Shows where your fingers go (Violin mode only).'],['The running line.','The lesson as one line of svaras. It follows the note being played, which stays at the gold marker. Slide it with your finger or the mouse, or tap a svara or a "Line" tag, to choose where to start. While it plays, sliding jumps the lesson to that point.'],['Violin button.','Shows or hides the violin board. It appears only on the practice page, not on the settings page.'],['Bottom bar.','Tanpura, Violin, Play and Stop. It is the same short bar everywhere, and it never shrinks the lesson.']],
@@ -10958,13 +10963,16 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24f', date:'24 Dec 2026', items:[
+    {t:'Previous and Next lesson', p:'Two buttons under the lesson name open the lesson before or after it, of the same kind. Your speed, tempo and sound stay as they are.'}],
+   fixes:['Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers or skipping when you press Play.', 'Back closes every pop-up and menu first, and asks before discarding a new raga, tala name or routine.']},
   {id:'2026-12-23g', date:'23 Dec 2026', items:[
     {t:'Results in plain words', p:'Sadhana and lesson results now say what happened and what to work on. Tap a svara for the cents and what the app noticed, such as a shaky voice or running out of breath.', img:'sadhana-res-call', pos:'50% 40%'},
     {t:'Fairer lesson marks', p:'With Bluetooth earphones, or a phone with a long delay, svaras sung on time could be marked late. The app now allows for up to one second.', img:'abhyasa-res-score', pos:'50% 30%'},
     {t:'Hold every svara', p:'Hold a note can take you through every svara of the raga in up to three octaves, with a 5 second countdown before each.'},
     {t:'Every svara gets its turn', p:'In Svara call each svara comes once before any repeats. Rounds go from 5 to 30, and Voice goes down to lower Ma.'},
     {t:'Full range in Scale walk', p:'From Sa up to upper Pa, down to the lowest svara, and back to Sa.'}],
-   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.', 'Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers or skipping when you press Play.', 'Back closes every pop-up and menu first, and asks before discarding a new raga, tala name or routine.']},
+   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.']},
   {id:'2026-12-23d', date:'23 Dec 2026', items:[
     {t:'Sadhana in full screen', p:'Svara call, Scale walk and Hold a note now fit one screen while you practise, with Hear again, Skip, Stop and the Tanpura always at the bottom.', img:'sadhana-round', pos:'50% 30%'},
     {t:'The svara and the board together', p:'Switch between Note and Violin board. On the board the svara asked stays in a big circle, beside a flat and sharp bar that says which way to go.', img:'sadhana-round', pos:'50% 62%'},
