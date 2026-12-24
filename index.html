@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24q -->
+<!-- Build: 2026-12-24r -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -376,10 +376,10 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 /* the two pages of the Raga tab: the green top of the card, in the colours of the bottom tab bar */
 .tu-tabs{display:grid;grid-template-columns:1fr 1fr;margin:-17px -17px 16px;border-radius:18px 18px 0 0;overflow:hidden;background:var(--bar)}
 :root[data-theme="dark"] .tu-tabs{box-shadow:inset 0 0 0 1px var(--bd)}
-.tu-tabs button{border:0;background:none;color:var(--barTx);min-height:70px;padding:7px 4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit}
-.tu-tabs .vt{display:flex;align-items:center;gap:8px;height:28px;font-size:19px;font-weight:700;line-height:1}
-.tu-tabs svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tu-tabs svg.g{width:36px;height:25px}
+.tu-tabs button{border:0;background:none;color:var(--barTx);min-height:68px;padding:7px 4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit}
+.tu-tabs .vt{display:flex;align-items:center;gap:8px;height:27px;font-size:17px;font-weight:700;line-height:1}
+.tu-tabs svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tu-tabs svg.g{width:35px;height:24px}
 .tu-tabs small{font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap}
 .tu-tabs button[aria-pressed="true"]{color:var(--navOn);background:rgba(255,255,255,.09);box-shadow:inset 0 -4px 0 var(--navOn)}
 #paneRaga .banner + .pad{padding-top:16px}
@@ -2939,7 +2939,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24q';
+const BUILD = '2026-12-24r';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11484,7 +11484,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-24q', date:'24 Dec 2026', items:[],
+  {id:'2026-12-24r', date:'24 Dec 2026', items:[],
    fixes:['Tuner and Sadhana now have their own green bar at the top of the Raga tab, with icons, so it is easy to see that the tab has two pages.']},
   {id:'2026-12-24p', date:'24 Dec 2026', items:[
     {t:'See which peg or screw to turn', p:'Tune your strings now has real pictures of the pegs and the fine tuners. Bow a string and it lights up, with an arrow for what to turn and a dot that moves to the green as you tune. Each string gets a tick when it is in tune.', img:'raga-strings', pos:'50% 35%'}],
