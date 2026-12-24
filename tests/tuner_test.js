@@ -114,25 +114,13 @@ async function run(name, ctxOpts) {
   await page.evaluate(() => T.off()); await wait(1600); s = await st(page);
   ok(s.state === 'listening' && await page.evaluate(() => $('#tuBig').textContent === '–'), name + ': silence goes back to Listening', s.state);
 
-  // ----- string helper -----
-  await page.evaluate(() => T.tone(T.at(-498 - 18))); s = await settle(page, 1000);
-  let adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 0 && /Fine tuner.*Low Pa string is a little flat\.Turn it clockwise\./.test(adv), name + ': low Pa string 18 cents flat says fine tuner, clockwise', [s.string, adv]);
-  await page.evaluate(() => T.tone(T.at(1200 + 9))); s = await settle(page, 1000);
-  adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 3 && /Fine tuner.*High Sa string is a little sharp\.Turn it anticlockwise\./.test(adv), name + ': high Sa string 9 cents sharp says fine tuner, anticlockwise', [s.string, adv]);
-  await page.evaluate(() => T.tone(T.at(-498 - 55))); s = await settle(page, 1000);
-  adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 0 && /Peg, then fine tuner.*Low Pa string is flat\.Tighten the peg first, then finish with the fine tuner\./.test(adv), name + ': 55 cents flat says peg first, then the fine tuner', [s.string, adv]);
-  await page.evaluate(() => T.tone(T.at(702 + 50))); s = await settle(page, 1000);
-  adv = await page.evaluate(() => $('#tuStrAdvice').textContent);
-  ok(s.string === 2 && /Pa string is sharp\.Loosen the peg first/.test(adv), name + ': 50 cents sharp says loosen the peg first', [s.string, adv]);
-  await page.evaluate(() => T.tone(T.at(702 + 2))); s = await settle(page, 1000);
-  ok(s.string === 2 && /Pa string: exactly in tune/.test(await page.evaluate(() => $('#tuStrAdvice').textContent)), name + ': Pa string in tune');
-  await page.evaluate(() => T.tone(T.at(702))); await settle(page);
+  // ----- string helper (its own test: string_helper_test.js) -----
   ok(await page.isVisible('#tuTuneBtn') && !(await page.isVisible('#tuStrings')), name + ': Violin shows the Tune your strings card; the strings are in the sheet');
   await page.click('#tuTuneBtn'); await wait(300);
   ok(await page.isVisible('#tuStrings') && await page.isVisible('#stStart') && await page.isVisible('#tuTp'), name + ': the card opens the sheet with the strings, Tuner on and the Tanpura');
+  const advice = () => page.evaluate(() => $('#tsTool').textContent + ': ' + $('#tsSay').textContent); let adv;
+  for (const [c, i, re] of [[-498 - 18, 0, /^Fine tuner: Low Pa string is a little flat\..*clockwise/], [1200 + 9, 3, /^Fine tuner: High Sa string is almost there\..*anticlockwise/], [-498 - 55, 0, /^Peg: Low Pa string is flat\.Turn the peg up/], [702 + 50, 2, /^Peg: Middle Pa string is sharp\.Turn the peg down/], [702 + 2, 2, /Middle Pa string is in tune/]]) {
+    await page.evaluate(c => T.tone(T.at(c)), c); s = await settle(page, 1300); adv = await advice(); ok(s.string === i && re.test(adv), name + ': ' + c + ' cents: ' + adv, [s.string, adv]); }
   await page.screenshot({ path: `${out}/${name}_strings.png` });
   // tap a string: it plays the reference and locks the helper
   await page.click('#tuStrRow .tu-str:nth-child(2)'); s = await st(page);
