@@ -15,8 +15,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.goto(URL); await page.waitForLoadState('networkidle'); await wait(1200);
   ok(!(await page.$eval('#tour', e => e.classList.contains('show'))), 'no welcome tour in an automatic browser');
   // header ? opens the Guide home
-  ok(await vis('#btnGuide'), 'the ? button is in the header');
-  await page.click('#btnGuide'); await wait(300);
+  ok(await vis('.pane.on .gq') && await vis('#btnSearch'), 'the ? is on the picture, the search in the header');
+  await page.evaluate(() => gdOpen()); await wait(300);
   ok(await page.$eval('#guide', e => e.classList.contains('show')), 'header ? opens the Guide');
   const tiles = await page.$$eval('#gdBody [data-sec] b', a => a.map(x => x.textContent));
   ok(tiles.join('|') === 'Quick start|Svara|Raga|Laya|Abhyasa|Settings and tips|About', 'Guide home lists the sections', tiles);
@@ -46,13 +46,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.click('#gdClose'); await wait(150);
   }
   // Try it
-  await page.click('.tab[data-tab="svara"]'); await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]');
+  await page.click('.tab[data-tab="svara"]'); await page.evaluate(() => gdOpen()); await page.click('.gd-t2[data-sec="raga"]');
   await page.click('[data-try="2.0"]'); await wait(500);
   ok(!(await page.$eval('#guide', e => e.classList.contains('show'))) && await page.$eval('#paneRaga', e => e.classList.contains('on')), '"Open the Tuner" closes the Guide and goes to the Raga tab');
-  await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="raga"]'); await page.click('.gd-try:has-text("Open Sadhana")'); await wait(500);
+  await page.evaluate(() => gdOpen()); await page.click('.gd-t2[data-sec="raga"]'); await page.click('.gd-try:has-text("Open Sadhana")'); await wait(500);
   ok(await page.$eval('#tuViewSeg button:nth-child(2)', e => e.getAttribute('aria-pressed') === 'true' || e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'), '"Open Sadhana" switches to Sadhana');
   // Android back button closes the Guide
-  await page.click('#btnGuide'); await wait(200);
+  await page.evaluate(() => gdOpen()); await wait(200);
   await page.goBack().catch(() => {}); await wait(400);
   ok(!(await page.$eval('#guide', e => e.classList.contains('show'))), 'the phone Back button closes the Guide');
   // Settings: About
@@ -75,7 +75,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p2.click('#wlGo'); await wait(900); await p2.click('#spSkip'); await wait(200);
   ok(!(await p2.$eval('#tour', e => e.classList.contains('show'))) && await p2.evaluate(() => localStorage.getItem('srl_tour_seen') === '1'), 'Skip closes it for good');
   // dark theme look
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="svara"]'); await wait(500); await shot('dark_svara');
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.evaluate(() => gdOpen()); await page.click('.gd-t2[data-sec="svara"]'); await wait(500); await shot('dark_svara');
   ok(errors.length === 0, 'no page errors', errors.slice(0, 3));
   await browser.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

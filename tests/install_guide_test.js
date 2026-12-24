@@ -29,7 +29,7 @@ const homeRows = p => p.evaluate(() => [...document.querySelectorAll('#gdBody .g
     ok(await p.textContent('#trNext') === 'Start', 'last button says Start');
     await p.click('#trNext');
     // guide row + page
-    await p.click('#btnGuide'); await p.waitForTimeout(300);
+    await p.evaluate(() => gdOpen()); await p.waitForTimeout(300);
     let rows = await homeRows(p);
     ok(rows[0] === 'Install on your phone', kind + ': Guide row first in More', rows);
     await p.screenshot({ path: out + '/' + kind + '-guidehome.png' });
@@ -49,7 +49,7 @@ const homeRows = p => p.evaluate(() => [...document.querySelectorAll('#gdBody .g
     ok(await p.evaluate(() => document.querySelector('#mdSettings .set-card') === document.getElementById('instCard')), kind + ': Install card is the first Settings card');
     await p.click('#mdSettings [data-close]');
     // already installed
-    await p.click('#btnGuide'); await p.click('#gdBody .gd-row[data-sec="install"]');
+    await p.evaluate(() => gdOpen()); await p.click('#gdBody .gd-row[data-sec="install"]');
     await p.click('[data-instdone]'); await p.waitForTimeout(200);
     rows = await homeRows(p);
     ok(!rows.includes('Install on your phone'), kind + ': row gone after "already installed"', rows);
@@ -62,7 +62,7 @@ const homeRows = p => p.evaluate(() => [...document.querySelectorAll('#gdBody .g
     ({ c, p, errs } = await open(b, kind, { standalone: true, tour: true }));
     await p.waitForSelector('#tour.show');
     ok(await p.evaluate(() => trInstCard()) === null, kind + ' installed: no install slide in the tour');
-    await p.evaluate(() => tourClose()); await p.click('#btnGuide');
+    await p.evaluate(() => tourClose()); await p.evaluate(() => gdOpen());
     ok(!(await homeRows(p)).includes('Install on your phone'), kind + ' installed: no Guide row');
     await p.click('#gdClose'); await p.click('#btnSettings'); await p.waitForTimeout(200);
     const tx = await p.textContent('#instTxt'); ok(/^Installed/.test(tx), kind + ' installed: Settings says Installed', tx);

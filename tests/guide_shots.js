@@ -49,7 +49,8 @@ const LIVE = async p => { await p.evaluate(() => { tuMode = 'violin'; tuState.li
 
 // pins: [selector, number, where, which]   where: tl (default) | tr | l | r | c ;  which = nth match of the selector
 const SHOTS = [
-  { name: 'overview', v: 'v18', chrome: true, tab: 'svara', from: null, h: 844, pins: [['.tab[data-tab="svara"]', 1, 'tl'], ['.tab[data-tab="raga"]', 2, 'tl'], ['.tab[data-tab="laya"]', 3, 'tl'], ['.tab[data-tab="abhyasa"]', 4, 'tl'], ['#btnGuide', 5, 'b'], ['#btnTheme', 6, 'b'], ['#btnSettings', 7, 'b']] },
+  { name: 'search', v: 'v20', chrome: true, tab: 'svara', setup: async p => { await p.click('#btnSearch'); await p.fill('#srIn', 'kalyani'); await p.evaluate(() => { const i = $('#srIn'); i.blur(); }); await wait(300); }, from: null, h: 620, pins: [['.sr-f', 1, 'tl'], ['#srMic', 2, 'b'], ['#srY .sr', 3, 'tl', 1], ['#srY .sr-b', 4, 'tl']] },
+  { name: 'overview', v: 'v20', chrome: true, tab: 'svara', from: null, h: 844, pins: [['.tab[data-tab="svara"]', 1, 'tl'], ['.tab[data-tab="raga"]', 2, 'tl'], ['.tab[data-tab="laya"]', 3, 'tl'], ['.tab[data-tab="abhyasa"]', 4, 'tl'], ['#btnSearch', 5, 'b'], ['#btnTheme', 6, 'b'], ['#btnSettings', 7, 'b']] },
   { name: 'svara-tanpura', v: 'v18', tab: 'svara', from: '#tpHost', h: 470, to: ['#tpMicMatch'], pins: [['#tpPlay', 1], ['#tpScaleChips', 2], ['#tpStringSeg', 3], ['#tpSourceSeg', 4], ['#tpVol', 5, 'tl'], ['#tpMicMatch', 6]] },
   { name: 'svara-synth', v: 'v18', tab: 'svara', setup: async p => { await p.click('#tpSourceSeg button[data-v="synth"]'); await wait(300); }, from: '#tpHost', h: 420, to: ['#tpVol'], pins: [['#tpSourceSeg', 1], ['#tpTempoField', 2, 'tr'], ['#tpVol', 3, 'tl']] },
   { name: 'svara-metronome', v: 'v18', tab: 'svara', from: '#mtSec', h: 160, to: ['#mtSec'], pins: [['#mtPlay', 1], ['#mtDown', 2], ['#mtBpm', 3], ['#mtUp', 4], ['#mtVol', 5, 'tl']] },

@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24v -->
+<!-- Build: 2026-12-24w -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -34,7 +34,7 @@
   --navOn:#FFB020; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0}html{height:100%}body{min-height:100%}   /* not height: the top bar would scroll away after one screen */
 body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:15px;line-height:1.5;font-weight:500;
   -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -1395,8 +1395,44 @@ body.deep-abhyasa #paneAbhyasa .banner,body.deep-raga #paneRaga .banner{display:
 .gq{position:absolute;top:8px;right:8px;z-index:5;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:color-mix(in srgb,var(--bar) 88%,transparent);color:var(--acc);font:700 17px/1 var(--font);display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:0}
 .gq:active{transform:scale(.94)}
 body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
-.hq{font:700 17px/1 var(--font);color:var(--acc)}
-.hq i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--acc);font-style:normal}
+.sr-btn{color:var(--acc)}
+.srch{position:fixed;inset:0;z-index:105;background:var(--bg);color:var(--tx);display:none;flex-direction:column}
+.srch.show{display:flex}
+.srch [hidden]{display:none!important}
+.sr-h{background:var(--bar);color:var(--barTx);padding-top:env(safe-area-inset-top);flex:none}
+.sr-hi{max-width:var(--maxW);margin:0 auto;display:flex;align-items:center;gap:2px;padding:8px 10px 8px 4px}
+.sr-f{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--tx);border:2px solid var(--acc);border-radius:14px;height:50px;padding:0 3px 0 11px}
+.sr-f>svg{width:21px;height:21px;flex:none;color:var(--mut)}
+.sr-f input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:600;padding:0;-webkit-appearance:none;appearance:none}
+.sr-f input::placeholder{color:var(--mut);font-weight:500;opacity:1}.sr-f input::-webkit-search-cancel-button{display:none}
+.sr-x{width:36px;height:44px;border:0;background:none;color:var(--mut);font-size:24px;line-height:1;padding:0}
+.sr-mic{width:44px;height:42px;border:0;border-radius:11px;background:var(--on);color:var(--onTx);display:grid;place-items:center;flex:none;padding:0}.sr-mic svg{width:23px;height:23px}
+.sr-mic.on{background:#B3261E;color:#fff}
+.sr-tip{flex:none;margin:0;background:var(--acc);color:#1A1B1D;font-size:14.5px;font-weight:600;line-height:1.35;padding:10px 16px;text-align:center}
+.sr-y{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:var(--maxW);margin:0 auto;padding:4px 14px calc(28px + env(safe-area-inset-bottom) + var(--vvB,0px))}
+.sr-y h4{margin:16px 2px 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.sr-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sr-back{border:0;background:none;min-height:44px;padding:0 6px;font:inherit;font-size:14.5px;font-weight:700;color:var(--hdT,var(--tx));text-decoration:underline;text-underline-offset:3px}
+.sr{display:flex;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.sr-m{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:9px 12px;min-height:60px}
+.sr-m:active,.sr-g button:active{background:var(--bg)}
+.si{width:38px;height:38px;border-radius:50%;background:var(--on);color:var(--onTx);display:grid;place-items:center;flex:none}
+.si svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st{flex:1;min-width:0}.st b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.st small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35;color:var(--mut);margin-top:1px}
+.sc{font-size:22px;color:var(--mut)}
+.sr-b{flex:none;margin-right:10px;border:0;border-radius:10px;background:var(--on);color:var(--onTx);font:inherit;font-size:14px;font-weight:700;min-height:44px;min-width:62px;padding:0 12px}
+.sr-more{display:block;width:100%;min-height:44px;border:1px solid var(--bd);border-radius:12px;background:none;color:inherit;font:inherit;font-size:14.5px;font-weight:700}
+.sr-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sr-g button{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:9px 10px;min-height:60px;font:inherit;color:inherit;text-align:left}
+.sr-g b{display:block;font-size:15px;line-height:1.2}.sr-g small{font-size:13px;color:var(--mut)}
+.sr-n{font-size:14px;color:var(--mut);margin:12px 2px}
+.sr-0{text-align:center;padding:46px 10px}.sr-0 b{display:block;font-size:18px}.sr-0 span{display:block;color:var(--mut);margin:6px 0 16px}
+.sr-vo{flex:1;text-align:center;padding:64px 16px}.sr-vo .vm{width:104px;height:104px;border-radius:50%;background:var(--on);color:var(--onTx);display:grid;place-items:center;margin:0 auto 34px;animation:srP 1.5s ease-in-out infinite}
+.sr-vo .vm svg{width:46px;height:46px}.sr-vo b{display:block;font-size:22px}.sr-vo small{font-size:14.5px;color:var(--mut)}.sr-vo p{font-size:19px;font-weight:600;margin-top:26px;min-height:28px}
+@keyframes srP{0%,100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 34%,transparent),0 0 0 22px color-mix(in srgb,var(--acc) 15%,transparent)}50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 34%,transparent),0 0 0 34px color-mix(in srgb,var(--acc) 15%,transparent)}}
+.sr-hit{animation:srHit 2.5s ease-out;border-radius:12px}
+@keyframes srHit{0%,70%{box-shadow:0 0 0 3px var(--bg),0 0 0 7px var(--acc)}100%{box-shadow:0 0 0 3px transparent,0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.sr-vo .vm{animation:none}}
 .guide{position:fixed;inset:0;z-index:110;background:var(--bg);color:var(--tx);display:none;flex-direction:column}
 .guide.show{display:flex}
 .gd-bar{background:var(--bar);color:var(--barTx);padding-top:env(safe-area-inset-top);flex:none}
@@ -2081,7 +2117,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 <header class="appbar"><div class="appbar-in">
   <h1><img class="logo" src="img/srl-app-logo-128-v4.png" alt="" width="34" height="34">Svara Raga Laya</h1>
   <div style="display:flex;align-items:center">
-  <button class="icon-btn hq" id="btnGuide" aria-label="Guide: how to use this app"><i aria-hidden="true">?</i></button>
+  <button class="icon-btn sr-btn" id="btnSearch" aria-label="Search everything"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg></button>
   <button class="icon-btn" id="btnTheme" aria-label="Switch to dark theme">
     <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -2742,6 +2778,15 @@ body.tf-full #paneRaga{padding-bottom:0}
     </div>
   </div>
 </div>
+<div class="srch" id="srch" role="dialog" aria-modal="true" aria-label="Search everything">
+  <div class="sr-h"><div class="sr-hi">
+    <button type="button" class="icon-btn" id="srBk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="sr-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg><input type="search" id="srIn" placeholder="Search everything" aria-label="Search everything" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sr-x" id="srX" aria-label="Clear" hidden>&#215;</button><button type="button" class="sr-mic" id="srMic" aria-label="Search by voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  </div></div>
+  <p class="sr-tip" id="srTip" role="status" hidden></p>
+  <div class="sr-vo" id="srVo" hidden><span class="vm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Listening&hellip;</b><small>Say a lesson, a raga, a tala or a setting</small><p id="srHeard" aria-live="polite"></p></div>
+  <div class="sr-y" id="srY"></div>
+</div>
 <div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="Guide">
   <div class="gd-bar"><div class="gd-bar-in">
     <button class="icon-btn" id="gdBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -2956,7 +3001,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24v';
+const BUILD = '2026-12-24w';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3277,7 +3322,7 @@ function pgSwipe(host, o){
   const still = ()=>document.body.classList.remove('pg-tabs');
   pgSwipe(document, {
     can: el=>{
-      if(el.closest('.modal-bg, .float-bar, #talaDock, .toast, #guide, #tour, #talaPv, #wnOv') || $('.modal-bg.show')) return false;
+      if(el.closest('.modal-bg, .float-bar, #talaDock, .toast, #guide, #tour, #talaPv, #wnOv, #srch') || $('.modal-bg.show')) return false;
       if(tuFull || prRunning()) return false;   // full-screen Tuner and a Sadhana round: a swipe there switches between their two views
       const b = document.body.classList; return !(b.contains('ab-prac') && !b.contains('ab-showbars'));   // full-screen lesson: no tab bar, so no tab change by accident
     },
@@ -11067,6 +11112,7 @@ function navBackStep(){   // what one Back does now; true = something was done, 
   pgEnd();   // a slide still on its way arrives first
   if(tourIsOpen()){ trPrevStep(); return true; }   // the tour: one step back, and from the welcome screen it closes
   if($('#wnOv')){ wnClose(); return true; }   // the What's new note
+  if(SR.open){ srBack(); return true; }   // the search: the list, then away
   if(gdIsOpen()){ if(gdSec){ gdBack(); } else { gdClose(); [...$$('.modal-bg.show')].forEach(x=>closeModal(x.id)); } return true; }   // Guide list: Back goes straight to the tab you were on
   const m = [...$$('.modal-bg.show')].pop(); if(m){ if(mdMayClose(m.id)) closeModal(m.id); return true; }
   const tab = ($('.pane.on')||{dataset:{}}).dataset.pane;
@@ -11140,7 +11186,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v18"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,600,"v19"],"sadhana-call":[390,1360,"v19"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v17"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,600,"v19"],"sadhana-call":[390,1360,"v19"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v17"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -11149,7 +11195,8 @@ const gdSteps = items=>'<ol class="gd-plain">'+items.map(x=>'<li>'+x+'</li>').jo
 /* A card: t = title, img = picture name (pins numbered 1, 2, 3 in the picture match the legend), p = text, legend, list, more = hidden detail, go = "Try it" button */
 const GUIDE = [
  {id:'quick', t:'Quick start', sub:'Thirty seconds to your first practice', lead:'', cards:[
-  {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['The ? button.','Opens this Guide.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Tap a tab, or swipe left or right on the page. Every tab also has a small <b>?</b> on its picture that opens the Guide at that tab.'},
+  {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['Search.','Finds anything in the app.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Tap a tab, or swipe left or right on the page. Every tab has a <b>?</b> on its picture that opens the Guide at that tab.'},
+  {t:'Search everything', img:'search', alt:'The search page with a raga typed in', p:'Tap the magnifying glass at the top. It finds lessons, ragas, talas, scales, Sadhana, svara names, every button and setting, and this Guide.', legend:[['The box.','Type any part of a name. The spelling need not be exact.'],['The microphone.','On Android, tap it and say what you want. It needs internet. On an iPhone, use the microphone on the keyboard.'],['The results.','Tap one to go straight there. What you were looking for lights up for a moment.'],['Play.','Hear a raga or start a tala without searching further.']]},
   {t:'In five steps', list:gdSteps(['<b>Svara:</b> press the round Play button for the Tanpura, and pick your Sa (kattai).','<b>Raga:</b> turn the tuner on and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson (or type its name in Find a lesson), press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
  ]},
  {id:'svara', tab:'svara', t:'Svara', sub:'Tanpura', lead:'The Svara tab plays a Tanpura in any of 12 scales. The Sa you choose here is used by the tuner, Sadhana, Tala and the lessons.', cards:[
@@ -11239,7 +11286,7 @@ const SPOT = [
   {tab:'abhyasa', at:()=>[$('#abFind')], r:14, h:'Find a lesson', p:'Tap to see every lesson, or type its name or number.'},
   {tab:'abhyasa', at:()=>[$('#abRt')], r:20, h:'Make a daily routine', p:'Choose the lessons you practise every day and play them in one go.'},
   {tab:'abhyasa', at:()=>{ const b = $('#abHome .ab-n'); return [b && b.parentNode]; }, r:18, h:'Open a lesson', p:'Tap a number to open it, set the speed and play along.'},
-  {tab:'abhyasa', guide:true, at:()=>[$('#btnGuide')], r:99, h:'Need help?', p:'Tap the ? at any time to open the full Guide.'},
+  {tab:'abhyasa', guide:true, at:()=>[$('#btnSearch'), $('#paneAbhyasa .gq')], r:99, h:'Search and help', p:'<b>Search</b> finds any lesson, raga, tala or setting. The <b>?</b> on each tab opens the Guide.'},
 ];
 function trInstCard(){   // the last card, or null when the app is installed already
   if(!instNeeded()) return null;
@@ -11372,7 +11419,6 @@ function gdTry(c){   // "Try it": go to the tab (and the part) the card talks ab
     }catch(_){ dbgCatch('gdTry', _); }
   }, 80);
 }
-$('#btnGuide').addEventListener('click', ()=>gdOpen());
 $$('.gq').forEach(b=>b.addEventListener('click', ()=>gdOpen(b.dataset.guide)));
 $('#btnAbout').addEventListener('click', ()=>{ closeModal('mdSettings'); gdOpen(); });
 $('#gdBack').addEventListener('click', gdBack);
@@ -11446,7 +11492,7 @@ function spBubble(st, L){   // where the bubble goes: under the light, or above 
 function spText(){
   const st = SPOT[trI], T = SPOT.filter(x=>x.tab===st.tab && !x.guide), last = trI===SPOT.length-1;
   $('#spH').textContent = st.h; $('#spP').innerHTML = st.p;
-  $('#spN').textContent = st.guide ? 'Guide' : $('.tab[data-tab="'+st.tab+'"]').firstElementChild.textContent.trim()+', '+(T.indexOf(st)+1)+' of '+T.length;
+  $('#spN').textContent = st.guide ? 'Any time' : $('.tab[data-tab="'+st.tab+'"]').firstElementChild.textContent.trim()+', '+(T.indexOf(st)+1)+' of '+T.length;
   $('#spSkip').hidden = last; $('#spNext').textContent = last ? (trInstCard() ? 'Next' : 'Done') : 'Next';
 }
 function spGo(i, dir){   // to step i
@@ -11514,6 +11560,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24w', date:'24 Dec 2026', items:[
+    {t:'Search everything', p:'Tap the magnifying glass at the top to find any lesson, raga, tala, scale, setting or Guide page. You can speak instead of typing.', img:'search', pos:'50% 0%'}],
+   fixes:[]},
   {id:'2026-12-24v', date:'24 Dec 2026', items:[],
    fixes:['A new picture at the top of the Guide.']},
   {id:'2026-12-24r', date:'24 Dec 2026', items:[],
@@ -11690,6 +11739,325 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 
 /* iPhone: after the keyboard closes, Safari can leave the page's fixed bottom bars halfway up the screen (the layout area stays as short as it was with the keyboard open).
    --vvB moves every bottom bar down by that gap; it is 0 whenever the screen and the layout agree. */
+/* ---------- Search everything: lessons, ragas, talas, scales, Sadhana, every control and setting, the svara names and the Guide ----------
+   The list is made again each time the search opens, so your own ragas and saved talas are always in it. Works offline.
+   Spelling is loose: mohana, mohanam and mohanam raga are the same; so are tala, thala and taal. Every word typed must be found somewhere.
+   Voice: on Android the browser listens (it needs internet). An iPhone app opened from the Home Screen can't, so the keyboard's own mic is used there. */
+const SR_G = {les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide', neu:'What\'s new'};
+const SR_IC = {les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
+  sa:'<path d="M12 3v11"/><circle cx="8.5" cy="17" r="3.5"/><path d="M12 3c1 3 5 3 5 7"/>', pra:'<path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/>', tool:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  set:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', svr:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  gui:'<path d="M4 5.5c3-1 6-.5 8 1.5 2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>', neu:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
+const SR_NUM = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, first:1, second:2, third:3, to:0, too:2, for:0};
+const SR_FILL = new Set('open show go to the a an me my please can you i want need find search look for start take in of on with and is it how do does what where which when at from by your this that let see get set up use change turn make'.split(' '));
+const SR_SOFT = {raga:'rag', ragam:'rag', ragas:'rag', raag:'rag', tala:'tal', talam:'tal', taal:'tal', thala:'tal', talas:'tal', lesson:'les', lessons:'les', scale:'', page:'', tab:'', setting:'set', settings:'set', guide:'gui', help:'gui', button:'', play:''};
+const SR_SAME = {tambura:'tanpura', tampura:'tanpura', thambura:'tanpura', tanpuri:'tanpura', janta:'jhanti', jhanta:'jhanti', janti:'jhanti', janda:'jhanti', dattu:'dhatu', datu:'dhatu', gita:'geetham', geeta:'geetham', geethe:'geetham', gitam:'geetham', swarajati:'swarajathi', jatiswaram:'swarajathi', sruti:'shruti', shruthi:'shruti', drone:'tanpura', mridanga:'mridangam', mrudangam:'mridangam', alankaram:'alankara', alankar:'alankara', tishram:'tishra', tisram:'tishra', tisra:'tishra', tisram2:'tishra', khandam:'khanda', mishram:'mishra', misra:'mishra', chaturasra:'chatushra', chaturashra:'chatushra', sankirna:'sankeerna', jati:'jaati', nade:'nadai', gati:'nadai', bpm:'tempo', setting:'settings', colour:'color', colours:'color', colors:'color'};
+function srKey(w){   // one word, spelled loosely
+  if(/^\d/.test(w) || w.includes('#')) return w;
+  w = SR_SAME[w] || w; const l = w.length; if(l < 3) return w.length===2 && /[kgcjtdpbs]h/.test(w) ? w[0] : w;
+  w = w.replace(/w/g,'v').replace(/x/g,'ks').replace(/q/g,'k').replace(/z/g,'j').replace(/([kgcjtdpbs])h/g,'$1').replace(/a[uv](?=[^aeiou])|o[uv](?=[^aeiou])/g,'o').replace(/aa+/g,'a').replace(/ee+|ii+/g,'i').replace(/oo+|uu+/g,'u').replace(/y(?=[bcdfgkpst])/g,'i').replace(/(.)\1+/g,'$1');
+  if(w.length > 4) w = w.replace(/(am|a|u|e|s)$/,''); else if(w.length === 4 && /[^aeiou]a$/.test(w)) w = w.slice(0, -1);
+  return w;
+}
+function srWords(t){ return (String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/½/g,'.5').replace(/([a-g]) ?sharp\b/g,'$1#').replace(/(\d)(?:st|nd|rd|th)\b/g,'$1').replace(/&/g,' and ').match(/[a-z]+#?|\d+(?:\.\d+)?/g) || []).map(w=>SR_NUM[w] || w); }
+function srToks(t){ return srWords(t).map(w=>srKey(String(w))); }
+function srPlain(h){ return String(h||'').replace(/<[^>]+>/g,' ').replace(/&middot;/g,'·').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim(); }
+/* --- getting there --- */
+function srLeave(){   // back to the main pages first: out of a lesson, a round or a full screen (nothing saved is changed)
+  srUnlight(); pgEnd(); gdClose(); $$('.modal-bg.show').forEach(m=>closeModal(m.id));
+  try{ if(tuFull) tfClose(); if(pr){ if(pr.phase!=='done') prStopRound(); prLeaveRound(); } prStage = 'pick'; prRenderHome(); }catch(_){ dbgCatch('srLeave', _); }
+  try{ if(abRoutine) abRtAbort(); for(let n=0; n<5 && abStage==='lesson'; n++) abHeadBack(); }catch(_){ dbgCatch('srLeave', _); }
+}
+const srShown = e=>!!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+function srFind(spec){   // '#id', or '#place~Words': the first part of that place that starts with those words
+  const [sel, words] = spec.split('~'), root = $(sel); if(!root) return null;
+  for(let e=root; e; e=e.parentElement) if(e.tagName==='DETAILS') e.open = true;
+  if(!words) return root;
+  const low = words.toLowerCase(), hit = e=>srShown(e) && !e.closest('svg') && (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g,' ').trim().toLowerCase().startsWith(low);
+  let all = [...root.querySelectorAll('*')].filter(hit);
+  if(!all.length){ root.querySelectorAll('details').forEach(d=>{ d.open = true; }); all = [...root.querySelectorAll('*')].filter(hit); }
+  return all.sort((a, b)=>a.textContent.length - b.textContent.length)[0] || root;
+}
+function srUnlight(){ $$('.sr-hit').forEach(x=>x.classList.remove('sr-hit')); }
+function srLight(spec){   // bring it into view and ring it for a moment
+  let e = srFind(spec); while(e && !srShown(e)) e = e.parentElement; if(!e) return;
+  if(!e.closest('button') && e.getBoundingClientRect().height < 34 && e.parentElement) e = e.parentElement;
+  e = e.closest('button') || e; const big = e.getBoundingClientRect().height > innerHeight*0.6;
+  e.scrollIntoView({block: big ? 'start' : 'center'}); if(big && !e.closest('.modal')) window.scrollBy(0, -80);
+  srUnlight(); void e.offsetWidth; e.classList.add('sr-hit'); setTimeout(()=>e.classList.remove('sr-hit'), 2600);
+}
+const srGo = {
+  svara: s=>{ srLeave(); go('svara'); srLight(s); },
+  tuner: s=>{ srLeave(); go('raga'); tuSetView('tuner', true); if(s) srLight(s); },
+  sad: (m, s)=>{ srLeave(); go('raga'); tuSetView('practice', true); if(m){ $('.pr-mode[data-pmode="'+m+'"]').click(); if(s) srLight(s); } },
+  laya: s=>{ srLeave(); go('laya'); srLight(s); },
+  ab: s=>{ srLeave(); go('abhyasa'); if(s) srLight(s); },
+  les: (t, n, s)=>{ srLeave(); go('abhyasa'); abOpenLesson(t, n); if(s) srLight(s); },
+  lset: s=>{ const t = abIsPiece() ? 'sarali' : (abType || 'sarali'), n = abIsPiece() ? 1 : (abN || 1); srGo.les(t, n, s); },   // a control of the lesson page: shown in the lesson you had open last
+  set: s=>{ srLeave(); strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); if(s) srLight(s); },
+  click: (tab, id)=>{ srLeave(); go(tab); if(tab==='raga') tuSetView('tuner', true); $(id).click(); },
+  snd: s=>{ srGo.click('laya', '#talaTickToggleBtn'); if(s) srLight(s); },
+  full: v=>{ srGo.tuner(); tfOpen(v); },
+  strings: v=>{ srGo.tuner(); if(tuMode!=='violin') $('#tuModeSeg button[data-mode="violin"]').click(); stOpen(); if(v) $('.ts-tab[data-view="'+v+'"]').click(); },
+  guide: (sec, k)=>{ srLeave(); gdOpen(sec); const c = $$('#gdPages .gd-card')[k]; if(c) c.scrollIntoView({block:'start'}); }
+};
+/* --- every control: [group, title, where it is, other words for it, how to get there] --- */
+const SR_PLACES = [
+  ['tool','Tanpura','Svara tab','play stop drone shruti sa pitch',()=>srGo.svara('#tpPlay'),{t:()=>tpPlaying ? 'Stop' : 'Play', f:()=>$('#tpPlay').click()}],
+  ['tool','Choose your Sa (scale, kattai)','Svara tab','shruti pitch key tonic mane',()=>srGo.svara('#tpScaleChips')],
+  ['tool','First string: Pa, Ma or Sa','Svara tab, Tanpura','panchama madhyama shadja tuning pancham',()=>srGo.svara('#paneSvara~First string')],
+  ['tool','Tanpura sound: Studio or Synth','Svara tab','synthesized recording recorded real',()=>srGo.svara('#paneSvara~Sound')],
+  ['tool','Tanpura tempo','Svara tab, with the Synth sound','speed pluck slower faster',()=>srGo.svara('#paneSvara~Tempo')],
+  ['tool','Tanpura volume','Svara tab','loud soft',()=>srGo.svara('#paneSvara~Volume')],
+  ['tool','Match scale from mic','Svara tab','find my sa detect pitch sing which kattai',()=>srGo.svara('#tpMicMatch')],
+  ['tool','Metronome','Svara tab','click beat tick',()=>srGo.svara('#mtPlay'),{t:()=>mtPlaying ? 'Stop' : 'Play', f:()=>$('#mtPlay').click()}],
+  ['tool','Metronome tempo (BPM)','Svara tab','speed beats minute increase decrease faster slower',()=>srGo.svara('#mtBpm')],
+  ['tool','Tap tempo, metronome','Svara tab','tap to the beat',()=>srGo.svara('#mtTap')],
+  ['tool','Metronome volume','Svara tab','loud soft',()=>srGo.svara('#paneSvara~Metronome volume')],
+  ['tool','More settings of the Tanpura','Svara tab','options advanced',()=>srGo.svara('#tpMore')],
+  ['tool','Fine tune the Tanpura','Svara tab, More settings','5 cents hz hertz 440 432 pitch raise lower reset zero',()=>srGo.svara('#tpFineUp')],
+  ['tool','Tanpura tone: Classic, Bright or Mellow','Svara tab, More settings, with the Synth sound','character',()=>srGo.svara('#tpMore~Tone')],
+  ['tool','Tanpura pause: after last, first or both','Svara tab, More settings, with the Synth sound','placement gap string',()=>srGo.svara('#tpMore~Pause')],
+  ['tool','Sleep timer','Svara tab, More settings','bedtime stop by itself off 15 30 60 min minutes auto',()=>srGo.svara('#tpMore~Sleep')],
+  ['tool','Tuner','Raga tab','check pitch live shruti in tune',()=>srGo.tuner('#tuOnG')],
+  ['tool','Gauge','Raga tab, Tuner, full screen','needle meter flat sharp cents tuner on',()=>srGo.full('gauge')],
+  ['tool','Violin board','Raga tab, Tuner, full screen','fingerboard finger position neck notes where to press strings',()=>srGo.full('board')],
+  ['tool','Violin or Voice: what the app listens to','Raga tab, Tuner','listening instrument singing mode',()=>srGo.tuner('#tuModeSeg')],
+  ['tool','Choose a raga for the Tuner','Raga tab','change pick list all 12 notes',()=>srGo.click('raga', '#tuRagaBtn')],
+  ['tool','Play the raga\'s scale','Raga tab, Tuner','hear swaras up down arohanam avarohanam play scale',()=>srGo.tuner('#tuSwPlay')],
+  ['tool','Play scale: Middle or Upper octave','Raga tab, on the full Violin board','tara sthayi higher board',()=>srGo.full('board')],
+  ['tool','Tuner on, Tuner off (microphone)','Raga tab','mic listen start listening stop',()=>srGo.tuner('#tuOnG')],
+  ['tool','Tuning note','Raga tab, bottom of the full-screen Tuner','reference keep hearing picked hold tuning fork',()=>{ srGo.full('gauge'); srLight('#tuRefBtn'); }],
+  ['tool','Steady or Live reading','Raga tab, Tuner, for Voice','gamaka wobble needle singing',()=>srGo.tuner('#tuSteadyRow')],
+  ['tool','What do these svara names mean?','Raga tab','names meaning notes list',()=>srGo.click('raga', '#tuWhatBtn')],
+  ['tool','Add your own raga','Raga tab, Choose a raga','new create custom make arohanam avarohanam name undo clear line octave',()=>{ srGo.click('raga', '#tuRagaBtn'); $('#tuRagaAdd').click(); }],
+  ['tool','Edit a raga\'s scale','Raga tab, Choose a raga','change restore original delete arohanam avarohanam',()=>srGo.click('raga', '#tuRagaBtn')],
+  ['tool','Measure the Tanpura again','Raga tab, Tuner, while the Tanpura plays','drowning wrong reading learn mic',()=>srGo.tuner('#tuOnG')],
+  ['tool','Tune your strings','Raga tab, for the violin','tuning violin open string now flat sharp tighten loosen start here before practice',()=>srGo.strings()],
+  ['tool','Pegs','Tune your strings','peg turn tighten loosen violin string',()=>srGo.strings('pegs')],
+  ['tool','Fine tuners','Tune your strings','screw clockwise anticlockwise tailpiece violin string',()=>srGo.strings('fine')],
+  ['pra','Sadhana','Raga tab','practice practise guided exercise svaras',()=>srGo.sad()],
+  ['pra','Svara call','Sadhana','the app calls a svara you play sing random',()=>srGo.sad('call')],
+  ['pra','Scale walk','Sadhana','arohanam avarohanam note by note',()=>srGo.sad('walk')],
+  ['pra','Hold a note','Sadhana','long steady sustain karvai breath bow',()=>srGo.sad('hold')],
+  ['pra','Ear training (Play only)','Sadhana, Svara call','listen by ear guess hear only',()=>srGo.sad('call', '#prSetup~How it calls')],
+  ['pra','How it calls: show, play or both','Sadhana, Svara call','show and play show only',()=>srGo.sad('call', '#prSetup~How it calls')],
+  ['pra','Notes: this raga\'s or all 12','Sadhana, Svara call','which svaras called',()=>srGo.sad('call', '#prSetup~Notes')],
+  ['pra','Octaves in Svara call','Sadhana','lower middle upper all octaves mandra madhya tara sthayi',()=>srGo.sad('call', '#prOct')],
+  ['pra','Round: 5 to 30 svaras','Sadhana, Svara call','how many svaras number 5 10 15 20 25 30 calls',()=>srGo.sad('call', '#prSetup~Round')],
+  ['pra','Any octave counts','Sadhana','right svara in any octave',()=>srGo.sad('call', '#prSetup~Any octave')],
+  ['pra','Direction: up, down or both','Sadhana, Scale walk','going up only coming down full range arohanam avarohanam',()=>srGo.sad('walk', '#prSetup~Direction')],
+  ['pra','What to hold: choose the svaras','Sadhana, Hold a note','all svaras one several pick',()=>srGo.sad('hold', '#prHoldPick')],
+  ['pra','How many svaras to hold','Sadhana, Hold a note','number round '+Array.from({length:20}, (_, i)=>i+1).join(' '),()=>srGo.sad('hold', '#prSetup~How many')],
+  ['pra','Hold for 5, 8 or 10 seconds','Sadhana, Hold a note','how long length time',()=>srGo.sad('hold', '#prSetup~Hold for')],
+  ['pra','Octaves in Hold a note','Sadhana','lower middle upper all octaves mandra madhya tara sthayi',()=>srGo.sad('hold', '#prHoldOct')],
+  ['pra','Sound of the Sadhana notes','Sadhana','violin piano synth synthesized instrument voice',()=>srGo.sad('call', '#prSndRow')],
+  ['tal','Choose your tala','Laya tab','ready talas list preset pick',()=>srGo.laya('#tselBtn')],
+  ['tal','Build your own tala','Laya tab','make create custom angas jaati kalai nadai pattern type below',()=>srGo.laya('#talaBuildFold')],
+  ...[['Tishra',3],['Chatushra',4],['Khanda',5],['Mishra',7],['Sankeerna',9]].map(([n,c])=>['tal',n+' jaati','Laya tab, Build your own · '+c+' counts','jathi laghu counts '+c,()=>srGo.laya('#talaBuildFold~'+n)]),
+  ...[['Chatushra',4],['Tishra',3],['Khanda',5],['Mishra',7]].map(([n,c])=>['tal',n+' nadai','Laya tab, Build your own · '+c+' in each beat','gati aksharas per beat '+c,()=>srGo.laya('#talaBuildFold~'+n+c+' per beat')]),
+  ['tal','Jaati: how many counts in a Laghu','Laya tab, Build your own','jathi applies to every laghu tishra chatushra khanda mishra sankeerna',()=>srGo.laya('#talaBuildFold~Tishra')],
+  ['tal','Nadai: how many in each beat','Laya tab, Build your own','gati aksharas per beat tishra chatushra khanda mishra',()=>srGo.laya('#talaBuildFold~Chatushra4 per beat')],
+  ['tal','Special talas','Laya tab, Build your own','mukhi dwi nadai kalai chatushra more options off on',()=>srGo.laya('#tbSpecial')],
+  ['tal','Kalai 1 or 2','Laya tab, Build your own','each beat once twice',()=>srGo.laya('#talaBuildFold~Kalai 1')],
+  ['tal','Mukhi: Trimukhi, Panchamukhi, Saptamukhi','Laya tab, Build your own, Special talas','special faces',()=>srGo.laya('#tbSpecial')],
+  ['tal','Dwi Nadai','Laya tab, Build your own, Special talas','two nadais different',()=>srGo.laya('#tbSpecial')],
+  ['tal','Add Laghu, Dhruta or Anudhruta','Laya tab, Build your own','anga clear all remove tap to edit aksharas drutam',()=>srGo.laya('#talaAddLaghu')],
+  ['tal','Hand or Circle','Laya tab','hand gesture kriya clap finger wave picture show view',()=>srGo.laya('#talaViewSw')],
+  ['tal','Full-screen tala','Laya tab: tap the picture','big large hand circle view',()=>srGo.laya('#talaViewSw')],
+  ['tal','Hand background color','Laya tab','light saffron soft sage pale sky original grey picture',()=>{ srGo.laya('#talaHbgTog'); if($('#talaHbgOpts').hidden) $('#talaHbgTog').click(); }],
+  ['tal','Play the tala','Laya tab','start stop beat',()=>srGo.laya('#talaPlay'),{t:()=>talaPlaying ? 'Stop' : 'Play', f:()=>$('#talaPlay').click()}],
+  ['tal','Tala tempo (BPM)','Laya tab','speed kalapramana faster slower increase decrease',()=>srGo.laya('#talaBpmInput')],
+  ['tal','Tap tempo, tala','Laya tab','tap to the beat',()=>srGo.laya('#talaTap')],
+  ['tal','Click volume','Laya tab','loud soft tick',()=>srGo.laya('#talaVol')],
+  ['tal','Click sound: Classic, Manjira or Mridangam','Laya tab','cymbals talam wood drum tick',()=>srGo.snd()],
+  ['tal','Sub-beats','Laya tab, Click sound, with Mridangam','between beats aksharas',()=>srGo.snd('#sndSub')],
+  ['tal','Also play Manjira','Laya tab, Click sound, with Mridangam','layer together cymbals level',()=>srGo.snd('#sndLayer')],
+  ['tal','Mridangam strokes','Laya tab, Click sound, with Mridangam','thom tha num thi change clap wave finger room defaults manjira level',()=>srGo.snd('#sndChange')],
+  ['tal','Count-in','Laya tab, Practice tools','one cycle before start ready',()=>srGo.laya('#talaCountInBtn')],
+  ['tal','Tempo plan','Laya tab, Practice tools','laya trainer speed up gradually get faster steps repeat plan hold last tempo resume rounds at each tempo change by start end',()=>srGo.laya('#talaTrainBtn')],
+  ['tal','Gradual ramp','Laya tab, Practice tools, Tempo plan','gradually faster slower',()=>srGo.laya('#talaTrainBtn')],
+  ['tal','Up and down','Laya tab, Practice tools, Tempo plan','low high low tempo',()=>srGo.laya('#talaTrainBtn')],
+  ['tal','Mixed tempos','Laya tab, Practice tools, Tempo plan','your own steps add another step edit these',()=>srGo.laya('#talaTrainBtn')],
+  ['tal','Accent each anga','Laya tab, Practice tools','louder first beat',()=>srGo.laya('#talaAccentBtn')],
+  ['tal','Practice tools','Laya tab','count-in tempo plan accent',()=>srGo.laya('#talaPracticeFold')],
+  ['tal','Save this pattern','Laya tab','save tala keep name',()=>srGo.laya('#talaSaveBtn')],
+  ['tal','Your saved talas','Laya tab','patterns load rename delete share send',()=>srGo.laya('#talaSavedRow')],
+  ['tal','Suladi Sapta Talas','Laya tab','seven talas dhruva matya rupaka jhampa triputa ata eka cards',()=>srGo.laya('#talaFixedRow')],
+  ['tal','Tanpura with the tala','Laya tab','play drone volume scale',()=>srGo.laya('#talaTpStrip')],
+  ['les','Find a lesson','Abhyasa tab','search list',()=>srGo.ab('#abHome .ab-find')],
+  ['les','Daily routine','Abhyasa tab','set up start practise every day change same as last time add lessons',()=>srGo.ab('#abRt')],
+  ['les','Raga of a lesson','Abhyasa tab, in a lesson','change choose melakarta raga and sa',()=>srGo.lset('#abRagaBtn')],
+  ['les','Sa of a lesson','Abhyasa tab, in a lesson','scale shruti pitch kattai',()=>srGo.lset('#abSaSel')],
+  ['les','Hear the raga going up and down','Abhyasa tab, in a lesson','play scale arohanam avarohanam coming',()=>srGo.lset('#abScale')],
+  ['les','Speed: 1st, 2nd or 3rd','Abhyasa tab, in a lesson','kala kalam first second third double',()=>srGo.lset('#abSpeed')],
+  ['les','Trikalam: three speeds in one go','Abhyasa tab, in a lesson','trikala all speeds kala',()=>srGo.lset('#abSecSpeed')],
+  ['les','Tempo of a lesson (BPM)','Abhyasa tab, in a lesson','slower faster beats a minute',()=>srGo.lset('#abBpm')],
+  ['les','Get faster each round','Abhyasa tab, in a lesson','increase tempo gradually up to',()=>srGo.lset('#abFast')],
+  ['les','When the song repeats','Abhyasa tab, in a Geetham','pallavi again repeat',()=>srGo.les('geetham', 1, '#abRepRow')],
+  ...AB_MODES.map(m=>['les',m.label,'Abhyasa tab, how you practise','mode how you practise '+m.desc,()=>srGo.lset('#abMode~'+m.label)]),
+  ['les','Violin or Voice in a lesson','Abhyasa tab, in a lesson','instrument sound',()=>srGo.lset('#abInst')],
+  ['les','Sound of a lesson','Abhyasa tab, in a lesson','piano synth synthesized violin notes',()=>srGo.lset('#abSoundRow')],
+  ['les','Tisra nadai in a lesson','Abhyasa tab, in a lesson, Advanced','tishra gati three',()=>srGo.lset('#abAdv')],
+  ['les','Write svaras as sa ri ga, S R G or Kannada','Abhyasa tab, in a lesson','script notation letters language',()=>srGo.lset('#abWrite')],
+  ['les','Size of the svaras: A, A+, A++','Abhyasa tab, in a lesson','bigger smaller text font zoom large',()=>srGo.lset('#abSize')],
+  ['set','Settings','','options preferences',()=>srGo.set()],
+  ['set','Dark theme','Turns it on','night black mode appearance moon',()=>srTheme('dark')],
+  ['set','Light theme','Turns it on','day white mode appearance sun',()=>srTheme('light')],
+  ['set','Match the phone\'s light or dark','Turns it on','auto automatic theme system appearance',()=>srTheme('auto')],
+  ['set','Colors of the app','Settings, Appearance','theme temple green marigold aubergine peach midnight indigo mint plum royal purple',()=>srGo.set('#ltSeg')],
+  ['set','Violin strings: Sa Pa Sa Pa or Pa Sa Pa Sa','Settings','order open strings tuning',()=>srGo.set('#strSeg')],
+  ['set','Marking: Relaxed, Normal or Strict','Settings','how strictly score results easy hard difficulty',()=>srGo.set('#markCard')],
+  ['set','Tala sync','Settings','bluetooth delay late sound picture hand tick milliseconds auto reset lag',()=>srGo.set('#syncAuto')],
+  ['set','Install the app','Settings','home screen add download iphone android',()=>srGo.set('#instCard')],
+  ['set','Offline','Settings','without internet ready saved download',()=>srGo.set('#mdSettings~Offline')],
+  ['set','Sounds and credits','Settings','where recordings come from thanks license',()=>srGo.set('#mdSettings~Sounds and credits')],
+  ['set','What\'s new','Settings','updates latest changes',()=>srGo.set('#wnCard')],
+  ['set','About and version','Settings','made by varun kaginagolli build',()=>srGo.set('#btnAbout')],
+  ['set','Show the welcome tour again','Starts the tour','intro walkthrough introduction',()=>{ srLeave(); tourOpen(); }],
+  ['gui','Guide','All of it, tab by tab','help manual how to use instructions',()=>{ srLeave(); gdOpen(); }]
+];
+function srTheme(v){ $('[data-theme-pick="'+v+'"]').click(); toast({dark:'Dark theme is on', light:'Light theme is on', auto:'The app now follows the phone'}[v]); }
+/* --- hearing a raga's scale without leaving the search --- */
+let srPl = null;
+function srHush(){ if(!srPl) return; clearTimeout(srPl.t); try{ const n = srPl.ctx.currentTime; srPl.g.gain.setTargetAtTime(0, n, 0.03); }catch(_){} srPl = null; srPlaySync(); }
+function srHear(toks, id){
+  if(srPl && srPl.id===id){ srHush(); return; } srHush(); if(tuOn) tuStop();
+  const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(_){}
+  const g = ctx.createGain(); g.connect(ctx.destination); const v = tuMode==='violin' ? 'violin' : 'pianosyn', st = 0.5, t0 = ctx.currentTime + 0.08;
+  toks.forEach((t, i)=>tuNoteTo(t, t0 + i*st, st*0.95, g, v));
+  srPl = {id, g, ctx, t:setTimeout(()=>{ srPl = null; srPlaySync(); }, toks.length*st*1000 + 500)}; srPlaySync();
+}
+function srPlaySync(){ $$('#srch .sr-b').forEach(b=>{ const it = SR.by[b.dataset.b]; if(it && it.b) b.textContent = srPl && srPl.id===it.id ? 'Stop' : it.b.t(); }); }
+/* --- the whole list --- */
+const SR = {items:[], by:{}, open:false, q:'', all:'', rec:null, res:[]};
+function srBuild(){
+  const L = [], add = (id, g, t, s, k, run, b, body)=>{ L.push({id, g, t, s:s||'', run, b, T:srToks(t), K:srToks((s||'')+' '+(k||'')), B:body ? srToks(body) : [], w:0}); return L[L.length-1]; };
+  SR_PLACES.forEach((p, i)=>add('p'+p[1], p[0], p[1], p[2], p[3], p[4], p[5]));
+  for(const t of AB_TYPES) add('lt'+t.id, 'les', t.title, 'Abhyasa tab, all '+abCount(t.id), 'lessons varisa exercises beginner', ()=>{ srLeave(); go('abhyasa'); const c = $('#abHome .ab-n[data-t="'+t.id+'"]'); if(c){ const card = c.closest('.ab-tcard'); card.id = card.id || 'abCard-'+t.id; srLight('#'+card.id); } });
+  for(const x of abFindAll()){ const pc = abIsPiece(x.t) && AB_PIECES[x.t][x.n-1], tl = abTalaText(abTalaOf(x.t, x.n)).split(' · ')[0];
+    add('l'+x.t+x.n, 'les', x.name, pc ? (x.t==='geetham' ? 'Geetham' : 'Swarajathi')+' in '+pc.raga+' · '+tl : tl, x.group+' lesson '+(pc ? 'song' : ''), ()=>srGo.les(x.t, x.n)).w = -0.02*x.n; }
+  const scale = r=>r.aro.map(tuShow).join(' ')+(r.aro.map(tuBase).slice().reverse().join()===r.avaro.map(tuBase).join() ? '' : ' | '+r.avaro.map(tuShow).join(' '));
+  const useRaga = r=>{ tuPrefs().raga = r.id; persistLazy(); tuLoadRaga(); tuRender(); };
+  for(const r of tuAllRagas()){
+    const hear = {t:()=>'Play', f:()=>srHear(r.aro.concat(r.avaro.slice(tuBase(r.avaro[0]||'')===tuBase(r.aro[r.aro.length-1]||'') ? 1 : 0)), 'r'+r.id)};
+    add('r'+r.id, 'rag', r.name, scale(r), r.tag+' '+(r.mela ? 'mela '+r.mela : '')+' arohanam avarohanam scale', ()=>{ useRaga(r); srGo.tuner('#tuRagaBtn'); }, hear).raga = r;
+  }
+  $$('#talaPresetSel option').forEach(o=>{ if(!o.value) return; const n = o.textContent.replace(/\s*[—–]\s*/g, ', '), pick = ()=>{ srLeave(); go('laya'); const s = $('#talaPresetSel'); if(s.value!==o.value){ s.value = o.value; s.dispatchEvent(new Event('change', {bubbles:true})); } tselSync(); };
+    const m = n.match(/^(.*?)\s*\((\|[^)]*|[OU][^)]*)\)$/); add('t'+o.value, 'tal', (m ? m[1] : n)+(/tala/i.test(n) ? '' : ' tala'), m ? 'Suladi Sapta Tala · '+m[2] : 'Ready tala', 'laya talam load', ()=>{ pick(); srLight('#tselBtn'); }, {t:()=>'Play', f:()=>{ srClose(); pick(); if(!talaPlaying) $('#talaPlay').click(); }}); });
+  (S.talaPatterns||[]).filter(p=>!p.deletedAt).forEach(p=>add('tp'+p.id, 'tal', p.name || 'Saved tala', 'Your saved tala'+(p.bpm ? ' · '+p.bpm+' BPM' : ''), 'pattern my own', ()=>{ srLeave(); go('laya'); talaLoadPattern(p); srLight('#tselBtn'); }));
+  Object.keys(TP_KATTAI).forEach(p=>add('s'+p, 'sa', 'Sa = '+p, TP_KATTAI[p]+' kattai · changes the scale everywhere', 'scale shruti set pitch key '+p, ()=>{ const s = $('#tpPitch'); if(s.value!==p){ s.value = p; s.dispatchEvent(new Event('change', {bubbles:true})); } srGo.svara('#tpScaleChips'); toast('Sa is now '+p+' ('+TP_KATTAI[p]+' kattai)'); }));
+  Object.keys(TU_FULL).forEach(k=>add('v'+k, 'svr', TU_FULL[k]+' ('+TU_SHORT[k]+')', 'Svara '+k, 'swara note '+TU_SHORT[k]+' '+k, ()=>srGo.click('raga', '#tuWhatBtn'), {t:()=>'Hear', f:()=>srHear([k], 'v'+k)}));
+  GUIDE.forEach(s=>s.cards.forEach((c, k)=>{ if(s.id==='install' && !instNeeded()) return;
+    const leg = (c.legend||[]).map(l=>srPlain(l[0])+' '+srPlain(l[1])).join(' '), it = add('g'+s.id+k, 'gui', srPlain(c.t), 'Guide, '+s.t, (c.legend||[]).map(l=>srPlain(l[0])).join(' '), ()=>srGo.guide(s.id, k), null, srPlain(c.p)+' '+leg+' '+srPlain(c.list)+' '+srPlain(c.more)); it.w = -3; }));
+  const seen = new Set(); let nn = 0; WHATSNEW.forEach(r=>r.items.forEach(i=>{ if(seen.has(i.t) || nn >= WN_LIST) return; nn++; seen.add(i.t); add('n'+i.t, 'neu', i.t, r.date+' · '+i.p, 'new update', ()=>srGo.set('#wnCard')).w = -5; }));
+  SR.items = L; SR.by = {}; SR.voc = new Set(); L.forEach(x=>{ SR.by[x.id] = x; x.J = x.T.join(''); x.P = x.T.slice(1).map((w, i)=>x.T[i]+w).filter(w=>!/\d/.test(w)); for(const a of [x.T, x.K]) for(const w of a) SR.voc.add(w); });
+}
+/* --- matching --- */
+function srNear(a, b, max){   // at most max letters different
+  if(Math.abs(a.length-b.length) > max) return false; let p = Array.from({length:b.length+1}, (_, i)=>i);
+  for(let i=1;i<=a.length;i++){ const c = [i]; let lo = i; for(let j=1;j<=b.length;j++){ c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1] ? 0 : 1)); lo = Math.min(lo, c[j]); } if(lo > max) return false; p = c; }
+  return p[b.length] <= max;
+}
+function srTok(q, T, ex, pre, mid, fz){   // how well one word fits a list of words
+  let s = 0; const num = /^\d/.test(q);
+  for(const t of T){ if(t===q) return ex; if(t.startsWith(q)) s = Math.max(s, num ? pre/3 : pre*(0.7 + 0.3*q.length/t.length)); else if(!num && q.length>2 && t.includes(q)) s = Math.max(s, mid);
+    else if(!num && fz && q.length>3 && t.length>3 && !/^\d/.test(t) && srNear(q, t, q.length>8 ? 2 : 1)) s = Math.max(s, fz); }
+  return s;
+}
+function srMatch(text){   // the best matches first; near = nothing had every word
+  const w = srWords(text).map(String); if(!w.length) return {list:[], near:false};
+  let need = w.filter(x=>!SR_FILL.has(x) && !(x in SR_SOFT)); const soft = w.filter(x=>x in SR_SOFT), fill = w.filter(x=>SR_FILL.has(x));
+  if(!need.length){ need = soft.length ? soft : fill; }
+  const Q = need.map(srKey), O = soft.concat(fill).filter(x=>!need.includes(x)).map(srKey), want = new Set(soft.map(x=>SR_SOFT[x]).filter(Boolean)), whole = w.map(srKey).join(''), bare = Q.join('');
+  const run = strict=>{ const out = [];
+    for(const it of SR.items){ let s = 0, miss = 0;
+      for(const q of Q){ const f = SR.voc.has(q) ? 0 : 1, v = Math.max(srTok(q, it.T, 12, 9, 6, 5*f), f && q.length > 5 ? srTok(q, it.P, 10, 7, 0, 5) : 0, srTok(q, it.K, 7, 5, 3, 2.5*f), srTok(q, it.B, 3, q.length>3 ? 2 : 0, 0, 0)); if(!v) miss++; s += v; }   // a word the app knows is never taken for a slip of another
+      s = s/Q.length - miss*4; const j = it.J;
+      if(miss && bare.length > 5 && !/\d/.test(bare) && srNear(bare, j, bare.length > 8 ? 2 : 1)){ miss = 0; s = 9; }   // one name written as two words, or two as one
+      if(strict ? miss : miss >= Q.length) continue;
+      for(const q of O) if(it.T.includes(q)) s += soft.length ? 2 : 0.2; else if(it.K.includes(q)) s += 0.3;
+      if(j===whole || j===bare) s += 14; else if(j.startsWith(bare) || j.startsWith(whole)) s += 5; else if(bare.length>5 && j.includes(bare)) s += 3;
+      if(want.has(it.g)) s += 4; out.push([s + it.w - it.T.length*0.12, it, j===whole || j===bare]); }
+    return out.sort((a, b)=>b[0]-a[0]); };
+  let r = run(true), near = false; if(!r.length && Q.length > 1){ r = run(false); near = r.length > 0; }
+  if(!r.length){ const jq = bare; if(jq.length > 4){ r = SR.items.map(it=>[srNear(jq, it.T.join('').slice(0, jq.length+2), 3) ? 3 : 0, it, false]).filter(x=>x[0]); near = r.length > 0; } }
+  const top = r.length ? r[0][0] : 0; r = r.filter(x=>x[0] > Math.max(0.6, top*0.16));
+  // a raga by itself: also what you can practise in it
+  const rg = r.length && r[0][1].raga; if(rg && !near) r.splice(1, 0, ...srInRaga(rg).map(it=>[r[0][0]-0.01, it, false]));
+  return {list:r.map(x=>x[1]), sure:r.length ? r[0][2] : false, near};
+}
+function srInRaga(r){
+  const o = [], n = (r.name.match(/\((.+)\)$/) || [0, r.name])[1], add = (id, g, t, s, run)=>{ const it = {id, g, t, s, run, T:[], P:[], K:[], B:[], J:'', w:0}; SR.by[id] = it; o.push(it); };
+  const use = ()=>{ tuPrefs().raga = r.id; persistLazy(); tuLoadRaga(); tuRender(); };
+  add('rw'+r.id, 'pra', 'Scale walk in '+n, 'Sadhana, note by note', ()=>{ use(); srGo.sad('walk'); });
+  add('rc'+r.id, 'pra', 'Svara call in '+n, 'Sadhana, the raga\'s svaras at random', ()=>{ use(); srGo.sad('call'); });
+  for(const t of ['sarali', 'alankara']) if(abRagaOk(t, r)) add('rl'+t+r.id, 'les', (t==='sarali' ? 'Sarali varisai' : 'Alankaras')+' in '+n, 'Opens the first one in this raga', ()=>{ abPrefs().raga[t] = r.id; persistLazy(); srGo.les(t, 1); });
+  return o;
+}
+/* --- the page --- */
+function srRow(it){ return '<div class="sr"><button type="button" class="sr-m" data-r="'+esc(it.id)+'"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[it.g]+'</svg></span><span class="st"><b>'+esc(it.t)+'</b>'+(it.s ? '<small>'+esc(it.s)+'</small>' : '')+'</span>'+(it.b ? '' : '<span class="sc" aria-hidden="true">&rsaquo;</span>')+'</button>'+(it.b ? '<button type="button" class="sr-b" data-b="'+esc(it.id)+'" aria-label="'+esc(it.b.t()+': '+it.t)+'">'+esc(it.b.t())+'</button>' : '')+'</div>'; }
+function srDraw(){
+  const y = $('#srY'); $('#srX').hidden = !SR.q; let h = '';
+  if(SR.all && !SR.q){ const L = SR.items.filter(x=>x.g===SR.all); h = '<div class="sr-t"><button type="button" class="sr-back" data-home="1">&#8249; All</button><h4>'+SR_G[SR.all]+' ('+L.length+')</h4></div>'+L.map(srRow).join(''); }
+  else if(!SR.q){
+    const rec = (S.meta.srch||[]).map(id=>SR.by[id]).filter(Boolean).slice(0, 5);
+    h = (rec.length ? '<div class="sr-t"><h4>Recent</h4><button type="button" class="sr-back" data-clear="1">Clear</button></div>'+rec.map(srRow).join('') : '')+'<h4>Everything you can find here</h4><div class="sr-g">'+Object.keys(SR_G).map(g=>{ const n = SR.items.filter(x=>x.g===g).length; return n ? '<button type="button" data-all="'+g+'"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[g]+'</svg></span><span><b>'+SR_G[g]+'</b><small>'+n+'</small></span></button>' : ''; }).join('')+'</div><p class="sr-n">Type any part of a name. Spelling need not be exact.</p>';
+  }else{
+    const m = srMatch(SR.q), by = {}, order = []; SR.res = m.list; m.list.forEach(it=>{ if(!by[it.g]){ by[it.g] = []; order.push(it.g); } by[it.g].push(it); });
+    if(!m.list.length) h = '<div class="sr-0"><b>Nothing found for &ldquo;'+esc(SR.q)+'&rdquo;</b><span>Try one word, or look through the lists.</span><button type="button" class="tu-btn" data-home="1">Show the lists</button></div>';
+    else h = (m.near ? '<p class="sr-n">Nothing has all those words. The closest:</p>' : '')+order.map((g, i)=>{ const L = by[g], cut = SR.more===g ? L.length : i===0 ? 6 : 4; return '<h4>'+SR_G[g]+'</h4>'+L.slice(0, cut).map(srRow).join('')+(L.length > cut ? '<button type="button" class="sr-more" data-more="'+g+'">Show all '+L.length+'</button>' : ''); }).join('');
+  }
+  y.innerHTML = h; srPlaySync();
+}
+function srOpen(voice){
+  if(SR.open) return; pgEnd(); srBuild(); SR.open = true; SR.q = ''; SR.all = ''; SR.more = ''; $('#srIn').value = ''; $('#srch').classList.add('show'); srTip(''); srDraw(); $('#srY').scrollTop = 0; $('#srIn').focus();
+}
+function srClose(){ if(!SR.open) return; srVoiceStop(); srHush(); SR.open = false; $('#srch').classList.remove('show'); $('#srIn').blur(); try{ $('#btnSearch').focus({preventScroll:true}); }catch(_){} }
+function srBack(){ if(srVo.on){ srVoiceStop(); return; } if(SR.q || SR.all){ SR.q = ''; SR.all = ''; SR.more = ''; $('#srIn').value = ''; srDraw(); return; } srClose(); }
+function srPick(id){
+  const it = SR.by[id]; if(!it) return;
+  const m = S.meta; m.srch = [id].concat((m.srch||[]).filter(x=>x!==id)).slice(0, 8); persistLazy(); srClose();
+  try{ it.run(); }catch(e){ dbgCatch('srPick', e); toast('Could not open that'); }
+}
+function srTip(t){ const e = $('#srTip'); e.hidden = !t; e.textContent = t; }
+/* --- voice --- */
+const srVo = {on:false, r:null};
+function srVoiceStop(){ const r = srVo.r; srVo.on = false; srVo.r = null; if(r) try{ r.abort(); }catch(_){} $('#srMic').classList.remove('on'); $('#srVo').hidden = true; $('#srY').hidden = false; }
+function srKeyboardMic(why){ srVoiceStop(); srTip((why ? why+' ' : '')+'Tap the microphone on your keyboard and speak.'); $('#srIn').focus(); }
+function srVoice(){
+  if(srVo.on){ srVoiceStop(); return; }
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(IS_IOS || !R){ srKeyboardMic(''); return; }
+  if(navigator.onLine===false){ srKeyboardMic('Voice needs internet.'); return; }
+  srHush(); if(tuOn) tuStop(); srTip(''); const r = new R(); srVo.r = r; srVo.on = true; let got = false;
+  r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 5;
+  $('#srIn').blur(); $('#srMic').classList.add('on'); $('#srY').hidden = true; $('#srVo').hidden = false; $('#srHeard').textContent = '';
+  r.onresult = e=>{ if(srVo.r!==r) return; const x = e.results[e.results.length-1]; $('#srHeard').textContent = x[0].transcript; if(!x.isFinal) return; got = true;
+    let best = null; for(let i=0;i<x.length;i++){ const t = x[i].transcript.trim(), m = srMatch(t), v = (m.sure ? 100 : 0) + (m.near ? 0 : 20) + (m.list.length ? 10 : 0) - i; if(!best || v > best.v) best = {t, m, v}; }   // the phone gives a few guesses: take the one the app knows
+    srVoiceStop(); SR.q = best.t; SR.more = ''; $('#srIn').value = best.t; srDraw();
+    if(best.m.sure){ const it = best.m.list[0], q = SR.q; srTip('Opening '+it.t+'…'); setTimeout(()=>{ if(SR.open && SR.q===q) srPick(it.id); }, 900); } };
+  r.onerror = e=>{ if(srVo.r!==r) return; const k = e.error; if(k==='not-allowed') srKeyboardMic('The microphone is not allowed for this app.'); else if(k==='network' || k==='service-not-allowed' || k==='language-not-supported') srKeyboardMic('Voice is not available just now.'); else { srVoiceStop(); if(k!=='aborted') srTip('I did not hear anything. Tap the mic and try again.'); } };
+  r.onend = ()=>{ if(srVo.r!==r) return; srVoiceStop(); if(!got) srTip('I did not catch that. Tap the mic and try again.'); };
+  try{ r.start(); }catch(_){ srKeyboardMic(''); }
+}
+$('#btnSearch').addEventListener('click', ()=>srOpen());
+$('#srBk').addEventListener('click', srBack);
+$('#srX').addEventListener('click', ()=>{ SR.q = ''; SR.more = ''; $('#srIn').value = ''; srTip(''); srDraw(); $('#srIn').focus(); });
+$('#srMic').addEventListener('click', srVoice);
+$('#srIn').addEventListener('input', ()=>{ SR.q = $('#srIn').value.trim(); SR.more = ''; srTip(''); srDraw(); $('#srY').scrollTop = 0; });
+$('#srIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#srIn').blur(); if(!matchMedia('(pointer:coarse)').matches && SR.res.length && SR.q) srPick(SR.res[0].id); } });
+$('#srY').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
+  if(d.r) srPick(d.r); else if(d.b){ const it = SR.by[d.b]; if(it){ it.b.f(); setTimeout(srPlaySync, 60); } }
+  else if(d.all){ SR.all = d.all; srDraw(); $('#srY').scrollTop = 0; } else if(d.home){ SR.q = ''; SR.all = ''; $('#srIn').value = ''; srDraw(); $('#srY').scrollTop = 0; }
+  else if(d.more){ SR.more = d.more; const y = $('#srY').scrollTop; srDraw(); $('#srY').scrollTop = y; } else if(d.clear){ S.meta.srch = []; persistLazy(); srDraw(); }
+});
+document.addEventListener('keydown', e=>{
+  if(SR.open){ if(e.key==='Escape'){ e.preventDefault(); srBack(); } return; }
+  if((e.key==='/' || (e.key.toLowerCase()==='k' && (e.ctrlKey || e.metaKey))) && !e.target.closest('input,textarea,select') && !$('.modal-bg.show') && !gdIsOpen() && !tourIsOpen()){ e.preventDefault(); srOpen(); }
+});
+
 (function(){
   const vv = window.visualViewport; if(!vv) return;
   let t = 0;
