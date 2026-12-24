@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24i -->
+<!-- Build: 2026-12-24j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -51,6 +51,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe-area-inset-bottom) + 16px)}
 .pane{display:none}
 .pane.on{display:block}
+/* Moving between tabs (and between Guide pages): the page you leave and the page you go to slide together, side by side.
+   Anything past the sides is cut off, so the heading and the tab bar never move. Sideways drags belong to the app, up and down to the phone. */
+body{touch-action:pan-y pinch-zoom}
+body.pg-zoomed{touch-action:auto}
+.pg-on{position:relative;overflow-x:hidden;overflow-x:clip}
+.pg-on>.pg-mv{will-change:transform;backface-visibility:hidden}
+.pg-on>.pg-ab{display:block;position:absolute;left:0;right:0;pointer-events:none}
+.gd-page{display:flow-root;padding:0 14px}
+.gd-pages{margin:0 -14px}
+#talaDock{transition:opacity .16s}
+body.pg-tabs #talaDock{opacity:0}
 .banner{display:block;width:100%;height:auto;aspect-ratio:3/1;background:#E3C78A}
 .pad{padding:14px 16px}
 .banner + .pad{padding-top:6px}
@@ -1336,7 +1347,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .gd-bar{background:var(--bar);color:var(--barTx);padding-top:env(safe-area-inset-top);flex:none}
 .gd-bar-in{max-width:var(--maxW);margin:0 auto;height:56px;display:flex;align-items:center;gap:4px;padding:0 6px}
 .gd-bar b{flex:1;font-family:var(--serif);font-weight:400;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gd-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.gd-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .gd-in{max-width:var(--maxW);margin:0 auto;padding:12px 14px}
 .gd-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .gd-chips::-webkit-scrollbar{display:none}
@@ -2825,7 +2836,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24i';
+const BUILD = '2026-12-24j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3026,6 +3037,7 @@ applyTheme();
 const TABS = ['svara','raga','laya','abhyasa'];
 const NAV = {n:0, drain:false, exitT:0, ready:false};   // the Back button (see BACK BUTTON)
 function go(tab, fromNav){
+  pgEnd();
   if(!TABS.includes(tab)) tab = 'svara';
   const prevPane = $('.pane.on'), prev = prevPane ? prevPane.dataset.pane : null;
   $$('.pane').forEach(p=>p.classList.toggle('on', p.dataset.pane===tab));
@@ -3034,71 +3046,133 @@ function go(tab, fromNav){
   window.scrollTo(0,0);
   document.dispatchEvent(new CustomEvent('srl:tab', {detail:tab}));
 }
-$$('.tab').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.tab)));
-go(lsGet('tab','svara'));
+/* ---------- sliding from one page to the next (tabs and Guide pages) ----------
+   box  = holds both pages (its sides are cut off while they move)
+   out  = the page you leave, inc = the page you go to, dir = 1 when inc comes from the right, -1 from the left
+   The page that is not in the normal flow is laid over the box (pg-ab) at the height where the eye expects it. */
+const PG = {now:null, calm:matchMedia('(prefers-reduced-motion: reduce)')};
+function pgHold(box, out, inc, dir, absEl, absTop){
+  box.classList.add('pg-on'); out.classList.add('pg-mv'); inc.classList.add('pg-mv','pg-ab'); inc.classList.toggle('pg-ab', absEl===inc); out.classList.toggle('pg-ab', absEl===out);
+  absEl.style.top = absTop+'px';
+  PG.now = {box, out, inc, dir, w:box.clientWidth, t:0, done:null};
+  return PG.now;
+}
+function pgAt(m, dx){ m.out.style.transform = 'translate3d('+dx+'px,0,0)'; m.inc.style.transform = 'translate3d('+(m.dir*m.w + dx)+'px,0,0)'; }
+function pgClear(m){
+  [m.out, m.inc].forEach(e=>{ e.classList.remove('pg-mv','pg-ab'); e.style.transition = e.style.transform = e.style.top = ''; });
+  m.box.classList.remove('pg-on');
+}
+function pgRun(m, to, ms, done){   // slide to its resting place, then tidy up
+  const tr = 'transform '+ms+'ms cubic-bezier(.2,.75,.3,1)';
+  m.out.style.transition = m.inc.style.transition = tr; pgAt(m, to);
+  m.done = done; m.t = setTimeout(pgEnd, ms + 20);
+}
+function pgEnd(){   // finish at once: another tap or swipe came, or the slide is over
+  const m = PG.now; if(!m) return; PG.now = null; clearTimeout(m.t); pgClear(m); if(m.done) m.done();
+}
+const pgZoomed = ()=>!!window.visualViewport && visualViewport.scale > 1.05;
+if(window.visualViewport) visualViewport.addEventListener('resize', ()=>document.body.classList.toggle('pg-zoomed', pgZoomed()));   // zoomed in with two fingers: one finger moves around the page again
 
-/* Swipe left / right on the page to move between tabs (phones). Only a clearly sideways swipe counts;
-   never while dragging a slider, typing, scrolling a row sideways, or starting at the screen edge
-   (Android's own back gesture). */
-(function(){
-  const EDGE = 24;   // listens on the whole screen, so short tabs can be swiped anywhere
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let sx = 0, sy = 0, t0 = 0, track = false, decided = false, pane = null, dx = 0;
-  const scrollsSideways = el=>{
-    for(let n = el; n && n!==document.body && n.nodeType===1; n = n.parentElement){
-      const ox = getComputedStyle(n).overflowX;
-      if((ox==='auto' || ox==='scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+/* a tab was tapped, or Back was pressed: change the tab at once, then let both pages slide */
+function goSlide(tab){
+  pgEnd();
+  const out = $('.pane.on'), from = out ? TABS.indexOf(out.dataset.pane) : -1, to = TABS.indexOf(tab);
+  if(from<0 || to<0 || from===to || PG.calm.matches || document.hidden){ go(tab); return; }
+  const top0 = out.getBoundingClientRect().top, box = out.parentNode, dir = to>from ? 1 : -1;
+  document.body.classList.add('pg-tabs');
+  go(tab);
+  const m = pgHold(box, out, $('.pane.on'), dir, out, 0);
+  out.style.top = (top0 - box.getBoundingClientRect().top)+'px';
+  pgAt(m, 0); void box.offsetWidth;
+  pgRun(m, -dir*m.w, 260, ()=>document.body.classList.remove('pg-tabs'));
+}
+$$('.tab').forEach(b=>b.addEventListener('click', ()=>goSlide(b.dataset.tab)));
+go(lsGet('tab','svara'));
+setTimeout(()=>$$('.pane > .banner, .pane .banner').forEach(i=>{ if(i.decode) i.decode().catch(()=>{}); }), 1500);   // so a tab's picture is ready the first time you slide to it
+
+/* Swipe left / right to move to the next page. Only a clearly sideways swipe counts; never while dragging a slider,
+   typing, scrolling a row sideways, or starting at the screen edge (the phone's own Back gesture).
+   o.can(target), o.has(dir), o.make(dir) -> {box,out,inc,absTop}, o.pick(dir) = it is decided, o.done(dir) = arrived, o.drop() = went back */
+const pgScrollsSideways = el=>{
+  for(let n = el; n && n!==document.body && n.nodeType===1; n = n.parentElement){
+    const ox = getComputedStyle(n).overflowX;
+    if((ox==='auto' || ox==='scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+  }
+  return false;
+};
+function pgSwipe(host, o){
+  const EDGE = 24, SLOP = 10;
+  let sx = 0, sy = 0, dx = 0, on = false, live = false, m = null, w = 0, hist = [], own = null;
+  const put = v=>{   // v = how far the page is moved
+    if(m && PG.now!==m){ m = null; on = live = false; return; }   // something else (Back, a tap) already finished this move
+    const dir = v<0 ? 1 : -1;
+    if(m && m.dir!==dir){ const old = m; m = null; PG.now = null; pgClear(old); if(o.drop) o.drop(old); }
+    if(!m && v!==0){
+      const k = o.has(dir) ? o.make(dir) : null;
+      if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); n.done = ()=>{ if(o.drop) o.drop(n); }; }
     }
-    return false;
+    if(m){ if(own) rest(); pgAt(m, Math.max(-w, Math.min(w, v))); }
+    else { own = o.cur(); own.box.classList.add('pg-on'); own.out.style.transform = v ? 'translate3d('+v*0.22+'px,0,0)' : ''; }   // first or last page: it only gives a little
   };
-  const blocked = el=> !el.closest || !!el.closest('input, select, textarea, [contenteditable], .no-swipe, .modal-bg, .float-bar, #talaDock, .toast') || scrollsSideways(el) || !!$('.modal-bg.show');
-  const reset = (anim)=>{
-    if(!pane) return;
-    const p = pane; pane = null;
-    p.style.transition = anim && !reduce.matches ? 'transform .2s ease' : '';
-    p.style.transform = '';
-    setTimeout(()=>{ p.style.transition = ''; }, 220);
-  };
-  document.addEventListener('touchstart', e=>{
-    track = false;
-    if(e.touches.length!==1) return;
+  const rest = anim=>{ const k = own; own = null; if(!k) return; if(anim) k.out.style.transition = 'transform .2s ease-out'; k.out.style.transform = '';
+    setTimeout(()=>{ k.out.style.transition = ''; if(!PG.now) k.box.classList.remove('pg-on'); }, anim ? 220 : 0); };
+  const back = ()=>{ const k = m; m = null; rest(true); if(k && PG.now===k) pgRun(k, 0, 200, ()=>{ if(o.drop) o.drop(k); }); };
+  host.addEventListener('touchstart', e=>{
+    if(live){ live = on = false; back(); return; }   // a second finger: let go
+    on = false; if(e.touches.length!==1) return;
     const t = e.touches[0];
-    if(t.clientX < EDGE || t.clientX > innerWidth-EDGE || blocked(e.target)) return;
-    sx = t.clientX; sy = t.clientY; t0 = performance.now(); dx = 0;
-    track = true; decided = false;
+    if(t.clientX < EDGE || t.clientX > innerWidth-EDGE || pgZoomed() || !e.target.closest || e.target===document.activeElement && e.target.matches('input, textarea') || e.target.closest('input[type=range], select, textarea, [contenteditable], .no-swipe') || !o.can(e.target) || pgScrollsSideways(e.target)) return;
+    pgEnd();
+    sx = t.clientX; sy = t.clientY; dx = 0; hist = [[e.timeStamp, sx]]; on = true;
   }, {passive:true});
-  document.addEventListener('touchmove', e=>{
-    if(!track) return;
+  host.addEventListener('touchmove', e=>{
+    if(!on) return;
     const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
-    if(!decided){
-      if(Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
-      decided = true;
-      if(Math.abs(dx) < Math.abs(dy)*1.6){ track = false; return; }   // mostly vertical: normal scrolling
-      pane = $('.pane.on');
+    if(!live){
+      if(Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      if(Math.abs(dx) < Math.abs(dy)*1.4){ on = false; return; }   // mostly vertical: normal scrolling
+      live = true; w = innerWidth; sx += Math.sign(dx)*SLOP; dx = t.clientX - sx;   // starts from where the finger is, without a jump
     }
-    if(pane && !reduce.matches){
-      const i = TABS.indexOf(pane.dataset.pane), edge = (dx>0 && i===0) || (dx<0 && i===TABS.length-1);
-      pane.style.transform = 'translateX('+(edge ? dx*0.25 : dx*0.9)+'px)';
-    }
+    hist.push([e.timeStamp, t.clientX]); while(hist.length > 2 && e.timeStamp - hist[0][0] > 90) hist.shift();
+    if(!PG.calm.matches) put(dx);
   }, {passive:true});
-  const end = ()=>{
-    if(!track || !decided || !pane){ track = false; reset(false); return; }
-    track = false;
-    const fast = performance.now()-t0 < 260 && Math.abs(dx) > 35;
-    const i = TABS.indexOf(pane.dataset.pane), j = i + (dx<0 ? 1 : -1);
-    if((Math.abs(dx) > 60 || fast) && j>=0 && j<TABS.length){
-      const out = pane; pane = null; out.style.transition = ''; out.style.transform = '';
-      go(TABS[j]);
-      const inc = $('.pane.on');
-      if(inc && !reduce.matches){
-        inc.style.transition = 'none'; inc.style.transform = 'translateX('+(dx<0 ? 40 : -40)+'%)';
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{ inc.style.transition = 'transform .22s ease-out'; inc.style.transform = ''; }));
-        setTimeout(()=>{ inc.style.transition = ''; }, 260);
-      }
-    } else reset(true);
+  const end = e=>{
+    if(!live){ on = false; return; }
+    live = on = false;
+    const a = hist[0], b = hist[hist.length-1], v = b[0]>a[0] && e.timeStamp - b[0] < 80 ? (b[1]-a[1])/(b[0]-a[0]) : 0, dir = dx<0 ? 1 : -1;
+    const flick = Math.abs(v) > .3 && Math.sign(v)===Math.sign(dx), backing = Math.abs(v) > .3 && !flick;
+    if(!o.has(dir) || backing || !(Math.abs(dx) > w*.22 || (flick && Math.abs(dx) > 14))){ back(); return; }
+    if(PG.calm.matches){ o.jump(dir); return; }
+    const k = m; m = null; if(!k || PG.now!==k){ return; }
+    o.pick(dir, k);
+    const left = Math.max(0, k.w - Math.abs(dx)), ms = Math.round(Math.max(130, Math.min(280, left / Math.max(Math.abs(v), .9))));
+    pgRun(k, -dir*k.w, ms, ()=>o.done(dir, k));
   };
-  document.addEventListener('touchend', end, {passive:true});
-  document.addEventListener('touchcancel', ()=>{ track = false; reset(true); }, {passive:true});
+  host.addEventListener('touchend', end, {passive:true});
+  host.addEventListener('touchcancel', ()=>{ if(live) back(); live = on = false; }, {passive:true});
+}
+(function(){   // the four tabs
+  const at = ()=>TABS.indexOf(($('.pane.on')||{dataset:{}}).dataset.pane);
+  const mark = i=>$$('.tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===TABS[i])));
+  const still = ()=>document.body.classList.remove('pg-tabs');
+  pgSwipe(document, {
+    can: el=>{
+      if(el.closest('.modal-bg, .float-bar, #talaDock, .toast, #guide, #tour, #talaPv, #wnOv') || $('.modal-bg.show')) return false;
+      if(tuFull || prRunning()) return false;   // full-screen Tuner and a Sadhana round: a swipe there switches between their two views
+      const b = document.body.classList; return !(b.contains('ab-prac') && !b.contains('ab-showbars'));   // full-screen lesson: no tab bar, so no tab change by accident
+    },
+    has: d=>!!TABS[at()+d],
+    cur: ()=>({box:$('main'), out:$('.pane.on')}),
+    make: d=>{
+      const out = $('.pane.on'), box = out.parentNode, inc = $('.pane[data-pane="'+TABS[at()+d]+'"]'), bar = $('.appbar').getBoundingClientRect();
+      document.body.classList.add('pg-tabs');
+      return {box, out, inc, absTop:Math.max(0, bar.bottom) - box.getBoundingClientRect().top};   // its top sits right under the heading, however far this page was scrolled
+    },
+    pick: d=>mark(at()+d),
+    done: d=>{ go(TABS[at()+d]); void $('#talaDock').offsetWidth; still(); },   // the Tala Play bar fades in
+    drop: still,
+    jump: d=>go(TABS[at()+d])
+  });
 })();
 
 /* ---------- one shared AudioContext, unlocked on the first tap ---------- */
@@ -10001,8 +10075,9 @@ window.addEventListener('resize', ()=>{ if(abView==='practice') abSplitRows(); }
 /* ---------- the bar at the bottom: Tanpura, its volume, and Open / Play-Pause + Stop ---------- */
 function deepSync(){   // a tab's banner folds away inside a lesson or a Sadhana page
   let a = false, r = false;
-  try{ a = abOnTab() && abStage==='lesson'; }catch(_){ dbgCatch('deepSync', _); }
-  try{ r = !!$('#paneRaga') && $('#paneRaga').classList.contains('on') && ((tuView==='practice' && prStage!=='pick') || (tuView==='tuner' && !!tuFull)); }catch(_){}
+  try{ a = abStage==='lesson'; }   // also while the tab is only sliding in or out, so its banner does not pop up or vanish half-way
+ catch(_){ dbgCatch('deepSync', _); }
+  try{ r = ((tuView==='practice' && prStage!=='pick') || (tuView==='tuner' && !!tuFull)); }catch(_){}
   document.body.classList.toggle('deep-abhyasa', a); document.body.classList.toggle('deep-raga', r);
 }
 function abBarSync(){
@@ -10716,6 +10791,7 @@ function navPush(){ clearTimeout(NAV.exitT); try{ history.pushState({srl:(NAV.n|
 function navGuard(){ if(!NAV.n) navPush(); }
 document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && !(history.state && history.state.t==='tpv')) for(let i=NAV.n||0; i<NAV_MAX; i++) navPush(); }, true);
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
+  pgEnd();   // a slide still on its way arrives first
   if(tourIsOpen()){ tourClose(); return true; }
   if($('#wnOv')){ wnClose(); return true; }   // the What's new note
   if(gdIsOpen()){ if(gdSec){ gdBack(); } else { gdClose(); [...$$('.modal-bg.show')].forEach(x=>closeModal(x.id)); } return true; }   // Guide list: Back goes straight to the tab you were on
@@ -10731,7 +10807,7 @@ function navBackStep(){   // what one Back does now; true = something was done, 
   if(tab==='raga' && tuFull){ tfClose(); return true; }   // the full-screen Gauge or board: Back returns to the Tuner page
   if(NAV_PREV[tab]){   // main page of a tab: one tab to the left, on its own main page
     if(NAV_PREV[tab]==='raga' && tuView==='practice' && ($('#prHome').hidden || prStage!=='pick')){ prLeaveRound(); prStage = 'pick'; prRenderHome(); }
-    go(NAV_PREV[tab]); return true;
+    goSlide(NAV_PREV[tab]); return true;
   }
   return false;
 }
@@ -10800,7 +10876,7 @@ const gdSteps = items=>'<ol class="gd-plain">'+items.map(x=>'<li>'+x+'</li>').jo
 /* A card: t = title, img = picture name (pins numbered 1, 2, 3 in the picture match the legend), p = text, legend, list, more = hidden detail, go = "Try it" button */
 const GUIDE = [
  {id:'quick', t:'Quick start', sub:'Thirty seconds to your first practice', lead:'', cards:[
-  {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['The ? button.','Opens this Guide.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Every tab also has a small <b>?</b> on its picture that opens the Guide at that tab.'},
+  {t:'Four tabs, one Sa', img:'overview', alt:'The Svara tab with the four tabs at the bottom and the buttons at the top', legend:[['Svara.','Pick your Sa and play the Tanpura. Everything else follows this Sa.'],['Raga.','The tuner and Sadhana practice.'],['Laya.','Tala and the hand gesture.'],['Abhyasa.','Lessons.'],['The ? button.','Opens this Guide.'],['The moon.','Light or dark.'],['Settings.','Colours, violin strings, offline and About.']], p:'Tap a tab, or swipe left or right on the page. Every tab also has a small <b>?</b> on its picture that opens the Guide at that tab.'},
   {t:'In five steps', list:gdSteps(['<b>Svara:</b> press the round Play button for the Tanpura, and pick your Sa (kattai).','<b>Raga:</b> turn the tuner on and play or sing a note. The needle shows how close you are.','<b>Laya:</b> choose a tala and press Play, and practise along with it.','<b>Abhyasa:</b> pick a lesson (or type its name in Find a lesson), press Play, and follow along.','Tap the <b>?</b> at the top, or on any tab, whenever you want help.'])},
  ]},
  {id:'svara', tab:'svara', t:'Svara', sub:'Tanpura', lead:'The Svara tab plays a Tanpura in any of 12 scales. The Sa you choose here is used by the tuner, Sadhana, Tala and the lessons.', cards:[
@@ -10938,22 +11014,67 @@ function gdRender(){
       +'<div class="gd-sec">More</div>'+(instNeeded()?row('install'):'')+row('tips','settings')+row('about')
       +'<p class="gd-foot">Svara Raga Laya &middot; Build '+BUILD+'</p>';
   } else {
-    const vis = GUIDE.filter(x=>x.id!=='install' || instNeeded() || gdSec==='install'), s = vis.find(x=>x.id===gdSec), k = vis.findIndex(x=>x.id===gdSec), pv = vis[k-1], nx = vis[k+1];
-    $('#gdTitle').textContent = s.t;
-    const strip = '<div class="gd-strip" id="gdChips" role="tablist" aria-label="Guide pages">'+GD_STRIP.map(x=>'<button type="button" role="tab" data-sec="'+x[0]+'" aria-selected="'+(x[0]===gdSec)+'"'+(x[0]===gdSec?' aria-current="true"':'')+'>'+gdIc(x[0])+'<span>'+x[1]+'</span></button>').join('')+'</div>';
-    const pn = '<div class="gd-pn">'+(pv ? '<button type="button" data-sec="'+pv.id+'"><small>&#8249; Previous</small><b>'+pv.t+'</b></button>' : '<span></span>')+(nx ? '<button type="button" class="r" data-sec="'+nx.id+'"><small>Next &#8250;</small><b>'+nx.t+'</b></button>' : '<span></span>')+'</div>';
-    body.innerHTML = strip+'<h2 class="gd-h">'+s.t+(s.sub?' <small style="font-size:15px;color:var(--mut)">'+s.sub+'</small>':'')+'</h2>'+(s.lead?'<p class="gd-lead">'+s.lead+'</p>':'')+s.cards.map(gdCard).join('')+pn;
-    const gb = $('#gdBuild'); if(gb) gb.textContent = BUILD;
+    $('#gdTitle').textContent = gdPageOf(gdSec).s.t;
+    body.innerHTML = '<div class="gd-strip" id="gdChips" role="tablist" aria-label="Guide pages">'+GD_STRIP.map(x=>'<button type="button" role="tab" data-sec="'+x[0]+'">'+gdIc(x[0])+'<span>'+x[1]+'</span></button>').join('')+'</div><div class="gd-pages" id="gdPages"></div>';
+    gdMark(); $('#gdPages').appendChild(gdPageEl(gdSec)); gdNearSoon();
   }
   sc.scrollTop = 0;
 }
+/* One page of the Guide on its own. The strip stays where it is; only these pages change. */
+function gdPageOf(sec){ const vis = GUIDE.filter(x=>x.id!=='install' || instNeeded() || sec==='install'), k = vis.findIndex(x=>x.id===sec); return {vis, k, s:vis[k], pv:vis[k-1], nx:vis[k+1]}; }
+let gdNear = {};   // the pages on either side, made ready with their pictures, so a swipe has something to show at once
+function gdPageEl(sec){
+  if(gdNear[sec]){ const e = gdNear[sec]; delete gdNear[sec]; return e; }
+  const {s, pv, nx} = gdPageOf(sec), el = document.createElement('div'); el.className = 'gd-page'; el.dataset.page = sec;
+  const pn = '<div class="gd-pn">'+(pv ? '<button type="button" data-sec="'+pv.id+'"><small>&#8249; Previous</small><b>'+pv.t+'</b></button>' : '<span></span>')+(nx ? '<button type="button" class="r" data-sec="'+nx.id+'"><small>Next &#8250;</small><b>'+nx.t+'</b></button>' : '<span></span>')+'</div>';
+  el.innerHTML = '<h2 class="gd-h">'+s.t+(s.sub?' <small style="font-size:15px;color:var(--mut)">'+s.sub+'</small>':'')+'</h2>'+(s.lead?'<p class="gd-lead">'+s.lead+'</p>':'')+s.cards.map(gdCard).join('')+pn;
+  const gb = el.querySelector('#gdBuild'); if(gb) gb.textContent = BUILD;
+  return el;
+}
+function gdMark(){ $$('#gdChips button').forEach(b=>{ const on = b.dataset.sec===gdSec; b.setAttribute('aria-selected', String(on)); if(on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }); }
+function gdSide(d){   // the strip's page to the left (-1) or right (1); from Install or About, the nearest one of the strip on that side
+  if(!gdSec) return null;
+  const ids = GD_STRIP.map(x=>x[0]), i = ids.indexOf(gdSec); if(i>=0) return ids[i+d] || null;
+  const {vis, k} = gdPageOf(gdSec); for(let n = k+d; vis[n]; n += d) if(ids.includes(vis[n].id)) return vis[n].id;
+  return null;
+}
+function gdNearSoon(){
+  clearTimeout(gdNearSoon.t); gdNear = {};
+  gdNearSoon.t = setTimeout(()=>{ if(!gdSec || !gdIsOpen() || PG.now) return;
+    [1,-1].forEach(d=>{ const id = gdSide(d); if(!id) return; const e = gdNear[id] = gdPageEl(id); const im = e.querySelector('img'); if(im){ im.loading = 'eager'; if(im.decode) im.decode().catch(()=>{}); } });
+  }, 350);
+}
+function gdHold(sec){   // the page you go to, laid beside this one with its top right under the strip
+  const box = $('#gdPages'), out = box.firstElementChild, inc = gdPageEl(sec);
+  const absTop = $('#gdChips').getBoundingClientRect().bottom + 8 - box.getBoundingClientRect().top;
+  box.appendChild(inc); return {box, out, inc, absTop};
+}
+function gdPick(sec){ gdSec = sec; gdMark(); $('#gdTitle').textContent = gdPageOf(sec).s.t; }
+function gdArrive(m){ m.out.remove(); $('#gdScroll').scrollTop = 0; gdNearSoon(); }
+function gdGo(sec){   // to another page of the Guide: from a page it slides, from the list it just opens
+  pgEnd();
+  if(!gdSec || sec===gdSec || !$('#gdPages') || PG.calm.matches){ gdSec = sec; gdRender(); return; }
+  const vis = gdPageOf(sec==='install' ? sec : gdSec).vis, dir = vis.findIndex(x=>x.id===sec) > vis.findIndex(x=>x.id===gdSec) ? 1 : -1;
+  const k = gdHold(sec), m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop);
+  gdPick(sec); pgAt(m, 0); void k.box.offsetWidth; pgRun(m, -dir*m.w, 260, ()=>gdArrive(m));
+}
+pgSwipe($('#gdScroll'), {
+  can: el=>!!gdSec && !el.closest('.gd-strip'),
+  has: d=>!!gdSide(d),
+  cur: ()=>({box:$('#gdPages'), out:$('#gdPages').firstElementChild}),
+  make: d=>gdHold(gdSide(d)),
+  pick: d=>gdPick(gdSide(d)),
+  done: (d, m)=>gdArrive(m),
+  drop: m=>{ m.inc.remove(); gdNearSoon(); },
+  jump: d=>gdGo(gdSide(d))
+});
 function gdOpen(sec){
-  gdSec = sec || null; gdRender();
+  pgEnd(); gdSec = sec || null; gdRender();
   const g = $('#guide'); g.classList.add('show'); g._prev = document.activeElement; $('#gdClose').focus();
   gdPrefetch();
 }
-function gdClose(){ const g = $('#guide'); if(!g.classList.contains('show')) return; g.classList.remove('show'); if(g._prev && g._prev.focus) try{ g._prev.focus(); }catch(_){} }
-function gdBack(){ if(gdSec){ gdSec = null; gdRender(); } else gdClose(); }
+function gdClose(){ pgEnd(); const g = $('#guide'); if(!g.classList.contains('show')) return; g.classList.remove('show'); if(g._prev && g._prev.focus) try{ g._prev.focus(); }catch(_){} }
+function gdBack(){ pgEnd(); if(gdSec){ gdSec = null; gdRender(); } else gdClose(); }
 function gdTry(c){   // "Try it": go to the tab (and the part) the card talks about, and close the Guide
   gdClose(); closeModal('mdSettings');
   if(c.tab){ try{ go(c.tab); }catch(_){ dbgCatch('gdTry', _); } }
@@ -10975,7 +11096,7 @@ $('#gdClose').addEventListener('click', gdClose);
 $('#gdBody').addEventListener('click', e=>{
   const it = e.target.closest('[data-inst]'); if(it){ gdInstTab = it.dataset.inst; const h = $('#gdInst'); if(h) h.outerHTML = gdInstHtml(); return; }
   if(e.target.closest('[data-instdone]')){ lsSet('inst_done','1'); gdSec = null; gdRender(); try{ instRender(); }catch(_){} return; }
-  const t = e.target.closest('[data-sec]'); if(t){ gdSec = t.dataset.sec; gdRender(); return; }
+  const t = e.target.closest('[data-sec]'); if(t){ gdGo(t.dataset.sec); return; }
   const y = e.target.closest('[data-try]'); if(y){ const [a,b] = y.dataset.try.split('.').map(Number); gdTry(GUIDE[a].cards[b].go); return; }
   if(e.target.closest('#gdTourBtn')){ gdClose(); tourOpen(); }
 });
@@ -11008,6 +11129,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24j', date:'24 Dec 2026', items:[
+    {t:'Swipe through the Guide', p:'Inside a Guide page, swipe left or right to move to the next one, the same way as the tabs.'}],
+   fixes:['Moving between tabs is smooth: both pages slide together and the bars stay still. A swipe on the full-screen Tuner no longer leaves for another tab.']},
   {id:'2026-12-24i', date:'24 Dec 2026', items:[
     {t:'Hold the svaras you choose', p:'In Hold a note, tap one svara, several, or All svaras, and set how many come in the round, up to 20.', img:'sadhana-hold', pos:'50% 40%'},
     {t:'Choose your octaves', p:'In Svara call and Hold a note, tap Lower, Middle or Upper, any of them together, or All octaves.', img:'sadhana-call', pos:'50% 72%'}],
