@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24s -->
+<!-- Build: 2026-12-24t -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -496,6 +496,13 @@ button.pr-head small{font-size:13px;font-weight:600;color:var(--barTx);opacity:.
 .ab-rtadd{width:100%;margin-top:4px}
 .ab-rtbtns{display:flex;gap:8px;margin-top:14px} .ab-rtbtns .tu-btn{flex:1}
 body.ab-rtpage .ab-book{display:none}
+.rt-scene{position:relative;max-width:460px;margin:12px auto;border-radius:18px;overflow:hidden;background:#0D3B2B;text-align:center}
+.rt-scene img{display:block;width:100%;height:auto}
+.rt-scene div{position:absolute;left:16%;right:16%;top:30%;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.rt-scene small{display:block;font-size:clamp(13px,4vw,16px);font-weight:700;line-height:1.3;color:#F4E6C2}
+.rt-scene b{display:block;font:700 clamp(25px,8vw,33px)/1.15 var(--serif);color:#FFC24A;margin-top:3px}
+.rt-card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:4px 14px 14px}
+.rt-card .ab-rpsub{margin:10px 0 4px}.rt-card .ab-rtres{margin:0 0 6px}.rt-card .ab-rtres li:first-child{border-top:0}
 .ab-rtres{list-style:none;margin:8px 0 0;padding:0}
 .ab-rtres li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--trk);font-size:14px}
 .ab-rtres li span:last-child{color:var(--mut);text-align:right}
@@ -1798,9 +1805,11 @@ body.ab-lesson .netbar{bottom:auto !important;top:calc(env(safe-area-inset-top) 
 
 /* Guide: first page with tab tiles, and a six-button strip on every page */
 .gd-in{padding-top:0}
-.gd-hero{display:flex;gap:14px;align-items:center;background:var(--bar);color:var(--barTx);border-radius:18px;padding:16px;margin-top:12px}
-.gd-hero img{width:64px;height:64px;border-radius:16px;flex:none}
-.gd-hero h2{margin:0;font:700 24px var(--serif);color:var(--acc)}.gd-hero p{margin:3px 0 0;font-size:14px;line-height:1.35}
+.gd-hero{position:relative;overflow:hidden;background:#0D3B2B;color:#EDEAE2;border-radius:18px;margin-top:12px}
+.gd-hero img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover;object-position:50% 35%}
+.gd-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(13,59,43,.85) 74%,#0D3B2B 92%)}
+.gd-hero div{position:absolute;z-index:1;left:16px;right:16px;bottom:13px}
+.gd-hero h2{margin:0;font:700 24px var(--serif);color:#FFB020}.gd-hero p{margin:2px 0 0;font-size:14px;line-height:1.35}
 .gd-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--bar);color:var(--acc);display:flex;align-items:center;justify-content:center}
 .gd-ic svg{width:21px;height:21px}.gd-ic img{width:100%;height:100%;object-fit:contain;border-radius:12px}
 .gd-start,.gd-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:13px 14px;min-height:60px;margin-top:12px;font:inherit}
@@ -2939,7 +2948,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24s';
+const BUILD = '2026-12-24t';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10943,10 +10952,11 @@ function abRtFinish(){
   abView = 'result'; abRtPage = true;
   const marked = res.filter(r=>r.n!=null), ok = marked.reduce((s, r)=>s + r.ok, 0), n = marked.reduce((s, r)=>s + r.n, 0);
   $('#abLessonTitle').textContent = 'Routine finished'; $('#abLessonSub').textContent = res.length+(res.length===1 ? ' lesson' : ' lessons');
-  $('#abResPage').innerHTML = '<div class="ab-rp"><div class="ab-rpbig">'+(n ? ok+' of '+n+' right' : 'All played')+'</div>'+
-    '<div class="ab-rpsub">'+(n ? 'Counted from the lessons that were marked (Your turn, Echo, Step by step).' : 'None of these lessons were marked.')+'</div>'+
+  const cnt = res.length, all = cnt===1 ? 'You played your lesson' : cnt===2 ? 'You played both lessons' : 'You played all '+cnt+' lessons';
+  $('#abResPage').innerHTML = '<div class="ab-rp"><div class="rt-scene"><img src="img/routine-done-v1.webp" width="1240" height="930" alt=""><div><small>'+all+'</small><b>'+(n ? ok+' of '+n+' right' : 'Well done')+'</b></div></div>'+
+    '<div class="rt-card">'+(n ? '<div class="ab-rpsub">Counted from the lessons that were marked.</div>' : '')+
     '<ul class="ab-rtres">'+res.map(r=>'<li><span>'+esc(r.name)+'<small style="display:block;color:var(--mut);font-size:12.5px">'+esc(AB_RT_SPEEDS.find(s=>s.v===String(r.sp)).label+' · '+r.mode)+'</small></span><span>'+(r.n!=null ? r.ok+' of '+r.n+' right' : 'Played')+'</span></li>').join('')+'</ul>'+
-    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abRtAgain">Start again</button><button type="button" class="tu-btn" id="abRtHome">Back to lessons</button></div></div>';
+    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abRtAgain">Start again</button><button type="button" class="tu-btn" id="abRtHome">Back to lessons</button></div></div></div>';
   abSyncRunUI(); document.body.classList.toggle('ab-rtpage', true); window.scrollTo(0, 0);
 }
 let abRtPage = false;
@@ -11262,7 +11272,7 @@ function gdRender(){
     $('#gdTitle').textContent = 'Guide';
     const tiles = ['svara','raga','laya','abhyasa'].map(id=>{ const s = GUIDE.find(x=>x.id===id); return '<button type="button" class="gd-t2" data-sec="'+id+'"><img src="'+GD_PIC[id]+'" alt="" loading="lazy"><span><b>'+s.t+'</b><small>'+GD_NOTE[id]+'</small></span></button>'; }).join('');
     const row = (id,ic)=>{ const s = GUIDE.find(x=>x.id===id); return '<button type="button" class="gd-row" data-sec="'+id+'">'+gdIc(ic||id)+'<span><b>'+s.t+'</b><small>'+GD_NOTE[id]+'</small></span><span class="gd-ar" aria-hidden="true">&#8250;</span></button>'; };
-    body.innerHTML = '<div class="gd-hero"><img src="img/srl-app-logo-128-v3.png" alt="" width="64" height="64"><div><h2>How to use it</h2><p>Svara Raga Laya, tab by tab. Tap a tab to open its page.</p></div></div>'
+    body.innerHTML = '<div class="gd-hero"><img src="img/guide-top-v1.webp" alt="" width="940" height="591"><div><h2>How to use it</h2><p>Svara Raga Laya, tab by tab. Tap one to open it.</p></div></div>'
       +'<button type="button" class="gd-start" data-sec="quick">'+gdIc('quick')+'<span><b>Quick start</b><small>'+GD_NOTE.quick+'</small></span><span class="gd-ar" aria-hidden="true">&#8250;</span></button>'
       +'<div class="gd-sec">The four tabs</div><div class="gd-grid">'+tiles+'</div>'
       +'<div class="gd-sec">More</div>'+(instNeeded()?row('install'):'')+row('tips','settings')+row('about')
@@ -11484,6 +11494,8 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24t', date:'24 Dec 2026', items:[],
+   fixes:['New pictures on the Routine finished page and at the top of the Guide.']},
   {id:'2026-12-24r', date:'24 Dec 2026', items:[],
    fixes:['Tuner and Sadhana now have their own green bar at the top of the Raga tab, with icons, so it is easy to see that the tab has two pages.']},
   {id:'2026-12-24p', date:'24 Dec 2026', items:[
