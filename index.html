@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24f -->
+<!-- Build: 2026-12-24g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2825,7 +2825,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24f';
+const BUILD = '2026-12-24g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10665,15 +10665,16 @@ window.abReady = true;
 /* =====================================================
    BACK BUTTON, as in most Android apps with tabs at the bottom:
    1) a popup open: close it; 2) inside a tab's inner page (a lesson, a Sadhana page): go up one level (a playing lesson
-   stops first); 3) on another tab's main page: go to the Tanpura tab; 4) on the Tanpura tab: "Press Back again to close
+   stops first); 3) on a tab's main page: go one tab to the left (Abhyasa, Laya, Raga, Svara); 4) on the Svara tab: "Press Back again to close
    the app", and a second Back within 2.5 s closes it. Tab changes add no steps. "Catch" entries sit on top of the
    app's history entry and every Back uses one up. Chrome skips entries an app adds without a tap, so a catch put back after
-   a Back cannot be trusted: several Backs in a row would leave the app. So each tap adds one (up to 6), ready for later.
+   a Back cannot be trusted: several Backs in a row would leave the app. So each tap fills them up again, enough for the
+   longest way out (a lesson result down to Svara is 8 Backs).
    ===================================================== */
-const NAV_MAX = 6;
+const NAV_MAX = 10, NAV_PREV = {abhyasa:'laya', laya:'raga', raga:'svara'};
 function navPush(){ clearTimeout(NAV.exitT); try{ history.pushState({srl:(NAV.n||0) + 1}, ''); NAV.n = (NAV.n||0) + 1; }catch(_){ dbgCatch('navGuard', _); } }
 function navGuard(){ if(!NAV.n) navPush(); }
-document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && (NAV.n||0) < NAV_MAX && !(history.state && history.state.t==='tpv')) navPush(); }, true);
+document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && !(history.state && history.state.t==='tpv')) for(let i=NAV.n||0; i<NAV_MAX; i++) navPush(); }, true);
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
   if(tourIsOpen()){ tourClose(); return true; }
   if($('#wnOv')){ wnClose(); return true; }   // the What's new note
@@ -10688,7 +10689,10 @@ function navBackStep(){   // what one Back does now; true = something was done, 
   if(tab==='raga' && !$('#tfMenu').hidden){ tfMenuClose(); return true; }   // the drop-down on a full-screen board
   if(tab==='laya' && !$('#talaHbgOpts').hidden){ talaHbgFold(); return true; }   // the hand's background choices
   if(tab==='raga' && tuFull){ tfClose(); return true; }   // the full-screen Gauge or board: Back returns to the Tuner page
-  if(tab!=='svara'){ go('svara'); return true; }
+  if(NAV_PREV[tab]){   // main page of a tab: one tab to the left, on its own main page
+    if(NAV_PREV[tab]==='raga' && tuView==='practice' && ($('#prHome').hidden || prStage!=='pick')){ prLeaveRound(); prStage = 'pick'; prRenderHome(); }
+    go(NAV_PREV[tab]); return true;
+  }
   return false;
 }
 window.addEventListener('popstate', ev=>{
@@ -10965,7 +10969,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
 const WHATSNEW = [
   {id:'2026-12-24f', date:'24 Dec 2026', items:[
     {t:'Previous and Next lesson', p:'Two buttons under the lesson name open the lesson before or after it, of the same kind. Your speed, tempo and sound stay as they are.'}],
-   fixes:['Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers or skipping when you press Play.', 'Back closes every pop-up and menu first, and asks before discarding a new raga, tala name or routine.']},
+   fixes:['Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers or skipping when you press Play.', 'Back closes every pop-up and menu first, and asks before discarding a new raga, tala name or routine. From a main page it goes one tab to the left, down to Svara.']},
   {id:'2026-12-23g', date:'23 Dec 2026', items:[
     {t:'Results in plain words', p:'Sadhana and lesson results now say what happened and what to work on. Tap a svara for the cents and what the app noticed, such as a shaky voice or running out of breath.', img:'sadhana-res-call', pos:'50% 40%'},
     {t:'Fairer lesson marks', p:'With Bluetooth earphones, or a phone with a long delay, svaras sung on time could be marked late. The app now allows for up to one second.', img:'abhyasa-res-score', pos:'50% 30%'},

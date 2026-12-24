@@ -48,9 +48,9 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(!gb.guide && gb.modals === 0, w + ': Back in the Guide list returns to the tabs', gb);
     // spare Back steps are stored on taps, never more than 6, and a run of Backs goes level by level
     await p.click('.tab[data-tab="laya"]'); await p.waitForTimeout(200); await p.click('.pane.on .gq'); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => NAV.n >= 2 && NAV.n <= NAV_MAX), w + ': taps store spare Back steps', await p.evaluate(() => NAV.n));
+    ok(await p.evaluate(() => NAV.n === NAV_MAX), w + ': taps store spare Back steps', await p.evaluate(() => NAV.n));
     const seq = []; for (let k = 0; k < 4; k++) { await p.goBack().catch(() => {}); await p.waitForTimeout(300); seq.push(await p.evaluate(() => (gdIsOpen() ? (gdSec ? 'section' : 'list') : document.querySelector('.pane.on').dataset.pane) + (NAV.n ? '' : '*'))); }
-    ok(seq.map(x => x.replace('*', '')).join() === 'list,laya,svara,svara' && seq[3] === 'svara*', w + ': Back goes Guide page, Guide list, Laya, Svara, then asks before closing', seq);
+    ok(seq.map(x => x.replace('*', '')).join() === 'list,laya,raga,svara', w + ': Back goes Guide page, Guide list, Laya, Raga, Svara', seq);
     ok(errs.length === 0, w + ': no page errors', errs);
     await c.close();
   }

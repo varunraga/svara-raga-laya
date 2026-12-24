@@ -400,7 +400,7 @@ async function run(name, vp, dark) {
   await page.click('.ab-n[data-t="sarali"][data-n="3"]'); await wait(150);
   await page.click('.tab[data-tab="laya"]'); await wait(150); await page.click('.tab[data-tab="raga"]'); await wait(150); await page.click('.tab[data-tab="laya"]'); await wait(150);
   await page.goBack(); await wait(250);
-  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'svara', 'Back from another tab goes straight to Tanpura (tabs add no steps)');
+  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'raga', 'Back from Laya goes to Raga, whatever was opened before (tabs add no steps)');
   await page.click('.tab[data-tab="abhyasa"]'); await wait(150);
   ok(await page.isVisible('#abLesson') && await page.textContent('#abLessonTitle') === 'Sarali varisai 3', 'the tab remembers the open lesson');
   await page.click('#abRagaBtn'); await wait(150);
@@ -413,7 +413,9 @@ async function run(name, vp, dark) {
   await page.click('.tab[data-tab="abhyasa"]'); await wait(150);
   ok(await page.isVisible('#abHome'), 'tapping the Abhyasa tab again goes to the lesson numbers');
   await page.goBack(); await wait(250);
-  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'svara', 'Back from the numbers: Tanpura');
+  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'laya', 'Back from the numbers: Laya');
+  await page.goBack(); await wait(250); await page.goBack(); await wait(250);
+  ok(await page.evaluate(() => $('.pane.on').dataset.pane) === 'svara', 'then Raga and Svara');
   await page.goBack(); await wait(300);
   ok(await page.isVisible('#toast') && /Press Back again to close the app/.test(await page.textContent('#toast')) && page.url().includes('index.html'), 'Back on Tanpura: asks to press Back again', await page.textContent('#toast'));
   await wait(2800);
