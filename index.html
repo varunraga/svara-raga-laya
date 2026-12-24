@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24t -->
+<!-- Build: 2026-12-24u -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -482,7 +482,15 @@ button.pr-head small{font-size:13px;font-weight:600;color:var(--barTx);opacity:.
 /* ---------- Abhyasa (lessons) ---------- */
 .ab-desc{font-size:13px;color:var(--mut);margin:2px 2px 0;line-height:1.4}
 /* home: every lesson as a number */
-.ab-rt{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:0 0 12px}
+.ab-rt{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:12px 0}
+.ab-rtl.cut li:nth-child(n+4){display:none}
+.ab-rtmore{display:block;border:0;background:none;padding:0 2px;margin:-6px 0 6px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:var(--on);text-align:left;cursor:pointer}
+.ab-rtres summary::-webkit-details-marker{display:none}
+.ab-rtres li.grp{display:block;padding:0}.ab-rtres summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:9px 0;min-height:44px}
+.ab-rtres summary span:last-child::after{content:"\203A";display:inline-block;margin-left:8px;font-size:18px;line-height:1;transition:transform .15s}.ab-rtres details[open] summary span:last-child::after{transform:rotate(90deg)}
+.ab-rtres li.grp ul{list-style:none;margin:0 0 8px;padding:0 0 0 12px;border-left:3px solid var(--acc)}.ab-rtres li.grp li{padding:6px 0;font-size:13.5px}
+.rt-card .ab-rpbtns:first-child{margin-top:10px}.rt-card .ab-rpbtns+.ab-rtres{margin-top:8px}
+.ab-rtlast{font-size:14px;line-height:1.4;margin:0 2px 10px}
 .ab-rt .ab-th{margin-bottom:6px}
 .ab-rtl{list-style:none;margin:4px 0 10px;padding:0;font-size:14px}
 .ab-rtl li{padding:5px 0;border-top:1px solid var(--trk)} .ab-rtl li:first-child{border-top:0}
@@ -2948,7 +2956,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24t';
+const BUILD = '2026-12-24u';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8611,9 +8619,10 @@ function tuSoftNoteTo(tok, when, dur, dest){   // Piano (synthesized): a struck 
     const fn = n*f*Math.sqrt(1 + B*n*n); if(fn > 9000) break;
     const o = ctx.createOscillator(), g = ctx.createGain(), a = (n===1 ? 1 : 0.8)/Math.pow(n, 1.15), dec = 1.6/Math.pow(n, 0.7);
     o.frequency.value = fn;
-    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(a, when+0.004); g.gain.exponentialRampToValueAtTime(a*0.35, when+0.12);
-    g.gain.exponentialRampToValueAtTime(Math.max(1e-4, a*0.03), end + dec*0.4); g.gain.setTargetAtTime(0.0001, end, 0.05);
-    o.connect(g); g.connect(out); o.start(when); o.stop(end + 0.3);
+    const t1 = when + Math.min(0.12, dur*0.6), k = (end - t1)/(end + dec*0.4 - t1), at = a*0.35*Math.pow(0.03/0.35, k);   // how loud it still is when the svara ends
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(a, when+0.004); g.gain.exponentialRampToValueAtTime(a*0.35, t1);
+    g.gain.exponentialRampToValueAtTime(Math.max(1e-4, at), end); g.gain.setTargetAtTime(0, end, 0.05);   // then it fades right out. (A ramp that ends later than this would cancel the fade, and the string would be cut off with a click)
+    o.connect(g); g.connect(out); o.start(when); o.stop(end + 0.6);
   }
   const nb = ctx.createBuffer(1, Math.round(ctx.sampleRate*0.03), ctx.sampleRate), d = nb.getChannelData(0);
   for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1-i/d.length);   // the hammer
@@ -10890,14 +10899,18 @@ function abTapSvara(i){   // start (or continue) from this svara
 const AB_RT_SPEEDS = [{v:'1', label:'1st speed'}, {v:'2', label:'2nd speed'}, {v:'4', label:'3rd speed'}, {v:'tri', label:'Trikalam'}];
 let abRoutine = null, abRtEdit = null;
 function abRtItems(){ return (abPrefs().routine || []).filter(x=>AB_TYPES.some(y=>y.id===x.t)); }
+function abRtCount(it){ return it.reduce((s, x)=>s + x.b - x.a + 1, 0); }
 function abRtLabel(x){ const ty = AB_TYPES.find(y=>y.id===x.t), nm = x.t==='alankara' ? 'Alankara' : ty.title;
   return {name: nm+' '+(x.a===x.b ? x.a : x.a+' to '+x.b), how: AB_RT_SPEEDS.find(s=>s.v===String(x.sp)).label+' · '+AB_MODES.find(m=>m.id===x.mode).label}; }
 function abRtCard(){
   const it = abRtItems(), ic = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   let h = '<div class="ab-rt" id="abRt"><div class="ab-th"><span class="pr-ic sm">'+ic+'</span><b>Daily routine</b></div>';
-  if(!it.length) h += '<p class="ab-desc" style="margin:0 2px 10px">Choose the lessons you practise every day, then play them all in one go.</p><div class="ab-rtb"><button type="button" class="tu-btn gold" id="abRtSet">Set up routine</button></div>';
-  else h += '<ul class="ab-rtl">'+it.map(x=>{ const l = abRtLabel(x); return '<li>'+esc(l.name)+'<small>'+esc(l.how)+'</small></li>'; }).join('')+'</ul>'+
-    '<div class="ab-rtb"><button type="button" class="tu-btn gold" id="abRtStart">&#9654; Start routine</button><button type="button" class="tu-btn" id="abRtChange">Change</button></div>';
+  if(!it.length || abPrefs().rtDone) h += '<p class="ab-desc" style="margin:0 2px 10px">Choose the lessons you practise every day, then play them all in one go.</p>'+
+    (it.length ? '<p class="ab-rtlast"><b>Last time:</b> '+it.slice(0, it.length>3 ? 2 : 3).map(x=>esc(abRtLabel(x).name)).join(', ')+(it.length>3 ? ' and '+(it.length-2)+' more ('+abRtCount(it)+' lessons)' : '')+'</p>' : '')+
+    '<div class="ab-rtb"><button type="button" class="tu-btn gold" id="abRtSet">Set up routine</button>'+(it.length ? '<button type="button" class="tu-btn" id="abRtStart">Same as last time</button>' : '')+'</div>';   // a finished routine: the card is ready for a new one, and the last one is one tap away
+  else { const li = x=>{ const l = abRtLabel(x); return '<li>'+esc(l.name)+'<small>'+esc(l.how)+'</small></li>'; }, cut = it.length > 4 ? 3 : it.length;   // a long routine shows its first three; the rest open with a tap
+    h += '<ul class="ab-rtl'+(cut < it.length ? ' cut' : '')+'">'+it.map(li).join('')+'</ul>'+(cut < it.length ? '<button type="button" class="ab-rtmore" id="abRtMore" data-t="Show all '+it.length+' ('+abRtCount(it)+' lessons)">Show all '+it.length+' ('+abRtCount(it)+' lessons)</button>' : '')+
+    '<div class="ab-rtb"><button type="button" class="tu-btn gold" id="abRtStart">&#9654; Start routine</button><button type="button" class="tu-btn" id="abRtChange">Change</button></div>'; }
   return h + '</div>';
 }
 function abRtOpenEditor(){ abRtEdit = abRtItems().map(x=>({...x})); if(!abRtEdit.length) abRtEdit.push({t:'sarali', a:1, b:1, sp:1, mode:'along'}); abRtRender(); openModal('mdAbRoutine'); }
@@ -10915,11 +10928,11 @@ $('#abRtList').addEventListener('change', e=>{ const s = e.target.closest('selec
   abRtRender(); });
 $('#abRtList').addEventListener('click', e=>{ const d = e.target.closest('[data-del]'); if(!d) return; abRtEdit.splice(+d.dataset.del, 1); abRtRender(); });
 $('#abRtAdd').addEventListener('click', ()=>{ const last = abRtEdit[abRtEdit.length-1]; abRtEdit.push(last ? {...last} : {t:'sarali', a:1, b:1, sp:1, mode:'along'}); abRtRender(); });
-$('#abRtSave').addEventListener('click', ()=>{ abPrefs().routine = abRtEdit.map(x=>({t:x.t, a:x.a, b:x.b, sp:x.sp, mode:x.mode})); persistLazy(); closeModal('mdAbRoutine'); abRenderHome(); });
+$('#abRtSave').addEventListener('click', ()=>{ abPrefs().routine = abRtEdit.map(x=>({t:x.t, a:x.a, b:x.b, sp:x.sp, mode:x.mode})); abPrefs().rtDone = false; persistLazy(); closeModal('mdAbRoutine'); abRenderHome(); });
 function abRtStart(){
-  const steps = []; for(const x of abRtItems()) for(let n=x.a;n<=x.b;n++) steps.push({t:x.t, n, sp:x.sp, mode:x.mode});
+  const steps = []; abRtItems().forEach((x, g)=>{ for(let n=x.a;n<=x.b;n++) steps.push({t:x.t, n, sp:x.sp, mode:x.mode, g, gn:abRtLabel(x).name}); });
   if(!steps.length) return;
-  const p = abPrefs();
+  const p = abPrefs(); p.rtDone = false; persistLazy();
   abRoutine = {steps, k:0, res:[], saved:{speed:p.speed, tri:p.tri, tisra:p.tisra, faster:p.faster, mode:p.mode, type:abType, n:abN}};
   if(!tpPlaying) tpStart();
   if(steps.some(s=>abMarked(s.mode)) && !tuOn){   // the microphone is opened before the first lesson, so it is settled when it is needed
@@ -10938,7 +10951,7 @@ function abRtStep(){
   abBarSync(); abPlay(0, Rt.k===0 ? AB_COUNTIN : 2);
 }
 function abRtLessonDone(R){   // one lesson of the routine has finished: keep its score, then go on after a short pause
-  const Rt = abRoutine, st = Rt.steps[Rt.k], it = {name:abLessonName(st.t, st.n), mode:AB_MODES.find(m=>m.id===R.mode).label, sp:st.sp};
+  const Rt = abRoutine, st = Rt.steps[Rt.k], it = {name:abLessonName(st.t, st.n), mode:AB_MODES.find(m=>m.id===R.mode).label, sp:st.sp, g:st.g, gn:st.gn};
   if(abMarked(R.mode)){ abResults(R, null, true); const all = abResult ? abResult.all : []; it.ok = all.filter(m=>m.c==='ok').length; it.n = all.length; }
   Rt.res.push(it); Rt.k++;
   $('#abPinBeat').textContent = Rt.k < Rt.steps.length ? 'Next: '+abLessonName(Rt.steps[Rt.k].t, Rt.steps[Rt.k].n) : 'Routine finished';
@@ -10947,23 +10960,30 @@ function abRtLessonDone(R){   // one lesson of the routine has finished: keep it
 }
 function abRtRestore(){ const Rt = abRoutine; if(!Rt) return; const s = Rt.saved, p = abPrefs(); Object.assign(p, {speed:s.speed, tri:s.tri, tisra:s.tisra, faster:s.faster, mode:s.mode}); abType = s.type; abN = s.n; abRoutine = null; persistLazy(); }
 function abRtFinish(){
-  const Rt = abRoutine, res = Rt.res; abRtRestore();
+  const Rt = abRoutine, res = Rt.res; abRtRestore(); abPrefs().rtDone = true; persistLazy();
   const mic = Rt.mic || (abSess && abSess.mic); if(abRun) abPause(true); abRecDrop(); if(abSess) abSess.mic = false; if(mic) tuStop();
   abView = 'result'; abRtPage = true;
   const marked = res.filter(r=>r.n!=null), ok = marked.reduce((s, r)=>s + r.ok, 0), n = marked.reduce((s, r)=>s + r.n, 0);
   $('#abLessonTitle').textContent = 'Routine finished'; $('#abLessonSub').textContent = res.length+(res.length===1 ? ' lesson' : ' lessons');
   const cnt = res.length, all = cnt===1 ? 'You played your lesson' : cnt===2 ? 'You played both lessons' : 'You played all '+cnt+' lessons';
+  const how = r=>AB_RT_SPEEDS.find(s=>s.v===String(r.sp)).label+' · '+r.mode, mark = r=>r.n!=null ? r.ok+' of '+r.n+' right' : 'Played';
+  const inner = (a, b, c)=>'<span>'+esc(a)+'<small style="display:block;color:var(--mut);font-size:12.5px">'+esc(b)+'</small></span><span>'+c+'</span>', row = (a, b, c)=>'<li>'+inner(a, b, c)+'</li>';
+  const btns = '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abRtAgain">Start again</button><button type="button" class="tu-btn" id="abRtHome">Back to lessons</button></div>';
+  // more than 6 lessons: the buttons come first, and the lessons are put together as they were in the routine; a tap opens them one by one
+  const gs = []; for(const r of res){ const l = gs[gs.length-1]; if(l && l[0].g===r.g) l.push(r); else gs.push([r]); }
+  const groups = '<ul class="ab-rtres">'+gs.map(g=>{ if(g.length===1) return row(g[0].name, how(g[0]), mark(g[0])); const m = g.filter(r=>r.n!=null);
+    return '<li class="grp"><details><summary>'+inner(g[0].gn || g[0].name, how(g[0]), m.length ? mark({ok:m.reduce((s, r)=>s + r.ok, 0), n:m.reduce((s, r)=>s + r.n, 0)}) : 'Played')+'</summary><ul>'+g.map(r=>'<li><span>'+esc(r.name)+'</span><span>'+mark(r)+'</span></li>').join('')+'</ul></details></li>'; }).join('')+'</ul>';
   $('#abResPage').innerHTML = '<div class="ab-rp"><div class="rt-scene"><img src="img/routine-done-v1.webp" width="1240" height="930" alt=""><div><small>'+all+'</small><b>'+(n ? ok+' of '+n+' right' : 'Well done')+'</b></div></div>'+
     '<div class="rt-card">'+(n ? '<div class="ab-rpsub">Counted from the lessons that were marked.</div>' : '')+
-    '<ul class="ab-rtres">'+res.map(r=>'<li><span>'+esc(r.name)+'<small style="display:block;color:var(--mut);font-size:12.5px">'+esc(AB_RT_SPEEDS.find(s=>s.v===String(r.sp)).label+' · '+r.mode)+'</small></span><span>'+(r.n!=null ? r.ok+' of '+r.n+' right' : 'Played')+'</span></li>').join('')+'</ul>'+
-    '<div class="ab-rpbtns"><button type="button" class="tu-btn gold" id="abRtAgain">Start again</button><button type="button" class="tu-btn" id="abRtHome">Back to lessons</button></div></div></div>';
+    (cnt > 6 ? btns+groups : '<ul class="ab-rtres">'+res.map(r=>row(r.name, how(r), mark(r))).join('')+'</ul>'+btns)+'</div></div>';
   abSyncRunUI(); document.body.classList.toggle('ab-rtpage', true); window.scrollTo(0, 0);
 }
 let abRtPage = false;
 function abRtLeavePage(){ abRtPage = false; document.body.classList.remove('ab-rtpage'); abExitPractice(); abShowStage('home'); window.scrollTo(0, 0); }
 function abRtAbort(){ const mic = abRoutine && abRoutine.mic; abRtRestore(); if(mic && abSess) abSess.mic = true; abRtLeavePage(); }
 $('#abHome').addEventListener('click', e=>{ const b = e.target.closest('.ab-n'); if(b){ abOpenLesson(b.dataset.t, +b.dataset.n); return; }
-  const r = e.target.closest('button'); if(!r) return; if(r.id==='abRtSet' || r.id==='abRtChange') abRtOpenEditor(); else if(r.id==='abRtStart') abRtStart(); });
+  const r = e.target.closest('button'); if(!r) return; if(r.id==='abRtSet' || r.id==='abRtChange') abRtOpenEditor(); else if(r.id==='abRtStart') abRtStart();
+  else if(r.id==='abRtMore'){ const cut = r.previousElementSibling.classList.toggle('cut'); r.textContent = cut ? r.dataset.t : 'Show less'; } });
 $('#abHead').addEventListener('click', abHeadBack);
 $('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const p = abPrefs();
   p.tisra = false; if(b.dataset.v==='tri'){ if(!p.tri) p.tri = 'short'; } else { p.tri = ''; p.speed = +b.dataset.v; }
@@ -11494,8 +11514,8 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-24t', date:'24 Dec 2026', items:[],
-   fixes:['New pictures on the Routine finished page and at the top of the Guide.']},
+  {id:'2026-12-24u', date:'24 Dec 2026', items:[],
+   fixes:['A new picture at the top of the Guide.']},
   {id:'2026-12-24r', date:'24 Dec 2026', items:[],
    fixes:['Tuner and Sadhana now have their own green bar at the top of the Raga tab, with icons, so it is easy to see that the tab has two pages.']},
   {id:'2026-12-24p', date:'24 Dec 2026', items:[

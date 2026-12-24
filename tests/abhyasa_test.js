@@ -364,10 +364,24 @@ async function run(name, vp, dark) {
   await shot('19-routine-done');
   await page.click('#abRtHome'); await wait(100);
   ok(await page.evaluate(() => abStage === 'home' && !$('#abHome').hidden), 'Back to lessons');
+  ok(await page.evaluate(() => { const c = $('#abRt'), f = document.querySelector('.ab-find').getBoundingClientRect(), r = c.getBoundingClientRect(); return !!$('#abRtSet') && !$('#abRtChange') && /Choose the lessons/.test(c.textContent) && /Last time: Sarali varisai 1 to 2, Sarali varisai 3/.test(c.textContent) && $('#abRtStart').textContent === 'Same as last time' && r.top - f.bottom >= 8; }), 'a finished routine: the card is back to Set up routine, with Same as last time beside it, and a gap above it', await page.evaluate(() => $('#abRt').innerText));
+  await shot('20-routine-card-after');
   // Stop in the middle ends the routine and puts the settings back
   await page.click('#abRtStart'); await until(page, () => !!abRun, 5000);
   await page.click('#abStop'); await wait(100);
   ok(await page.evaluate(() => !abRoutine && !abRun && abStage === 'home' && abPrefs().speed === 2 && abPrefs().mode === 'along'), 'Stop ends the routine; settings back');
+  ok(await page.evaluate(() => /Start routine/.test($('#abRtStart').textContent) && !!$('#abRtChange')), 'a routine stopped half way stays on the card');
+  // a big routine: 8 items, 40 lessons
+  const big = await page.evaluate(async () => { const keep = JSON.stringify(abPrefs().routine), T = AB_TYPES.filter(x => !x.piece).map(x => x.id), vis = () => [...document.querySelectorAll('#abRt .ab-rtl li')].filter(e => e.offsetHeight).length, o = {};
+    abPrefs().routine = [[0,1,10],[1,1,5],[2,1,4],[3,1,5],[4,1,3],[5,1,7],[0,11,14],[1,6,7]].map(([k, a, b], i) => ({ t: T[k], a, b, sp: 1, mode: i % 2 ? 'turn' : 'listen' })); abPrefs().rtDone = false; abRenderHome();
+    o.short = vis(); o.btn = $('#abRtMore').textContent; $('#abRtMore').click(); o.all = vis(); $('#abRtMore').click(); o.again = vis();
+    const steps = []; abRtItems().forEach((x, g) => { for (let n = x.a; n <= x.b; n++) steps.push({ t: x.t, n, g, gn: abRtLabel(x).name, mode: x.mode }); }); const p = abPrefs();
+    abRoutine = { steps, k: 40, saved: { speed: p.speed, tri: p.tri, tisra: p.tisra, faster: p.faster, mode: p.mode, type: abType, n: abN }, res: steps.map(s => ({ name: abLessonName(s.t, s.n), mode: s.mode, sp: 1, g: s.g, gn: s.gn, ...(s.mode === 'turn' ? { ok: 29, n: 32 } : {}) })) };
+    abOpenPractice(); abRtFinish(); const R = $('#abResPage'); o.rows = R.querySelectorAll('.ab-rtres > li').length; o.sum = R.querySelectorAll('summary')[1].innerText.replace(/\n/g, ' '); o.top = $('#abRtHome').getBoundingClientRect().bottom < R.querySelector('.ab-rtres').getBoundingClientRect().top + 1; R.querySelectorAll('details')[1].open = true; o.inner = R.querySelectorAll('details')[1].querySelectorAll('li').length;
+    abRtLeavePage(); o.last = $('.ab-rtlast').textContent; abPrefs().routine = JSON.parse(keep); abRenderHome(); return o; });
+  ok(big.short === 3 && big.all === 8 && big.again === 3 && big.btn === 'Show all 8 (40 lessons)', 'a big routine: the card shows three, Show all opens the rest', big);
+  ok(big.rows === 8 && big.top && big.inner === 5 && /Jhanti varisai 1 to 5.*145 of 160 right/.test(big.sum), 'a big routine finished: the buttons come first, the lessons are grouped, a tap opens them', big);
+  ok(/^Last time: .+, .+ and 6 more \(40 lessons\)$/.test(big.last), 'a big routine afterwards: a short Last time line', big.last);
   await page.evaluate(b => { if (tpPlaying) tpStop(); Object.assign(abPrefs(), JSON.parse(b[3])); abOpenLesson(b[0], b[1]); if (b[2] !== 'settings') abOpenPractice(); }, before); await wait(100);
 
   // ---- the numbers carry no marks ----
