@@ -1,0 +1,12 @@
+const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' '+JSON.stringify(x))); if(!c)bad=1;};
+(async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://localhost:'+process.argv[2]+'/index.html'); await p.waitForTimeout(2500);
+ const v=()=>p.evaluate(()=>$('#tpVol').value);
+ const setSrc=async s=>{ await p.evaluate(s=>{ $('#tpSource').value=s; $('#tpSource').dispatchEvent(new Event('change')); },s); await p.waitForTimeout(300); };
+ await p.evaluate(()=>{ window.tpStudioAvailableFor=()=>true; S.meta.tpPrefs={}; $('#tpTuning').value='pa'; tpVolLoaded=null; tpVolSync(true); });
+ await setSrc('synth'); ok(await v()==='70','Synth starts at 70',await v());
+ await setSrc('studio'); ok(await v()==='60','Studio starts at 60',await v());
+ await p.evaluate(()=>{ $('#tpVol').value=45; $('#tpVol').dispatchEvent(new Event('input',{bubbles:true})); });
+ await setSrc('synth'); ok(await v()==='70','Synth still 70',await v());
+ await setSrc('studio'); ok(await v()==='45','Studio remembers 45',await v());
+ ok(errs.length===0,'no page errors '+errs.join('|').slice(0,300)); await b.close(); process.exit(bad); })();

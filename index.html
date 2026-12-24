@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24a -->
+<!-- Build: 2026-12-24b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2824,7 +2824,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24a';
+const BUILD = '2026-12-24b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4104,10 +4104,24 @@ function tpMediaSessionAfterStop0(){
 /* ---------- controls, remembered settings, fine tune, mic match ---------- */
 function tpPrefs(){ S.meta.tpPrefs = S.meta.tpPrefs || {}; return S.meta.tpPrefs; }
 function tpFineCents(pitch){ const f = (S.meta.tpPrefs && S.meta.tpPrefs.fine) || {}; const v = +f[pitch || $('#tpPitch').value]; return isFinite(v) ? Math.max(-50, Math.min(50, v)) : 0; }
+// Studio and Synth each keep their own volume (Studio starts at 60, Synth at 70, which sound about equally loud)
+const TP_VOL_DEFAULT = {studio:60, synth:70};
+var tpVolLoaded = null;
+function tpVolSrc(){ return tpShouldUseStudio() ? 'studio' : 'synth'; }
+function tpVolOf(src){
+  const p = (S.meta && S.meta.tpPrefs) || {}, v = src==='studio' ? p.volStudio : (p.volSynth!=null ? p.volSynth : p.vol);
+  return (v>=0 && v<=100) ? +v : TP_VOL_DEFAULT[src];
+}
+function tpVolSync(force){
+  const src = tpVolSrc(); if(!force && src===tpVolLoaded) return;
+  tpVolLoaded = src;
+  $('#tpVol').value = tpVolOf(src);
+  $('#tpVol').dispatchEvent(new Event('input',{bubbles:true}));   // moves every other volume slider that mirrors this one
+}
 function tpSavePrefs(){
   const p = tpPrefs();
   p.pitch = $('#tpPitch').value; p.tuning = $('#tpTuning').value; p.source = $('#tpSource').value;
-  p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; p.vol = +$('#tpVol').value;
+  p.character = $('#tpCharacterSel').value; p.pause = $('#tpPause').value; p.tempo = +$('#tpTempo').value; const vs = tpVolLoaded || tpVolSrc(); p[vs==='studio'?'volStudio':'volSynth'] = +$('#tpVol').value; if(vs==='synth') p.vol = +$('#tpVol').value;
   persistLazy();
 }
 function tpLoadPrefs(){
@@ -4117,13 +4131,14 @@ function tpLoadPrefs(){
   setSel('#tpCharacterSel', p.character); setSel('#tpPause', p.pause);
   if($('#tpSource').value==='studio' && $('#tpTuning').value==='sa') $('#tpSource').value = 'synth';   // Sa is synth only (it already played the synth)
   if(p.tempo>=1 && p.tempo<=10) $('#tpTempo').value = p.tempo;
-  if(p.vol>=0 && p.vol<=100) $('#tpVol').value = p.vol;
+  tpVolSync(true);
 }
 function tpTempoWord(t){ t = +t; return t<=2 ? 'Very slow' : t<=4 ? 'Slow' : t<=6 ? 'Medium' : t<=8 ? 'Fast' : 'Very fast'; }
 const TP_IC_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const TP_IC_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6"/></svg>';
 // Everything shown reflects the hidden selects (the source of truth the engine reads).
 function tpRenderControls(){
+  tpVolSync();
   const pitch = $('#tpPitch').value, tuning = $('#tpTuning').value, pref = $('#tpSource').value;
   const chips = $('#tpScaleChips');
   if(!chips.children.length){
@@ -4348,7 +4363,7 @@ $('#tpFloatBar').addEventListener('click', e=>{ if(e.target.closest('#tpFloatSto
   $('#tpTempo').addEventListener('input', ()=>{ $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value); clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
   $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
   let volT = null;
-  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
+  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); { const q=tpPrefs(), vs=tpVolLoaded||tpVolSrc(); q[vs==='studio'?'volStudio':'volSynth']=+$('#tpVol').value; if(vs==='synth') q.vol=+$('#tpVol').value; } $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
   const segPick = (segId, selId)=>$(segId).addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled || b.dataset.v===$(selId).value) return; $(selId).value = b.dataset.v; $(selId).dispatchEvent(new Event('change')); });
   $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
   segPick('#tpStringSeg', '#tpTuning');
