@@ -25,6 +25,6 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if(!c) bad++; }
   const c = await b.newContext({...devices['Pixel 7'], serviceWorkers:'block'}); const p = await c.newPage(); await p.goto(`http://localhost:${port}/index.html`); await p.waitForTimeout(700);
   await p.evaluate(() => { tpStart(); }); await p.waitForTimeout(800);
   const art = await p.evaluate(() => navigator.mediaSession.metadata.artwork.map(a => a.src.split('/').pop()));
-  ok(art.join() === 'tp-art-192-v1.webp,tp-art-512-v1.webp', 'lock-screen player uses the Tanpura picture: ' + art.join());
+  ok(art.join() === 'tp-art-192-v2.webp,tp-art-512-v2.webp', 'lock-screen player uses the Tanpura picture: ' + art.join());
   await b.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
 })();
