@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24r -->
+<!-- Build: 2026-12-24s -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2939,7 +2939,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24r';
+const BUILD = '2026-12-24s';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11538,7 +11538,7 @@ const WHATSNEW = [
     {t:'Violin board in Voice mode', p:'Sing in your own octave and the board shows where a violin would play it.', img:'raga-board', pos:'50% 62%'},
     {t:'Clearer result pages', p:'Chips say flat or sharp, and a note appears if you lean one way. Tap a chip to hear that svara.', img:'sadhana-res-call', pos:'50% 48%'},
     {t:'New Marking setting', p:'Relaxed, Normal or Strict, in Settings.', img:'settings', pos:'50% 96%'},
-    {t:'What\'s new after each update', p:'A short note like this appears once after an update. The full list is in Settings.'}],
+    {t:'What\'s new after each update', p:'A short note like this appears once after an update. The latest ones are also in Settings.'}],
    fixes:['The Start listening button is now called Tuner on and Tuner off.','Install help: an Install on your phone page in the Guide and a last slide in the welcome tour, both hidden once the app is installed.','Tuner on now opens a full screen with the Gauge or the Violin board and a switch at the top, so the svara buttons stay in view. Swipe sideways to switch, Back returns to the Tuner page.']},
   {id:'2026-12-20i', date:'20 Dec 2026', items:[
     {t:'Start here: tune your strings', p:'A card at the top of the Tuner opens the string helper, with advice for the peg and the fine tuner.'},
@@ -11550,11 +11550,19 @@ function wnPending(){
   if(!seen){ if(!lsGet('tour_seen')){ lsSet('whats_seen', top.id); return []; } return [top]; }   // a new install is told nothing; an older install is told about the latest
   const i = WHATSNEW.findIndex(r=>r.id===seen); return i<0 ? [top] : WHATSNEW.slice(0, i);
 }
-function wnList(){
+const WN_LIST = 10;
+function wnList(){   // Settings: the latest 10 new things, one heading a day, the small fixes of a day in one line
   const box = $('#wnList'); if(!box) return;
-  box.innerHTML = WHATSNEW.map(r=>'<div class="wn-rel"><div class="wn-date">'+esc(r.date)+'</div>'+
-    r.items.map(i=>'<div class="wn-it"><b>'+esc(i.t)+'</b></div>').join('')+
-    r.fixes.map(f=>'<div class="wn-fx">'+esc(f)+'</div>').join('')+'</div>').join('');
+  const days = []; let n = 0;
+  for(const r of WHATSNEW){
+    let d = days[days.length-1];
+    if(!d || d.date !== r.date){ if(n >= WN_LIST) break; days.push(d = {date:r.date, items:[], fix:0}); }
+    for(const i of r.items) if(n < WN_LIST){ d.items.push(i); n++; }
+    d.fix += r.fixes.length;
+  }
+  box.innerHTML = days.map(d=>'<div class="wn-rel"><div class="wn-date">'+esc(d.date)+'</div>'+
+    d.items.map(i=>'<div class="wn-it"><b>'+esc(i.t)+'</b></div>').join('')+
+    (d.fix ? '<div class="wn-fx">'+(d.items.length ? 'Also ' : '')+d.fix+(d.fix===1 ? ' small fix' : ' small fixes')+'</div>' : '')+'</div>').join('');
 }
 let wnI = 0, wnShow = null;
 function wnDraw(){
@@ -11564,7 +11572,7 @@ function wnDraw(){
   let body, btn = 'Got it';
   if(carousel){ const it = items[wnI]; body = th(it, true)+'<div class="wn-cap"><b>'+esc(it.t)+'</b><span>'+esc(it.p)+'</span></div>'+(items.length>1 ? '<div class="wn-dots">'+items.map((_,k)=>'<i'+(k===wnI?' class="on"':'')+'></i>').join('')+'</div>' : ''); if(wnI < items.length-1) btn = 'Next'; }
   else body = items.map(i=>'<div class="wn-row">'+th(i)+'<div><b>'+esc(i.t)+'</b><span>'+esc(i.p)+'</span></div></div>').join('');
-  ov.querySelector('.wn-body').innerHTML = body+(nfix ? '<div class="wn-also">Also: '+nfix+(nfix===1 ? ' small fix' : ' small fixes')+'. See What\'s new in Settings.</div>' : '');
+  ov.querySelector('.wn-body').innerHTML = body+(nfix ? '<div class="wn-also">Also: '+nfix+(nfix===1 ? ' small fix' : ' small fixes')+'.</div>' : '');
   const b = ov.querySelector('#wnOk'); b.textContent = btn;
 }
 function wnClose(){ const ov = $('#wnOv'); if(ov) ov.remove(); lsSet('whats_seen', WHATSNEW[0].id); wnShow = null; }
