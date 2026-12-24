@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2026-12-24b';
+const SHELL_NAME = 'srl-shell-2026-12-24c';
 const MEDIA_NAME = 'srl-media-v7';   // (Tanpura pictures added in 2026-12-20i; new files need no bump) v7: the finger highlight pictures were replaced under the same names (g_*_NN.webp), so the store was renewed; Tanpura picture added. v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
@@ -122,6 +122,21 @@ const MEDIA = [
  "img/hand3/g_thumb_09.webp",
  "img/hand3/g_thumb_10.webp",
  "img/hand3/g_thumb_11.webp",
+ "img/hand3/s_little_00.webp",
+ "img/hand3/s_little_01.webp",
+ "img/hand3/s_little_02.webp",
+ "img/hand3/s_ring_00.webp",
+ "img/hand3/s_ring_01.webp",
+ "img/hand3/s_ring_02.webp",
+ "img/hand3/s_middle_00.webp",
+ "img/hand3/s_middle_01.webp",
+ "img/hand3/s_middle_02.webp",
+ "img/hand3/s_index_00.webp",
+ "img/hand3/s_index_01.webp",
+ "img/hand3/s_index_02.webp",
+ "img/hand3/s_thumb_00.webp",
+ "img/hand3/s_thumb_01.webp",
+ "img/hand3/s_thumb_02.webp",
  "img/hand3/wu_00.webp",
  "img/hand3/wd_00.webp",
  "img/hand3/wu_01.webp",

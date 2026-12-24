@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24b -->
+<!-- Build: 2026-12-24c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2824,7 +2824,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24b';
+const BUILD = '2026-12-24c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5289,7 +5289,7 @@ $('#sndMjLevel').addEventListener('input', e=>{
    and then turns back. The live hand and the video export use the same picker (talaHandChoose), so they always agree. */
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
 const TALA_HAND_W = 1195, TALA_HAND_H = 1316;
-const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8};
+const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8, s:3};   // s = the fingers opening after a clap (and closing before one)
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
 let talaHandOrig = {}, talaHandRcTok = 0;   // the pictures as they came (kept so a new background never needs another download), and a counter that cancels an unfinished recolouring
@@ -5332,6 +5332,7 @@ function talaHandGroupKeys(g){
   const k = [], P = n=>String(n).padStart(2,'0');
   if(g==='h') for(let i=0;i<TALA_HAND_COUNTS.h;i++) k.push('h_'+P(i));
   else if(g.startsWith('g_')) for(let i=0;i<TALA_HAND_COUNTS.g;i++) k.push(g+'_'+P(i));
+  else if(g.startsWith('s_')) for(let i=0;i<TALA_HAND_COUNTS.s;i++) k.push(g+'_'+P(i));
   else if(g==='wu'||g==='wd') for(let i=0;i<TALA_HAND_COUNTS[g];i++) k.push(g+'_'+P(i));
   else if(g==='pb') for(let i=0;i<TALA_HAND_COUNTS.pb;i++) k.push('pb_'+P(i));
   return k;
@@ -5339,7 +5340,11 @@ function talaHandGroupKeys(g){
 // which picture groups a beat list needs (the clap frames always; a finger's frames only if the tala uses that finger; waves only if it has a wave)
 function talaHandNeed(beats){
   const n = new Set(['h']);
-  (beats||[]).forEach(b=>{
+  const isF = g=>!!g && g!=='clap' && g!=='wave';
+  (beats||[]).forEach((b,i,all)=>{
+    const nx = all[(i+1)%all.length];
+    if(b.gesture==='clap' && isF(nx.gesture)) n.add('s_'+nx.gesture);
+    if(isF(b.gesture) && nx.gesture==='clap') n.add('s_'+b.gesture);
     if(b.gesture==='wave'){ n.add('wu'); n.add('wd'); n.add('pb'); }   // pb (palm touches) too: in 2 kalai the repeats of a wave are one wave and touch for every strike
     else if(b.gesture && b.gesture!=='clap') n.add('g_'+b.gesture);
   });
@@ -5383,34 +5388,41 @@ function talaHandGroup(beats, idx){
   return {strikes, D, k:idx-i0, n:i1-i0+1};
 }
 // one picture for one window: returns the frame name. u = 0..1 progress through this strike's own time
-function talaHandChoose(beats, idx, u){
-  const b = beats[idx], g = b.gesture, nxt = beats[(idx+1)%beats.length];
+function talaHandChoose(beats, idx, u, winSec){   // winSec: the real length of this strike in seconds, so that a slow tala does not slow the turn down to a slide show
+  const b = beats[idx], g = b.gesture, nxt = beats[(idx+1)%beats.length], prv = beats[(idx+beats.length-1)%beats.length].gesture;
   u = Math.max(0, Math.min(1, u));
   const H = TALA_HAND_COUNTS;
   const hf = h=>Math.round(Math.max(0,Math.min(1,h))*(H.h-1));
+  // clap to finger and finger to clap: the fingers open (or close) in three small steps while the hand is still up
+  const opn = u<.083 ? Math.min(H.s-1, Math.floor(u/.083*H.s)) : -1;
   if(g==='clap'){
+    if(opn>=0 && prv!=='clap' && prv!=='wave') return 's_'+prv+'_'+talaPad(H.s-1-opn);
     const lastWin = (b.sub||0)>=((b.subCount||1)-1);
     const stay = nxt.gesture==='wave' && lastWin && u>.34;      // a clap that is followed by a wave falls and stays down
     return 'h_'+talaPad(hf(stay ? 0 : talaHandCurve(u)));
   }
+  if(g!=='wave' && opn>=0 && prv==='clap') return 's_'+g+'_'+talaPad(opn);
   if(g!=='wave') return 'g_'+g+'_'+talaPad(Math.round(Math.max(0,Math.min(1,talaHandCurve(u)))*(H.g-1)));
   const WU = n=>'wu_'+talaPad(Math.round(talaSS(n)*(H.wu-1)));
-  const WD = (r,skip)=>{ let x = talaSS(1-r); if(skip) x = Math.min(1, Math.round(x*39/8)*8/39); return 'wd_'+talaPad(Math.round(x*(H.wd-1))); };
+  const WD = r=>'wd_'+talaPad(Math.round(talaSS(1-r)*(H.wd-1)));
   const PB = x=>'pb_'+talaPad(Math.round(Math.max(0,Math.min(1,x))*(H.pb-1)));
   const grp = talaHandGroup(beats, idx);
   if(grp.n<2){                                                  // a single wave: turn up, rest, turn back
     const q = (1-TALA_HAND_REST)/2;
     if(u<q) return WU(u/q);
     if(u<1-q) return 'wu_'+talaPad(H.wu-1);
-    return WD((u-(1-q))/q, false);
+    return WD((u-(1-q))/q);
   }
-  // a wave of several strikes: turn up first, then touch the left palm once per strike, then turn back (every 5th picture, like the quick move in dhrutam)
+  // a wave of several strikes: turn up first, then touch the left palm once per strike, then turn back (all pictures, never slower than the times below)
   const me = grp.strikes[grp.k], pos = me.s + u*me.len;         // aksharas from the start of the beat
-  const TURN = .18, DESC = .48, LIFT = .2, RET = 1.0;
+  const ak = winSec>0 ? winSec/me.len : .25;                   // seconds in one akshara
+  const TURN = .72*.34*grp.strikes[0].len;          // nearly the whole way to the first touch; the last part is the palm coming down
+  const DESC = Math.min(.48, .3/ak), LIFT = Math.min(.2, .2/ak), RET = Math.min(1, .42/ak);
   if(pos<TURN) return WU(pos/TURN);
   let prevEnd = TURN;
   for(let j=0;j<grp.n;j++){
     const st = grp.strikes[j], T = st.s+.34*st.len, Hd = T+Math.min(.12,.08*st.len), ds = Math.max(prevEnd, T-DESC), last = (j===grp.n-1);
+    if(j===0 && pos<ds) return 'pb_00';                           // turned, palm still up: comes straight down to the first touch
     if(pos<ds) return PB(1-talaSS((pos-prevEnd)/Math.max(.001,ds-prevEnd)));        // up again (palm up)
     if(pos<T) return PB(talaSS((pos-ds)/Math.max(.001,T-ds)));                      // down to touch
     if(pos<Hd) return 'pb_'+talaPad(H.pb-1);                                        // touching
@@ -5419,7 +5431,7 @@ function talaHandChoose(beats, idx, u){
       if(pos<le) return PB(1-talaSS((pos-Hd)/LIFT));                                // lifts back to the resting height
       const rs = Math.max(le, grp.D-RET);
       if(pos<rs) return 'pb_00';
-      return WD((pos-rs)/Math.max(.001,grp.D-rs), true);
+      return WD((pos-rs)/Math.max(.001,grp.D-rs));
     }
     prevEnd = Hd;
   }
@@ -5437,7 +5449,7 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   const grp = k=>k.replace(/_\d+$/,'');
   const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
   ctx.globalAlpha = 1; ctx.fillStyle = talaHandBgCol(); ctx.fillRect(0,0,w,h);
-  const fade = (fadeOn && prevKey && F[prevKey] && grp(prevKey)!==grp(key)) ? Math.min(1,u*7) : 1;
+  const fade = 1;
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
   ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
@@ -5508,7 +5520,7 @@ function talaHandLoop(){
   if(r.i>0) talaHandQ.splice(0, r.i);
   const e = talaHandQ[0];
   if(e && !r.wait){
-    const c = $('#talaHandCanvas'), key = talaHandChoose(e.beats, e.idx, r.u), x = talaHandCtx(c), gl = key.charAt(0)==='g' ? r.gl : 0;
+    const c = $('#talaHandCanvas'), key = talaHandChoose(e.beats, e.idx, r.u, e.d), x = talaHandCtx(c), gl = key.charAt(0)==='g' ? r.gl : 0;
     talaHandCur = e;
     if(x && c && (key!==c._lk || talaHandFading || gl>0 || c._lgl>0 || now-(c._ld||0)>.25)){ c._ld = now; c._lgl = gl; c._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, c._lk, Math.min(1,r.u), true, gl); }
   }
@@ -10305,7 +10317,7 @@ function abPaint(){
     if(!P.hw){ P.hw = P.beats.map((q,k)=>{ const nq = P.beats[k+1]; return {beats:P.hb, idx:k, t:q.ts, d:Math.max(.05, nq ? nq.ts-q.ts : 60/q.bpm), pd:0}; }); P.hw.forEach((w,k)=>{ w.pd = k ? P.hw[k-1].d : w.d; }); }
     const pk = talaHandPick(P.hw, R.hi||0, el - talaHandSyncSec()), x = talaHandCtx(hc);    // the touch lands on the beat (same as the Tala tab)
     R.hi = pk.i;
-    if(x && !pk.wait){ const key = talaHandChoose(P.hb, pk.i, pk.u), gl = key.charAt(0)==='g' ? pk.gl : 0; hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, hc._lk, Math.min(1,Math.max(0,pk.u)), true, gl); }
+    if(x && !pk.wait){ const key = talaHandChoose(P.hb, pk.i, pk.u, P.hw[pk.i].d), gl = key.charAt(0)==='g' ? pk.gl : 0; hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, hc._lk, Math.min(1,Math.max(0,pk.u)), true, gl); }
   }
   while(R.pe+1 < P.ev.length && P.ev[R.pe+1].ts <= el + 1e-6) R.pe++;
   const e = P.ev[R.pe] || null;
@@ -10895,7 +10907,7 @@ const WHATSNEW = [
     {t:'Hold every svara', p:'Hold a note can take you through every svara of the raga in up to three octaves, with a 5 second countdown before each.'},
     {t:'Every svara gets its turn', p:'In Svara call each svara comes once before any repeats. Rounds go from 5 to 30, and Voice goes down to lower Ma.'},
     {t:'Full range in Scale walk', p:'From Sa up to upper Pa, down to the lowest svara, and back to Sa.'}],
-   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.', 'Tala: the hand turns smoothly for the wave, without the flicker in the fingers.']},
+   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.', 'Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers.']},
   {id:'2026-12-23d', date:'23 Dec 2026', items:[
     {t:'Sadhana in full screen', p:'Svara call, Scale walk and Hold a note now fit one screen while you practise, with Hear again, Skip, Stop and the Tanpura always at the bottom.', img:'sadhana-round', pos:'50% 30%'},
     {t:'The svara and the board together', p:'Switch between Note and Violin board. On the board the svara asked stays in a big circle, beside a flat and sharp bar that says which way to go.', img:'sadhana-round', pos:'50% 62%'},
