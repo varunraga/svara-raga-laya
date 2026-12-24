@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24c -->
+<!-- Build: 2026-12-24d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2824,7 +2824,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24c';
+const BUILD = '2026-12-24d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -2978,14 +2978,22 @@ function undoToast(msg, undo){
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show','act'), 6000);
 }
 function esc(s){ return String(s==null ? '' : s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function openModal(id){ const m = $('#'+id); if(!m) return; m.classList.add('show'); m._prevFocus = document.activeElement; ($('[data-close]', m)||m).focus(); }
+function openModal(id){ const m = $('#'+id); if(!m) return; m.classList.add('show'); m._draft = MD_DRAFT[id] ? MD_DRAFT[id]() : undefined; m._prevFocus = document.activeElement; ($('[data-close]', m)||m).focus(); }
+// what was typed or changed in these pop-ups; Back, a tap outside and Esc ask before throwing it away (Cancel and the X do not)
+const MD_DRAFT = {mdRagaEdit:()=>JSON.stringify([tuEd.aro, tuEd.avaro, $('#tuEdName').value]), mdTalaSave:()=>$('#talaSaveName').value, mdAbRoutine:()=>JSON.stringify(abRtEdit)};
+function mdMayClose(id){
+  const m = $('#'+id), d = MD_DRAFT[id];
+  if(d && m._draft!==undefined && d()!==m._draft && !confirm('Discard your changes?\n\nTap Cancel to go back and keep them.')) return false;
+  if(id==='mdRagaEdit') tuEdPlayStop();
+  return true;
+}
 function closeModal(id){ const m = $('#'+id); if(!m) return; m.classList.remove('show'); if(m._prevFocus) m._prevFocus.focus(); }
 document.addEventListener('click', e=>{
   const bg = e.target.closest('.modal-bg');
   if(!bg) return;
-  if(e.target === bg || e.target.closest('[data-close]')) closeModal(bg.id);
+  if(e.target.closest('[data-close]') || (e.target === bg && mdMayClose(bg.id))) closeModal(bg.id);
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ const m = $('.modal-bg.show'); if(m) closeModal(m.id); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ const m = [...$$('.modal-bg.show')].pop(); if(m && mdMayClose(m.id)) closeModal(m.id); } });
 
 /* ---------- theme: light = grey with green, dark = dark grey ---------- */
 const mqDark = matchMedia('(prefers-color-scheme: dark)');
@@ -5292,18 +5300,17 @@ const TALA_HAND_W = 1195, TALA_HAND_H = 1316;
 const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8, s:3};   // s = the fingers opening after a clap (and closing before one)
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
-let talaHandOrig = {}, talaHandRcTok = 0;   // the pictures as they came (kept so a new background never needs another download), and a counter that cancels an unfinished recolouring
 // The grey around the hand in each picture can be swapped for a soft colour. The recolouring is done once, when a picture loads, so drawing during a tala is exactly as before.
 const TALA_HAND_BGS = {saffron:'#F5DDA6', sage:'#D9E6D3', sky:'#D8E4F0', grey:null};
 function talaHandBgGet(){ const v = lsGet('tala_hand_bg','saffron'); return (v in TALA_HAND_BGS) ? v : 'saffron'; }
 function talaHandBgCol(){ return TALA_HAND_BGS[talaHandBgGet()] || '#bababa'; }
 function talaHandBgCss(){ document.documentElement.style.setProperty('--hand-bg', talaHandBgCol()); $$('#talaHbg button').forEach(b=>{ const on = b.dataset.bg===talaHandBgGet(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
-function talaHandRecolor(im){
-  const col = TALA_HAND_BGS[talaHandBgGet()]; if(!col) return im;
-  const t = [1,3,5].map(i=>parseInt(col.substr(i,2),16));
-  const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
-  const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(im, 0, 0);
-  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+// ---- getting the hand pictures ready ----
+// About a hundred pictures are fetched, and their backdrop recoloured, for one tala. That work is done by a helper in the background (a worker), so the screen never waits for it,
+// and the pictures of the first beats come first: pressing Play straight away no longer makes the hand skip. Where a phone has no such helper, it is done here, one picture at a time with pauses.
+let talaHandBlobs = {}, talaHandMade = {}, talaHandWant = new Set(), talaHandQueue = [], talaHandBusy = new Set(), talaHandWaiters = [], talaHandFailed = new Set();
+let talaHandWk = null, talaHandWkJobs = {}, talaHandWkId = 0;   // null = not tried yet, false = this phone cannot
+function talaHandPixels(d, t){
   for(let i=0; i<d.length; i+=4){
     const r = d[i], g = d[i+1], b = d[i+2], sat = Math.max(r,g,b)-Math.min(r,g,b);
     let w = 1-(sat-7)/27; w = w<0 ? 0 : w>1 ? 1 : w;               // no colour in the pixel = backdrop; skin has plenty
@@ -5311,22 +5318,69 @@ function talaHandRecolor(im){
     const k = Math.min((r+g+b)/570, 1.12);                          // keeps the soft shadow and the edge fade of the picture
     d[i] = r*(1-w)+t[0]*k*w; d[i+1] = g*(1-w)+t[1]*k*w; d[i+2] = b*(1-w)+t[2]*k*w;
   }
-  x.putImageData(id, 0, 0); return c;
+}
+function talaHandWorker(){
+  if(talaHandWk!==null) return talaHandWk;
+  try{
+    if(typeof Worker==='undefined' || typeof OffscreenCanvas==='undefined' || typeof createImageBitmap==='undefined') return (talaHandWk = false);
+    const src = talaHandPixels.toString()+';onmessage=async e=>{const {id,blob,t}=e.data;try{const im=await createImageBitmap(blob),w=im.width,h=im.height,x=new OffscreenCanvas(w,h).getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);if(im.close)im.close();const p=x.getImageData(0,0,w,h);talaHandPixels(p.data,t);postMessage({id,w,h,buf:p.data.buffer},[p.data.buffer]);}catch(_){postMessage({id,bad:1});}}';
+    const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+    const mk = ()=>{ const w = new Worker(url); w.onmessage = e=>{ const j = talaHandWkJobs[e.data.id]; delete talaHandWkJobs[e.data.id]; if(j) j(e.data); };
+      w.onerror = ()=>{ talaHandWk = false; const all = talaHandWkJobs; talaHandWkJobs = {}; Object.values(all).forEach(j=>j({bad:1})); }; return w; };
+    talaHandWk = [mk(), mk()];
+  }catch(e){ dbgCatch('talaHandWorker', e); talaHandWk = false; }
+  return talaHandWk;
+}
+async function talaHandRecolor(blob, bg){   // the picture on the chosen backdrop, ready to draw
+  const col = TALA_HAND_BGS[bg], t = col && [1,3,5].map(i=>parseInt(col.substr(i,2),16)), wk = col && talaHandWorker();
+  if(wk){
+    const id = ++talaHandWkId, r = await new Promise(res=>{ talaHandWkJobs[id] = res; wk[id%wk.length].postMessage({id, blob, t}); });
+    if(!r.bad){ const c = document.createElement('canvas'); c.width = r.w; c.height = r.h; c.getContext('2d', {willReadFrequently:true}).putImageData(new ImageData(new Uint8ClampedArray(r.buf), r.w, r.h), 0, 0); return c; }
+    talaHandWk = false;
+  }
+  const im = new Image(), u = URL.createObjectURL(blob); im.src = u;
+  await new Promise((res,rej)=>{ im.onload = res; im.onerror = rej; }); if(im.decode) await im.decode().catch(()=>{});
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(im, 0, 0); URL.revokeObjectURL(u);
+  if(col){ const p = x.getImageData(0, 0, c.width, c.height); talaHandPixels(p.data, t); x.putImageData(p, 0, 0); await new Promise(z=>setTimeout(z, 40)); }   // a pause, so the hand can move in between
+  return c;
+}
+async function talaHandBlob(k){
+  for(let n=0;;n++){
+    try{ const r = await fetch(talaHandSrc(k)+(n ? '?r='+n : '')); if(!r.ok) throw new Error('hand picture '+r.status); return await r.blob(); }
+    catch(e){ if(n>=2) throw e; await new Promise(z=>setTimeout(z, 300*(n+1))); }
+  }
+}
+const talaHandReady = k=>!!talaHandFrames[k] && talaHandMade[k]===talaHandBgGet();
+// the order: the resting hand, then beat by beat what is needed; inside a set the two ends first, then the middle, so that a set is usable early (a missing picture is replaced by its neighbour)
+function talaHandOrder(beats, want){
+  const out = new Set(['h_00']), add = g=>{ const a = talaHandGroupKeys(g), n = a.length, seen = new Set(); for(let s=n-1; ; s=Math.floor(s/2)){ for(let i=0;i<n;i+=Math.max(1,s)) if(!seen.has(i)){ seen.add(i); out.add(a[i]); } if(s<=1) break; } };
+  add('h');
+  (beats||[]).forEach((b,i,all)=>{ const g = b.gesture, nx = all[(i+1)%all.length].gesture, f = q=>!!q && q!=='clap' && q!=='wave';
+    if(g==='wave'){ add('wu'); add('pb'); add('wd'); } else if(f(g)) add('g_'+g);
+    if(g==='clap' && f(nx)) add('s_'+nx); if(f(g) && nx==='clap') add('s_'+g); });
+  want.forEach(k=>out.add(k)); return [...out].filter(k=>want.has(k));
+}
+function talaHandPump(){
+  const lim = talaHandWorker() ? 4 : 1;
+  while(talaHandBusy.size<lim && talaHandQueue.length){
+    const k = talaHandQueue.shift(); if(talaHandBusy.has(k) || !talaHandWant.has(k) || talaHandReady(k)) continue;
+    talaHandBusy.add(k); const bg = talaHandBgGet();
+    (async()=>{
+      try{
+        const blob = talaHandBlobs[k] || await talaHandBlob(k); if(!talaHandWant.has(k)) return;
+        talaHandBlobs[k] = blob; const c = await talaHandRecolor(blob, bg); if(!talaHandWant.has(k)) return;
+        talaHandFrames[k] = c; talaHandMade[k] = bg; talaHandFailed.delete(k);
+        if(k==='h_00' && !talaPlaying) talaHandRest();
+      }catch(e){ talaHandFailed.add(k); dbgCatch('talaHandPump', e); }
+    })().finally(()=>{ talaHandBusy.delete(k); if(talaHandWant.has(k) && !talaHandReady(k) && !talaHandFailed.has(k) && !talaHandQueue.includes(k)) talaHandQueue.unshift(k); talaHandPump(); });
+  }
+  if(!talaHandQueue.length && !talaHandBusy.size){ const w = talaHandWaiters; talaHandWaiters = []; w.forEach(f=>f(talaHandFrames)); }
 }
 function talaHandBgSet(v){
   if(!(v in TALA_HAND_BGS)) return; lsSet("tala_hand_bg", v); talaHandBgCss();
-  const tok = ++talaHandRcTok, keys = Object.keys(talaHandOrig).sort((a,b)=>(b==='h_00')-(a==='h_00'));
-  if(!keys.length){ talaHandFrames = {}; talaHandSig = ''; talaHandLoading = null; let beats = []; try{ beats = talaCurrentBeats(); }catch(e){ dbgCatch('talaHandBgSet', e); } talaHandEnsure(beats).then(()=>{ if(!talaPlaying) talaHandRest(); }); return; }
-  // the resting hand is recoloured at once, the others one at a time in between; until a picture's turn it keeps the old colour, so the hand is never blank
-  const step = ()=>{
-    if(tok!==talaHandRcTok) return;
-    const k = keys.shift();
-    if(k===undefined){ if(!talaPlaying) talaHandRest(); return; }
-    try{ if(talaHandOrig[k] && talaHandFrames) talaHandFrames[k] = talaHandRecolor(talaHandOrig[k]); }catch(e){ dbgCatch('talaHandBgSet', e); }
-    if(k==='h_00' && !talaPlaying) talaHandRest();
-    setTimeout(step, 0);
-  };
-  step();
+  // until a picture's turn it keeps the old colour, so the hand is never blank
+  if(!talaHandFrames) talaHandFrames = {}; let beats = []; try{ beats = talaCurrentBeats(); }catch(e){ dbgCatch('talaHandBgSet', e); }
+  talaHandFailed.clear(); talaHandQueue = talaHandOrder(beats, talaHandWant).filter(k=>!talaHandReady(k)); talaHandPump();
 }
 function talaHandGroupKeys(g){
   const k = [], P = n=>String(n).padStart(2,'0');
@@ -5359,12 +5413,11 @@ function talaHandEnsure(beats){
   const want = new Set(); need.forEach(g=>talaHandGroupKeys(g).forEach(k=>want.add(k)));
   Object.keys(talaHandMasks).forEach(k=>{ if(!want.has(k)) delete talaHandMasks[k]; });
   want.forEach(k=>{ if(k.charAt(0)==='g' && !talaHandMasks[k]){ const mi = new Image(); mi.onload = ()=>{ if(want.has(k)) talaHandMasks[k] = mi; }; mi.src = 'img/hand3/m_'+k.slice(2)+'.png'; } });   // finger shapes: a missing one just means no colour change
-  Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)){ delete talaHandFrames[k]; delete talaHandOrig[k]; } });   // frames the tala doesn't use are let go, to spare the phone's memory
-  const jobs = [...want].filter(k=>!talaHandFrames[k]).map(k=>new Promise(res=>{
-    const im = new Image(); im.onload = ()=>{ try{ if(im.decode) im.decode().catch(()=>{}); }catch(e){}
-      if(want.has(k)){ talaHandOrig[k] = im; talaHandFrames[k] = talaHandRecolor(im); } res(); }; im.onerror = ()=>{ if((im._try||0)<2){ im._try = (im._try||0)+1; setTimeout(()=>{ im.src = talaHandSrc(k)+'?r='+im._try; },300*im._try); } else res(); }; im.src = talaHandSrc(k);
-  }));
-  return (talaHandLoading = Promise.all(jobs).then(()=>talaHandFrames));
+  Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)){ delete talaHandFrames[k]; delete talaHandMade[k]; delete talaHandBlobs[k]; } });   // frames the tala doesn't use are let go, to spare the phone's memory
+  talaHandWant = want; talaHandFailed.clear();
+  talaHandQueue = talaHandOrder(beats, want).filter(k=>!talaHandReady(k));
+  talaHandLoading = new Promise(res=>talaHandWaiters.push(res)); talaHandPump();
+  return talaHandLoading;
 }
 function talaHandLoad(){ return talaHandEnsure([]); }
 const talaSS = x=>{ x = Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
@@ -5444,7 +5497,7 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   if(!im){                                                      // a picture that is not here (yet): show the nearest one of the same set instead of freezing the hand
     const g0 = key.replace(/_\d+$/,''), n0 = +key.slice(key.lastIndexOf('_')+1); let best = null, bd = 1e9;
     for(const k in F){ if(k.replace(/_\d+$/,'')!==g0) continue; const d = Math.abs(+k.slice(k.lastIndexOf('_')+1)-n0); if(d<bd){ bd = d; best = k; } }
-    if(!best) return key; im = F[best];
+    if(!best) return prevKey; im = F[best];   // nothing of this set yet: leave the last picture and look again on the next refresh
   }
   const grp = k=>k.replace(/_\d+$/,'');
   const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
@@ -6000,10 +6053,11 @@ $('#talaPlay').addEventListener('click',()=>{ talaPlaying ? talaStop() : talaSta
 if($('#talaFloatStop')) $('#talaFloatStop').addEventListener('click', talaStop);
 $('#talaTempo').addEventListener('input',()=>{ talaUpdateBpmLabel(); talaUpdateBeatAnimDuration(); });
 talaUpdateBpmLabel();
+function talaHbgFold(){ const t = $('#talaHbgTog'); $('#talaHbgOpts').hidden = true; t.hidden = false; t.setAttribute('aria-expanded','false'); }
 talaHandBgCss(); $('#talaHbg').addEventListener('click', e=>{
   const tog = $('#talaHbgTog'), opts = $('#talaHbgOpts'), t = e.target.closest('#talaHbgTog'), b = e.target.closest('button[data-bg]');
   if(t){ opts.hidden = false; tog.hidden = true; tog.setAttribute('aria-expanded','true'); return; }
-  if(b){ talaHandBgSet(b.dataset.bg); opts.hidden = true; tog.hidden = false; tog.setAttribute('aria-expanded','false'); }
+  if(b){ talaHandBgSet(b.dataset.bg); talaHbgFold(); }
 });
 talaHandBuild(); try{ talaStatusIdle(); }catch(e){ dbgCatch('talaViewApply', e); }
 
@@ -10617,14 +10671,17 @@ function navGuard(){ if(!NAV.n) navPush(); }
 document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && (NAV.n||0) < NAV_MAX && !(history.state && history.state.t==='tpv')) navPush(); }, true);
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
   if(tourIsOpen()){ tourClose(); return true; }
+  if($('#wnOv')){ wnClose(); return true; }   // the What's new note
   if(gdIsOpen()){ if(gdSec){ gdBack(); } else { gdClose(); [...$$('.modal-bg.show')].forEach(x=>closeModal(x.id)); } return true; }   // Guide list: Back goes straight to the tab you were on
-  const m = [...$$('.modal-bg.show')].pop(); if(m){ closeModal(m.id); return true; }
+  const m = [...$$('.modal-bg.show')].pop(); if(m){ if(mdMayClose(m.id)) closeModal(m.id); return true; }
   const tab = ($('.pane.on')||{dataset:{}}).dataset.pane;
   if(tab==='abhyasa' && abStage==='lesson'){ abHeadBack(); return true; }   // practice view -> settings -> lesson numbers
   if(tab==='raga' && tuView==='practice'){   // a round or its result -> that practice's settings -> the list of practices
     if($('#prHome').hidden){ prLeaveRound(); return true; }
     if(prStage!=='pick'){ prStage = 'pick'; prRenderHome(); return true; }
   }
+  if(tab==='raga' && !$('#tfMenu').hidden){ tfMenuClose(); return true; }   // the drop-down on a full-screen board
+  if(tab==='laya' && !$('#talaHbgOpts').hidden){ talaHbgFold(); return true; }   // the hand's background choices
   if(tab==='raga' && tuFull){ tfClose(); return true; }   // the full-screen Gauge or board: Back returns to the Tuner page
   if(tab!=='svara'){ go('svara'); return true; }
   return false;
@@ -10907,7 +10964,7 @@ const WHATSNEW = [
     {t:'Hold every svara', p:'Hold a note can take you through every svara of the raga in up to three octaves, with a 5 second countdown before each.'},
     {t:'Every svara gets its turn', p:'In Svara call each svara comes once before any repeats. Rounds go from 5 to 30, and Voice goes down to lower Ma.'},
     {t:'Full range in Scale walk', p:'From Sa up to upper Pa, down to the lowest svara, and back to Sa.'}],
-   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.', 'Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers.']},
+   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.', 'Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers or skipping when you press Play.', 'Back closes every pop-up and menu first, and asks before discarding a new raga, tala name or routine.']},
   {id:'2026-12-23d', date:'23 Dec 2026', items:[
     {t:'Sadhana in full screen', p:'Svara call, Scale walk and Hold a note now fit one screen while you practise, with Hear again, Skip, Stop and the Tanpura always at the bottom.', img:'sadhana-round', pos:'50% 30%'},
     {t:'The svara and the board together', p:'Switch between Note and Violin board. On the board the svara asked stays in a big circle, beside a flat and sharp bar that says which way to go.', img:'sadhana-round', pos:'50% 62%'},

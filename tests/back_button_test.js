@@ -1,0 +1,24 @@
+// The phone's Back button on every screen that something can cover, one press at a time, down to "Press Back again" and leaving. Run: node tests/back_button_test.js <port>
+const { chromium } = require('playwright'), SETUP = require('./testmic'); let bad=0; const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' '+JSON.stringify(x))); if(!c) bad=1;};
+const ST=()=>{ const vis=s=>{const e=document.querySelector(s); return !!e&&!e.hidden&&e.getBoundingClientRect().height>0;}, tab=document.querySelector('.pane.on').dataset.pane, o=[tab];
+ if(tab==='raga'){ o.push(tuView==='practice'?(document.querySelector('#prHome').hidden?'round':'sad-'+prStage):(tuFull?'full':'tuner')); if(vis('#tfMenu'))o.push('menu'); }
+ if(tab==='abhyasa') o.push(abStage==='lesson'?abView:'numbers'); if(talaPvIsOpen)o.push('talafull'); if(tab==='laya'&&vis('#talaHbgOpts'))o.push('colours');
+ document.querySelectorAll('.modal-bg.show').forEach(m=>o.push(m.id)); if(gdIsOpen())o.push(gdSec?'guidepage':'guide'); if(tourIsOpen())o.push('tour'); if(document.querySelector('#wnOv'))o.push('whatsnew');
+ const t=document.querySelector('.toast'); if(t.classList.contains('show')&&/Back again/.test(t.textContent))o.push('asks'); return o.join('+'); };
+const c=s=>`document.querySelector('${s}').click();`, tun="tuSetView('tuner');", END=['svara','svara+asks','closed'];
+const L=[ // name, tab, what is opened, what each Back shows, answer to "Discard?" (undefined = must not ask)
+['svara','svara','',['svara+asks','closed']],['tuner','raga',tun,END],['gauge','raga',tun+"tfOpen('gauge')",['raga+tuner',...END]],['board drop-down','raga',tun+"tfOpen('board');setTimeout(()=>{"+c('#tfMore')+"},300)",['raga+full','raga+tuner',...END]],
+['add a raga, untouched','raga',tun+c('#tuRagaBtn')+c('#tuRagaAdd'),['raga+tuner+mdRaga','raga+tuner',...END]],
+['add a raga, typed, keep','raga',tun+c('#tuRagaBtn')+c('#tuRagaAdd')+"document.querySelector('#tuEdName').value='X'",['raga+tuner+mdRaga+mdRagaEdit'],false],['add a raga, typed, discard','raga',tun+c('#tuRagaBtn')+c('#tuRagaAdd')+"document.querySelector('#tuEdName').value='X'",['raga+tuner+mdRaga','raga+tuner',...END],true],
+['add a raga, note tapped, keep','raga',tun+c('#tuRagaBtn')+c('#tuRagaAdd')+c('#tuEdPal .tu-echip'),['raga+tuner+mdRaga+mdRagaEdit'],false],
+['sadhana round','raga',"tuSetView('practice');prPrefs().mode='call';prStage='setup';prRenderHome();"+c('#prStart'),['raga+sad-setup','raga+sad-pick',...END]],
+['tala full','laya','talaPvOpenView()',['laya',...END]],['tala colours','laya',c('#talaHbgTog'),['laya',...END]],['tala save, untouched','laya',"openModal('mdTalaSave')",['laya',...END]],['tala save, typed, discard','laya',"openModal('mdTalaSave');document.querySelector('#talaSaveName').value='X'",['laya',...END],true],['tala save, typed, keep','laya',"openModal('mdTalaSave');document.querySelector('#talaSaveName').value='X'",['laya+mdTalaSave'],false],
+['lesson practice','abhyasa',"abOpenLesson('sarali',1);abOpenPractice()",['abhyasa+settings','abhyasa+numbers',...END]],['routine, untouched','abhyasa','abRtOpenEditor()',['abhyasa+numbers',...END]],['routine, changed, keep','abhyasa',"abRtOpenEditor();abRtEdit[0].b=3",['abhyasa+numbers+mdAbRoutine'],false],
+['settings','laya',c('#btnSettings'),['laya',...END]],['guide page','laya',c('.pane.on .gq'),['laya+guide','laya',...END]],['tour','laya','tourOpen()',['laya',...END]],['whats new','laya','wnOpen([WHATSNEW[0]])',['laya',...END]]];
+(async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+for(const [n,tab,js,want,ans] of L){ const p=await (await b.newContext({viewport:{width:393,height:852},hasTouch:true})).newPage(), errs=[]; let asked=0; p.on('pageerror',e=>{ if(!/localStorage/.test(e.message)) errs.push(e.message); }); p.on('dialog',d=>{ asked++; (ans?d.accept():d.dismiss()).catch(()=>{}); });
+ await p.addInitScript(()=>{ try{ localStorage.setItem('srl_tour_seen','1'); localStorage.setItem('srl_offline_told','1'); localStorage.setItem('srl_whats_seen',JSON.stringify('x')); }catch(e){} }); await p.goto('http://localhost:'+process.argv[2]+'/index.html'); await p.waitForTimeout(500);
+ await p.evaluate(()=>{ const w=document.querySelector('#wnOv'); if(w) w.remove(); }); for(const t of ['abhyasa','raga','laya','svara',tab]){ await p.click('.tab[data-tab="'+t+'"]'); await p.waitForTimeout(50); } if(/sadhana/.test(n)) await p.evaluate(SETUP); if(js) await p.evaluate(js+';0'); await p.waitForTimeout(900);
+ const got=[]; for(let i=0;i<want.length;i++){ await p.goBack({timeout:2500}).catch(()=>{}); await p.waitForTimeout(320); got.push(p.url()==='about:blank'?'closed':await p.evaluate(ST)); }
+ ok(got.join(' > ')===want.join(' > ')&&asked===(ans===undefined?0:1)&&!errs.length,n+': '+want.join(' > '),{got,asked,errs}); await p.context().close(); }
+await b.close(); console.log(bad?'SOME FAILED':'ALL PASSED'); process.exit(bad); })();
