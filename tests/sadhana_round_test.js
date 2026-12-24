@@ -13,7 +13,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await p.goto('http://localhost:' + port + '/index.html'); await wait(400);
     await p.click('.tab[data-tab="raga"]'); await p.click('#tuViewSeg button[data-view="practice"]');
     await p.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); }); await p.evaluate(SETUP); await wait(300);
-    const begin = async (m, call, view) => { await p.evaluate(([m, call, view]) => { if ($('#prHome').hidden) prLeaveRound(); const q = prPrefs(); q.mode = m; q.call = call; q.view = view; prStage = 'setup'; prRenderHome(); }, [m, call, view]); await p.click('#prStart'); await wait(450); };
+    const begin = async (m, call, view) => { await p.evaluate(([m, call, view]) => { if ($('#prHome').hidden) prLeaveRound(); const q = prPrefs(); q.mode = m; q.call = call; q.view = view; if (m === 'hold') { q.holdPick = ['P']; q.holdN = 1; q.hoct = 'm'; } prStage = 'setup'; prRenderHome(); }, [m, call, view]); await p.click('#prStart'); await wait(450); };
     const play = d => p.evaluate(d => { const c = pr.cur.c; window.T.tone(window.T.at(c.oct * 1200 + TU_POS_CENTS[TU_TOKEN_POS[c.tok]] + d)); }, d);
     const quiet = async () => { await p.evaluate(() => window.T.off()); await wait(350); };
     for (const m of ['call', 'walk', 'hold']) for (const v of ['note', 'board']) {

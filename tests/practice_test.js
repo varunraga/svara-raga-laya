@@ -40,15 +40,15 @@ async function run(name, ctxOpts, shots) {
   const setup = await page.evaluate(() => ({ title: $('#prHeadTitle').textContent, ic: !!$('#prHeadIc svg'), tpH: $('#tuTp').getBoundingClientRect().height, cards: $('#prPick').getBoundingClientRect().height, chips: $$('.pr-chipset[data-chipfor="prCall"] .pr-ch').map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
   ok(setup.title === 'Svara call' && setup.ic && setup.tpH === 0 && setup.cards === 0, name + ': tapping Svara call opens its own page: header with icon, its settings, then Start (no Tanpura card)', setup);
   ok(setup.chips.join('|') === 'Show and play*|Show only|Play only (ear training)', name + ': settings are tap chips, the chosen one marked', setup.chips);
-  ok(await page.evaluate(() => $('#prCall').value === 'both' && $('#prOct').value === 'm' && $('#prRound').value === '10' && !$('#prAnyOct').checked), name + ': defaults: Show and play, middle octave, 10 svaras, any octave off');
+  ok(await page.evaluate(() => $('#prCall').value === 'both' && prPrefs().oct === 'm' && $('#prOct [aria-pressed="true"]').textContent === '✓ Middle' && $('#prRound').value === '10' && !$('#prAnyOct').checked), name + ': defaults: Show and play, middle octave, 10 svaras, any octave off');
   ok(await page.evaluate(() => $('#prNotes').disabled && $('#prNotes').value === 'all' && /12 svaras can be called/.test($('#prNoteLine').textContent)), name + ': with no raga chosen, all 12 notes are used');
-  const small = await page.evaluate(() => ['#tuViewSeg button', '.pr-chipset[data-chipfor="prCall"] .pr-ch', '.pr-chipset[data-chipfor="prOct"] .pr-ch', '.pr-chipset[data-chipfor="prRound"] .pr-ch', '#prStart', '#prBack', '.pr-row.pr-chk'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
+  const small = await page.evaluate(() => ['#tuViewSeg button', '.pr-chipset[data-chipfor="prCall"] .pr-ch', '#prOct .pr-ch', '.pr-chipset[data-chipfor="prRound"] .pr-ch', '#prStart', '#prBack', '.pr-row.pr-chk'].map(s => [s, Math.round($(s).getBoundingClientRect().height)]).filter(x => x[1] < 40));
   ok(small.length === 0, name + ': practice controls are touch size', small);
   await page.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); prRenderHome(); });
   ok(await page.evaluate(() => !$('#prNotes').disabled && $('#prNotes').value === 'raga' && /5 svaras can be called from Mohanam/.test($('#prNoteLine').textContent)), name + ': with Mohanam, the 5 notes of Mohanam are called');
-  await chip('prOct', 'mu');
+  await page.click('#prOct [data-o="u"]'); await wait(60);
   ok(await page.evaluate(() => /9 svaras can be called/.test($('#prNoteLine').textContent)), name + ': middle and upper octaves give 9 (upper Pa is the top, so upper Da2 is left out)');
-  await chip('prOct', 'm');
+  await page.click('#prOct [data-o="u"]'); await wait(60);
   await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="1"]'); await wait(60);
   ok(await page.evaluate(() => $('#prRound').value === '15' && prPrefs().round === 15 && /15 svaras/.test($('.pr-chipset[data-chipfor="prRound"] b').textContent)), name + ': Round + goes to 15 svaras');
   await page.click('.pr-chipset[data-chipfor="prRound"] [data-step="-1"]'); await wait(60);
@@ -250,8 +250,9 @@ async function runWalkHold(name, ctxOpts, shots) {
   // ----- Hold a note -----
   await page.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); });
   await pickMode('hold');
-  ok(JSON.stringify(await rows()) === JSON.stringify(['How the svara is given', 'What to hold', 'Svara', 'Hold for', 'Any octave counts']), name + ': Hold a note shows only its own settings', await rows());
-  ok(await page.evaluate(() => $$('#prHoldTok option').map(o => o.value).join(' ') === "S R2 G3 P D2 S'" && $('#prHoldTok').value === 'P' && $('#prHoldLen').value === '8'), name + ': the svaras of Mohanam (and upper Sa) to choose from; Pa and 8 seconds to start with');
+  ok(JSON.stringify(await rows()) === JSON.stringify(['How the svara is given', 'What to hold', 'How many svaras', 'Hold for', 'Octaves', 'Any octave counts']), name + ': Hold a note shows only its own settings', await rows());
+  ok(await page.evaluate(() => $$('#prHoldPick .pr-ch').map(o => o.dataset.t).join(' ') === 'all S R2 G3 P D2' && $('#prHoldPick [data-t="all"]').getAttribute('aria-pressed') === 'true' && $('#prHoldN').value === '7' && $('#prHoldLen').value === '8'), name + ': All svaras and the svaras of Mohanam; All svaras, 7 of them and 8 seconds to start with');
+  await page.click('#prHoldPick [data-t="P"]'); await wait(60); ok(await page.evaluate(() => $('#prHoldN').value === '1' && /timer starts when you settle/.test($('#prNoteLine').textContent)), name + ': tapping Pa: just Pa, once, without a countdown');
   await chip('prHoldLen', '5'); await chip('prCall', 'show');
   const holdRound = async (fn) => {
     await quiet(); await page.click('#prStart'); await wait(150);
