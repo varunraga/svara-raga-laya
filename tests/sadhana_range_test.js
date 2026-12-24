@@ -26,11 +26,11 @@ const src = fs.readFileSync(__dirname + '/guide_shots.js', 'utf8'), MIC = eval('
   // the lowest and highest svaras are really heard
   await p.evaluate(SETUP); await p.waitForTimeout(300);
   for (const [mode, ix] of [['voice', [-7, 19]], ['violin', [-12, 19]]]) { await p.click('#tuModeSeg [data-mode="' + mode + '"]'); for (const i of ix) { await p.evaluate(i => T.tone(tuSaHz() * Math.pow(2, i / 12)), i); await p.waitForTimeout(700); ok(await p.evaluate(() => tuCur) === i, mode + ' at Sa = C: svara ' + i + ' is heard', await p.evaluate(() => tuCur)); await p.evaluate(() => T.off()); await p.waitForTimeout(250); } }
-  // hold every svara
+  // hold several svaras: Random, 5 of them
   await p.click('#tuModeSeg [data-mode="voice"]'); await raga('^mohanam'); await p.click('#prBack'); await p.click('.pr-mode[data-pmode="hold"]');
   const pick = (id, v) => p.click(`.pr-chipset[data-chipfor="${id}"] [data-v="${v}"]`);
-  await pick('prHoldWhat', 'all'); await pick('prHoldLen', '5'); await pick('prCall', 'play'); await pick('prHoldOct', 'm');
-  ok(await p.evaluate(() => $('#prHoldTok').closest('.pr-row').hidden && !$('#prHoldOct').closest('.pr-row').hidden && /^5 svaras, 5 seconds each/.test($('#prNoteLine').textContent)), 'Every svara: octaves instead of one svara', await p.evaluate(() => $('#prNoteLine').textContent));
+  await pick('prHoldWhat', 'many'); for (let i = 0; i < 2; i++) await p.click('.pr-chipset[data-chipfor="prHoldN"] [data-step="-1"]'); await pick('prHoldLen', '5'); await pick('prCall', 'play'); await pick('prHoldOct', 'm');
+  ok(await p.evaluate(() => $('#prHoldTok').closest('.pr-row').hidden && !$('#prHoldOct').closest('.pr-row').hidden && /^5 svaras, 5 seconds each/.test($('#prNoteLine').textContent)), 'Multiple svaras: octaves instead of one svara', await p.evaluate(() => $('#prNoteLine').textContent));
   await p.click('#prStart'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => /^First svara in 5$/.test($('#prAsk').textContent) && $('#prBig').textContent === '?' && !$('#prSkip').hidden && $('#prProg').textContent === '1 of 5'), 'a 5 second countdown; Play only keeps the svara hidden', await p.evaluate(() => $('#prAsk').textContent));
   const t0 = Date.now(), order = []; await p.waitForFunction(() => pr.phase === 'wait'); const cd = (Date.now() - t0) / 1000; ok(cd > 4 && cd < 5.6, 'it lasts 5 seconds', cd);

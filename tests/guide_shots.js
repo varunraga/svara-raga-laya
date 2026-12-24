@@ -61,7 +61,7 @@ const SHOTS = [
   { name: 'raga-sadhana', vh: 1000, tab: 'raga', setup: async p => { await p.click('#tuViewSeg button:nth-child(2)'); await wait(500); }, from: '#tuHost', h: 600, pins: [['#tuViewSeg', 1], ['#prView .pr-mode', 2, 'tl', 0], ['#prView .pr-mode', 3, 'tl', 1], ['#prView .pr-mode', 4, 'tl', 2]] },
   { name: 'sadhana-call', vh: 1800, to: ['#prStart'], tab: 'raga', setup: SD('call'), from: '#tuHost', h: 1500, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['.pr-set .pr-row:not([hidden])', 5, 'tl', 3], ['.pr-set .pr-row:not([hidden])', 6, 'tl', 4], ['#prStart', 7]] },
   { name: 'sadhana-walk', vh: 1500, to: ['#prStart'], tab: 'raga', setup: SD('walk'), from: '#tuHost', h: 1200, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['#prStart', 5]] },
-  { name: 'sadhana-hold', vh: 1600, to: ['#prStart'], tab: 'raga', setup: SD('hold'), from: '#tuHost', h: 1300, pins: [['#prPickSlot', 1], ['.pr-set .pr-row:not([hidden])', 2, 'tl', 0], ['.pr-set .pr-row:not([hidden])', 3, 'tl', 1], ['.pr-set .pr-row:not([hidden])', 4, 'tl', 2], ['.pr-set .pr-row:not([hidden])', 5, 'tl', 3], ['.pr-set .pr-row:not([hidden])', 6, 'tl', 4], ['#prStart', 7]] },
+  { name: 'sadhana-hold', v: 'v14', vh: 2400, to: ['#prStart'], tab: 'raga', setup: async p => { await SD('hold')(p); await p.evaluate(() => { const q = prPrefs(); q.holdWhat = 'many'; q.holdPick = ['S', 'G3', 'P']; q.holdN = 9; q.hoct = 'lmu'; prRenderHome(); }); await wait(300); }, from: '#tuHost', h: 2000, pins: [['#prPickSlot', 1], ...[0, 1, 2, 3, 4, 5, 6].map(k => ['.pr-set .pr-row:not([hidden])', k + 2, 'tl', k]), ['#prStart', 9]] },
   { name: 'sadhana-round', chrome: true, vh: 844, tab: 'raga', setup: async p => { await SD('call')(p); await p.evaluate(() => { tuOn = true; prPrefs().view = 'board'; prPrefs().call = 'show'; prStartRound(); pr.i = 2; pr.cur.c = prPool().find(x => x.tok === 'G3'); Object.assign(tuState, { listening: true, state: 'note', dev: -10 }); tuCur = 4; prRenderRun(); }); await wait(1200); }, from: null, h: 844, pins: [['#prRunBack', 1, 'tl'], ['#prSw', 2, 'tl'], ['#prCard', 3, 'tl'], ['#vbPrHost .vb-svg', 4, 'tl'], ['#prDock', 5, 'tl']] },
   { name: 'sadhana-res-call', vh: 1400, tab: 'raga', setup: async p => { await SDRES('call')(p); await p.click('#prRows .rs-item:nth-child(2) .rs-row'); await wait(200); }, from: '#tuHost', h: 460, to: ['#prWeakBtn'], pins: [['.rs-top', 1, 'r'], ['#prRows', 2], ['#prTip', 3], ['#prAgain', 4], ['#prDone', 5], ['#prWeakBtn', 6]] },
   { name: 'sadhana-res-walk', vh: 1400, tab: 'raga', setup: SDRES('walk'), from: '#tuHost', h: 460, to: ['#prAgain'], pins: [['.rs-top', 1, 'r'], ['#prRows', 2], ['#prAll', 3, 'r'], ['#prTip', 4], ['#prAgain', 5], ['#prDone', 6]] },
@@ -134,10 +134,10 @@ const SHOTS = [
     if (clip.bad.length) { console.log('PROBLEM ' + s.name + ': ' + clip.bad.join('; ')); process.exitCode = 1; }
     const png = `${TMP}/${s.name}.png`;
     await page.screenshot({ path: png, clip });
-    const webp = `${OUT}/${s.name}-${V}.webp`;
+    const webp = `${OUT}/${s.name}-${s.v || V}.webp`;   // v: a picture retaken alone has its own version (phones keep a picture under its name for good)
     cp.execFileSync('python3', ['-c', `from PIL import Image;im=Image.open("${png}").convert("RGB");im.save("${webp}","WEBP",quality=80,method=6);print(im.size)`], { stdio: ['ignore', 'pipe', 'inherit'] });
     const im = cp.execFileSync('python3', ['-c', `from PIL import Image;im=Image.open("${webp}");print(im.size[0],im.size[1])`]).toString().trim().split(' ');
-    sizes[s.name] = [clip.width, Math.round(clip.height)];
+    sizes[s.name] = [clip.width, Math.round(clip.height)].concat(s.v ? [s.v] : []);
     console.log(s.name, fs.statSync(webp).size + ' bytes', sizes[s.name].join('x'));
     await ctx.close();
   }
