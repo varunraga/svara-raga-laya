@@ -61,16 +61,6 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { c ? pass++ : fail++; console.l
     for (const s of ['tips', 'quick', 'laya']) { await p.tap('#gdChips button[data-sec="' + s + '"]'); await p.waitForTimeout(40); } await p.waitForTimeout(450); ok(await sec() === 'laya' && await p.evaluate(() => $$('#gdPages>*').length) === 1, 'Guide: quick taps end on the last page');
     await p.evaluate(() => { gdOpen('about'); }); await p.waitForTimeout(300); await swipe(L, R, 400); ok(await sec() === 'tips', 'Guide: from About, right goes to Tips');
     await down(L, R, 600); await p.evaluate(() => navBackStep()); await T('touchEnd'); await p.waitForTimeout(400); ok(await sec() === null && await p.evaluate(() => !!$('.gd-hero')), 'Guide: Back in the middle of a swipe shows the Guide list');
-    // Welcome tour
-    await p.evaluate(() => { gdClose(); tourOpen(); }); await p.waitForTimeout(500);
-    const tr = () => p.evaluate(() => { const b = $('#trPages').getBoundingClientRect(), g = [...$('#trPages').children].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left - b.left), Math.round(r.right - b.left)]; }); return { i: trI, h: $('#trH').textContent, ids: document.querySelectorAll('#trH').length, n: g.length, g, w: Math.round(b.width), bh: Math.round(b.height), dot: [...$('#trDots').children].findIndex(e => e.classList.contains('on')), clean: !document.querySelector('.pg-on') && !$('#trPages').style.height, next: $('#trNext').textContent }; });
-    const N = await p.evaluate(() => TOUR.length);
-    await down(R, L, 420); const t1 = await tr(); ok(t1.n === 2 && t1.g[0][1] === t1.g[1][0], 'tour: both screens side by side while swiping', t1); await T('touchEnd'); await p.waitForTimeout(450);
-    const t2 = await tr(); ok(t2.i === 1 && t2.h === 'Svara' && t2.dot === 1 && t2.n === 1 && t2.ids === 1 && t2.clean, 'tour: swipe opens the next screen, dots follow', t2);
-    const hs = []; for (let i = 0; i < N; i++) { await swipe(R, L, 420); hs.push((await tr()).i); } const t3 = await tr(); ok(t3.i === N - 1 && t3.next === 'Start' && await p.evaluate(() => tourIsOpen()), 'tour: stops at the last screen and stays open', hs);
-    await swipe(L, R, 420); ok((await tr()).i === N - 2, 'tour: swipe right goes back');
-    await p.tap('#trBack'); await p.waitForTimeout(400); await p.tap('#trNext'); await p.waitForTimeout(40); await p.tap('#trNext'); await p.waitForTimeout(450); const t4 = await tr(); ok(t4.i === N - 1 && t4.n === 1 && t4.clean, 'tour: Back and quick Next taps still work', t4);
-    await swipe(L, R, 420); await swipe(L, R, 420); await down(L, R, 420); await p.evaluate(() => navBackStep()); await T('touchEnd'); await p.waitForTimeout(400); ok(await p.evaluate(() => !tourIsOpen() && !document.querySelector('.pg-on')), 'tour: Back in the middle of a swipe closes it cleanly');
     ok(!errs.length, 'no errors', errs); await c.close();
   }
   // reduced motion

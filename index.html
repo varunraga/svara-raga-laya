@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24k -->
+<!-- Build: 2026-12-24l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1372,24 +1372,47 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .gd-card summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0;color:var(--mut)}
 .gd-try{border:1px solid var(--on);background:var(--on);color:var(--onTx);border-radius:10px;padding:10px 16px;font-size:14.5px;font-weight:600;min-height:44px;margin-top:2px}
 .gd-foot{color:var(--mut);font-size:13px;text-align:center;margin:14px 0 4px}
-.tour{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
-.tour.show{display:flex}
+.tour{position:fixed;inset:0;z-index:120;display:none;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.tour.show{display:block}
+.tour:focus{outline:none}
+.tour [hidden]{display:none!important}
+/* 1. the welcome screen */
+.wl{position:absolute;inset:0;background:#0B2A1E;color:#FBF4E4;overflow:hidden;animation:wlIn .35s ease-out;--st:env(safe-area-inset-top,0px)}
+@keyframes wlIn{from{opacity:0}}
+.wl-in{position:absolute;top:0;bottom:0;left:50%;width:var(--w,100%);margin-left:calc(var(--w,100vw)/-2)}
+.wl-pic{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:941/1672;-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent);mask-image:linear-gradient(to bottom,#000 86%,transparent)}
+.wl-sh{position:absolute;left:0;right:0;bottom:0;top:calc(var(--w,100vw)*1.4293);background:linear-gradient(to bottom,transparent,rgba(11,42,30,.5) 26%,rgba(11,42,30,.86) 50%,rgba(11,42,30,.97) 75%)}
+.wl.wide .wl-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,#0B2A1E,transparent 7%,transparent 93%,#0B2A1E)}
+.wl-top{position:absolute;left:0;right:0;top:max(28px,calc(var(--st) + 6px));text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.6);z-index:1}
+.wl-top img{display:block;margin:0 auto;width:calc(var(--w,393px)*.2137 - min(24px,var(--st)*.45));height:auto;aspect-ratio:1;border-radius:25%;border:2px solid #FFC04A;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box}
+.wl-top small{display:block;font-size:15px;line-height:1.3;margin-top:7px}
+.wl-top h2{display:inline-block;margin:1px 0 0;font:400 41px/1.15 var(--serif);color:#FFC04A;white-space:nowrap}
+.wl-bot{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:1}
+.wl-bot p{margin:0 0 12px;text-align:center;font-size:16px;line-height:1.4;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.wl-bot button{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:#FFB020;color:#0D3B2B;font:600 17px var(--font);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.wl.short .wl-bot{bottom:calc(48px + env(safe-area-inset-bottom,0px))} .wl.short .wl-bot p{display:none} .wl.short .wl-top{top:max(18px,calc(var(--st) + 4px))}
+/* 2. the spotlight: everything dark except the part being explained */
+.sp{position:absolute;inset:0}
+.sp svg{position:absolute;inset:0;width:100%;height:100%}
+.sp-b{position:absolute;left:0;top:0;width:300px;box-sizing:border-box;background:var(--card);color:var(--tx);border-radius:16px;padding:14px 16px 10px;transition:opacity .16s}
+.sp-b h2{margin:0 0 4px;font:400 20px/1.3 var(--serif)}
+.sp-b p{margin:0;font-size:15px;line-height:1.45}
+.sp-f{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.sp-f span{font-size:13px;color:var(--mut)}
+.sp-f button{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--mut);font:600 15px var(--font)}
+.sp-f button.go{padding:0 22px;background:var(--on);color:var(--onTx)}
+.sp-a{position:absolute;width:18px;height:18px;left:0;top:0;margin:-9px 0 0 -9px;transform:rotate(45deg);background:var(--card);transition:opacity .16s}
+.sp.mv .sp-b,.sp.mv .sp-a{opacity:0;pointer-events:none}
+/* 3. the last card: how to install (only while the app is not installed) */
+.tr-over{position:absolute;inset:0;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:16px}
 .tr-card{background:var(--card);color:var(--tx);border-radius:18px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:94vh;display:flex;flex-direction:column}
 .tr-pic{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;background:#E3C78A}
-.tr-pic.logo{aspect-ratio:auto;width:96px;height:96px!important;border-radius:50%;margin:26px auto 0;background:none}
-.tr-pages{position:relative;min-height:0;overflow-x:hidden;overflow-y:auto}
-.tr-pages.pg-on{overflow:hidden}
-.tr-page{display:flow-root}
-.tr-body{padding:16px 18px 6px}
+.tr-body{padding:16px 18px 6px;overflow:auto}
 .tr-body h2{margin:0 0 8px;font-size:21px;font-family:var(--serif);font-weight:400}
 .tr-body p{margin:0 0 8px;font-size:15.5px;line-height:1.5}
-.tr-dots{display:flex;justify-content:center;gap:7px;padding:6px 0 4px}
-.tr-dots i{width:8px;height:8px;border-radius:50%;background:var(--trk)}
-.tr-dots i.on{background:var(--acc)}
 .tr-btns{display:flex;gap:8px;padding:10px 16px 16px}
 .tr-btns button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);font-size:15px}
 .tr-btns button.go{background:var(--on);color:var(--onTx);border-color:var(--on);font-weight:600}
-.tr-btns button[hidden]{display:none}
 .set-btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .set-btns button{min-height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);font-size:14.5px}
 .set-btns button.go{background:var(--on);color:var(--onTx);border-color:var(--on);font-weight:600}
@@ -2645,12 +2668,25 @@ body.tf-full #paneRaga{padding-bottom:0}
   </div></div>
   <div class="gd-scroll" id="gdScroll"><div class="gd-in" id="gdBody"></div></div>
 </div>
-<div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="Welcome tour">
-  <div class="tr-card">
-    <div class="tr-pages" id="trPages"></div>
-    <div class="tr-dots" id="trDots"></div>
-    <div class="tr-btns"><button type="button" id="trSkip">Skip</button><button type="button" id="trBack">Back</button><button type="button" class="go" id="trNext">Next</button></div>
+<div class="tour" id="tour" tabindex="-1" role="dialog" aria-modal="true" aria-label="Welcome tour">
+  <div class="wl" id="wl"><div class="wl-in">
+    <img class="wl-pic" id="wlPic" alt="Evening by a temple river: a tanpura, violin, mridangam, shruti box and other instruments on a green silk cloth" width="941" height="1672">
+    <div class="wl-sh"></div>
+    <div class="wl-top"><img src="icons/srl-app-512-v3.webp" alt="" loading="lazy" width="84" height="84"><small>Welcome to</small><h2 id="wlName">Svara Raga Laya</h2></div>
+    <div class="wl-bot"><p>Tanpura, tuner, Sadhana, tala and lessons, all&nbsp;in&nbsp;one&nbsp;app.</p><button type="button" id="wlGo">Show me around</button></div>
+  </div></div>
+  <div class="sp" id="sp" hidden>
+    <svg id="spSvg" aria-hidden="true"><defs><mask id="spMask"><rect width="100%" height="100%" fill="#fff"/><g id="spHole" fill="#000"></g></mask></defs>
+      <rect width="100%" height="100%" fill="rgba(0,0,0,.68)" mask="url(#spMask)"/>
+      <g mask="url(#spMask)" fill="none" stroke="var(--acc)"><g id="spG1" stroke-width="26" stroke-opacity=".12"></g><g id="spG2" stroke-width="16" stroke-opacity=".22"></g><g id="spG3" stroke-width="6"></g></g></svg>
+    <i class="sp-a" id="spA1"></i><i class="sp-a" id="spA2"></i>
+    <div class="sp-b" id="spB" aria-live="polite"><h2 id="spH"></h2><p id="spP"></p><div class="sp-f"><span id="spN"></span><div><button type="button" id="spSkip">Skip</button><button type="button" class="go" id="spNext">Next</button></div></div></div>
   </div>
+  <div class="tr-over" id="trInst" hidden><div class="tr-card">
+    <img class="tr-pic" id="trPic" alt="" width="1280" height="427">
+    <div class="tr-body"><h2 id="trH"></h2><p id="trP"></p></div>
+    <div class="tr-btns"><button type="button" id="trBack">Back</button><button type="button" class="go" id="trNext">Start</button></div>
+  </div></div>
 </div>
 <div class="float-bar" id="tpFloatBar" role="status">
   <img class="tpi" src="img/tp-icon-v1.webp" alt=""><span class="lab" id="tpFloatLabel">Tanpura playing</span>
@@ -2838,7 +2874,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24k';
+const BUILD = '2026-12-24l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3059,15 +3095,14 @@ function pgHold(box, out, inc, dir, absEl, absTop){
   PG.now = {box, out, inc, dir, w:box.clientWidth, t:0, done:null};
   return PG.now;
 }
-function pgAt(m, dx){ m.out.style.transform = 'translate3d('+dx+'px,0,0)'; m.inc.style.transform = 'translate3d('+(m.dir*m.w + dx)+'px,0,0)';
-  if(m.h) m.box.style.height = (m.h[0] + (m.h[1]-m.h[0]) * Math.min(1, Math.abs(dx)/m.w))+'px'; }   // a card whose pages differ in height grows or shrinks along with the slide
+function pgAt(m, dx){ m.out.style.transform = 'translate3d('+dx+'px,0,0)'; m.inc.style.transform = 'translate3d('+(m.dir*m.w + dx)+'px,0,0)'; }
 function pgClear(m){
   [m.out, m.inc].forEach(e=>{ e.classList.remove('pg-mv','pg-ab'); e.style.transition = e.style.transform = e.style.top = ''; });
-  m.box.classList.remove('pg-on'); if(m.h) m.box.style.height = m.box.style.transition = '';
+  m.box.classList.remove('pg-on');
 }
 function pgRun(m, to, ms, done){   // slide to its resting place, then tidy up
   const tr = 'transform '+ms+'ms cubic-bezier(.2,.75,.3,1)';
-  m.out.style.transition = m.inc.style.transition = tr; if(m.h) m.box.style.transition = tr.replace('transform','height'); pgAt(m, to);
+  m.out.style.transition = m.inc.style.transition = tr; pgAt(m, to);
   m.done = done; m.t = setTimeout(pgEnd, ms + 20);
 }
 function pgEnd(){   // finish at once: another tap or swipe came, or the slide is over
@@ -3112,7 +3147,7 @@ function pgSwipe(host, o){
     if(m && m.dir!==dir){ const old = m; m = null; PG.now = null; pgClear(old); if(o.drop) o.drop(old); }
     if(!m && v!==0){
       const k = o.has(dir) ? o.make(dir) : null;
-      if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); if(k.h) n.h = k.h; n.done = ()=>{ if(o.drop) o.drop(n); }; }
+      if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); n.done = ()=>{ if(o.drop) o.drop(n); }; }
     }
     if(m){ if(own) rest(); pgAt(m, Math.max(-w, Math.min(w, v))); }
     else { own = o.cur(); own.box.classList.add('pg-on'); own.out.style.transform = v ? 'translate3d('+v*0.22+'px,0,0)' : ''; }   // first or last page: it only gives a little
@@ -10795,7 +10830,7 @@ function navGuard(){ if(!NAV.n) navPush(); }
 document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && !(history.state && history.state.t==='tpv')) for(let i=NAV.n||0; i<NAV_MAX; i++) navPush(); }, true);
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
   pgEnd();   // a slide still on its way arrives first
-  if(tourIsOpen()){ tourClose(); return true; }
+  if(tourIsOpen()){ trPrevStep(); return true; }   // the tour: one step back, and from the welcome screen it closes
   if($('#wnOv')){ wnClose(); return true; }   // the What's new note
   if(gdIsOpen()){ if(gdSec){ gdBack(); } else { gdClose(); [...$$('.modal-bg.show')].forEach(x=>closeModal(x.id)); } return true; }   // Guide list: Back goes straight to the tab you were on
   const m = [...$$('.modal-bg.show')].pop(); if(m){ if(mdMayClose(m.id)) closeModal(m.id); return true; }
@@ -10952,18 +10987,28 @@ const GUIDE = [
   {t:'Svara Raga Laya', p:'Made by Varun M Kaginagolli.', list:'<p>Version <b id="gdBuild"></b></p><div style="margin-top:8px"><button type="button" class="gd-try" id="gdTourBtn">Show the welcome tour again</button></div>'},
  ]},
 ];
-const TOUR_BASE = [
- {h:'Welcome to Svara Raga Laya', p:'A Tanpura, a tuner, Sadhana practice, Tala and lessons, all in one app.', img:'img/srl-app-logo-128-v3.png', logo:true},
- {h:'Svara', p:'Pick your Sa and play the Tanpura. Everything else follows this Sa. Choose a Studio Tanpura (real recordings) or a Synth Tanpura (made by the app).', img:'img/banner-svara3-720.webp'},
- {h:'Raga', p:'The tuner tells you how close each svara is. Sadhana trains your ear, your voice and your fingers. It works for both voice and violin, with a violin board that also follows your voice.', img:'img/banner-raga2-720.webp'},
- {h:'Laya', p:'Choose a tala and watch the hand gesture beat by beat. Practise along with it and improve your laya gnana.', img:'img/banner-laya3-720.webp'},
- {h:'Abhyasa', p:'Follow varisais and more fundamental lessons, then check how you played. Tap the ? any time for help.', img:'img/banner-abhyasa2-720.webp'},
+/* The welcome tour: the welcome screen, then a light that travels through the app, then (only while the app is not installed) how to install it.
+   Each step: tab = where it is; at() = the part or parts to light (elements; [icon, heading] pairs are joined into one shape); r = how round the light is;
+   mid = the bubble goes between two lit parts; prep = what must be open first. Three steps for each tab, and one for the Guide. */
+const SPOT = [
+  {tab:'svara', at:()=>[$('#tpPlay')], r:99, h:'Play the Tanpura', p:'Tap this to start and stop the drone.'},
+  {tab:'svara', at:()=>[$('#tpScaleChips')], r:18, h:'Pick your Sa', p:'Choose your scale here. The tuner, Sadhana and lessons all follow it.'},
+  {tab:'svara', at:()=>[$('#tpMicMatch')], r:16, h:'Not sure of your Sa?', p:'Sing your Sa, and the app finds the scale for you.'},
+  {tab:'raga', prep:()=>tuSetView('tuner'), at:()=>[$('#tuOnG'), $('#tuOnB')], r:16, mid:true, h:'Check your pitch', p:'Both listen to your voice or violin. <b>Gauge</b> shows how close your svara is. <b>Violin board</b> shows where to press it.'},
+  {tab:'raga', prep:()=>tuSetView('practice'), at:()=>[$('#tuViewSeg button[data-view="practice"]')], r:14, h:'Open Sadhana', p:'Tap here for guided practice, svara by svara.'},
+  {tab:'raga', prep:()=>tuSetView('practice'), at:()=>$$('#prPick .pr-mode').map(b=>[b.querySelector('.pr-ic'), b.querySelector('.pr-mh b')]), r:16, h:'Three ways to practise', p:'<b>Svara call:</b> sing or play the svara.<br><b>Scale walk:</b> go up and down a raga.<br><b>Hold a note:</b> keep a svara steady.'},
+  {tab:'laya', at:()=>[$('#tselBtn')], r:14, h:'Choose a tala', p:'Tap here to see all the talas.'},
+  {tab:'laya', at:()=>[$('#talaViewSw')], r:16, h:'Hand or circle', p:'Follow the beats with the hand or a circle. Tap the picture for full screen.'},
+  {tab:'laya', at:()=>[$('#talaDock')], r:40, h:'Start the tala', p:'Play starts it. Minus and plus change the speed.'},
+  {tab:'abhyasa', at:()=>[$('#abFind')], r:14, h:'Find a lesson', p:'Tap to see every lesson, or type its name or number.'},
+  {tab:'abhyasa', at:()=>[$('#abRt')], r:20, h:'Make a daily routine', p:'Choose the lessons you practise every day and play them in one go.'},
+  {tab:'abhyasa', at:()=>{ const b = $('#abHome .ab-n'); return [b && b.parentNode]; }, r:18, h:'Open a lesson', p:'Tap a number to open it, set the speed and play along.'},
+  {tab:'abhyasa', guide:true, at:()=>[$('#btnGuide')], r:99, h:'Need help?', p:'Tap the ? at any time to open the full Guide.'},
 ];
-let TOUR = TOUR_BASE;
-function tourList(){
-  if(!instNeeded()) return TOUR_BASE;
+function trInstCard(){   // the last card, or null when the app is installed already
+  if(!instNeeded()) return null;
   const k = instKind()==='android' || (instKind()==='prompt' && !IS_IOS) ? 'android' : 'ios';
-  return TOUR_BASE.concat([{h:'Add it to your home screen', p: k==='android' ? 'Open the menu, then tap Install app. It then opens like any app and works offline. The steps are in the Guide too.' : 'Tap Share, then Add to Home Screen. It then opens like any app and works offline. The steps are in the Guide too.', img:instPicture(k)}]);
+  return {h:'Add it to your home screen', p: k==='android' ? 'Open the menu, then tap Install app. It then opens like any app and works offline. The steps are in the Guide too.' : 'Tap Share, then Add to Home Screen. It then opens like any app and works offline. The steps are in the Guide too.', img:instPicture(k)};
 }
 let gdSec = null, gdPrefetched = false;
 const gdIsOpen = ()=>$('#guide').classList.contains('show');
@@ -11105,62 +11150,135 @@ $('#gdBody').addEventListener('click', e=>{
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && gdIsOpen() && !$('.modal-bg.show') && !tourIsOpen()) gdBack(); });
 /* welcome tour */
-let trI = 0;
+let trAt = 'wl', trI = 0, trKeep = null;   // trAt: 'wl' the welcome screen, 'sp' the spotlight (step trI), 'inst' the install card. trKeep: what was open before
 const tourIsOpen = ()=>$('#tour').classList.contains('show');
-function trPage(i){   // one screen of the tour: picture, heading, text
-  const c = TOUR[i], el = document.createElement('div'), pic = new Image(); el.className = 'tr-page';
-  pic.className = 'tr-pic'+(c.logo?' logo':''); pic.alt = ''; pic.decoding = 'sync'; pic.width = c.logo ? 96 : 1280; pic.height = c.logo ? 96 : 427;
-  pic.style.opacity = '0';   // while a banner loads the tan box shows
-  pic.onload = pic.onerror = ()=>{ pic.style.opacity = '1'; };
-  pic.src = c.img; if(pic.complete && pic.naturalWidth) pic.style.opacity = '1';
-  const b = document.createElement('div'), h = document.createElement('h2'), t = document.createElement('p'); b.className = 'tr-body'; h.textContent = c.h; t.textContent = c.p; b.append(h, t); el.append(pic, b);
-  return el;
+function trShow(at){ trAt = at; $('#wl').hidden = at!=='wl'; $('#sp').hidden = at!=='sp'; $('#trInst').hidden = at!=='inst'; }
+function wlFit(){   // the picture is as wide as the phone (a phone-shaped strip in the middle of a big screen); the name always fits between the temple pillar and the edge
+  const w = Math.min(innerWidth, Math.round(innerHeight*.6)), wl = $('#wl'), n = $('#wlName'); wl.style.setProperty('--w', w+'px');
+  wl.classList.toggle('wide', w<innerWidth); wl.classList.toggle('short', innerHeight - w*1.4878 < 165);
+  const f = w*.1043; n.style.fontSize = f+'px'; const has = n.offsetWidth, max = w*.71; if(has>max) n.style.fontSize = (f*max/has)+'px';
 }
-function trMark(i, page){   // screen i is the one shown now: its names, the dots and the buttons
-  trI = i;
-  ['trPic','trH','trP'].forEach(id=>{ const e = document.getElementById(id); if(e) e.removeAttribute('id'); });
-  page.querySelector('.tr-pic').id = 'trPic'; page.querySelector('h2').id = 'trH'; page.querySelector('p').id = 'trP';
-  $('#trDots').innerHTML = TOUR.map((_,k)=>'<i'+(k===trI?' class="on"':'')+'></i>').join('');
-  $('#trBack').hidden = trI===0; $('#trSkip').hidden = trI===TOUR.length-1;
-  $('#trNext').textContent = trI===TOUR.length-1 ? 'Start' : 'Next';
+/* ---- the spotlight ---- */
+const SPL = {now:[], raf:0, t:0};
+const spBox = (e, pad)=>{ const r = e.getBoundingClientRect(); return {x:r.left-pad, y:r.top-pad, w:r.width+2*pad, h:r.height+2*pad}; };
+function spShapes(st, all){   // the shapes to light, as rounded boxes on the screen (all = also what is hidden behind the heading or the tab bar just now)
+  const out = [], lo = $('.appbar').getBoundingClientRect().bottom, hi = $('.nav').getBoundingClientRect().top;
+  const seen = e=>{ if(all || e.closest('.appbar, #talaDock')) return true; const r = e.getBoundingClientRect(), y = r.top + r.height/2; return y>lo && y<hi; };
+  for(const it of st.at()){
+    if(Array.isArray(it)){ const [ic, hd] = it; if(!ic || !hd || !ic.offsetWidth || !seen(ic)) continue;
+      const a = spBox(ic, 5), t = hd.getBoundingClientRect(), x = a.x + a.w/2; out.push({...a, r:a.w/2}, {x, y:t.top + t.height/2 - 15, w:t.right + 12 - x, h:30, r:15}); }
+    else if(it && it.offsetWidth && seen(it)){ const b = spBox(it, 6); out.push({...b, r:Math.min(st.r, b.h/2)}); }
+  }
+  return out;
 }
-function tourDraw(){ pgEnd(); const pg = trPage(trI); $('#trPages').replaceChildren(pg); $('#trPages').scrollTop = 0; trMark(trI, pg); }
-function trHold(i){   // screen i laid beside the one shown
-  const box = $('#trPages'), out = box.firstElementChild, inc = trPage(i), h0 = box.offsetHeight;
-  inc.style.cssText = 'position:absolute;left:0;right:0;visibility:hidden'; box.appendChild(inc); const h1 = inc.offsetHeight; inc.style.cssText = '';
-  return {box, out, inc, absTop:box.scrollTop, h:[h0, h1]};
+function spDraw(L){
+  SPL.now = L; const h = L.map(q=>'<rect x="'+q.x.toFixed(1)+'" y="'+q.y.toFixed(1)+'" width="'+Math.max(0,q.w).toFixed(1)+'" height="'+Math.max(0,q.h).toFixed(1)+'" rx="'+q.r.toFixed(1)+'"/>').join('');
+  ['#spHole','#spG1','#spG2','#spG3'].forEach(q=>{ $(q).innerHTML = h; });
 }
-function trArrive(m){ m.out.remove(); $('#trPages').scrollTop = 0; }
-function trGo(i){   // Next and Back
-  pgEnd(); if(!TOUR[i]) return;
-  if(PG.calm.matches){ trI = i; tourDraw(); return; }
-  const dir = i>trI ? 1 : -1, k = trHold(i), m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); m.h = k.h;
-  trMark(i, k.inc); pgAt(m, 0); void k.box.offsetWidth; pgRun(m, -dir*m.w, 260, ()=>trArrive(m));
+function spGlide(to, done){   // the light travels to the next part, growing, shrinking, splitting or joining on the way
+  cancelAnimationFrame(SPL.raf);
+  const from = SPL.now, n = Math.max(from.length, to.length);
+  if(!from.length || PG.calm.matches || document.hidden){ spDraw(to); done(); return; }
+  const A = Array.from({length:n}, (_,i)=>from[i % from.length]), B = Array.from({length:n}, (_,i)=>to[i % to.length]), t0 = performance.now(), MS = 380;
+  const f = t=>{ const k = Math.min(1, Math.max(0, (t-t0)/MS)), e = k<.5 ? 4*k*k*k : 1 - Math.pow(-2*k+2, 3)/2;
+    if(k>=1){ spDraw(to); done(); return; }
+    spDraw(A.map((a,i)=>{ const b = B[i], m = q=>a[q] + (b[q]-a[q])*e; return {x:m('x'), y:m('y'), w:m('w'), h:m('h'), r:m('r')}; })); SPL.raf = requestAnimationFrame(f); };
+  SPL.raf = requestAnimationFrame(f);
 }
-pgSwipe($('#tour'), {
-  can: ()=>true,
-  has: d=>!!TOUR[trI+d],
-  cur: ()=>({box:$('#trPages'), out:$('#trPages').firstElementChild}),
-  make: d=>trHold(trI+d),
-  pick: (d, m)=>trMark(trI+d, m.inc),
-  done: (d, m)=>trArrive(m),
-  drop: m=>m.inc.remove(),
-  jump: d=>trGo(trI+d)
+const spUnion = L=>{ const x = Math.min(...L.map(q=>q.x)), y = Math.min(...L.map(q=>q.y)); return {x, y, X:Math.max(...L.map(q=>q.x+q.w)), Y:Math.max(...L.map(q=>q.y+q.h))}; };
+function spScroll(st, bh){   // bring the part into view, with room for its bubble
+  window.scrollTo(0, 0); const e = st.at().flat().filter(Boolean)[0]; if(!e || e.closest('.appbar, #talaDock')) return;
+  const L = spShapes(st, true); if(!L.length) return; const u = spUnion(L), top = $('.appbar').getBoundingClientRect().bottom, bot = $('.nav').getBoundingClientRect().top;
+  if(st.mid) window.scrollTo(0, Math.max(0, (u.y+u.Y)/2 - (top+bot)/2));
+  else if(u.Y > bot-14) window.scrollTo(0, Math.max(0, Math.min(u.Y - (top + (bot-top)*.84), u.y - top - 14)));
+}
+function spBubble(st, L){   // where the bubble goes: under the light, or above it, or between two lights
+  const b = $('#spB'), W = innerWidth, H = innerHeight, bw = Math.min(300, W-32), u = spUnion(L); b.style.width = bw+'px'; const bh = b.offsetHeight;
+  const first = L[0], cx = L.length>2 ? first.x + first.w/2 : (u.x+u.X)/2, bx = Math.max(16, Math.min(W-16-bw, cx - bw/2)), GAP = 18;
+  let y, up = null, dn = null;   // up / dn = where an arrow points up or down
+  if(st.mid && L.length>1 && L[1].y - (L[0].y+L[0].h) >= bh + 2*GAP - 8){ y = (L[0].y+L[0].h + L[1].y - bh)/2; up = y; dn = y+bh; }
+  else {
+    const below = u.Y + GAP + bh <= H-10, above = u.y - GAP - bh >= 8, low = (u.y+u.Y)/2 > H*.5 || L.length>2;
+    if(above && (low || !below)){ y = u.y - GAP - bh; dn = y+bh; } else if(below){ y = u.Y + GAP; up = y; }
+    else y = Math.max(8, Math.min(H-bh-8, u.y > H-u.Y ? 8 : H-bh-8));
+  }
+  b.style.left = bx+'px'; b.style.top = y+'px';
+  const ax = Math.max(bx+24, Math.min(bx+bw-24, cx)); [[$('#spA1'), up],[$('#spA2'), dn]].forEach(([a, v])=>{ a.hidden = v===null; if(v!==null){ a.style.left = ax+'px'; a.style.top = v+'px'; } });
+}
+function spText(){
+  const st = SPOT[trI], T = SPOT.filter(x=>x.tab===st.tab && !x.guide), last = trI===SPOT.length-1;
+  $('#spH').textContent = st.h; $('#spP').innerHTML = st.p;
+  $('#spN').textContent = st.guide ? 'Guide' : $('.tab[data-tab="'+st.tab+'"]').firstElementChild.textContent.trim()+', '+(T.indexOf(st)+1)+' of '+T.length;
+  $('#spSkip').hidden = last; $('#spNext').textContent = last ? (trInstCard() ? 'Next' : 'Done') : 'Next';
+}
+function spGo(i, dir){   // to step i
+  const st = SPOT[i]; if(!st) return; clearTimeout(SPL.t); pgEnd(); trShow('sp'); $('#sp').classList.add('mv'); trI = i;
+  if(($('.pane.on')||{dataset:{}}).dataset.pane!==st.tab) go(st.tab);
+  try{ if(st.prep) st.prep(); }catch(_){ dbgCatch('spGo', _); }
+  SPL.t = setTimeout(()=>{   // the old words have faded; the page has taken its shape
+    if(!tourIsOpen() || trAt!=='sp') return;
+    spText(); $('#spB').style.width = Math.min(300, innerWidth-32)+'px'; spScroll(st, $('#spB').offsetHeight);
+    const L = spShapes(st); if(!L.length){ const n = i + (dir||1); if(SPOT[n]) spGo(n, dir); else trNextStep(); return; }   // that part is not on the page just now: go on to the next
+    spGlide(L, ()=>{ if(trAt!=='sp' || trI!==i) return; const M = spShapes(st); if(M.length) spDraw(M); spBubble(st, M.length ? M : L); $('#sp').classList.remove('mv'); try{ $('#spNext').focus({preventScroll:true}); }catch(_){} });
+  }, PG.calm.matches ? 0 : 130);
+}
+function trNextStep(){
+  if(trAt==='wl'){ trBegin(); spGo(0, 1); }
+  else if(trAt==='sp'){ if(trI<SPOT.length-1) spGo(trI+1, 1); else { const c = trInstCard(); if(!c){ tourClose(); return; } $('#trPic').src = c.img; $('#trH').textContent = c.h; $('#trP').textContent = c.p; trShow('inst'); $('#trNext').focus(); } }
+  else tourClose();
+}
+function trPrevStep(){   // Back: one step back; from the welcome screen it closes
+  if(trAt==='inst') spGo(SPOT.length-1, -1);
+  else if(trAt==='sp' && trI>0) spGo(trI-1, -1);
+  else if(trAt==='sp'){ clearTimeout(SPL.t); cancelAnimationFrame(SPL.raf); SPL.now = []; trShow('wl'); wlFit(); }
+  else tourClose();
+}
+function trBegin(){   // the light needs the main page of each tab: leave a lesson, a round or a full screen first (nothing saved is changed)
+  if(trKeep) return; trKeep = {view:tuView}; SPL.now = [];
+  try{ if(tuFull) tfClose(); if(pr){ if(pr.phase!=='done') prStopRound(); prLeaveRound(); } prStage = 'pick'; prRenderHome(); }catch(_){ dbgCatch('trBegin', _); }
+  try{ for(let n=0; n<5 && abStage==='lesson'; n++) abHeadBack(); }catch(_){ dbgCatch('trBegin', _); }
+}
+let trWait = 0;
+function tourOpen(){   // opens once the picture is there (or after 3 seconds on a very slow line)
+  if(tourIsOpen()) return; const pic = $('#wlPic'), my = ++trWait; trKeep = null; SPL.now = [];
+  const show = ()=>{ if(my!==trWait || tourIsOpen()) return; trWait++; trShow('wl'); $('#tour').classList.add('show'); wlFit(); try{ $('#tour').focus({preventScroll:true}); }catch(_){} };
+  if(!pic.getAttribute('src')) pic.src = 'img/welcome-evening-v1.webp';
+  if(pic.complete && pic.naturalWidth) show(); else { (pic.decode ? pic.decode() : Promise.resolve()).then(show, show); setTimeout(show, 3000); }
+}
+function tourClose(){
+  clearTimeout(SPL.t); cancelAnimationFrame(SPL.raf); trWait++; const k = trKeep; trKeep = null; SPL.now = [];
+  $('#tour').classList.remove('show'); lsSet('tour_seen', '1');
+  if(k){ try{ tuSetView(k.view); }catch(_){ dbgCatch('tourClose', _); } go('svara'); }   // back to the first tab, with the Tuner or Sadhana open as before
+}
+$('#wlGo').addEventListener('click', trNextStep); $('#spNext').addEventListener('click', trNextStep); $('#trNext').addEventListener('click', trNextStep);
+$('#spSkip').addEventListener('click', tourClose); $('#trBack').addEventListener('click', trPrevStep);
+$('#sp').addEventListener('click', e=>{   // a tap on a tab's name goes to that tab's steps; every other part of the app waits until the tour is over
+  if(e.target.closest('.sp-b')) return; const t = $$('.tab').find(b=>{ const r = b.getBoundingClientRect(); return e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom; });
+  if(t){ const i = SPOT.findIndex(x=>x.tab===t.dataset.tab); if(i>=0) spGo(i, 1); }
 });
-function tourOpen(){ trI = 0; TOUR = tourList(); TOUR.forEach(c=>{ try{ new Image().src = c.img; }catch(e){} }); tourDraw(); $('#tour').classList.add('show'); $('#trNext').focus(); }
-function tourClose(){ pgEnd(); $('#tour').classList.remove('show'); lsSet('tour_seen', '1'); }
-$('#trNext').addEventListener('click', ()=>{ if(trI>=TOUR.length-1){ tourClose(); return; } trGo(trI+1); });
-$('#trBack').addEventListener('click', ()=>{ if(trI>0) trGo(trI-1); });
-$('#trSkip').addEventListener('click', tourClose);
+(function(){   // swipe left = Next, right = back
+  const h = $('#tour'); let x0 = null, y0 = 0;
+  h.addEventListener('touchstart', e=>{ const t = e.touches[0]; x0 = e.touches.length===1 && t.clientX>=24 && t.clientX<=innerWidth-24 ? t.clientX : null; y0 = t.clientY; }, {passive:true});
+  h.addEventListener('touchend', e=>{ if(x0===null) return; const t = e.changedTouches[0], dx = t.clientX-x0, dy = t.clientY-y0; x0 = null; if(Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.5) return;
+    if(dx<0){ if(trAt!=='inst') trNextStep(); } else if(trAt!=='wl') trPrevStep(); }, {passive:true});
+  h.addEventListener('wheel', e=>{ if(!e.target.closest('.tr-body')) e.preventDefault(); }, {passive:false});
+  let rt = 0; window.addEventListener('resize', ()=>{ if(!tourIsOpen()) return; clearTimeout(rt); rt = setTimeout(()=>{ if(trAt==='wl') wlFit(); else if(trAt==='sp') spGo(trI, 1); }, 120); });
+  document.addEventListener('keydown', e=>{ if(!tourIsOpen()) return;
+    if(e.key==='Escape'){ tourClose(); e.preventDefault(); } else if(e.key==='ArrowRight'){ if(trAt!=='inst') trNextStep(); } else if(e.key==='ArrowLeft'){ if(trAt!=='wl') trPrevStep(); }
+    else if(e.key==='Tab'){ const f = $$('#tour button').filter(b=>b.offsetWidth), i = f.indexOf(document.activeElement); e.preventDefault(); if(f.length) f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
+})();
 $('#btnTourAgain').addEventListener('click', ()=>{ closeModal('mdSettings'); tourOpen(); });
 // once, the first time the app is opened (not in automatic test browsers, unless asked for with ?tour=1)
-if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.search))) setTimeout(tourOpen, 700);
+if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.search))) setTimeout(tourOpen, 150);
 
 /* ---------- What's new: a note once after an update, and the full list in Settings ----------
    Newest release first. items = things the player would notice (shown in the note; img = a Guide picture name, pos = where to look in it);
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24l', date:'24 Dec 2026', items:[
+    {t:'A new welcome and tour', p:'A light travels through the app and shows the main things in each tab, three at a time. To see it, open Settings, About, and tap Show the welcome tour again.'}],
+   fixes:[]},
   {id:'2026-12-24k', date:'24 Dec 2026', items:[
     {t:'Swipe through the Guide', p:'Inside a Guide page, swipe left or right to move to the next one, the same way as the tabs. The welcome tour can be swiped too.'}],
    fixes:['Moving between tabs is smooth: both pages slide together and the bars stay still. A swipe on the full-screen Tuner no longer leaves for another tab.']},

@@ -19,9 +19,8 @@ const homeRows = p => p.evaluate(() => [...document.querySelectorAll('#gdBody .g
     // tour
     let { c, p, errs } = await open(b, kind, { tour: true });
     await p.waitForSelector('#tour.show');
-    const n = await p.evaluate(() => TOUR.length);
-    ok(n === 6, kind + ': tour has the install slide', n);
-    for (let i = 0; i < 5; i++) await p.click('#trNext');
+    await p.click('#wlGo'); await p.waitForTimeout(800); await p.evaluate(() => spGo(SPOT.length - 1, 1)); await p.waitForTimeout(800);
+    ok(await p.textContent('#spNext') === 'Next', kind + ': the install card comes after the last step'); await p.click('#spNext'); await p.waitForTimeout(200);
     const h = await p.textContent('#trH'), t = await p.textContent('#trP');
     ok(/home screen/i.test(h), kind + ': last slide heading', h);
     ok(kind === 'ios' ? /Share/.test(t) : /Install app/.test(t), kind + ': text matches the phone', t);
@@ -57,12 +56,12 @@ const homeRows = p => p.evaluate(() => [...document.querySelectorAll('#gdBody .g
     ok(await p.evaluate(() => !!localStorage.getItem('srl_inst_done')), 'remembered');
     await p.click('#gdClose'); await p.click('#btnSettings'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.querySelector('#mdSettings .set-card') !== document.getElementById('instCard')), kind + ': Install card back in its own place');
-    ok(await p.evaluate(() => { TOUR = tourList(); return TOUR.length; }) === 5, kind + ': no install slide any more');
+    ok(await p.evaluate(() => trInstCard()) === null, kind + ': no install slide any more');
     ok(errs.length === 0, kind + ': no page errors', errs); await c.close();
     // standalone
     ({ c, p, errs } = await open(b, kind, { standalone: true, tour: true }));
     await p.waitForSelector('#tour.show');
-    ok(await p.evaluate(() => TOUR.length) === 5, kind + ' installed: no install slide in the tour');
+    ok(await p.evaluate(() => trInstCard()) === null, kind + ' installed: no install slide in the tour');
     await p.evaluate(() => tourClose()); await p.click('#btnGuide');
     ok(!(await homeRows(p)).includes('Install on your phone'), kind + ' installed: no Guide row');
     await p.click('#gdClose'); await p.click('#btnSettings'); await p.waitForTimeout(200);

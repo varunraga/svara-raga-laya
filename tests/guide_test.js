@@ -63,23 +63,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.click('.gd-row[data-sec="about"]'); await wait(300);
   ok(await page.evaluate(() => { const t = document.querySelector('#gdBody').textContent; return /Made by Varun M Kaginagolli/.test(t) && t.includes(BUILD); }), 'About page has the name and the current build');
   await shot('about');
-  await page.click('#gdTourBtn'); await wait(300);
+  await page.click('#gdTourBtn'); await wait(1500);
   ok(await page.$eval('#tour', e => e.classList.contains('show')) && !(await page.$eval('#guide', e => e.classList.contains('show'))), '"Show the welcome tour again" opens the tour');
-  // tour walk
-  const heads = [];
-  for (let i = 0; i < 5; i++) { heads.push(await page.$eval('#trH', e => e.textContent)); await shot('tour' + i); if (i < 4) await page.click('#trNext'); }
-  ok(heads.join('|') === 'Welcome to Svara Raga Laya|Svara|Raga|Laya|Abhyasa', 'five tour cards', heads);
-  ok(await page.$eval('#trNext', e => e.textContent) === 'Start' && !(await vis('#trSkip')), 'last card says Start and has no Skip');
-  await page.click('#trBack'); ok(await page.$eval('#trH', e => e.textContent) === 'Laya', 'Back goes to the previous card');
-  await page.click('#trNext'); await page.click('#trNext');
-  ok(!(await page.$eval('#tour', e => e.classList.contains('show'))), 'Start closes the tour');
+  await wait(1200); await page.evaluate(() => tourClose());   // the tour itself: tests/tour_test.js
   ok(await page.evaluate(() => localStorage.getItem('srl_tour_seen') === '1'), 'the tour is remembered as seen');
   // first launch for a real person: tour appears once, only after ?tour=1 here
   const p2 = await ctx.newPage(); await p2.goto(URL + '?tour=1'); await p2.waitForLoadState('networkidle'); await wait(1200);
   ok(!(await p2.$eval('#tour', e => e.classList.contains('show'))), 'a tour already seen does not come back');
   await p2.evaluate(() => localStorage.removeItem('srl_tour_seen')); await p2.reload(); await wait(1500);
   ok(await p2.$eval('#tour', e => e.classList.contains('show')), 'first launch shows the tour');
-  await p2.click('#trSkip'); await wait(200);
+  await p2.click('#wlGo'); await wait(900); await p2.click('#spSkip'); await wait(200);
   ok(!(await p2.$eval('#tour', e => e.classList.contains('show'))) && await p2.evaluate(() => localStorage.getItem('srl_tour_seen') === '1'), 'Skip closes it for good');
   // dark theme look
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.click('#btnGuide'); await page.click('.gd-t2[data-sec="svara"]'); await wait(500); await shot('dark_svara');
