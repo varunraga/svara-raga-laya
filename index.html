@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24j -->
+<!-- Build: 2026-12-24k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1377,7 +1377,10 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .tr-card{background:var(--card);color:var(--tx);border-radius:18px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:94vh;display:flex;flex-direction:column}
 .tr-pic{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;background:#E3C78A}
 .tr-pic.logo{aspect-ratio:auto;width:96px;height:96px!important;border-radius:50%;margin:26px auto 0;background:none}
-.tr-body{padding:16px 18px 6px;overflow:auto}
+.tr-pages{position:relative;min-height:0;overflow-x:hidden;overflow-y:auto}
+.tr-pages.pg-on{overflow:hidden}
+.tr-page{display:flow-root}
+.tr-body{padding:16px 18px 6px}
 .tr-body h2{margin:0 0 8px;font-size:21px;font-family:var(--serif);font-weight:400}
 .tr-body p{margin:0 0 8px;font-size:15.5px;line-height:1.5}
 .tr-dots{display:flex;justify-content:center;gap:7px;padding:6px 0 4px}
@@ -2644,8 +2647,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </div>
 <div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="Welcome tour">
   <div class="tr-card">
-    <img class="tr-pic" id="trPic" alt="" width="1280" height="427">
-    <div class="tr-body"><h2 id="trH"></h2><p id="trP"></p></div>
+    <div class="tr-pages" id="trPages"></div>
     <div class="tr-dots" id="trDots"></div>
     <div class="tr-btns"><button type="button" id="trSkip">Skip</button><button type="button" id="trBack">Back</button><button type="button" class="go" id="trNext">Next</button></div>
   </div>
@@ -2836,7 +2838,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24j';
+const BUILD = '2026-12-24k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3057,14 +3059,15 @@ function pgHold(box, out, inc, dir, absEl, absTop){
   PG.now = {box, out, inc, dir, w:box.clientWidth, t:0, done:null};
   return PG.now;
 }
-function pgAt(m, dx){ m.out.style.transform = 'translate3d('+dx+'px,0,0)'; m.inc.style.transform = 'translate3d('+(m.dir*m.w + dx)+'px,0,0)'; }
+function pgAt(m, dx){ m.out.style.transform = 'translate3d('+dx+'px,0,0)'; m.inc.style.transform = 'translate3d('+(m.dir*m.w + dx)+'px,0,0)';
+  if(m.h) m.box.style.height = (m.h[0] + (m.h[1]-m.h[0]) * Math.min(1, Math.abs(dx)/m.w))+'px'; }   // a card whose pages differ in height grows or shrinks along with the slide
 function pgClear(m){
   [m.out, m.inc].forEach(e=>{ e.classList.remove('pg-mv','pg-ab'); e.style.transition = e.style.transform = e.style.top = ''; });
-  m.box.classList.remove('pg-on');
+  m.box.classList.remove('pg-on'); if(m.h) m.box.style.height = m.box.style.transition = '';
 }
 function pgRun(m, to, ms, done){   // slide to its resting place, then tidy up
   const tr = 'transform '+ms+'ms cubic-bezier(.2,.75,.3,1)';
-  m.out.style.transition = m.inc.style.transition = tr; pgAt(m, to);
+  m.out.style.transition = m.inc.style.transition = tr; if(m.h) m.box.style.transition = tr.replace('transform','height'); pgAt(m, to);
   m.done = done; m.t = setTimeout(pgEnd, ms + 20);
 }
 function pgEnd(){   // finish at once: another tap or swipe came, or the slide is over
@@ -3109,7 +3112,7 @@ function pgSwipe(host, o){
     if(m && m.dir!==dir){ const old = m; m = null; PG.now = null; pgClear(old); if(o.drop) o.drop(old); }
     if(!m && v!==0){
       const k = o.has(dir) ? o.make(dir) : null;
-      if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); n.done = ()=>{ if(o.drop) o.drop(n); }; }
+      if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); if(k.h) n.h = k.h; n.done = ()=>{ if(o.drop) o.drop(n); }; }
     }
     if(m){ if(own) rest(); pgAt(m, Math.max(-w, Math.min(w, v))); }
     else { own = o.cur(); own.box.classList.add('pg-on'); own.out.style.transform = v ? 'translate3d('+v*0.22+'px,0,0)' : ''; }   // first or last page: it only gives a little
@@ -11104,21 +11107,50 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && gdIsOpen() && !
 /* welcome tour */
 let trI = 0;
 const tourIsOpen = ()=>$('#tour').classList.contains('show');
-function tourDraw(){
-  const c = TOUR[trI], pic = $('#trPic');
-  pic.style.opacity = '0';   // while a banner loads the tan box shows, never the previous picture (the app icon) stretched into the banner slot
+function trPage(i){   // one screen of the tour: picture, heading, text
+  const c = TOUR[i], el = document.createElement('div'), pic = new Image(); el.className = 'tr-page';
+  pic.className = 'tr-pic'+(c.logo?' logo':''); pic.alt = ''; pic.decoding = 'sync'; pic.width = c.logo ? 96 : 1280; pic.height = c.logo ? 96 : 427;
+  pic.style.opacity = '0';   // while a banner loads the tan box shows
   pic.onload = pic.onerror = ()=>{ pic.style.opacity = '1'; };
-  pic.removeAttribute('src'); pic.src = c.img; if(pic.complete && pic.naturalWidth) pic.style.opacity = '1';
-  pic.className = 'tr-pic'+(c.logo?' logo':''); pic.width = c.logo ? 96 : 1280; pic.height = c.logo ? 96 : 427;
-  $('#trH').textContent = c.h; $('#trP').textContent = c.p;
-  $('#trDots').innerHTML = TOUR.map((_,i)=>'<i'+(i===trI?' class="on"':'')+'></i>').join('');
+  pic.src = c.img; if(pic.complete && pic.naturalWidth) pic.style.opacity = '1';
+  const b = document.createElement('div'), h = document.createElement('h2'), t = document.createElement('p'); b.className = 'tr-body'; h.textContent = c.h; t.textContent = c.p; b.append(h, t); el.append(pic, b);
+  return el;
+}
+function trMark(i, page){   // screen i is the one shown now: its names, the dots and the buttons
+  trI = i;
+  ['trPic','trH','trP'].forEach(id=>{ const e = document.getElementById(id); if(e) e.removeAttribute('id'); });
+  page.querySelector('.tr-pic').id = 'trPic'; page.querySelector('h2').id = 'trH'; page.querySelector('p').id = 'trP';
+  $('#trDots').innerHTML = TOUR.map((_,k)=>'<i'+(k===trI?' class="on"':'')+'></i>').join('');
   $('#trBack').hidden = trI===0; $('#trSkip').hidden = trI===TOUR.length-1;
   $('#trNext').textContent = trI===TOUR.length-1 ? 'Start' : 'Next';
 }
+function tourDraw(){ pgEnd(); const pg = trPage(trI); $('#trPages').replaceChildren(pg); $('#trPages').scrollTop = 0; trMark(trI, pg); }
+function trHold(i){   // screen i laid beside the one shown
+  const box = $('#trPages'), out = box.firstElementChild, inc = trPage(i), h0 = box.offsetHeight;
+  inc.style.cssText = 'position:absolute;left:0;right:0;visibility:hidden'; box.appendChild(inc); const h1 = inc.offsetHeight; inc.style.cssText = '';
+  return {box, out, inc, absTop:box.scrollTop, h:[h0, h1]};
+}
+function trArrive(m){ m.out.remove(); $('#trPages').scrollTop = 0; }
+function trGo(i){   // Next and Back
+  pgEnd(); if(!TOUR[i]) return;
+  if(PG.calm.matches){ trI = i; tourDraw(); return; }
+  const dir = i>trI ? 1 : -1, k = trHold(i), m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); m.h = k.h;
+  trMark(i, k.inc); pgAt(m, 0); void k.box.offsetWidth; pgRun(m, -dir*m.w, 260, ()=>trArrive(m));
+}
+pgSwipe($('#tour'), {
+  can: ()=>true,
+  has: d=>!!TOUR[trI+d],
+  cur: ()=>({box:$('#trPages'), out:$('#trPages').firstElementChild}),
+  make: d=>trHold(trI+d),
+  pick: (d, m)=>trMark(trI+d, m.inc),
+  done: (d, m)=>trArrive(m),
+  drop: m=>m.inc.remove(),
+  jump: d=>trGo(trI+d)
+});
 function tourOpen(){ trI = 0; TOUR = tourList(); TOUR.forEach(c=>{ try{ new Image().src = c.img; }catch(e){} }); tourDraw(); $('#tour').classList.add('show'); $('#trNext').focus(); }
-function tourClose(){ $('#tour').classList.remove('show'); lsSet('tour_seen', '1'); }
-$('#trNext').addEventListener('click', ()=>{ if(trI>=TOUR.length-1){ tourClose(); return; } trI++; tourDraw(); });
-$('#trBack').addEventListener('click', ()=>{ if(trI>0){ trI--; tourDraw(); } });
+function tourClose(){ pgEnd(); $('#tour').classList.remove('show'); lsSet('tour_seen', '1'); }
+$('#trNext').addEventListener('click', ()=>{ if(trI>=TOUR.length-1){ tourClose(); return; } trGo(trI+1); });
+$('#trBack').addEventListener('click', ()=>{ if(trI>0) trGo(trI-1); });
 $('#trSkip').addEventListener('click', tourClose);
 $('#btnTourAgain').addEventListener('click', ()=>{ closeModal('mdSettings'); tourOpen(); });
 // once, the first time the app is opened (not in automatic test browsers, unless asked for with ?tour=1)
@@ -11129,8 +11161,8 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-24j', date:'24 Dec 2026', items:[
-    {t:'Swipe through the Guide', p:'Inside a Guide page, swipe left or right to move to the next one, the same way as the tabs.'}],
+  {id:'2026-12-24k', date:'24 Dec 2026', items:[
+    {t:'Swipe through the Guide', p:'Inside a Guide page, swipe left or right to move to the next one, the same way as the tabs. The welcome tour can be swiped too.'}],
    fixes:['Moving between tabs is smooth: both pages slide together and the bars stay still. A swipe on the full-screen Tuner no longer leaves for another tab.']},
   {id:'2026-12-24i', date:'24 Dec 2026', items:[
     {t:'Hold the svaras you choose', p:'In Hold a note, tap one svara, several, or All svaras, and set how many come in the round, up to 20.', img:'sadhana-hold', pos:'50% 40%'},
