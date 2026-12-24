@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-24p -->
+<!-- Build: 2026-12-24q -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -372,7 +372,18 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .pr-viewseg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:14px}
 .pr-viewseg button{border:0;min-height:46px;background:var(--bg);color:var(--tx);font:inherit;font-weight:700;font-size:16px}
 .pr-viewseg button[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
-.pr-modes{display:grid;gap:12px;margin-top:14px}
+.pr-modes{display:grid;gap:12px;margin-top:0}
+/* the two pages of the Raga tab: the green top of the card, in the colours of the bottom tab bar */
+.tu-tabs{display:grid;grid-template-columns:1fr 1fr;margin:-17px -17px 16px;border-radius:18px 18px 0 0;overflow:hidden;background:var(--bar)}
+:root[data-theme="dark"] .tu-tabs{box-shadow:inset 0 0 0 1px var(--bd)}
+.tu-tabs button{border:0;background:none;color:var(--barTx);min-height:70px;padding:7px 4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit}
+.tu-tabs .vt{display:flex;align-items:center;gap:8px;height:28px;font-size:19px;font-weight:700;line-height:1}
+.tu-tabs svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tu-tabs svg.g{width:36px;height:25px}
+.tu-tabs small{font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap}
+.tu-tabs button[aria-pressed="true"]{color:var(--navOn);background:rgba(255,255,255,.09);box-shadow:inset 0 -4px 0 var(--navOn)}
+#paneRaga .banner + .pad{padding-top:16px}
+#tuHost:not(.tf):not(.prf){border-radius:18px}
 :root[data-theme="light"]{--prIcBg:#0D3B2B;--prIcFg:#FFB020;--prCard:#F7F6F3;--prOrb:#F7E2B0}
 :root[data-theme="dark"]{--prIcBg:#4A3A17;--prIcFg:#FFB020;--prCard:#3A3D42;--prOrb:#4A3E22}
 .pr-mode{display:flex;align-items:flex-start;gap:14px;text-align:left;border:1px solid var(--bd);border-radius:16px;background:var(--prCard);color:var(--tx);padding:16px 12px 16px 14px;font:inherit;min-height:104px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .1s,border-color .15s}
@@ -2142,7 +2153,6 @@ body.tf-full #paneRaga{padding-bottom:0}
     <button type="button" class="gq" data-guide="raga" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-raga3-1280.webp" srcset="img/banner-raga3-720.webp 720w, img/banner-raga3-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
-    <div class="tab-ttl"><b>Tuner and Sadhana</b><span>Check your pitch live, or practise swaras one by one</span></div>
     <div class="pad">
       <div class="card tu" id="tuHost">
         <div class="tf-head" id="tfHead" hidden>
@@ -2156,9 +2166,9 @@ body.tf-full #paneRaga{padding-bottom:0}
           <div class="tf-strip" id="tfStrip" aria-live="off"><span class="fl" aria-hidden="true">&#9837;</span><div class="bar" id="tfBar"><i id="tfNeedle"></i></div><span class="sh" aria-hidden="true">&#9839;</span><b id="tfNote">Not listening</b></div>
           <div class="tf-guide" id="tfGuide" aria-live="polite"></div>
         </div>
-                <div class="pr-viewseg" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
-          <button type="button" data-view="tuner" aria-pressed="true">Tuner</button>
-          <button type="button" data-view="practice" aria-pressed="false">Sadhana</button>
+                <div class="tu-tabs" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
+          <button type="button" data-view="tuner" aria-pressed="true"><span class="vt"><svg class="g" viewBox="1 6 22 15" aria-hidden="true"><path d="M3 17.5a9 9 0 0 1 18 0" stroke-dasharray="6.4 4.5"/><path d="M12 17.5l3.3-5.5"/><circle cx="12" cy="17.5" r="1.9" fill="currentColor" stroke="none"/></svg>Tuner</span><small>Check your pitch live</small></button>
+          <button type="button" data-view="practice" aria-pressed="false"><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/></svg>Sadhana</span><small>Guided svara practice</small></button>
         </div>
         <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><b>Start here: tune your strings</b><small>Do this before each practice</small></span><span class="go">Tune now</span></button>
         <div id="tuPick">
@@ -2929,7 +2939,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-24p';
+const BUILD = '2026-12-24q';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11100,7 +11110,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v18"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,970],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,600],"sadhana-call":[390,1350,"v14"],"sadhana-walk":[390,1046],"sadhana-hold":[390,1608,"v15"],"sadhana-round":[390,844,"v17"],"sadhana-res-call":[390,754],"sadhana-res-walk":[390,676],"sadhana-res-hold":[390,775],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v18"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,600,"v19"],"sadhana-call":[390,1360,"v19"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v17"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -11124,9 +11134,9 @@ const GUIDE = [
   {t:'Metronome', img:'svara-metronome', alt:'The metronome card', p:'An even beat with no tala. For a tala, use the Laya tab.', legend:[['Play','starts and stops the beat.'],['Minus','makes it slower.'],['BPM.','Type the beats a minute.'],['Plus','makes it faster.'],['Volume','of the metronome.']]},
   {t:'More settings', img:'svara-more', alt:'More settings opened', legend:[['Fine tune.','Nudges Sa up or down in cents. It shows the exact Sa in Hz and is remembered for each scale.'],['Minus','lowers Sa a little. Reset puts it back to 0.'],['Plus','raises Sa a little.'],['Tone (Synth only).','Classic, Bright or Mellow.'],['Pause placement (Synth only).','Where the Tanpura takes its breath: after the last string, after the first, or both.'],['Sleep timer.','Stops the Tanpura after 15, 30 or 60 minutes, so you can fall asleep or leave it running safely. It starts counting when the Tanpura plays.']], go:{label:'Show it', tab:'svara', fn:'more'}},
  ]},
- {id:'raga', tab:'raga', t:'Raga', sub:'Tuner and Sadhana', lead:'The Raga tab has two parts, switched at the top: Tuner and Sadhana. Both listen through the microphone and both work relative to your Sa, so the Tanpura\'s Sa is the reference.', cards:[
+ {id:'raga', tab:'raga', t:'Raga', sub:'Tuner and Sadhana', lead:'The Raga tab has two pages, Tuner and Sadhana. Tap their names in the green bar to change between them. Both listen through the microphone and both work relative to your Sa, so the Tanpura\'s Sa is the reference.', cards:[
   {t:'Tuner', img:'raga-tuner', alt:'The Tuner', p:'Play or sing a note. The tuner shows which svara it is and whether you are flat, close or in tune. In Voice mode a Steady / Live switch also appears: Steady keeps the note name still while your voice slides or shakes, and the needle follows the middle of the movement; Live shows every wobble. The Gauge and the Violin board each have a preview and their own Tuner on button.', legend:[
-    ['Tuner / Sadhana.','Switch between the two parts.'],
+    ['Tuner and Sadhana.','The two pages of this tab. Tap one to open it.'],
     ['Listening to.','Choose Violin or Voice. This changes the range and the way the app reads the note.'],
     ['Sa.','Shows your Sa and its kattai. It follows the Tanpura.'],
     ['Raga.','Pick a raga to see its own svara names (Ri1, Ga3 and so on), or leave it on All 12 notes. A note outside the raga shows "Not in" and the raga.'],
@@ -11145,7 +11155,7 @@ const GUIDE = [
    more:gdList(['<b>Pegs:</b> shown when the string is far off. Turn the front of the peg up, towards the scroll, to tighten the string and raise the note. Turn it down to loosen it. Pegs need very small movements. Push the peg in gently as you turn, so it does not slip back.','<b>Fine tuners:</b> shown when the string is close. Clockwise raises the note, anticlockwise lowers it. If a screw will not go in any further, turn it back a few rounds and use the peg.','<b>The picture changes by itself.</b> You can also tap Pegs or Fine tuners.','<b>A very loose string:</b> tap its name first, so the app knows which one you are tuning. Tighten it slowly.','<b>Between bows</b> the last reading stays, faded, so you can stop, turn and bow again.','<b>At the end,</b> bow each string once more. Tightening one string can move the others a little.'])},
   {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. In the full screen, a dotted window on the violin appears while a note sounds. It is magnified and follows the note. It appears in the Tuner and in Sadhana, for Violin and for Voice, and in Abhyasa (Violin mode). When you play, the dot shows the exact place you played. When you sing, it shows where a violin plays the same svara: your Sa is the open Sa string, the third from the left, so a violinist can follow you. On the Tuner page the preview shows the whole violin and a photo of the neck with the svaras of your raga named on their dots; tap it to open the whole board.', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The line under the board counts the semitones up from the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it. In the Tuner it also becomes the Tuning note, ringed in amber.'],['The caption.','Says which string the svara is on and how many semitones up.'],['The strip.','Flat on the left, sharp on the right, with the note name. The line under it says whether to play higher or lower.'],['The drop-down.','Tap Play scale, then Middle octave or Upper octave. The raga plays up and down straight away and lights each dot. Upper octave runs from the Tara Sa to the Ati tara Sa and back. While it plays, the button says Stop.']],
    more:gdList(['<b>Gold dot:</b> the svara now, in the Tuner the note you are playing. A small marker beside it shows whether you are a little sharp or flat. It is exaggerated so you can see even a few cents.','<b>Dashed ring:</b> the next svara, in a lesson. It shows where your finger goes next, so you can get ready before the note comes.','<b>White ring:</b> in Sadhana, where the note you are playing now is, so you can see how far it is from the svara asked.','<b>Sliding neck:</b> when a note is higher than the first position, the close-up glides up the neck by itself and returns to the nut when the notes come down. The dashed gold frame on the small violin shows which part of the neck you are seeing. Drag the close-up with your finger, or use the two arrows: the down arrow slides further down the neck to higher notes, the up arrow slides back toward the nut.','<b>Reach:</b> the board goes up to the Ati tara Sa, 17 semitones above the open Pa string.','<b>Dots above a name:</b> one dot for the upper octave (Tara), two for the Ati tara. Dots below mean the lower octave.'])+'<p>The dot positions come from a standard 328 mm string, so they are a guide. In simple words: the dots are placed for an average violin. On yours they may sit a little nearer or farther from the nut, so trust your ear and the tuner first, and use the board to know where to look.</p>'},
-  {t:'Sadhana', img:'raga-sadhana', alt:'The Sadhana page', p:'Three kinds of practice. In all of them, a svara counts once you hold the right note steadily for a moment.', legend:[['Tuner / Sadhana.','Switch here.'],['Svara call.','The app calls a svara and you play or sing it.'],['Scale walk.','The raga\'s own arohanam and avarohanam, note by note.'],['Hold a note.','Choose a svara and hold it.']], go:{label:'Open Sadhana', tab:'raga', fn:'sadhana'}},
+  {t:'Sadhana', img:'raga-sadhana', alt:'The Sadhana page', p:'Three kinds of practice. In all of them, a svara counts once you hold the right note steadily for a moment.', legend:[['Tuner and Sadhana.','Tap here to change between the two pages.'],['Svara call.','The app calls a svara and you play or sing it.'],['Scale walk.','The raga\'s own arohanam and avarohanam, note by note.'],['Hold a note.','Choose a svara and hold it.']], go:{label:'Open Sadhana', tab:'raga', fn:'sadhana'}},
   {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', p:'The app calls a svara and you play or sing it. You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you. Every svara comes once, in a mixed order, before any comes again.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How it calls.','Show and play: the svara appears on screen and is also played. Show only: it appears with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear (ear training).'],['Notes.','The particular raga\'s notes, or all 12 notes.'],['Octaves.','All octaves, or tap the ones you want: Lower, Middle, Upper. For Voice the lowest svara is lower Ma, and for Violin it is the lowest open string. The highest is upper Pa.'],['Round.','How many svaras are called before the round ends: 5 to 30, in fives.'],['Any octave counts.','On: the right svara in any octave counts as right. Off: it must be in the octave asked.'],['Start.','Begins the round. Hear again plays the target again, and Skip moves on.']]},
   {t:'Scale walk', img:'sadhana-walk', alt:'The Scale walk page', p:'The raga\'s own arohanam and avarohanam, note by note. The app gives the next note and you play or sing it. Choose a raga first.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How each note is given.','Show and play, Show only, or Play only, the same as in Svara call.'],['Direction.','Up and down, Going up only, or Coming down only. Full range goes from Sa up to upper Pa, down to the lowest svara, and back to Sa.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the walk.']]},
   {t:'Hold a note', img:'sadhana-hold', alt:'The Hold a note page', p:'Hold one svara steady, or several one after the other. The timer starts when you settle on the svara.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How the svara is given.','Show and play, Show only, or Play only.'],['What to hold.','Tap one svara, several, or All svaras. They come in a mixed order, and each comes once before any comes again.'],['How many svaras.','Up to 20 in the round. A 5 second countdown before each shows what comes next, so you can take a breath. With 1 there is no countdown.'],['Hold for.','5, 8 or 10 seconds.'],['Octaves.','All octaves, or tap the ones you want. Each svara comes in one of them, from lower Pa (Violin: the lowest open string) to upper Ma.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the hold. A green ring fills around the svara as you hold it, and the Note view also draws your pitch as a line.']]},
@@ -11474,6 +11484,8 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-24q', date:'24 Dec 2026', items:[],
+   fixes:['Tuner and Sadhana now have their own green bar at the top of the Raga tab, with icons, so it is easy to see that the tab has two pages.']},
   {id:'2026-12-24p', date:'24 Dec 2026', items:[
     {t:'See which peg or screw to turn', p:'Tune your strings now has real pictures of the pegs and the fine tuners. Bow a string and it lights up, with an arrow for what to turn and a dot that moves to the green as you tune. Each string gets a tick when it is in tune.', img:'raga-strings', pos:'50% 35%'}],
    fixes:[]},
