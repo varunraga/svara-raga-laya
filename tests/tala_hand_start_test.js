@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); let bad=0; const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' '+JSON.stringify(x))); if(!c) bad=1;};
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}); const sums={};
 for(const helper of [true,false]){ const T=helper?'with helper: ':'without helper: '; const p=await b.newPage({viewport:{width:393,height:852}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.addInitScript(h=>{ localStorage.setItem('srl_tour_seen','1'); if(!h) delete window.OffscreenCanvas; },helper); await p.goto('http://localhost:'+process.argv[2]+'/index.html'); await p.waitForTimeout(3000);
+ await p.addInitScript(h=>{ localStorage.setItem('srl_tour_seen','1'); localStorage.setItem('srl_tala_countin','0'); localStorage.setItem('raga_tala_countin','0'); if(!h) delete window.OffscreenCanvas; },helper); await p.goto('http://localhost:'+process.argv[2]+'/index.html'); await p.waitForTimeout(3000);
  const r=await p.evaluate(async()=>{ const wait=ms=>new Promise(z=>setTimeout(z,ms)); typeof goStudio==='function'?goStudio('tala'):go('laya'); await wait(500);
   await talaHandEnsure([{gesture:'clap'}]); await wait(300); talaAngas=['laghu','dhruta','dhruta'].map(t=>({type:t,kalai:1,nadai:'normal'})); talaJaati='chatushra'; talaType='suladi'; talaMukhi='off'; talaDwiNadai=false; talaSetBpm(120);
   const gaps=[], seen=[]; let last=performance.now(), on=true; const f=()=>{ const n=performance.now(); if(n-last>120) gaps.push(Math.round(n-last)); last=n; if(talaHandCur && seen[seen.length-1]!==talaHandCur.idx) seen.push(talaHandCur.idx); if(on) requestAnimationFrame(f); }; requestAnimationFrame(f);

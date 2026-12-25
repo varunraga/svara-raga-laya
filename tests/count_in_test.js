@@ -5,7 +5,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
 const KEY = RAGA ? 'raga_tala_countin' : 'srl_tala_countin';
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
-  if (!RAGA) await p.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-25m'); } });
+  if (!RAGA) await p.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-26a'); } });
   const open = async () => { await p.goto('http://localhost:' + PORT + '/index.html'); await p.waitForTimeout(800); if (RAGA) await p.evaluate(() => { try { go('tala'); } catch (e) {} }); else await p.click('.tab[data-tab="laya"]'); await p.waitForTimeout(500); };
   await open();
   ok(await p.evaluate(() => talaCountIn === true), 'count-in is on by default');

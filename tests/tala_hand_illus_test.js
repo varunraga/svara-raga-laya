@@ -5,7 +5,7 @@ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required
 const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:'+port+'/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>{ go('laya'); }); await p.waitForTimeout(800);
-ok(await p.evaluate(()=>talaHandStyle())==='illus','the illustrated hand is the default');
+ok(await p.evaluate(()=>talaHandDir()==='img/hand4/'&&talaHandSrc('h_00')==='img/hand4/h_00.webp'),'the illustrated hand is the only hand');
 ok(await p.evaluate(()=>talaHandSrc('h_00'))==='img/hand4/h_00.webp','illustrated pictures come from img/hand4');
 const r=await p.evaluate(async()=>{
   const adi=talaFullBeatSequence([{type:'laghu',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'}],'chatushra');
@@ -35,15 +35,7 @@ const diff=await p.evaluate(async()=>{
   const k=Object.keys(talaHandMasks)[11]; const key=k; talaHandDraw(x,TALA_HAND_W,TALA_HAND_H,key,null,1,false,0); const a=x.getImageData(0,0,TALA_HAND_W,TALA_HAND_H).data.slice();
   talaHandDraw(x,TALA_HAND_W,TALA_HAND_H,key,null,1,false,1); const d=x.getImageData(0,0,TALA_HAND_W,TALA_HAND_H).data; let n=0; for(let i=0;i<d.length;i+=4) if(Math.abs(d[i+2]-a[i+2])>12) n++; return n; });
 ok(diff>5000,'a counted finger is visibly marked (changed pixels)',diff);
-// Settings: Photo <-> Illustrated
-await p.evaluate(()=>{ document.querySelector('#btnSettings').click(); }); await p.waitForTimeout(400);
-ok(await p.evaluate(()=>document.querySelector('#handStyleSeg [data-hs="illus"]').getAttribute('aria-pressed'))==='true','Settings shows Illustrated selected');
-await p.evaluate(()=>document.querySelector('#handStyleSeg [data-hs="photo"]').click()); await p.waitForTimeout(2500);
-ok(await p.evaluate(()=>talaHandStyle()==='photo'&&talaHandSrc('h_00')==='img/hand3/h_00.webp'),'Photo brings back the earlier pictures');
-ok(await p.evaluate(()=>Object.keys(talaHandFrames).length>0),'the photo frames load after switching',await p.evaluate(()=>Object.keys(talaHandFrames).length));
-ok(await p.evaluate(()=>{ const adi=talaCurrentBeats(); const wi=adi.findIndex(b=>b.gesture==='wave'); return talaHandTouchU(adi,wi); })===.25,'the photo hand keeps its own single-wave touch point (25%)');
-await p.evaluate(()=>document.querySelector('#handStyleSeg [data-hs="illus"]').click()); await p.waitForTimeout(2500);
-ok(await p.evaluate(()=>talaHandStyle()==='illus'&&Object.keys(talaHandFrames).length>0),'switching back to Illustrated works');
+ok(await p.evaluate(()=>!document.querySelector('#handStyleSeg')&&!document.querySelector('#handStyleCard')&&!document.querySelector('#talaHst')&&typeof talaHandStyle==='undefined'),'no Photo/Illustrated switch is left');
 // a wave of several strikes in a short window (Tisra): the turn is done early, the hand rises higher between the touches, like the clap
 { const r=await p.evaluate(()=>{
     const mk=(g,no,sc)=>Array.from({length:sc},(_,s)=>({gesture:g,beatNo:no,sub:s,subCount:sc,durationFrac:1,aks:3}));

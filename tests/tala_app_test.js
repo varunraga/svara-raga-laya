@@ -119,7 +119,7 @@ async function run(name, ctxOpts, full) {
   if (full) {
     // Offline: hand pictures and Manjira come from the app's saved copy
     await page.evaluate(() => navigator.serviceWorker.ready);
-    const HAND = ['img/hand3/h_00.webp', 'img/hand3/h_01.webp', 'img/hand3/h_02.webp'];   // the hand is drawn from the h_* frames now
+    const HAND = ['img/hand4/h_00.webp', 'img/hand4/h_01.webp', 'img/hand4/h_02.webp'];   // the hand is drawn from the h_* frames now
     await until(page, async (files) => { for (const f of files) if (!(await caches.match(f))) return false; return !!(await caches.match('audio/manjira-open-v2.mp3')); }, 60000, HAND);
     await ctx.setOffline(true);
     await page.reload(); await page.waitForLoadState('domcontentloaded');
