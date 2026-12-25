@@ -29,7 +29,7 @@ ok(adi[0].keys[0]==='h_11'&&adi[0].keys.includes('h_00'),'Adi clap falls from ra
 ok(adi[4].keys.every((k,i,a)=>true)&&!adi[4].keys.some(k=>/^h_(0[1-9]|1[01])$/.test(k)&&false),'(clap before wave inspected below)');
 const c4=adi[4].keys; const last=c4[c4.length-1]; ok(last==='h_00','a clap that is followed by a wave stays landed ('+last+')');
 ok(/^[gs]_little_/.test(adi[1].keys[0])&&adi[1].keys.includes('g_little_00'),'little finger beat uses the little-finger frames');
-const w=adi[5].keys; ok(w[0]==='wu_00'&&w.includes('wu_23')&&w[w.length-1]==='wd_00','Adi wave: turn up, palm up, turn back');
+const w=adi[5].keys; ok(w[0]==='wu_00'&&(w.includes('wu_23')||w.includes('pb_00'))&&w.includes('pb_07')&&w[w.length-1]==='wd_00','Adi wave: turn up, come down onto the palm, stay, turn back');
 const t=seqs.adiT; ok(t[0].sc===2&&t[0].df===2&&t[1].df===4&&t[0].aks===3,'Tishra nadai splits a clap into the app\'s 2 + 4 strikes (1 + 2 aksharas)',t.slice(0,2));
 const m=seqs.mishra; ok(m.length===4&&m[0].g==='wave'&&m[0].sc===2,'Mishra Chapu: first beat is a two-strike wave (3 aksharas)');
 ok(m[0].keys[0]==='wu_00'||m[0].keys[0]==='wu_01','two-strike wave turns up first',m[0].keys.slice(0,3));

@@ -35,7 +35,7 @@ const ok = (c, m, x)=>{ console.log((c?'PASS ':'FAIL ')+m+(c?'':' '+JSON.stringi
   ok(r.tOn.every(k=>k==='h_00'), 'Tishra: every strike touches on its own sound', r.tOn);
   ok(r.lead.every(l=>l<=0.45), 'each window starts early by no more than 0.45 s', r.lead);
   ok(r.lead[1] <= .5*0.2+1e-9, 'a long strike after a short one only starts half the short one early (time to lift first)', r.lead);
-  ok(/^wu_23$/.test(r.wave), 'a single wave is fully turned up on its sound', r.wave);
+  ok(/^(wu_23|pb_0[0-7])$/.test(r.wave), 'a single wave is fully turned up (and touching the palm) on its sound', r.wave);
   ok(r.jump<1e-9, 'a window\'s picture does not jump when the next window arrives in the queue (the wave glitch)', r.jump);
   ok(Math.abs(r.sync-0.1)<1e-9, 'a sync of +100 ms delays the picture by 100 ms', r.sync);
   // 2. finger colour pictures
