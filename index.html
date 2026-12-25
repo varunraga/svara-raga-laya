@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25g -->
+<!-- Build: 2026-12-25h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3004,7 +3004,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25g';
+const BUILD = '2026-12-25h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11916,14 +11916,14 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
    The list is made again each time the search opens, so your own ragas and saved talas are always in it. Works offline.
    Spelling is loose: mohana, mohanam and mohanam raga are the same; so are tala, thala and taal. Every word typed must be found somewhere.
    Voice: on Android the browser listens (it needs internet). An iPhone app opened from the Home Screen can't, so the keyboard's own mic is used there. */
-const SR_G = {les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide', neu:'What\'s new'};
-const SR_IC = {les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
+const SR_G = {nav:'Tabs and pages', les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide', neu:'What\'s new'};
+const SR_IC = {nav:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 4v5"/>', les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
   sa:'<path d="M12 3v11"/><circle cx="8.5" cy="17" r="3.5"/><path d="M12 3c1 3 5 3 5 7"/>', pra:'<path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/>', tool:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   set:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', svr:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   gui:'<path d="M4 5.5c3-1 6-.5 8 1.5 2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>', neu:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
 const SR_NUM = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, first:1, second:2, third:3, to:0, too:2, for:0};
 const SR_FILL = new Set('open show go to the a an me my please can you i want need find search look for start take in of on with and is it how do does what where which when at from by your this that let see get set up use change turn make'.split(' '));
-const SR_SOFT = {raga:'rag', ragam:'rag', ragas:'rag', raag:'rag', tala:'tal', talam:'tal', taal:'tal', thala:'tal', talas:'tal', lesson:'les', lessons:'les', scale:'', page:'', tab:'', setting:'set', settings:'set', guide:'gui', help:'gui', button:'', play:''};
+const SR_SOFT = {raga:'rag', ragam:'rag', ragas:'rag', raag:'rag', tala:'tal', talam:'tal', taal:'tal', thala:'tal', talas:'tal', lesson:'les', lessons:'les', scale:'', page:'', tab:'', tabs:'', setting:'set', settings:'set', guide:'gui', help:'gui', button:'', play:''};
 const SR_SAME = {tambura:'tanpura', tampura:'tanpura', thambura:'tanpura', tanpuri:'tanpura', janta:'jhanti', jhanta:'jhanti', janti:'jhanti', janda:'jhanti', dattu:'dhatu', datu:'dhatu', gita:'geetham', geeta:'geetham', geethe:'geetham', gitam:'geetham', swarajati:'swarajathi', jatiswaram:'swarajathi', sruti:'shruti', shruthi:'shruti', drone:'tanpura', mridanga:'mridangam', mrudangam:'mridangam', alankaram:'alankara', alankar:'alankara', tishram:'tishra', tisram:'tishra', tisra:'tishra', tisram2:'tishra', khandam:'khanda', mishram:'mishra', misra:'mishra', chaturasra:'chatushra', chaturashra:'chatushra', sankirna:'sankeerna', jati:'jaati', nade:'nadai', gati:'nadai', bpm:'tempo', setting:'settings', colour:'color', colours:'color', colors:'color'};
 function srKey(w){   // one word, spelled loosely
   if(/^\d/.test(w) || w.includes('#')) return w;
@@ -12125,6 +12125,14 @@ function srBuild(){
   GUIDE.forEach(s=>s.cards.forEach((c, k)=>{ if(s.id==='install' && !instNeeded()) return;
     const leg = (c.legend||[]).map(l=>srPlain(l[0])+' '+srPlain(l[1])).join(' '), it = add('g'+s.id+k, 'gui', srPlain(c.t), 'Guide, '+s.t, (c.legend||[]).map(l=>srPlain(l[0])).join(' '), ()=>srGo.guide(s.id, k), null, srPlain(c.p)+' '+leg+' '+srPlain(c.list)+' '+srPlain(c.more)); it.w = -3; }));
   const seen = new Set(); let nn = 0; WHATSNEW.forEach(r=>r.items.forEach(i=>{ if(seen.has(i.t) || nn >= WN_LIST) return; nn++; seen.add(i.t); add('n'+i.t, 'neu', i.t, r.date+' · '+i.p, 'new update', ()=>srGo.set('#wnCard')).w = -5; }));
+  const nav = (id, t, s, al, run, w)=>{ const it = add('nv'+id, 'nav', t, s, al, run); it.w = w||0; it.nav = al; return it; };
+  nav('svara', 'Svara tab', 'Tanpura and Metronome', 'swara tanpura metronome drone home', ()=>{ srLeave(); go('svara'); });
+  nav('raga', 'Raga tab', 'Tuner and Sadhana', 'tuner sadhana practice', ()=>{ srLeave(); go('raga'); });
+  nav('tuner', 'Tuner page', 'Raga tab', 'tuner tuning violin voice gauge', ()=>srGo.tuner(), 0.5);
+  nav('laya', 'Laya tab', 'Tala', 'tala talam', ()=>{ srLeave(); go('laya'); });
+  nav('abhyasa', 'Abhyasa tab', 'Lessons', 'lessons lesson', ()=>{ srLeave(); go('abhyasa'); });
+  for(const x of L){ if(x.id==='pSadhana' || x.id==='pSettings'){ x.nav = x.id==='pSadhana' ? 'sadhana practice' : 'settings options preferences'; x.w += 0.5; } }
+  for(const x of L) if(x.nav) x.N = srToks(x.t+' '+x.nav+' tab page screen section');
   SR.items = L; SR.by = {}; SR.voc = new Set(); L.forEach(x=>{ SR.by[x.id] = x; x.J = x.T.join(''); x.P = x.T.slice(1).map((w, i)=>x.T[i]+w).filter(w=>!/\d/.test(w)); for(const a of [x.T, x.K]) for(const w of a) SR.voc.add(w); });
 }
 /* --- matching --- */
@@ -12143,7 +12151,9 @@ function srMatch(text){   // the best matches first; near = nothing had every wo
   const w = srWords(text).map(String); if(!w.length) return {list:[], near:false};
   let need = w.filter(x=>!SR_FILL.has(x) && !(x in SR_SOFT)); const soft = w.filter(x=>x in SR_SOFT), fill = w.filter(x=>SR_FILL.has(x));
   if(!need.length){ need = soft.length ? soft : fill; }
-  const Q = need.map(srKey), O = soft.concat(fill).filter(x=>!need.includes(x)).map(srKey), want = new Set(soft.map(x=>SR_SOFT[x]).filter(Boolean)), whole = w.map(srKey).join(''), bare = Q.join('');
+  let Q = need.map(srKey); const O = soft.concat(fill).filter(x=>!need.includes(x)).map(srKey), want = new Set(soft.map(x=>SR_SOFT[x]).filter(Boolean)), whole = w.map(srKey).join(''), bare = Q.join('');
+  const tabQ = w.some(x=>/^(tabs?|pages?)$/.test(x));
+  { const Q2 = Q.filter(q=>q!=='tab' && q!=='page'); if(tabQ && Q2.length && Q2.length<Q.length) Q = Q2; }   // 'settings tab': the word tab only says what kind of thing
   const run = strict=>{ const out = [];
     for(const it of SR.items){ let s = 0, miss = 0;
       for(const q of Q){ const f = SR.voc.has(q) ? 0 : 1, v = Math.max(srTok(q, it.T, 12, 9, 6, 5*f), f && q.length > 5 ? srTok(q, it.P, 10, 7, 0, 5) : 0, srTok(q, it.K, 7, 5, 3, 2.5*f), srTok(q, it.B, 3, q.length>3 ? 2 : 0, 0, 0)); if(!v) miss++; s += v; }   // a word the app knows is never taken for a slip of another
@@ -12152,7 +12162,9 @@ function srMatch(text){   // the best matches first; near = nothing had every wo
       if(strict ? miss : miss >= Q.length) continue;
       for(const q of O) if(it.T.includes(q)) s += soft.length ? 2 : 0.2; else if(it.K.includes(q)) s += 0.3;
       if(j===whole || j===bare) s += 14; else if(j.startsWith(bare) || j.startsWith(whole)) s += 5; else if(bare.length>5 && j.includes(bare)) s += 3;
-      if(want.has(it.g)) s += 4; out.push([s + it.w - it.T.length*0.12, it, j===whole || j===bare]); }
+      if(want.has(it.g)) s += 4;
+      let navSure = false; if(it.N && Q.every(q=>it.N.includes(q))){ if(tabQ){ s += 40; navSure = true; } else if(Q.length===1) s += 6; }   // 'svara tab' or 'tuner page': the tab itself, first
+      out.push([s + it.w - it.T.length*0.12, it, j===whole || j===bare || navSure]); }
     return out.sort((a, b)=>b[0]-a[0]); };
   let r = run(true), near = false; if(!r.length && Q.length > 1){ r = run(false); near = r.length > 0; }
   if(!r.length){ const jq = bare; if(jq.length > 4){ r = SR.items.map(it=>[srNear(jq, it.T.join('').slice(0, jq.length+2), 3) ? 3 : 0, it, false]).filter(x=>x[0]); near = r.length > 0; } }
