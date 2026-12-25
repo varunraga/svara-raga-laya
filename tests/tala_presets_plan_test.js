@@ -6,7 +6,7 @@ const ok=(c,n,x)=>{ if(!c) bad(n,x===undefined?'':JSON.stringify(x)); else conso
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',devices['Pixel 7']]]){
  console.log('==',name);
- const ctx=await b.newContext(o); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
+ const ctx=await b.newContext(o); const p=await ctx.newPage(); await p.addInitScript(()=>{ try{ localStorage.setItem('srl_tala_countin','0'); }catch(e){} }); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
  await p.evaluate(()=>{ document.querySelector('.tab[data-tab="laya"]').click(); document.querySelector('#talaBuildFold').open = true; });
  await p.waitForTimeout(500);
@@ -52,7 +52,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  await p.evaluate(()=>{ window.__clk=[]; const o=talaClickSound; window.talaClickSound=function(g,s){ window.__clk.push(!!s); return o.apply(this,arguments); }; talaSetBpm(250); $('#talaCountInBtn').click(); $('#talaPlay').click(); });
  await p.waitForTimeout(2600);
  const lbl=await p.evaluate(()=>{ const l=window.__clk.slice(); $('#talaPlay').click(); return l; });
- ok(lbl.length>=6 && lbl.slice(0,4).every(x=>x===true) && lbl.slice(4,6).every(x=>x===false),'first cycle is a soft count-in, then the loop',lbl);
+ ok(lbl.length>=5 && lbl.slice(0,3).every(x=>x===true) && lbl.slice(3,5).every(x=>x===false),'count-in is 3 soft clicks, then the loop',lbl);
  await p.evaluate(()=>{ $('#talaCountInBtn').click(); window.__clk=[]; $('#talaPlay').click(); }); await p.waitForTimeout(900);
  const l2=await p.evaluate(()=>{ const l=window.__clk.slice(); $('#talaPlay').click(); return l; }); ok(l2.length>=2 && l2.every(x=>x===false),'count-in off: no soft clicks',l2);
  // ---- tempo plan ----

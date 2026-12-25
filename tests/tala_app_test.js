@@ -13,6 +13,7 @@ async function run(name, ctxOpts, full) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext(ctxOpts);
   const page = await ctx.newPage();
+  await page.addInitScript(()=>{ try{ localStorage.setItem('srl_tala_countin','0'); }catch(e){} });   // these checks are about the tala itself; count-in is tested in count_in_test.js
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

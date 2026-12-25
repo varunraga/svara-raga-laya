@@ -6,7 +6,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   for (const [thr, bpm, lim] of [[1, 60, 60], [4, 60, 150], [4, 120, 150]]) {
-    const c = await b.newContext({ viewport: { width: 360, height: 780 } }); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    const c = await b.newContext({ viewport: { width: 360, height: 780 } }); const p = await c.newPage(); await p.addInitScript(()=>{ try{ localStorage.setItem('srl_tala_countin','0'); }catch(e){} }); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('http://localhost:' + port + '/index.html'); await p.waitForTimeout(2200);
     await p.evaluate(() => { const t = document.querySelector('.nav [data-tab="laya"]') || null; if (t) t.click(); else if (typeof goStudio === 'function') goStudio('tala'); }); await p.waitForTimeout(1500);
     const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: thr });

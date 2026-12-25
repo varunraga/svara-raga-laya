@@ -21,9 +21,9 @@ const app = process.argv[2]; const url = app==='raga' ? 'http://localhost:8765/i
   ok(T+'no With Tanpura chip, no number badge', await p.evaluate(()=>!document.getElementById('talaWithTpBtn') && !document.getElementById('talaBadge') && !document.querySelector('.hand-canvas .badge')));
   ok(T+'Build fold is closed for a ready-made tala; Practice fold closed', await p.evaluate(()=>!document.getElementById('talaBuildFold').open && !document.getElementById('talaPracticeFold').open));
   ok(T+'Save this pattern hidden for a ready-made tala', !(await p.isVisible('#talaSaveBtn')));
-  ok(T+'Practice summary shows the state', await p.evaluate(()=>/Count-in off/.test(document.getElementById('talaPracticeHint').textContent)));
+  ok(T+'Practice summary shows the state', await p.evaluate(()=>/Count-in on/.test(document.getElementById('talaPracticeHint').textContent)));
   await p.click('#talaPracticeFold summary'); await p.click('#talaCountInBtn');
-  ok(T+'Count-in works from inside the fold and the summary follows', await p.evaluate(()=>talaCountIn===true && /Count-in on/.test(document.getElementById('talaPracticeHint').textContent)));
+  ok(T+'Count-in works from inside the fold and the summary follows', await p.evaluate(()=>talaCountIn===false && /Count-in off/.test(document.getElementById('talaPracticeHint').textContent)));
   await p.click('#talaCountInBtn');
   // build fold opens for custom, Save appears
   await p.selectOption('#talaPresetSel',''); 
