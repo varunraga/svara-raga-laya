@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25d -->
+<!-- Build: 2026-12-25e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3004,7 +3004,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25d';
+const BUILD = '2026-12-25e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5825,6 +5825,7 @@ function talaHandChooseI(beats, idx, u, winSec){   // winSec: the real length of
   return 'pb_00';
 }
 // draws one picture on a canvas (w x h); if the picture belongs to another group than the last one it fades in over the first part of the window
+let talaHandStripC = null;
 function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   const F = talaHandFrames; if(!F) return key;
   let im = F[key];
@@ -5840,7 +5841,9 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
   ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh);
-  if(dy>0) ctx.drawImage(im, 0, 0, im.width, 2, dx, 0, dw, dy+1);   // the strip left above is the picture's own top row, so no seam
+  if(dy>0){                                                    // the strip left above is the picture's own top two rows, copied to a small canvas of their own first (stretching them straight from the picture let the fingertip row bleed up as a thin streak)
+    const sc2 = talaHandStripC || (talaHandStripC = document.createElement('canvas')); if(sc2._k!==key){ sc2._k = key; sc2.width = im.width; sc2.height = 2; const sx = sc2.getContext('2d'); sx.imageSmoothingEnabled = false; sx.drawImage(im, 0, 0, im.width, 2, 0, 0, im.width, 2); }
+    const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(sc2, 0, 0, sc2.width, 2, dx, 0, dw, dy+1); ctx.imageSmoothingEnabled = sm0; }
   ctx.globalAlpha = 1;
   if(gl>0 && key.charAt(0)==='g' && talaHandStyle()==='illus') talaHandMark(ctx, key, gl, dx, dy, dw, dh);
   else if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); ctx.drawImage(talaHandHaloOf(key, m), dx, dy, dw, dh); ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
