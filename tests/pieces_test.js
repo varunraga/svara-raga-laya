@@ -108,10 +108,10 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
   await until(page, () => !!abRun && tuOn, 8000);
   await page.evaluate(() => M.playRun({}, [], { delay: 0.15 }));
   await until(page, () => !abRun, 30000);
-  ok(await page.evaluate(() => abView === 'result' && /27 of 27 right/.test($('#abResPage').innerText)), 'Your turn on the pallavi: all 27 svaras right (28 aksharas, one held)', await page.evaluate(() => $('#abResPage').innerText.slice(0, 120)));
+  ok(await page.evaluate(() => abView === 'result' && /27\s*\/\s*27[\s\S]*Every svara right/.test($('#abResPage').innerText)), 'Your turn on the pallavi: all 27 svaras right (28 aksharas, one held)', await page.evaluate(() => $('#abResPage').innerText.slice(0, 120)));
   ok(await page.textContent('#abLessonSub') === 'Kereya neeranu · Your turn', 'result heading has no speed for a piece', await page.textContent('#abLessonSub'));
   await shot('4-result');
-  await page.click('#abDone'); await page.click('#abStop'); await page.click('#abStop'); await wait(200);
+  await page.evaluate(() => abResBack()); await page.click('#abStop'); await page.click('#abStop'); await wait(200);
 
   // ---- a swarajathi with a held svara written as a dash, and the repair of Kamala sulochana ----
   await page.evaluate(() => abOpenLesson('swarajathi', 2)); await wait(200);
