@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25l -->
+<!-- Build: 2026-12-25m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3018,7 +3018,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25l';
+const BUILD = '2026-12-25m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6394,7 +6394,7 @@ function talaCountClick(when){
 let talaCountInDue = true;
 function talaCountInRoll(){
   const beats = talaCurrentBeats(); if(!beats.length) return;
-  const beatSec = talaTempoMs()/1000, run = talaRunId, b0 = beats[0];
+  const beatSec = 1, run = talaRunId;   // always one second apart, whatever the tempo or tala
   for(let k=0;k<3;k++){
     const when = talaNextBeatTime + k*beatSec, n = 3-k;
     talaCountClick(when);
