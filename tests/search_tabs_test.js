@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); let bad = 0; const ok = (c, m, x) =>
 const port = process.argv[2] || '8765';
 (async () => { const b = await chromium.launch();
  const c = await b.newContext({ viewport: { width: 393, height: 852 } }), p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
- await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-25h'); });
+ await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-25i'); });
  await p.goto('http://localhost:' + port + '/index.html'); await p.waitForTimeout(900);
  const tab = () => p.evaluate(() => document.querySelector('.tab[aria-selected="true"]').dataset.tab);
  const ask = async q => { await p.evaluate(() => { if (!SR.open) srOpen(); }); await p.fill('#srIn', q); await p.waitForTimeout(150); return p.evaluate(() => { const m = srMatch(SR.q); return { sure: m.sure, top: m.list.slice(0, 3).map(i => i.g + ':' + i.t) }; }); };
@@ -19,7 +19,7 @@ const port = process.argv[2] || '8765';
  ok(await p.evaluate(() => document.getElementById('mdSettings').classList.contains('show') || !!document.querySelector('.modal-bg.show')), 'settings tab opens Settings');
  await p.evaluate(() => closeModal('mdSettings'));
  // other searches keep working
- for (const [q, g0] of [['svara call', 'pra'], ['tanpura', 'tool'], ['kalyani', 'rag'], ['tishra', 'tal'], ['sarali', 'les']]) { await p.evaluate(() => { if (SR.open) srClose(); }); const x = await ask(q); ok(x.top[0].startsWith(g0 + ':') || x.top.some(t => t.startsWith(g0 + ':')), '"' + q + '" still finds its ' + g0 + ' result', x); }
+ for (const [q, g0] of [['svara call', 'pra'], ['tanpura', 'tan'], ['kalyani', 'rag'], ['tishra', 'tal'], ['sarali', 'les']]) { await p.evaluate(() => { if (SR.open) srClose(); }); const x = await ask(q); ok(x.top[0].startsWith(g0 + ':') || x.top.some(t => t.startsWith(g0 + ':')), '"' + q + '" still finds its ' + g0 + ' result', x); }
  await p.evaluate(() => { if (SR.open) srClose(); srOpen(); }); await p.fill('#srIn', 'svara tab'); await p.waitForTimeout(250); await p.screenshot({ path: '/tmp/gs/srl-svara-tab.png' });
  await p.evaluate(() => { srBack(); }); await p.waitForTimeout(250); await p.screenshot({ path: '/tmp/gs/srl-home.png' });
  ok(errs.length === 0, 'no page errors', errs);

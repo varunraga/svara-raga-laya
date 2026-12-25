@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25h -->
+<!-- Build: 2026-12-25i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3004,7 +3004,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25h';
+const BUILD = '2026-12-25i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11916,8 +11916,8 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
    The list is made again each time the search opens, so your own ragas and saved talas are always in it. Works offline.
    Spelling is loose: mohana, mohanam and mohanam raga are the same; so are tala, thala and taal. Every word typed must be found somewhere.
    Voice: on Android the browser listens (it needs internet). An iPhone app opened from the Home Screen can't, so the keyboard's own mic is used there. */
-const SR_G = {nav:'Tabs and pages', les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide', neu:'What\'s new'};
-const SR_IC = {nav:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 4v5"/>', les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
+const SR_G = {nav:'Tabs and pages', les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tan:'Tanpura', met:'Metronome', tun:'Tuner', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide', neu:'What\'s new'};
+const SR_IC = {tan:'<ellipse cx="12" cy="16" rx="5" ry="4.5"/><path d="M12 11.5V2M10 2h4"/>', met:'<path d="M8 21h8l-2.5-16h-3z"/><path d="M12 14l4-7"/>', tun:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>', nav:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 4v5"/>', les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
   sa:'<path d="M12 3v11"/><circle cx="8.5" cy="17" r="3.5"/><path d="M12 3c1 3 5 3 5 7"/>', pra:'<path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/>', tool:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   set:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', svr:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   gui:'<path d="M4 5.5c3-1 6-.5 8 1.5 2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>', neu:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
@@ -12131,6 +12131,7 @@ function srBuild(){
   nav('tuner', 'Tuner page', 'Raga tab', 'tuner tuning violin voice gauge', ()=>srGo.tuner(), 0.5);
   nav('laya', 'Laya tab', 'Tala', 'tala talam', ()=>{ srLeave(); go('laya'); });
   nav('abhyasa', 'Abhyasa tab', 'Lessons', 'lessons lesson', ()=>{ srLeave(); go('abhyasa'); });
+  for(const x of L) if(x.g==='tool') x.g = /^Svara tab/.test(x.s) ? (/metronome|tap tempo/i.test(x.t) ? 'met' : 'tan') : 'tun';   // the controls, grouped by tool
   for(const x of L){ if(x.id==='pSadhana' || x.id==='pSettings'){ x.nav = x.id==='pSadhana' ? 'sadhana practice' : 'settings options preferences'; x.w += 0.5; } }
   for(const x of L) if(x.nav) x.N = srToks(x.t+' '+x.nav+' tab page screen section');
   SR.items = L; SR.by = {}; SR.voc = new Set(); L.forEach(x=>{ SR.by[x.id] = x; x.J = x.T.join(''); x.P = x.T.slice(1).map((w, i)=>x.T[i]+w).filter(w=>!/\d/.test(w)); for(const a of [x.T, x.K]) for(const w of a) SR.voc.add(w); });
