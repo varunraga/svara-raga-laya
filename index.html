@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25a -->
+<!-- Build: 2026-12-25b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3004,7 +3004,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25a';
+const BUILD = '2026-12-25b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5540,7 +5540,7 @@ $('#sndMjLevel').addEventListener('input', e=>{
    and then turns back. The live hand and the video export use the same picker (talaHandChoose), so they always agree. */
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
 const TALA_HAND_W = 1195, TALA_HAND_H = 1316;
-const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8, s:3};   // s = the fingers opening after a clap (and closing before one)
+const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8, pr:6, s:3};   // s = the fingers opening after a clap (and closing before one)
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
 // The grey around the hand in each picture can be swapped for a soft colour. The recolouring is done once, when a picture loads, so drawing during a tala is exactly as before.
@@ -5643,6 +5643,7 @@ function talaHandGroupKeys(g){
   else if(g.startsWith('s_')) for(let i=0;i<TALA_HAND_COUNTS.s;i++) k.push(g+'_'+P(i));
   else if(g==='wu'||g==='wd') for(let i=0;i<TALA_HAND_COUNTS[g];i++) k.push(g+'_'+P(i));
   else if(g==='pb') for(let i=0;i<TALA_HAND_COUNTS.pb;i++) k.push('pb_'+P(i));
+  if(g==='pb' && talaHandStyle()==='illus') for(let i=0;i<TALA_HAND_COUNTS.pr;i++) k.push('pr_'+P(i));   // the raised palm between two touches (illustrated hand only)
   return k;
 }
 // which picture groups a beat list needs (the clap frames always; a finger's frames only if the tala uses that finger; waves only if it has a wave)
@@ -5748,6 +5749,18 @@ function talaHandChoosePhoto(beats, idx, u, winSec){   // winSec: the real lengt
   return 'pb_00';
 }
 
+// a wave of several strikes whose first touch comes very soon after its window starts (Tisra, Khanda, Mishra nadai): the hand cannot turn up AND come down in that little time,
+// so the turn-up is started in the tail of the window before it (the hand is down on the left palm or raised there anyway). Returns the seconds of that early turn, 0 = none.
+function talaHandPre(beats, idx, winSec){
+  if(!(winSec>0)) return 0;
+  const b = beats[idx]; if(b.gesture!=='wave') return 0;
+  const grp = talaHandGroup(beats, idx); if(grp.k!==0 || grp.n<2) return 0;
+  const prv = beats[(idx+beats.length-1)%beats.length]; if(prv.gesture==='wave' || (prv.sub||0)<((prv.subCount||1)-1)) return 0;
+  const ak = winSec/grp.strikes[0].len, Tn = .34*grp.strikes[0].len*ak;
+  const winPrev = winSec*((prv.durationFrac||1)/(b.durationFrac||1));
+  const pre = Math.min(.18-Tn, .4*winPrev);
+  return pre>.02 ? pre : 0;
+}
 function talaHandChooseI(beats, idx, u, winSec){   // winSec: the real length of this strike in seconds, so that a slow tala does not slow the turn down to a slide show
   const b = beats[idx], g = b.gesture, nxt = beats[(idx+1)%beats.length], prv = beats[(idx+beats.length-1)%beats.length].gesture;
   u = Math.max(0, Math.min(1, u));
@@ -5755,15 +5768,22 @@ function talaHandChooseI(beats, idx, u, winSec){   // winSec: the real length of
   const hf = h=>Math.round(Math.max(0,Math.min(1,h))*(H.h-1));
   // clap to finger and finger to clap: the fingers open (or close) in three small steps while the hand is still up
   const opn = u<.083 ? Math.min(H.s-1, Math.floor(u/.083*H.s)) : -1;
+  const WU = n=>'wu_'+talaPad(Math.round(talaSS(n)*(H.wu-1)));
+  const preS = (g!=='wave' && (b.sub||0)>=((b.subCount||1)-1)) ? talaHandPre(beats, (idx+1)%beats.length, winSec>0 ? winSec*((nxt.durationFrac||1)/(b.durationFrac||1)) : 0) : 0;
+  let hv = x=>talaHandHold(x);
+  const preU = preS>0 ? Math.min(.5, preS/winSec) : 0;          // the last part of this window already turns the hand up for the wave that follows
+  if(preU>0) hv = x=>talaHandHold(x<.34 ? x : Math.min(1,.34+(x-.34)*.66/Math.max(.05,.66-preU)));   // the fall stays on the beat; the hold and the lift are squeezed to leave room for the turn
+  if(preU>0) hv = x=>talaHandHold(x<.34 ? x : Math.min(1,.34+(x-.34)*.66/Math.max(.05,.66-preU)));   // the fall stays on the beat; the hold and the lift are squeezed to leave room for the turn
   if(g==='clap'){
     if(opn>=0 && prv!=='clap' && prv!=='wave') return 's_'+prv+'_'+talaPad(H.s-1-opn);
     const lastWin = (b.sub||0)>=((b.subCount||1)-1);
+    if(preU>0 && u>1-preU) return WU((u-(1-preU))/preU);
     const stay = nxt.gesture==='wave' && lastWin && u>.34;      // a clap that is followed by a wave falls and stays down
-    return 'h_'+talaPad(hf(stay ? 0 : talaHandHold(u)));
+    return 'h_'+talaPad(hf(stay ? 0 : hv(u)));
   }
   if(g!=='wave' && opn>=0 && prv==='clap') return 's_'+g+'_'+talaPad(opn);
-  if(g!=='wave') return 'g_'+g+'_'+talaPad(Math.round(Math.max(0,Math.min(1,talaHandHold(u)))*(H.g-1)));
-  const WU = n=>'wu_'+talaPad(Math.round(talaSS(n)*(H.wu-1)));
+  if(g!=='wave' && preU>0 && u>1-preU) return WU((u-(1-preU))/preU);
+  if(g!=='wave') return 'g_'+g+'_'+talaPad(Math.round(Math.max(0,Math.min(1,hv(u)))*(H.g-1)));
   const WD = r=>'wd_'+talaPad(Math.round(talaSS(1-r)*(H.wd-1)));
   const PB = x=>'pb_'+talaPad(Math.round(Math.max(0,Math.min(1,x))*(H.pb-1)));
   const grp = talaHandGroup(beats, idx);
@@ -5778,15 +5798,18 @@ function talaHandChooseI(beats, idx, u, winSec){   // winSec: the real length of
   // a wave of several strikes: turn up first, then touch the left palm once per strike, then turn back (all pictures, never slower than the times below)
   const me = grp.strikes[grp.k], pos = me.s + u*me.len;         // aksharas from the start of the beat
   const ak = winSec>0 ? winSec/me.len : .25;                   // seconds in one akshara
-  const TURN = .72*.34*grp.strikes[0].len;          // nearly the whole way to the first touch; the last part is the palm coming down
+  const early = talaHandPre(beats, idx, winSec)>0;
+  const TURN = early ? 0 : .72*.34*grp.strikes[0].len;          // nearly the whole way to the first touch; the last part is the palm coming down
   const DESC = Math.min(.48, .3/ak), LIFT = Math.min(.2, .2/ak), RET = Math.min(1, .42/ak);
-  if(pos<TURN) return WU(pos/TURN);
-  let prevEnd = TURN, prevT = 0;
+  if(pos<TURN) return WU(pos/TURN);   // (with an early turn the hand starts palm up, raised)
+  // between two touches the palm rises as far above the resting height as the clap rises above its touch (pr_ pictures), holds and lifts like the clap: hold to .66 of the strike, up by its end
+  const PR = 6, TOPX = -.79;
+  const PBX = x=>{ if(x>=0) return PB(x); const r = Math.min(1,-x/-TOPX), k = Math.round((1-r)*PR); return k>=PR ? 'pb_00' : 'pr_'+talaPad(k); };
+  let prevEnd = TURN, top = 0;
   for(let j=0;j<grp.n;j++){
-    const st = grp.strikes[j], T = st.s+.34*st.len, last = (j===grp.n-1), nT = last ? 0 : grp.strikes[j+1].s+.34*grp.strikes[j+1].len, Hd = last ? T+Math.min(1,.45*st.len) : T+.45*(nT-T), ds = Math.max(prevEnd, T-(j>0 ? Math.min(DESC,.3*(T-prevT)) : DESC)); prevT = T;
-    if(j===0 && pos<ds) return 'pb_00';                           // turned, palm still up: comes straight down to the first touch
-    if(pos<ds) return PB(1-talaSS((pos-prevEnd)/Math.max(.001,ds-prevEnd)));        // up again (palm up)
-    if(pos<T) return PB(talaSS((pos-ds)/Math.max(.001,T-ds)));                      // down to touch
+    const st = grp.strikes[j], T = st.s+.34*st.len, last = (j===grp.n-1), ds = Math.max(prevEnd, T-DESC), Hd = last ? T+Math.min(1,.45*st.len) : st.s+.66*st.len;
+    if(pos<ds) return top<0 ? 'pr_00' : 'pb_00';                  // palm up, raised, waiting for the next touch
+    if(pos<T) return PBX(top+(1-top)*talaSS((pos-ds)/Math.max(.001,T-ds)));          // down to touch
     if(pos<Hd) return 'pb_'+talaPad(H.pb-1);                                        // touching
     if(last){
       const le = Hd+LIFT;
@@ -5795,7 +5818,9 @@ function talaHandChooseI(beats, idx, u, winSec){   // winSec: the real length of
       if(pos<rs) return 'pb_00';
       return WD((pos-rs)/Math.max(.001,grp.D-rs));
     }
-    prevEnd = Hd;
+    const ls = grp.strikes[j+1].s;
+    if(pos<ls) return PBX(1+(TOPX-1)*talaSS((pos-Hd)/Math.max(.001,ls-Hd)));        // lifts, like the clap, up to the start of the next strike
+    prevEnd = ls; top = TOPX;
   }
   return 'pb_00';
 }

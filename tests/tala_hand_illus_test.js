@@ -44,5 +44,18 @@ ok(await p.evaluate(()=>Object.keys(talaHandFrames).length>0),'the photo frames 
 ok(await p.evaluate(()=>{ const adi=talaCurrentBeats(); const wi=adi.findIndex(b=>b.gesture==='wave'); return talaHandTouchU(adi,wi); })===.25,'the photo hand keeps its own single-wave touch point (25%)');
 await p.evaluate(()=>document.querySelector('#handStyleSeg [data-hs="illus"]').click()); await p.waitForTimeout(2500);
 ok(await p.evaluate(()=>talaHandStyle()==='illus'&&Object.keys(talaHandFrames).length>0),'switching back to Illustrated works');
+// a wave of several strikes in a short window (Tisra): the turn is done early, the hand rises higher between the touches, like the clap
+{ const r=await p.evaluate(()=>{
+    const mk=(g,no,sc)=>Array.from({length:sc},(_,s)=>({gesture:g,beatNo:no,sub:s,subCount:sc,durationFrac:1,aks:3}));
+    const bs=[...mk('clap',0,3),...mk('wave',1,3)];
+    const seq=i=>{ const o=[]; for(let k=0;k<20;k++) o.push(talaHandChoose(bs,i,k/20,.25)); return o; };
+    return {cl:seq(2), w0:seq(3), w1:seq(4), w2:seq(5)};
+  });
+  ok(r.cl.some(k=>/^wu_/.test(k)) && !/^h_/.test(r.cl[19]), 'the last clap before a Tisra wave already turns the hand up at its end', r.cl.slice(-5));
+  ok(!r.w0.some(k=>/^wu_/.test(k)), 'the first strike of the wave then starts palm up and comes straight down', r.w0.slice(0,4));
+  ok(r.w0.includes('pb_07') && r.w0.some(k=>/^pr_/.test(k)), 'between two touches the palm rises above the resting height (pr_)', r.w0.slice(-6));
+  ok(r.w1[0]==='pr_00' && r.w1.includes('pb_07'), 'the next touch comes down from the raised palm', r.w1.slice(0,3));
+  ok(r.w2.includes('pb_07') && r.w2[0]==='pr_00', 'the last strike also comes down from the raised palm');
+}
 ok(errs.length===0,'no page errors',errs);
 await b.close(); process.exit(bad); })();
