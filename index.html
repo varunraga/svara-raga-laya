@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-26a -->
+<!-- Build: 2026-12-26b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1804,7 +1804,10 @@ body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-play{min-width:72px;paddi
 body.ab-lesson .ab-fbar .ab-play,body.ab-lesson .ab-fbar .ab-vbbtn,body.ab-lesson .ab-fbar .ab-stop{font-size:15px}
 body.ab-lesson .ab-fbar .ab-tp{padding:0 8px 0 6px;font-size:12.5px}
 body.ab-lesson:has(#abLesson:not(.prac)) .ab-fbar .ab-vbbtn{display:none !important}
-@media (max-width:420px){ body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-vbbtn .vbl{display:none} body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) #abVbBtn img.pic{margin-right:0} }   /* Stop showing on a phone: the Violin button keeps its picture only, so the first row never wraps to a third row */
+/* the Violin name shows next to its picture on the lesson Play bar; only a very narrow phone keeps the picture alone, so the bar never needs a third row */
+@media (max-width:357px){ body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-vbbtn .vbl{display:none} body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) #abVbBtn img.pic{margin-right:0} }
+@media (min-width:358px) and (max-width:420px){ body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) #abVbBtn img.pic{margin-right:4px;height:26px} body.ab-lesson .ab-fbar:has(#abStop:not([hidden])) .ab-vbbtn .vbl{font-size:14px} }
+@media (min-width:358px) and (max-width:380px){ body.ab-prac.vb-violin .ab-fbar{gap:4px;padding-left:6px;padding-right:6px} body.ab-prac.vb-violin .ab-fbar .ab-tp{padding:0 8px;gap:4px;font-size:13px} body.ab-prac.vb-violin .ab-fbar .ab-vbbtn{padding:0 7px} body.ab-prac.vb-violin .ab-fbar .ab-play{min-width:64px;padding:0 6px;font-size:14px} body.ab-prac.vb-violin .ab-fbar .ab-stop{padding:0 6px;font-size:14px} }
 
 /* Abhyasa: 44 px tap targets on the settings page, a speed row that fits small phones, messages above the bar */
 #abSetup .ab-sc-pb{width:44px;height:44px}
@@ -3015,7 +3018,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-26a';
+const BUILD = '2026-12-26b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
