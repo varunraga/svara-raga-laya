@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25k -->
+<!-- Build: 2026-12-25l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2601,7 +2601,7 @@ body.tf-full #paneRaga{padding-bottom:0}
               <summary><span>Practice tools</span><span class="tala-fold-hint" id="talaPracticeHint">Count-in off &middot; Tempo plan off</span><span class="c" aria-hidden="true">&#9662;</span></summary>
               <div class="tala-fold-body">
             <div class="tala-chips" role="group" aria-label="Practice helpers">
-              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="Play 3 count-in clicks, one on each beat, before the loop starts">Count-in</button>
+              <button type="button" class="tala-chip" id="talaCountInBtn" aria-pressed="false" title="3 count-in clicks before the tala starts: when the app opens and when you pick a new tala">Count-in</button>
               <button type="button" class="tala-chip" id="talaTrainBtn" aria-pressed="false" title="Change the tempo by itself, in steps you set (rounds at a tempo)">Tempo plan</button>
               <button type="button" class="tala-chip" id="talaAccentBtn" aria-pressed="false" title="The first beat of each anga is louder and brighter; the other beats are softer">Accent each anga</button>
             </div>
@@ -3018,7 +3018,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25k';
+const BUILD = '2026-12-25l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6381,12 +6381,23 @@ function talaPatternName(){
   return talaNameForState(cur);
 }
 /* Count-in: 3 clicks, one on each beat, at the tempo, with the tala's own sound. The hand stays still; the big yellow 3-2-1 shows. Then the loop starts on beat 1. */
+// One plain, bright click (not the chosen tala sound, no nadai): the same for every tala and nadai
+function talaCountClick(when){
+  const ctx = talaCtx, vol = Math.max(0.15, (+$('#talaVol').value)/100) * 0.8;
+  const o = ctx.createOscillator(), h = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.value = 1800; h.type = 'sine'; h.frequency.value = 4900;
+  g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vol, when+0.002); g.gain.exponentialRampToValueAtTime(0.001, when+0.1);
+  o.connect(g); h.connect(g); g.connect(ctx.destination); if(typeof talaExportDest!=='undefined' && talaExportDest) g.connect(talaExportDest);
+  o.start(when); h.start(when); o.stop(when+0.12); h.stop(when+0.12); talaVoiceAdd(o, when); talaVoiceAdd(h, when);
+}
+// The count-in plays when the app is opened, and when a new tala is picked or loaded; not on every Stop and Play
+let talaCountInDue = true;
 function talaCountInRoll(){
   const beats = talaCurrentBeats(); if(!beats.length) return;
   const beatSec = talaTempoMs()/1000, run = talaRunId, b0 = beats[0];
   for(let k=0;k<3;k++){
     const when = talaNextBeatTime + k*beatSec, n = 3-k;
-    talaClickSound(b0.gesture, true, { start:true, cycleStart:true, groupEnd:true, aks:(b0.aks||4), strikeSec:beatSec }, when);
+    talaCountClick(when);
     setTimeout(()=>{
       if(!talaPlaying || run!==talaRunId) return;
       talaCountingNow = true;
@@ -6396,7 +6407,7 @@ function talaCountInRoll(){
     }, Math.max(0,(when-talaCtx.currentTime)*1000)+80);
   }
   talaNextBeatTime += 3*beatSec;
-  if(!localStorage.getItem('srl_countin_note')){ try{ localStorage.setItem('srl_countin_note','1'); }catch(e){} setTimeout(()=>{ if(talaPlaying) toast('3-beat count-in before the tala starts. Turn it off in Practice tools.'); }, 600); }
+  if(!localStorage.getItem('srl_countin_note')){ try{ localStorage.setItem('srl_countin_note','1'); }catch(e){} setTimeout(()=>{ if(talaPlaying) toast('Count-in plays when the app opens or you pick a new tala. Turn it off in Practice tools.'); }, 600); }
 }
 function talaStart(){
   if(talaPlaying) return;
@@ -6414,7 +6425,7 @@ function talaStart(){
   talaUpdateBeatAnimDuration();
   $('#talaPlay').innerHTML = talaPlayHTML(true);
   talaNextBeatTime = talaCtx.currentTime + 0.05;
-  if(talaCountIn){ try{ talaCountInRoll(); }catch(e){ dbgCatch('talaCountInRoll', e); } }
+  if(talaCountIn && talaCountInDue){ talaCountInDue = false; try{ talaCountInRoll(); }catch(e){ dbgCatch('talaCountInRoll', e); } }
   talaScheduler();
   talaSchedTimer = setInterval(talaScheduler, TALA_SCHED_CHECK_MS);
   talaStartKeepalive(); bgMediaSync();
@@ -6685,7 +6696,7 @@ function talaPresetKey(){
 }
 function talaPickedFp(){ const cur = {type:talaType, chapuPreset:'', jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas}; return talaPatternFp(cur)+'|'+talaType+talaChapuPreset; }
 function talaApplyPresetState(p){
-  talaEdit();
+  talaEdit(); talaCountInDue = true;
   talaJaati = p.jaati; talaKalai = p.kalai||1; talaNadai = p.nadai||'normal'; talaDwiNadai = !!p.dwiNadai; talaMukhi = p.mukhi||'off';
   talaSel = -1; talaAngas = (p.angas||[]).map(a=>({...a}));
   talaType = p.type||'suladi'; talaChapuPreset = p.chapuPreset||'khanda';
@@ -12080,7 +12091,7 @@ const SR_PLACES = [
   ['tal','Sub-beats','Laya tab, Click sound, with Mridangam','between beats aksharas',()=>srGo.snd('#sndSub')],
   ['tal','Also play Manjira','Laya tab, Click sound, with Mridangam','layer together cymbals level',()=>srGo.snd('#sndLayer')],
   ['tal','Mridangam strokes','Laya tab, Click sound, with Mridangam','thom tha num thi change clap wave finger room defaults manjira level',()=>srGo.snd('#sndChange')],
-  ['tal','Count-in','Laya tab, Practice tools','3 clicks before start ready',()=>srGo.laya('#talaCountInBtn')],
+  ['tal','Count-in','Laya tab, Practice tools','3 clicks at a new tala ready',()=>srGo.laya('#talaCountInBtn')],
   ['tal','Tempo plan','Laya tab, Practice tools','laya trainer speed up gradually get faster steps repeat plan hold last tempo resume rounds at each tempo change by start end',()=>srGo.laya('#talaTrainBtn')],
   ['tal','Gradual ramp','Laya tab, Practice tools, Tempo plan','gradually faster slower',()=>srGo.laya('#talaTrainBtn')],
   ['tal','Up and down','Laya tab, Practice tools, Tempo plan','low high low tempo',()=>srGo.laya('#talaTrainBtn')],

@@ -47,14 +47,13 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  await pick('adiTishra'); c=await p.evaluate(()=>document.querySelectorAll('#talaCircle .tc-seg').length); const tb2=await p.evaluate(()=>talaCurrentBeats().length); { const nb=await p.evaluate(()=>talaBeatCount(talaCurrentBeats())); ok(c===nb && nb<tb2,'Tishra nadai circle: one segment per real beat, not per strike',[c,nb,tb2]); }
  const stored=await p.evaluate(()=>localStorage.getItem('srl_tala_view')); ok(stored==='circle','view choice remembered',stored);
  await pick('adi1'); await p.evaluate(()=>{ talaSetBpm(80); });
- // ---- count-in ----
+ // ---- count-in ---- (on by default; the details are in count_in_test.js)
  await pick('o:eka');
- await p.evaluate(()=>{ window.__clk=[]; const o=talaClickSound; window.talaClickSound=function(g,s){ window.__clk.push(!!s); return o.apply(this,arguments); }; talaSetBpm(250); $('#talaCountInBtn').click(); $('#talaPlay').click(); });
- await p.waitForTimeout(2600);
- const lbl=await p.evaluate(()=>{ const l=window.__clk.slice(); $('#talaPlay').click(); return l; });
- ok(lbl.length>=5 && lbl.slice(0,3).every(x=>x===true) && lbl.slice(3,5).every(x=>x===false),'count-in is 3 soft clicks, then the loop',lbl);
- await p.evaluate(()=>{ $('#talaCountInBtn').click(); window.__clk=[]; $('#talaPlay').click(); }); await p.waitForTimeout(900);
- const l2=await p.evaluate(()=>{ const l=window.__clk.slice(); $('#talaPlay').click(); return l; }); ok(l2.length>=2 && l2.every(x=>x===false),'count-in off: no soft clicks',l2);
+ await p.evaluate(()=>{ window.__ci=0; const o=talaCountClick; window.talaCountClick=function(){ window.__ci++; return o.apply(this,arguments); }; talaSetBpm(250); $('#talaCountInBtn').click(); $('#talaPlay').click(); });
+ await p.waitForTimeout(1800);
+ const ci1=await p.evaluate(()=>{ const n=window.__ci; $('#talaPlay').click(); return n; });
+ ok(ci1===3,'count-in is 3 clicks before the loop',ci1);
+ await p.evaluate(()=>{ $('#talaCountInBtn').click(); });
  // ---- tempo plan ----
  await pick('rupakam');
  await p.evaluate(()=>{ localStorage.removeItem('srl_tala_plan'); talaPlan.saved=false; talaPlan.kind='ramp'; talaPlan.ramp={from:60,to:100,rounds:2,by:10}; talaSetBpm(180); $('#talaTrainBtn').click(); });
