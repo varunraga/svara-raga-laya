@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-25c -->
+<!-- Build: 2026-12-25d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -36,7 +36,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}html{height:100%}body{min-height:100%}   /* not height: the top bar would scroll away after one screen */
 body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:15px;line-height:1.5;font-weight:500;
-  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
 button{font:inherit;color:inherit;cursor:pointer}
 .appbar{position:sticky;top:0;z-index:20;background:var(--bar);color:var(--barTx);
   padding-top:env(safe-area-inset-top)}
@@ -3004,7 +3004,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-25c';
+const BUILD = '2026-12-25d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5834,12 +5834,14 @@ function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
     if(!best) return prevKey; im = F[best];   // nothing of this set yet: leave the last picture and look again on the next refresh
   }
   const grp = k=>k.replace(/_\d+$/,'');
-  const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = 0;
+  const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = talaHandStyle()==='illus' ? dh*.05 : 0;   // the illustrated hand sits a little lower so its raised fingertips never touch the top of the circle
   ctx.globalAlpha = 1; ctx.fillStyle = talaHandBgCol(); ctx.fillRect(0,0,w,h);
   const fade = 1;
   talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
   if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
-  ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh); ctx.globalAlpha = 1;
+  ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh);
+  if(dy>0) ctx.drawImage(im, 0, 0, im.width, 2, dx, 0, dw, dy+1);   // the strip left above is the picture's own top row, so no seam
+  ctx.globalAlpha = 1;
   if(gl>0 && key.charAt(0)==='g' && talaHandStyle()==='illus') talaHandMark(ctx, key, gl, dx, dy, dw, dh);
   else if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); ctx.drawImage(talaHandHaloOf(key, m), dx, dy, dw, dh); ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
   return key;
