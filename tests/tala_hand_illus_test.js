@@ -53,14 +53,14 @@ ok(await p.evaluate(()=>talaHandStyle()==='illus'&&Object.keys(talaHandFrames).l
   });
   ok(r.cl.some(k=>/^wu_/.test(k)) && !/^h_/.test(r.cl[19]), 'the last clap before a Tisra wave already turns the hand up at its end', r.cl.slice(-5));
   ok(!r.w0.some(k=>/^wu_/.test(k)), 'the first strike of the wave then starts palm up and comes straight down', r.w0.slice(0,4));
-  ok(r.w0.includes('pb_07') && r.w0.some(k=>/^pr_/.test(k)), 'between two touches the palm rises above the resting height (pr_)', r.w0.slice(-6));
-  ok(r.w1[0]==='pr_00' && r.w1.includes('pb_07'), 'the next touch comes down from the raised palm', r.w1.slice(0,3));
-  ok(r.w2.includes('pb_07') && r.w2[0]==='pr_00', 'the last strike also comes down from the raised palm');
+  ok(r.w0.includes('pb_07') && r.w0.some(k=>/^pq_/.test(k)), 'between two touches the palm rises above the resting height (pr_)', r.w0.slice(-6));
+  ok(r.w1[0]==='pq_00' && r.w1.includes('pb_07'), 'the next touch comes down from the raised palm', r.w1.slice(0,3));
+  ok(r.w2.includes('pb_07') && r.w2[0]==='pq_00', 'the last strike also comes down from the raised palm');
 }
 // the raised hand never reaches the top of the circle: the first rows of the picture hold no skin
 { const top=await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'wave',subCount:2,sub:0,durationFrac:1},{gesture:'wave',subCount:2,sub:1,durationFrac:1}]); await new Promise(r=>setTimeout(r,2500));
     const c=document.createElement('canvas'); c.width=400; c.height=440; const x=c.getContext('2d'); const res={};
-    for(const k of ['h_11','wu_23','pr_00','wd_12']){ talaHandDraw(x,c.width,c.height,k,k,1,false,0); const d=x.getImageData(0,0,c.width,c.height).data; let first=-1; for(let y=0;y<c.height&&first<0;y++) for(let xx=0;xx<c.width;xx++){ const i=(y*c.width+xx)*4, mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]); if(mx-mn>115){ first=y; break; } } res[k]=first; }
+    for(const k of ['h_11','wu_23','pq_00','wd_12']){ talaHandDraw(x,c.width,c.height,k,k,1,false,0); const d=x.getImageData(0,0,c.width,c.height).data; let first=-1; for(let y=0;y<c.height&&first<0;y++) for(let xx=0;xx<c.width;xx++){ const i=(y*c.width+xx)*4, mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]); if(mx-mn>115){ first=y; break; } } res[k]=first; }
     return res; });
   Object.keys(top).forEach(k=>ok(top[k]>=26, 'raised picture '+k+' leaves room above the fingertips (first skin row '+top[k]+' of 440)'));
 }
