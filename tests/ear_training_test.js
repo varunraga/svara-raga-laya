@@ -159,13 +159,22 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
       if (s.cur.off) seen2.push(s.cur.shown);
       await ans(s.cur.off ? 'in' : 'off'); await p.click('#prSkip'); await wait(60);
     }
-    ok(JSON.stringify(seen2) === '[30,38,48,50,50]', T + 'each miss makes the next off note further (125%), up to 50 cents', seen2);
+    ok(JSON.stringify(seen2) === '[30,38,48,60,70]', T + 'each miss makes the next off note further (125%), up to 70 cents', seen2);
     s = await st(); ok(s.sum && await p.evaluate(() => /^0 \/ 10$/.test($('#prSumBig').textContent) && /in-tune|off-tune/.test($('#prTip').textContent)), T + 'all wrong: 0 / 10 and a tip about what was missed');
     // easy and hard start differently, the number is kept
     await p.evaluate(() => { prLeaveRound(); }); await prefs({ diff: 'hard' }); await open('tune'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 });
     ok(await p.evaluate(() => pr.diff === 15), T + 'Hard starts at 15 cents'); await p.click('#prStop'); await p.evaluate(() => { if (pr) prLeaveRound(); });
     await prefs({ diff: 'easy' }); await open('tune'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 });
     ok(await p.evaluate(() => pr.diff === 50), T + 'Easy starts at 50 cents'); await p.click('#prStop'); await p.evaluate(() => { if (pr) prLeaveRound(); });
+    await prefs({ diff: 'beginner' }); await open('tune'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 });
+    ok(await p.evaluate(() => pr.diff === 70), T + 'Beginner starts at 70 cents');
+    // Compare: a quiet link while asking; it plays the exact note, then the note being judged, and does not answer the question
+    const cm = await p.evaluate(() => { const b = $('#etAns .et-cmp'); return { has: !!b, txt: b && b.textContent.trim(), fs: b && getComputedStyle(b).fontSize, under: b && b.getBoundingClientRect().top >= $('#etAns .et-two').getBoundingClientRect().bottom }; });
+    s = await st();
+    await p.evaluate(() => { LOG.length = 0; }); await p.click('#etAns .et-cmp'); await wait(300); lg = await p.evaluate(() => LOG.slice()); s = await st();
+    ok(cm.has && cm.under && /Compare/.test(cm.txt) && lg.length === 2 && lg[0].det === 0 && lg[1].det === s.cur.det && lg[1].when - lg[0].when >= 1.7 + 0.2 && (await p.evaluate(() => $('#prAsk').textContent)) === 'Is this note in tune?', T + 'Compare is a button under the answers and plays exact note then the judged note, no answer given', { cm, lg });
+    ok(await p.evaluate(() => pr.phase === 'ask' && pr.results.length === 0), T + 'Compare does not count as an answer');
+    await p.click('#prStop'); await p.evaluate(() => { if (pr) prLeaveRound(); });
 
     // ---- the pitch really moves ----
     const pitch = await p.evaluate(async () => {
