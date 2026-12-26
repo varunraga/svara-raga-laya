@@ -46,7 +46,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (errs.length) miss.push([it.t, errs[0]]); if (tabOf[it.g] && tab !== tabOf[it.g]) miss.push([it.t, 'tab ' + tab]); if (SR.open) miss.push([it.t, 'search still open']);
       if (it.g === 'gui' && it.t !== 'Guide' && !gdIsOpen()) miss.push([it.t, 'guide shut']);
       const lit = document.querySelector('.sr-hit'); if (lit) { const r = lit.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) miss.push([it.t, 'lit part is off the screen']); }
-      if (it.id[0] === 'p' && !lit && !document.querySelector('.modal-bg.show') && !gdIsOpen() && !tuFull && !/theme|light or dark|^Sadhana$|^Svara call$|^Scale walk$|^Hold a note$/.test(it.t)) miss.push([it.t, 'nothing lit']);
+      if (it.id[0] === 'p' && !lit && !document.querySelector('.modal-bg.show') && !gdIsOpen() && !tuFull && !/theme|light or dark|^Sadhana$|^Svara call$|^Scale walk$|^Hold a note$|^Name the svara$|^In or off tune$|^Ear training$/.test(it.t)) miss.push([it.t, 'nothing lit']);
       if (tuOn) tuStop(); if (talaPlaying) talaStop(); }
     window.dbgCatch = dc; srLeave(); return { n, miss }; });
   ok(!go.miss.length, 'all ' + go.n + ' entries open the right place and light it up', go);
