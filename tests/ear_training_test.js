@@ -110,13 +110,13 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await p.evaluate(() => { LOG.length = 0; }); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(600);
     lg = await p.evaluate(() => LOG.slice()); s = await st();
     const tp1 = await p.evaluate(() => ({ vol: $('#tpVol').value, on: tpPlaying, dock: $('#pvTpVol') ? $('#pvTpVol').value : null }));
-    ok(lg.length === 1 && lg[0].tok === s.cur.tok && tp1.on && tp1.vol === '25' && tp1.dock === '25', T + 'Tanpura starts by itself at a soft 25%; no Sa note is played first', { lg, tp1 });
+    ok(lg.length === 1 && lg[0].tok === s.cur.tok && tp1.on && tp1.vol === '15' && tp1.dock === '15', T + 'Tanpura starts by itself at a soft 15%; no Sa note is played first', { lg, tp1 });
     await p.evaluate(() => { const v = $('#tpVol'); v.value = '40'; v.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(100);
     await p.evaluate(() => prStopRound()); await wait(400);
     const tp2 = await p.evaluate(() => ({ vol: $('#tpVol').value, on: tpPlaying, saved: JSON.stringify(tpPrefs()).includes('"vol":40') }));
     ok(tp2.vol === tp0.vol && tp2.on === tp0.on && !tp2.saved, T + 'after the round the Tanpura stops and its own volume is back (' + tp0.vol + '), the round change not kept', { tp0, tp2 });
     await open('name'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(400);
-    ok(await p.evaluate(() => $('#tpVol').value === '25'), T + 'next round starts at the same soft level again');
+    ok(await p.evaluate(() => $('#tpVol').value === '15'), T + 'next round starts at the same soft level again');
     await p.evaluate(() => prStopRound()); await wait(300);
     await prefs({ round: 5, oct: 'm', notes: 'all' }); await open('name');
     await p.evaluate(() => { tpStart(); }); await wait(300); const tp3 = await p.evaluate(() => $('#tpVol').value);

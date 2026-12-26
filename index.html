@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-26f -->
+<!-- Build: 2026-12-26g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3042,7 +3042,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-26f';
+const BUILD = '2026-12-26g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9388,7 +9388,7 @@ function etStart(){
   Promise.race([Promise.resolve(ld), new Promise(r=>setTimeout(r, 2500))]).then(go, go);   // the recorded piano is ready before the first note
 }
 /* the Tanpura plays softly under every ear round, at the same level each time (the slider can change it for that round) */
-const ET_TP_VOL = 25;   // the same soft level every round
+const ET_TP_VOL = 15;   // the same soft level every round
 var etTp = null;
 function etTpBegin(){
   if(etTp) return;
@@ -11920,7 +11920,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-26f', date:'26 Dec 2026', items:[
+  {id:'2026-12-26g', date:'26 Dec 2026', items:[
     {t:'Ear training in Sadhana', p:'Two new ways to practise with no microphone: Name the svara, where you hear a note and tap which svara it is, and In or off tune, where you decide whether a note is exact. In or off tune adapts: the off notes get closer as you find them.'}],
    fixes:[]},
   {id:'2026-12-24w', date:'24 Dec 2026', items:[
