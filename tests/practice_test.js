@@ -34,7 +34,7 @@ async function run(name, ctxOpts, shots) {
   await page.click('#tuViewSeg button[data-view="practice"]'); await wait(150);
   ok(await page.isVisible('#prHome') && !(await page.isVisible('#tuView')), name + ': Practice shows its home');
   const pick = await page.evaluate(() => ({ cards: $$('.pr-mode').filter(c => c.getBoundingClientRect().height >= 90).map(c => c.dataset.pmode), icons: $$('#prPick .pr-mode .pr-ic svg').length, settings: $('#prSetup').getBoundingClientRect().height, tp: $('#tuTp').getBoundingClientRect().height, start: $('#prStart').getBoundingClientRect().height, cur: $('.pr-mode[aria-current="true"]').dataset.pmode }));
-  ok(pick.cards.join() === 'call,walk,hold,name,tune' && pick.icons === 5 && pick.settings === 0 && pick.tp === 0 && pick.start === 0 && pick.cur === 'call', name + ': Practice first shows only the five types, as big cards with icons (no settings, no Tanpura, no Start yet)', pick);
+  ok(pick.cards.join() === 'call,walk,hold,name,tune,dict' && pick.icons === 6 && pick.settings === 0 && pick.tp === 0 && pick.start === 0 && pick.cur === 'call', name + ': Practice first shows only the six types, as big cards with icons (no settings, no Tanpura, no Start yet)', pick);
   if (shots) await page.screenshot({ path: `${out}/${name}_pick.png` });
   await pickMode('call');
   const setup = await page.evaluate(() => ({ title: $('#prHeadTitle').textContent, ic: !!$('#prHeadIc svg'), tpH: $('#tuTp').getBoundingClientRect().height, cards: $('#prPick').getBoundingClientRect().height, chips: $$('.pr-chipset[data-chipfor="prCall"] .pr-ch').map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')) }));
