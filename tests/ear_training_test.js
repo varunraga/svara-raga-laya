@@ -104,6 +104,10 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     }
     ok(dotsOk && octSeen.size >= 2, T + 'In or off tune: dots above/below and the words higher/lower octave match the note (octaves seen ' + [...octSeen] + ')', info);
     await p.evaluate(() => { if (pr) prStopRound(); }); await wait(300);
+    // ---- the range is the same for Voice and Violin: lower Ma up to upper Pa ----
+    const rg = await p.evaluate(() => { const out = {}; for (const m of ['violin', 'voice']) { tuMode = m; prPrefs().mode = 'tune'; prPrefs().oct = 'lmu'; prPrefs().notes = 'all'; const ix = prPool().map(c => c.idx); out[m] = [Math.min(...ix), Math.max(...ix), ix.length]; } return out; });
+    ok(JSON.stringify(rg.violin) === JSON.stringify(rg.voice) && rg.voice[0] === -7 && rg.voice[1] === 19, T + 'ear training range is lower Ma to upper Pa for Voice and Violin alike', rg);
+    await p.evaluate(() => { tuMode = 'voice'; });
     // ---- the Tanpura plays softly under the round, at the same level each time, and goes back after ----
     await prefs({ round: 5, oct: 'm', notes: 'all' }); await open('name');
     const tp0 = await p.evaluate(() => ({ vol: $('#tpVol').value, on: tpPlaying }));
