@@ -137,7 +137,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     // ---- the pitch really moves ----
     const pitch = await p.evaluate(async () => {
       const ctx = getSharedAudioCtx(); const res = {};
-      tuMode = 'violin'; etPlayNote({ tok: 'P', oct: 0 }, 0, false); const a = window.tuLastNote.hz; etPlayNote({ tok: 'P', oct: 0 }, 30, false); const b = window.tuLastNote.hz; etPlayNote({ tok: 'P', oct: 0 }, -30, false); const c2 = window.tuLastNote.hz;
+      prPrefs().sound = 'violin'; etPlayNote({ tok: 'P', oct: 0 }, 0, false); const a = window.tuLastNote.hz; etPlayNote({ tok: 'P', oct: 0 }, 30, false); const b = window.tuLastNote.hz; etPlayNote({ tok: 'P', oct: 0 }, -30, false); const c2 = window.tuLastNote.hz;
       res.violin = [b / a, c2 / a];
       tuMode = 'voice'; prPrefs().sound = 'pianosyn';
       const oscs = []; const oc = ctx.createOscillator.bind(ctx); ctx.createOscillator = () => { const o = oc(); oscs.push(o); return o; };
@@ -146,7 +146,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
       res.syn = f30 / f0;
       prPrefs().sound = 'piano'; await tuLoadSound('piano');
       etPlayNote({ tok: 'P', oct: 0 }, 0, false); const r0 = window.tuLastNote.rate; etPlayNote({ tok: 'P', oct: 0 }, 30, false); const r30 = window.tuLastNote.rate; res.piano = r30 / r0; res.voice = window.tuLastNote.voice;
-      prPrefs().sound = 'piano'; tuMode = 'violin'; return res;
+      prPrefs().sound = 'piano'; return res;
     });
     const want = Math.pow(2, 30 / 1200), near = v => Math.abs(v - want) < 0.0004;
     ok(near(pitch.violin[0]) && near(1 / pitch.violin[1]), T + 'Violin sound: 30 cents off is 30 cents (ratio ' + pitch.violin[0].toFixed(5) + ')', pitch);
