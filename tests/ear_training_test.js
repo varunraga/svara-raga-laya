@@ -87,6 +87,21 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(await p.evaluate(() => pr && pr.phase === 'done' && !!pr.ear), T + 'leaving the Raga tab closes the round');
     await p.evaluate(() => go('raga')); await wait(300); await p.evaluate(() => { if (pr) { prLeaveRound(); } prStage = 'pick'; prRenderHome(); });
 
+    // ---- the octave shows as dots once the note is revealed (Name the svara and In or off tune) ----
+    await prefs({ round: 10, oct: 'lmu', notes: 'raga', saFirst: false, mode: 'name' }); await open('name'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);
+    let dotsOk = true, octSeen = new Set(), askClean = true, info = [];
+    for (let q = 0; q < 10; q++) {
+      if (!(await p.evaluate(() => !!(pr && pr.cur && pr.phase === 'ask')))) break;
+      const a = await p.evaluate(() => ({ up: $('#prDotsUp').textContent, dn: $('#prDotsDown').textContent }));
+      if (a.up || a.dn) askClean = false;
+      const r = await p.evaluate(() => { const c = pr.cur.c; $('#etAns button.et-b').click(); return { oct: c.oct, up: $('#prDotsUp').textContent.length, dn: $('#prDotsDown').textContent.length, big: $('#prBig').textContent, full: $('#prFull').textContent }; });
+      if ((r.oct > 0) !== /higher octave/.test(r.full) || (r.oct < 0) !== /lower octave/.test(r.full)) dotsOk = false;
+      octSeen.add(r.oct); info.push(r);
+      if (r.up !== Math.max(0, r.oct) || r.dn !== Math.max(0, -r.oct)) dotsOk = false;
+      await wait(200); await p.evaluate(() => { if (pr && pr.phase === 'wrong') $('#prSkip').click(); }); await wait(1400);
+    }
+    ok(askClean && dotsOk && octSeen.size >= 2, T + 'Name the svara: no dots while asking; dots above/below match the octave once shown (octaves seen ' + [...octSeen] + ')', info);
+    await p.evaluate(() => { if (pr) prStopRound(); }); await wait(300);
     // ---- Sa first, and 12 notes in three rows ----
     await prefs({ round: 5, oct: 'm', notes: 'all', saFirst: true }); await open('name');
     await p.evaluate(() => { LOG.length = 0; }); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);

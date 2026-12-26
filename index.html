@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-26d -->
+<!-- Build: 2026-12-26e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3041,7 +3041,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-26d';
+const BUILD = '2026-12-26e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9351,13 +9351,14 @@ function prFinish(){
 const ET_DIFF = {easy:50, medium:30, hard:15}, ET_MIN = 5, ET_MAX = 50;
 function prEarMode(){ const m = prPrefs().mode; return m==='name' || m==='tune'; }
 function etNoteName(tok){ return TU_SHORT[tok]; }
+function etOctWord(c){ return c.oct>0 ? ' · higher octave' : c.oct<0 ? ' · lower octave' : ''; }   // said in words as well as shown by the dot
 function etPlayNote(c, det, withSa){
   try{
     const ctx = getSharedAudioCtx(); ctx.resume(); const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v);
     let t = ctx.currentTime + 0.05;
     etStill = true;
     try{
-      if(withSa){ const g = ctx.createGain(); g.gain.value = 0.22; g.connect(ctx.destination); tuNoteTo('S', t, 0.8, g, v); t += 1.05; }   // Sa only whispers: just enough to hear the tonic
+      if(withSa){ const g = ctx.createGain(); g.gain.value = 0.07; g.connect(ctx.destination); tuNoteTo('S', t, 1.0, g, v); t += 1.3; }   // Sa only whispers: just enough to hear the tonic
       etDet = det || 0; tuNoteTo(prTokOct(c), t, pr && pr.kind==='tune' ? 1.5 : 1.2, ctx.destination, v);
     } finally { etDet = 0; etStill = false; }
   }catch(_){ etDet = 0; etStill = false; dbgCatch('etPlayNote', _); }
@@ -9415,11 +9416,11 @@ function etRender(){
   $('#prSkip').hidden = false; $('#prSkip').textContent = ask ? 'Skip' : (pr.i+1 >= pr.n ? 'Result' : 'Next'); $('#prHear').disabled = false;
   const sk = cur.result==='skipped';
   if(tune){
-    $('#prBig').textContent = etNoteName(c.tok); $('#prFull').textContent = TU_FULL[c.tok]; prDots(null);
+    $('#prBig').textContent = etNoteName(c.tok); $('#prFull').textContent = TU_FULL[c.tok]+etOctWord(c); prDots(c);
     $('#prAsk').textContent = ask ? 'Is this note in tune?' : ph==='right' ? 'Right' : sk ? 'Skipped' : 'Not quite';
     $('#prMsg').textContent = ask ? '' : cur.off ? 'It was '+etCentsWord(cur.shown)+(cur.det > 0 ? ' sharp.' : ' flat.') : 'It was exactly in tune.';
   } else {
-    $('#prBig').textContent = ask ? '?' : etNoteName(c.tok); $('#prFull').textContent = ask ? '' : TU_FULL[c.tok]; prDots(null);
+    $('#prBig').textContent = ask ? '?' : etNoteName(c.tok); $('#prFull').textContent = ask ? '' : TU_FULL[c.tok]+etOctWord(c); prDots(ask ? null : c);   // the dots above or below show the octave once it is revealed
     $('#prAsk').textContent = ask ? 'Which svara is it?' : ph==='right' ? 'Right' : sk ? 'Skipped. It was' : 'It was';
     $('#prMsg').textContent = ask || ph==='right' ? '' : sk ? 'Listen to it now.' : 'You tapped '+etNoteName(cur.ans)+'. Listen to both.';
   }
@@ -9435,7 +9436,7 @@ function etRender(){
   } else {
     const toks = [...new Set(pr.pool.map(x=>x.tok))].sort((a,b)=>TU_TOKEN_POS[a]-TU_TOKEN_POS[b]);
     let h = '<div class="et-grid" style="grid-template-columns:repeat('+(toks.length<=5 ? toks.length : toks.length===6 ? 3 : 4)+',minmax(0,1fr))">'+toks.map(t=>'<button type="button" class="et-b'+(!ask && t===c.tok ? ' ok' : !ask && t===cur.ans ? ' bad' : '')+'" data-ans="'+t+'" aria-label="'+esc(TU_FULL[t])+'"'+(ask ? '' : ' disabled')+'>'+esc(etNoteName(t))+'</button>').join('')+'</div>';
-    if(!ask){ h += '<div class="et-hear"><button type="button" class="rs-hear" data-hear-tok="'+c.tok+'">&#9654; '+esc(etNoteName(c.tok))+'</button>'+(!sk && cur.ans && cur.ans!==c.tok ? '<button type="button" class="rs-hear" data-hear-tok="'+cur.ans+'">&#9654; '+esc(etNoteName(cur.ans))+'</button>' : '')+'</div>'; }
+    if(!ask){ h += '<div class="et-hear"><button type="button" class="rs-hear" data-hear-tok="'+c.tok+'">&#9654; '+esc(prShort(c))+'</button>'+(!sk && cur.ans && cur.ans!==c.tok ? '<button type="button" class="rs-hear" data-hear-tok="'+cur.ans+'">&#9654; '+esc(prShort({tok:cur.ans, oct:c.oct}))+'</button>' : '')+'</div>'; }
     box.innerHTML = h;
   }
 }
@@ -9465,7 +9466,7 @@ function etFinish(){
       rs.filter(r=>r.result==='wrong' && r.off).forEach(r=>lines.push('You heard '+etCentsWord(r.shown)+(r.det > 0 ? ' sharp' : ' flat')+' as in tune.'));
       rs.filter(r=>r.result==='wrong' && !r.off).forEach(()=>lines.push('You called an in-tune note off tune.'));
     } else {
-      rs.filter(r=>r.result==='wrong').forEach(r=>lines.push('You tapped '+etNoteName(r.ans)+' instead.'));
+      rs.filter(r=>r.result==='wrong').forEach(r=>lines.push('You tapped '+etNoteName(r.ans)+' instead.'+(r.c.oct ? ' It was '+prShort(r.c)+', the '+(r.c.oct>0 ? 'higher' : 'lower')+' octave.' : '')));
     }
     rs.filter(r=>r.result==='skipped').forEach(()=>lines.push('Skipped.'));
     if(!lines.length) lines.push(tune ? 'All right.' : 'Named right every time.');
@@ -11900,7 +11901,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-26d', date:'26 Dec 2026', items:[
+  {id:'2026-12-26e', date:'26 Dec 2026', items:[
     {t:'Ear training in Sadhana', p:'Two new ways to practise with no microphone: Name the svara, where you hear a note and tap which svara it is, and In or off tune, where you decide whether a note is exact. In or off tune adapts: the off notes get closer as you find them.'}],
    fixes:[]},
   {id:'2026-12-24w', date:'24 Dec 2026', items:[
