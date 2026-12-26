@@ -28,17 +28,17 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     const list = await p.evaluate(() => ({ modes: $$('#prPick .pr-mode').map(b => b.dataset.pmode), grp: $$('#prPick .pr-grp').map(e => e.textContent) }));
     ok(JSON.stringify(list.modes) === '["call","walk","hold","name","tune"]' && JSON.stringify(list.grp) === '["Sing or play","Ear training"]', T + 'the list: three to sing or play, then Ear training with two', list);
     await open('name');
-    let rows = await p.evaluate(() => { const hid = s => !!$(s).closest('.pr-row').hidden; return { call: hid('#prCall'), dir: hid('#prDir'), hold: hid('#prHoldLen'), notes: hid('#prNotes'), round: hid('#prRound'), diff: hid('#prDiff'), sa: hid('#prSaFirst'), any: $('#prAnyOctRow').hidden, title: $('#prHeadTitle').textContent, lab: $('#prRoundLab').textContent, snd: !$('#prSndRow').hidden || tuMode === 'violin' }; });
-    ok(rows.call && rows.dir && rows.hold && !rows.notes && !rows.round && rows.diff && !rows.sa && rows.any && rows.title === 'Name the svara' && rows.lab === 'Questions', T + 'Name the svara settings: notes, octaves, questions, Sa first; not How it calls, Direction, Hold or Any octave', rows);
+    let rows = await p.evaluate(() => { const hid = s => !!$(s).closest('.pr-row').hidden; return { call: hid('#prCall'), dir: hid('#prDir'), hold: hid('#prHoldLen'), notes: hid('#prNotes'), round: hid('#prRound'), diff: hid('#prDiff'), any: $('#prAnyOctRow').hidden, title: $('#prHeadTitle').textContent, lab: $('#prRoundLab').textContent, snd: !$('#prSndRow').hidden || tuMode === 'violin' }; });
+    ok(rows.call && rows.dir && rows.hold && !rows.notes && !rows.round && rows.diff && rows.any && rows.title === 'Name the svara' && rows.lab === 'Questions', T + 'Name the svara settings: notes, octaves, questions; not How it calls, Direction, Hold or Any octave', rows);
     await open('tune');
-    rows = await p.evaluate(() => { const hid = s => !!$(s).closest('.pr-row').hidden; return { diff: hid('#prDiff'), sa: hid('#prSaFirst'), call: hid('#prCall'), title: $('#prHeadTitle').textContent }; });
-    ok(!rows.diff && !rows.sa && rows.call && rows.title === 'In or off tune', T + 'In or off tune settings add How far off', rows);
+    rows = await p.evaluate(() => { const hid = s => !!$(s).closest('.pr-row').hidden; return { diff: hid('#prDiff'), call: hid('#prCall'), title: $('#prHeadTitle').textContent }; });
+    ok(!rows.diff && rows.call && rows.title === 'In or off tune', T + 'In or off tune settings add How far off', rows);
     await open('call');
-    rows = await p.evaluate(() => ({ any: $('#prAnyOctRow').hidden, diff: $('#prDiff').closest('.pr-row').hidden, sa: $('#prSaFirst').closest('.pr-row').hidden, lab: $('#prRoundLab').textContent }));
-    ok(!rows.any && rows.diff && rows.sa && rows.lab === 'Round', T + 'Svara call settings are as before (Any octave counts shows, the ear rows do not)', rows);
+    rows = await p.evaluate(() => ({ any: $('#prAnyOctRow').hidden, diff: $('#prDiff').closest('.pr-row').hidden, lab: $('#prRoundLab').textContent }));
+    ok(!rows.any && rows.diff && rows.lab === 'Round', T + 'Svara call settings are as before (Any octave counts shows, the ear rows do not)', rows);
 
     // ---- Name the svara ----
-    await prefs({ round: 5, oct: 'm', notes: 'raga', saFirst: false, mode: 'name' }); await open('name');
+    await prefs({ round: 5, oct: 'm', notes: 'raga', mode: 'name' }); await open('name');
     await p.evaluate(() => { LOG.length = 0; }); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);
     let s = await st();
     const r1 = await p.evaluate(() => ({ gum: window.__gum, tuOn, ear: $('#prRun').classList.contains('r-ear'), note: $('#prRun').classList.contains('v-note'), toks: $$('#etAns .et-b').map(b => b.dataset.ans), big: $('#prBig').textContent, full: $('#prFull').textContent, ask: $('#prAsk').textContent, skip: $('#prSkip').textContent, sw: getComputedStyle($('#prSw')).display, gauge: getComputedStyle($('#prGauge')).display, tp: $('#tuTp').parentNode.id, nav: $('.nav').getBoundingClientRect().height > 0, cols: getComputedStyle($('.et-grid')).gridTemplateColumns.split(' ').length, sh: document.documentElement.scrollHeight, sw2: document.documentElement.scrollWidth, ragaLab: $('#prRagaLab').textContent }));
@@ -87,32 +87,50 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(await p.evaluate(() => pr && pr.phase === 'done' && !!pr.ear), T + 'leaving the Raga tab closes the round');
     await p.evaluate(() => go('raga')); await wait(300); await p.evaluate(() => { if (pr) { prLeaveRound(); } prStage = 'pick'; prRenderHome(); });
 
-    // ---- the octave shows as dots once the note is revealed (Name the svara and In or off tune) ----
-    await prefs({ round: 10, oct: 'lmu', notes: 'raga', saFirst: false, mode: 'name' }); await open('name'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);
-    let dotsOk = true, octSeen = new Set(), askClean = true, info = [];
+    // ---- Name the svara has no Octaves row and plays the middle octave only; In or off tune shows the octave by dots and words ----
+    await prefs({ round: 10, oct: 'lmu', notes: 'raga', mode: 'name' }); await open('name');
+    const nm = await p.evaluate(() => ({ octRow: $('#prOctSd').closest('.pr-row').hidden, octs: [...new Set(prPool().map(c => c.oct))] }));
+    ok(nm.octRow && nm.octs.length === 1 && nm.octs[0] === 0, T + 'Name the svara: no Octaves row, only the middle octave is played', nm);
+    await p.evaluate(() => { prStage = 'pick'; prRenderHome(); }); await open('call');
+    ok(await p.evaluate(() => !$('#prOctSd').closest('.pr-row').hidden), T + 'Svara call still has its Octaves row');
+    await prefs({ round: 10, oct: 'lmu', notes: 'raga', mode: 'tune' }); await open('tune'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);
+    let dotsOk = true, octSeen = new Set(), info = [];
     for (let q = 0; q < 10; q++) {
       if (!(await p.evaluate(() => !!(pr && pr.cur && pr.phase === 'ask')))) break;
-      const a = await p.evaluate(() => ({ up: $('#prDotsUp').textContent, dn: $('#prDotsDown').textContent }));
-      if (a.up || a.dn) askClean = false;
-      const r = await p.evaluate(() => { const c = pr.cur.c; $('#etAns button.et-b').click(); return { oct: c.oct, up: $('#prDotsUp').textContent.length, dn: $('#prDotsDown').textContent.length, big: $('#prBig').textContent, full: $('#prFull').textContent }; });
-      if ((r.oct > 0) !== /higher octave/.test(r.full) || (r.oct < 0) !== /lower octave/.test(r.full)) dotsOk = false;
+      const r = await p.evaluate(() => { const c = pr.cur.c; return { oct: c.oct, up: $('#prDotsUp').textContent.length, dn: $('#prDotsDown').textContent.length, full: $('#prFull').textContent }; });
       octSeen.add(r.oct); info.push(r);
-      if (r.up !== Math.max(0, r.oct) || r.dn !== Math.max(0, -r.oct)) dotsOk = false;
-      await wait(200); await p.evaluate(() => { if (pr && pr.phase === 'wrong') $('#prSkip').click(); }); await wait(1400);
+      if (r.up !== Math.max(0, r.oct) || r.dn !== Math.max(0, -r.oct) || (r.oct > 0) !== /higher octave/.test(r.full) || (r.oct < 0) !== /lower octave/.test(r.full)) dotsOk = false;
+      await p.evaluate(() => etAnswer('in')); await wait(200); await p.evaluate(() => { if (pr && pr.phase === 'wrong') $('#prSkip').click(); }); await wait(1400);
     }
-    ok(askClean && dotsOk && octSeen.size >= 2, T + 'Name the svara: no dots while asking; dots above/below match the octave once shown (octaves seen ' + [...octSeen] + ')', info);
+    ok(dotsOk && octSeen.size >= 2, T + 'In or off tune: dots above/below and the words higher/lower octave match the note (octaves seen ' + [...octSeen] + ')', info);
     await p.evaluate(() => { if (pr) prStopRound(); }); await wait(300);
-    // ---- Sa first, and 12 notes in three rows ----
-    await prefs({ round: 5, oct: 'm', notes: 'all', saFirst: true }); await open('name');
+    // ---- the Tanpura plays softly under the round, at the same level each time, and goes back after ----
+    await prefs({ round: 5, oct: 'm', notes: 'all' }); await open('name');
+    const tp0 = await p.evaluate(() => ({ vol: $('#tpVol').value, on: tpPlaying }));
+    await p.evaluate(() => { LOG.length = 0; }); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(600);
+    lg = await p.evaluate(() => LOG.slice()); s = await st();
+    const tp1 = await p.evaluate(() => ({ vol: $('#tpVol').value, on: tpPlaying, dock: $('#pvTpVol') ? $('#pvTpVol').value : null }));
+    ok(lg.length === 1 && lg[0].tok === s.cur.tok && tp1.on && tp1.vol === '25' && tp1.dock === '25', T + 'Tanpura starts by itself at a soft 25%; no Sa note is played first', { lg, tp1 });
+    await p.evaluate(() => { const v = $('#tpVol'); v.value = '40'; v.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(100);
+    await p.evaluate(() => prStopRound()); await wait(400);
+    const tp2 = await p.evaluate(() => ({ vol: $('#tpVol').value, on: tpPlaying, saved: JSON.stringify(tpPrefs()).includes('"vol":40') }));
+    ok(tp2.vol === tp0.vol && tp2.on === tp0.on && !tp2.saved, T + 'after the round the Tanpura stops and its own volume is back (' + tp0.vol + '), the round change not kept', { tp0, tp2 });
+    await open('name'); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(400);
+    ok(await p.evaluate(() => $('#tpVol').value === '25'), T + 'next round starts at the same soft level again');
+    await p.evaluate(() => prStopRound()); await wait(300);
+    await prefs({ round: 5, oct: 'm', notes: 'all' }); await open('name');
+    await p.evaluate(() => { tpStart(); }); await wait(300); const tp3 = await p.evaluate(() => $('#tpVol').value);
+    await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(300); await p.evaluate(() => prStopRound()); await wait(400);
+    ok(await p.evaluate(v => tpPlaying && $('#tpVol').value === v, tp3), T + 'a Tanpura you started yourself keeps playing, at its own volume again', tp3);
+    await p.evaluate(() => { if (tpPlaying) tpStop(true); }); await wait(200); await open('name');
     await p.evaluate(() => { LOG.length = 0; }); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);
-    lg = await p.evaluate(() => LOG.slice()); s = await st(); ok(lg.length === 2 && lg[0].tok === 'S' && lg[1].tok === s.cur.tok && lg[1].when - lg[0].when >= 1, T + 'Sa first: a short Sa, then the note a second later', lg);
     const r4 = await p.evaluate(() => ({ n: $$('#etAns .et-b').length, cols: getComputedStyle($('.et-grid')).gridTemplateColumns.split(' ').length, sh: document.documentElement.scrollHeight, sw: document.documentElement.scrollWidth, last: $('#etAns .et-b:last-child').getBoundingClientRect().bottom, dock: $('#prDock').getBoundingClientRect().top }));
     ok(r4.n === 12 && r4.cols === 4 && r4.sw <= w && r4.last <= r4.dock, T + 'all 12 notes: four across, three rows, clear of the bottom bar', r4);
     if (out) await p.screenshot({ path: `${out}/${w}_${h}_name_12.png` });
     await p.click('#prStop'); await wait(100); await p.evaluate(() => { if (pr) prLeaveRound(); prStage = 'pick'; prRenderHome(); });
 
     // ---- In or off tune ----
-    await prefs({ round: 10, oct: 'm', notes: 'raga', saFirst: false, diff: 'medium' }); await open('tune');
+    await prefs({ round: 10, oct: 'm', notes: 'raga', diff: 'medium' }); await open('tune');
     await p.evaluate(() => { LOG.length = 0; }); await p.click('#prStart'); await p.waitForFunction(() => pr && pr.cur, null, { timeout: 5000 }); await wait(200);
     const plan = await p.evaluate(() => pr.plan.map(x => x.sign)); const offs = plan.filter(x => x !== 0);
     let run = 0, maxRun = 0, prev = null; plan.forEach(x => { const o = x !== 0; run = o === prev ? run + 1 : 1; prev = o; maxRun = Math.max(maxRun, run); });

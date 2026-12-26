@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-26e -->
+<!-- Build: 2026-12-26f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1940,6 +1940,8 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 body.tf-full .appbar,body.tf-full .nav{display:none}
 body.tf-full{--navH:0px}
 body.tf-full .pane-foot{display:none}
+body:has(#tuHost.prf) #tpFloatBar{display:none!important}   /* a round's own screen has the Tanpura in its dock, so the floating one stays away */
+body:has(#tuHost.prf) #tuEarHint{display:none!important}
 body.tf-full main{padding-bottom:0!important}
 body.tf-full .pad{padding-bottom:0}
 body.tf-full #paneRaga{padding-bottom:0}
@@ -2331,10 +2333,9 @@ body.tf-full #paneRaga{padding-bottom:0}
               <label class="pr-row" data-for="hold"><span class="pr-lab"><span>Hold for</span><small class="pr-sd">How long you hold the note.</small></span><select id="prHoldLen"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></label>
               <div class="pr-row chipped" data-for="hold" role="group" aria-label="Octaves"><span class="pr-lab"><span>Octaves</span><small class="pr-sd" id="prHoctSd"></small></span><div class="pr-chipset" id="prHoldOct" data-octs="hoct"></div></div>
               <label class="pr-row" data-for="call name tune"><span class="pr-lab"><span>Notes</span><small class="pr-sd" id="prNotesSd">Which svaras can be called.</small></span><select id="prNotes"><option value="raga" data-desc="Only the svaras of the raga you chose.">This raga's notes</option><option value="all" data-desc="Any of the 12 svaras, whatever the raga.">All 12 notes</option></select></label>
-              <div class="pr-row chipped" data-for="call name tune" role="group" aria-label="Octaves"><span class="pr-lab"><span>Octaves</span><small class="pr-sd" id="prOctSd"></small></span><div class="pr-chipset" id="prOct" data-octs="oct"></div></div>
+              <div class="pr-row chipped" data-for="call tune" role="group" aria-label="Octaves"><span class="pr-lab"><span>Octaves</span><small class="pr-sd" id="prOctSd"></small></span><div class="pr-chipset" id="prOct" data-octs="oct"></div></div>
               <label class="pr-row" data-for="call name tune"><span class="pr-lab"><span id="prRoundLab">Round</span><small class="pr-sd" id="prRoundSd">How many svaras are called: 5 to 30, in fives.</small></span><select id="prRound"><option value="5">5 svaras</option><option value="10">10 svaras</option><option value="15">15 svaras</option><option value="20">20 svaras</option><option value="25">25 svaras</option><option value="30">30 svaras</option></select></label>
               <label class="pr-row" data-for="tune"><span class="pr-lab"><span>How far off</span><small class="pr-sd">How far an off-tune note starts. It gets closer each time you find one, and further when you miss.</small></span><select id="prDiff"><option value="easy" data-desc="Off-tune notes start 50 cents away, half a semitone.">Easy</option><option value="medium" data-desc="Off-tune notes start 30 cents away.">Medium</option><option value="hard" data-desc="Off-tune notes start 15 cents away.">Hard</option></select></label>
-              <label class="pr-row pr-chk" data-for="name tune"><span>Sa first<small class="pr-chdesc">On: a soft, quiet Sa plays before each note, so you hear what it is measured from. Off: the note plays alone. Start the Tanpura to hear Sa all the time.</small></span><input type="checkbox" id="prSaFirst"></label>
               <label class="pr-row pr-chk" id="prAnyOctRow"><span>Any octave counts<small class="pr-chdesc">On: the right svara in any octave counts as right. Off: it must be in the octave asked.</small></span><input type="checkbox" id="prAnyOct"></label>
             </div>
             <p class="pr-note" id="prNoteLine"></p>
@@ -3041,7 +3042,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-26e';
+const BUILD = '2026-12-26f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -4401,6 +4402,7 @@ function tpVolOf(src){
   return (v>=0 && v<=100) ? +v : TP_VOL_DEFAULT[src];
 }
 function tpVolSync(force){
+  if(etTp) return;   // an ear round keeps its own soft Tanpura level
   const src = tpVolSrc(); if(!force && src===tpVolLoaded) return;
   tpVolLoaded = src;
   $('#tpVol').value = tpVolOf(src);
@@ -4651,7 +4653,7 @@ $('#tpFloatBar').addEventListener('click', e=>{ if(e.target.closest('#tpFloatSto
   $('#tpTempo').addEventListener('input', ()=>{ $('#tpTempoVal').textContent = tpTempoWord($('#tpTempo').value); clearTimeout(tempoT); tempoT = setTimeout(onChange, 350); });
   $('#tpTempo').addEventListener('change', ()=>{ clearTimeout(tempoT); onChange(); });
   let volT = null;
-  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); { const q=tpPrefs(), vs=tpVolLoaded||tpVolSrc(); q[vs==='studio'?'volStudio':'volSynth']=+$('#tpVol').value; if(vs==='synth') q.vol=+$('#tpVol').value; } $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
+  $('#tpVol').addEventListener('input', ()=>{ tpApplyVolume(false); if(etTp){ /* a change during an ear round belongs to that round only */ } else { const q=tpPrefs(), vs=tpVolLoaded||tpVolSrc(); q[vs==='studio'?'volStudio':'volSynth']=+$('#tpVol').value; if(vs==='synth') q.vol=+$('#tpVol').value; } $('#tpVolVal').textContent = $('#tpVol').value+'%'; clearTimeout(volT); volT = setTimeout(tpSavePrefs, 400); });
   const segPick = (segId, selId)=>$(segId).addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.disabled || b.dataset.v===$(selId).value) return; $(selId).value = b.dataset.v; $(selId).dispatchEvent(new Event('change')); });
   $('#tpScaleChips').addEventListener('click', e=>{ const b = e.target.closest('[data-tpscale]'); if(!b || b.dataset.tpscale===$('#tpPitch').value) return; $('#tpPitch').value = b.dataset.tpscale; $('#tpPitch').dispatchEvent(new Event('change')); });
   segPick('#tpStringSeg', '#tpTuning');
@@ -8962,7 +8964,6 @@ function prPrefs(){ const t = tuPrefs(); t.pr = t.pr || {}; const p = t.pr;
   if(![5,10,15,20,25,30].includes(p.round)) p.round = 10;
   if(!['call','walk','hold','name','tune'].includes(p.mode)) p.mode = 'call';
   if(!['easy','medium','hard'].includes(p.diff)) p.diff = 'medium';
-  p.saFirst = !!p.saFirst;
   if(!['both','up','down','full'].includes(p.dir)) p.dir = 'both';
   if(p.holdWhat==='one' && typeof p.holdTok==='string'){ p.holdPick = [tuBase(p.holdTok)]; p.holdN = 1; p.hoct = tuOct(p.holdTok)>0 ? 'u' : 'm'; }   // the old "One svara" choice, moved into the one list
   delete p.holdWhat; delete p.holdTok;
@@ -8981,7 +8982,7 @@ let pr = null;   // the round in progress
    Violin: from the lowest open string. */
 function prRange(kind){ const hold = kind==='hold'; return {lo: tuMode==='violin' ? VB_OPEN[0] : hold ? -5 : -7, hi: hold ? 18 : 19}; }
 function prPool(kind){
-  const p = prPrefs(), octs = [...(kind==='hold' ? p.hoct : p.oct)].map(x=>'lmu'.indexOf(x)-1), R = prRange(kind);
+  const p = prPrefs(), octs = [...(kind==='hold' ? p.hoct : p.mode==='name' ? 'm' : p.oct)].map(x=>'lmu'.indexOf(x)-1), R = prRange(kind);   // Name the svara always plays the middle octave
   const useRaga = (kind==='hold' || p.notes==='raga') && tuRaga;
   const toks = [];
   for(let pos=0; pos<12; pos++){ const t = useRaga ? tuRagaTokenAt(pos) : TU_DEFAULT_TOKEN[pos]; if(t) toks.push(t); }
@@ -9134,6 +9135,7 @@ function prTick(){
 
 /* ---------- drawing ---------- */
 function prShow(which){
+  if(which!=='run' && etTp) etTpEnd();
   $('#prHome').hidden = which!=='home'; $('#prRun').hidden = which!=='run'; $('#prSum').hidden = which!=='sum';
   $('#prRun').classList.toggle('r-ear', !!(pr && pr.ear)); if(!(pr && pr.ear)){ $('#prSkip').textContent = 'Skip'; $('#etAns').hidden = true; }
   if(pr && pr.kind) $('#prRunIc').innerHTML = PR_ICON[pr.kind] || '';
@@ -9352,18 +9354,17 @@ const ET_DIFF = {easy:50, medium:30, hard:15}, ET_MIN = 5, ET_MAX = 50;
 function prEarMode(){ const m = prPrefs().mode; return m==='name' || m==='tune'; }
 function etNoteName(tok){ return TU_SHORT[tok]; }
 function etOctWord(c){ return c.oct>0 ? ' · higher octave' : c.oct<0 ? ' · lower octave' : ''; }   // said in words as well as shown by the dot
-function etPlayNote(c, det, withSa){
+function etPlayNote(c, det){
   try{
     const ctx = getSharedAudioCtx(); ctx.resume(); const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v);
     let t = ctx.currentTime + 0.05;
     etStill = true;
     try{
-      if(withSa){ const g = ctx.createGain(); g.gain.value = 0.07; g.connect(ctx.destination); tuNoteTo('S', t, 1.0, g, v); t += 1.3; }   // Sa only whispers: just enough to hear the tonic
       etDet = det || 0; tuNoteTo(prTokOct(c), t, pr && pr.kind==='tune' ? 1.5 : 1.2, ctx.destination, v);
     } finally { etDet = 0; etStill = false; }
   }catch(_){ etDet = 0; etStill = false; dbgCatch('etPlayNote', _); }
 }
-function etPlay(){ if(pr && pr.cur) etPlayNote(pr.cur.c, pr.cur.det, prPrefs().saFirst); }
+function etPlay(){ if(pr && pr.cur) etPlayNote(pr.cur.c, pr.cur.det); }
 function etPlan(n){   // half of the notes in tune, half off, half of those off sharp and half flat; never more than 3 alike in a row
   const off = Math.ceil(n/2), items = [];
   for(let k=0; k<off; k++) items.push({off:true, sign:k%2 ? 1 : -1});
@@ -9377,14 +9378,33 @@ function etPlan(n){   // half of the notes in tune, half off, half of those off 
 }
 function etStart(){
   const p = prPrefs(), pool = prPool();
-  if(pool.length < 2){ toast(p.oct==='lmu' ? 'Choose a raga with more notes, or All 12 notes' : 'Too few svaras in the octave chosen. Add another octave.'); return; }
+  if(pool.length < 2){ toast(p.oct==='lmu' || p.mode==='name' ? 'Choose a raga with more notes, or All 12 notes' : 'Too few svaras in the octave chosen. Add another octave.'); return; }
   if(tuOn) tuStop();   // nothing here listens: the microphone is let go
   pr = {kind:p.mode, ear:true, n:p.round, pool, calls:[], i:-1, results:[], phase:'idle', startedAt:performance.now(), diff:ET_DIFF[p.diff], minHeard:null};
   if(p.mode==='tune') pr.plan = etPlan(pr.n);
-  prShow('run');
+  prShow('run'); etTpBegin();
   const v = prVoice(), go = ()=>{ if(pr && pr.ear && pr.phase==='idle') etNext(); };
   let ld = null; try{ if(v!=='pianosyn') ld = tuLoadSound(v); }catch(_){ }
   Promise.race([Promise.resolve(ld), new Promise(r=>setTimeout(r, 2500))]).then(go, go);   // the recorded piano is ready before the first note
+}
+/* the Tanpura plays softly under every ear round, at the same level each time (the slider can change it for that round) */
+const ET_TP_VOL = 25;   // the same soft level every round
+var etTp = null;
+function etTpBegin(){
+  if(etTp) return;
+  try{
+    etTp = {was:tpPlaying, vol:$('#tpVol').value};
+    $('#tpVol').value = String(ET_TP_VOL); $('#tpVol').dispatchEvent(new Event('input',{bubbles:true}));
+    if(!tpPlaying) tpStart();
+  }catch(e){ dbgCatch('etTpBegin', e); }
+}
+function etTpEnd(){
+  if(!etTp) return;
+  const t = etTp; etTp = null;
+  try{
+    if(!t.was && tpPlaying) tpStop();
+    tpVolSync(true);   // the Tanpura's own saved level comes back
+  }catch(e){ dbgCatch('etTpEnd', e); }
 }
 function etNext(){
   if(!pr || !pr.ear) return;
@@ -9662,7 +9682,7 @@ function prHomeNote(){
     const n = prHoldCount(), min = n*(p.holdLen + 6.5)/60;
     $('#prNoteLine').textContent = !prHoldUse().length ? 'Choose another octave.' : n===1 ? 'The timer starts when you settle on the svara.' : n+' svaras, '+p.holdLen+' seconds each with a 5 second countdown before each: about '+(min < 1.5 ? 'a minute' : Math.round(min)+' minutes')+'.';
   } else if(p.mode==='name' || p.mode==='tune'){
-    $('#prNoteLine').textContent = pool.length < 2 ? 'Too few svaras in the octave chosen. Add another octave.' : p.mode==='name' ? 'The app plays one note at a time and you tap its name. '+pool.length+' notes can be played'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'. Nothing listens to you: the microphone stays off.' : 'About half of the notes are in tune and half are off. Nothing listens to you: the microphone stays off.';
+    $('#prNoteLine').textContent = pool.length < 2 ? (p.mode==='name' ? 'Choose a raga with more notes, or All 12 notes.' : 'Too few svaras in the octave chosen. Add another octave.') : p.mode==='name' ? 'The app plays one note at a time and you tap its name. '+pool.length+' notes can be played'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'. Nothing listens to you: the microphone stays off.' : 'About half of the notes are in tune and half are off. Nothing listens to you: the microphone stays off.';
   } else $('#prNoteLine').textContent = (pool.length > 1 ? 'Every svara comes once before any comes again. ' : '')+pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
 }
 const PR_ICON = { call:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', walk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>', hold:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-5.5 4.6-5.5 6.8 0s4.6 5.5 6.8 0 3.8-4.5 6.4-2"/></svg>', name:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 2.4-1.4 3.2-2.4 4.2-.8.8-1.1 1.4-1.1 2.3a2.5 2.5 0 0 1-5 0"/><path d="M10 9a2 2 0 0 1 4 0"/></svg>', tune:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7a4 4 0 0 0 8 0V3"/><path d="M12 14v7"/></svg>' };
@@ -9731,7 +9751,7 @@ function prRenderHome(){
   $('#prCallLab').textContent = p.mode==='call' ? 'How it calls' : p.mode==='walk' ? 'How each note is given' : 'How the svara is given';
   $('#prDir').value = p.dir; $('#prHoldLen').value = String(p.holdLen); prHoldPickRender();
   $('#prCall').value = p.call; $('#prNotes').value = tuRaga ? p.notes : 'all'; $('#prRound').value = String(p.round); $('#prAnyOct').checked = p.anyOct;
-  { const ear = p.mode==='name' || p.mode==='tune'; $('#prAnyOctRow').hidden = ear; $('#prDiff').value = p.diff; $('#prSaFirst').checked = p.saFirst; $('#prNotesSd').textContent = ear ? 'Which svaras can be played.' : 'Which svaras can be called.'; $('#prRoundLab').textContent = ear ? 'Questions' : 'Round'; $('#prRoundSd').textContent = ear ? 'How many notes are played: 5 to 30, in fives.' : 'How many svaras are called: 5 to 30, in fives.'; }
+  { const ear = p.mode==='name' || p.mode==='tune'; $('#prAnyOctRow').hidden = ear; $('#prDiff').value = p.diff; $('#prNotesSd').textContent = ear ? 'Which svaras can be played.' : 'Which svaras can be called.'; $('#prRoundLab').textContent = ear ? 'Questions' : 'Round'; $('#prRoundSd').textContent = ear ? 'How many notes are played: 5 to 30, in fives.' : 'How many svaras are called: 5 to 30, in fives.'; }
   prHomeNote(); prChipsAll(); prPlaceTp(); tuPlacePick(); deepSync();
 }
 function tuSetView(v, save){
@@ -9749,7 +9769,6 @@ $$('#tuViewSeg button').forEach(b=>b.addEventListener('click', ()=>tuSetView(b.d
 [['#prCall','call'],['#prNotes','notes'],['#prRound','round']].forEach(([sel,k])=>$(sel).addEventListener('change', ()=>{ const v = $(sel).value; prPrefs()[k] = k==='round' ? +v : v; persistLazy(); prHomeNote(); }));
 $('#prAnyOct').addEventListener('change', ()=>{ prPrefs().anyOct = $('#prAnyOct').checked; persistLazy(); });
 $('#prDiff').addEventListener('change', ()=>{ prPrefs().diff = $('#prDiff').value; persistLazy(); });
-$('#prSaFirst').addEventListener('change', ()=>{ prPrefs().saFirst = $('#prSaFirst').checked; persistLazy(); });
 $('#prStart').addEventListener('click', prStart);
 $$('.pr-mode').forEach(b=>b.addEventListener('click', ()=>{ prPrefs().mode = b.dataset.pmode; persistLazy(); prStage = 'setup'; prRenderHome(); prIntoView(); }));
 $('#prBack').addEventListener('click', ()=>{ prStage = 'pick'; prRenderHome(); prIntoView(); });
@@ -11575,7 +11594,7 @@ const GUIDE = [
   {t:'Svara call', img:'sadhana-call', alt:'The Svara call page', p:'The app calls a svara and you play or sing it. You get 3 tries for each svara. After a wrong note the app tells you whether you were higher or lower. After 3 misses it plays the svara for you. Every svara comes once, in a mixed order, before any comes again.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How it calls.','Show and play: the svara appears on screen and is also played. Show only: it appears with no sound, so you find it yourself. Play only: you hear it but do not see it, so you must recognise it by ear (ear training).'],['Notes.','The particular raga\'s notes, or all 12 notes.'],['Octaves.','All octaves, or tap the ones you want: Lower, Middle, Upper. For Voice the lowest svara is lower Ma, and for Violin it is the lowest open string. The highest is upper Pa.'],['Round.','How many svaras are called before the round ends: 5 to 30, in fives.'],['Any octave counts.','On: the right svara in any octave counts as right. Off: it must be in the octave asked.'],['Start.','Begins the round. Hear again plays the target again, and Skip moves on.']]},
   {t:'Scale walk', img:'sadhana-walk', alt:'The Scale walk page', p:'The raga\'s own arohanam and avarohanam, note by note. The app gives the next note and you play or sing it. Choose a raga first.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How each note is given.','Show and play, Show only, or Play only, the same as in Svara call.'],['Direction.','Up and down, Going up only, or Coming down only. Full range goes from Sa up to upper Pa, down to the lowest svara, and back to Sa.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the walk.']]},
   {t:'Hold a note', img:'sadhana-hold', alt:'The Hold a note page', p:'Hold one svara steady, or several one after the other. The timer starts when you settle on the svara.', legend:[['Listening to.','Violin or Voice, your Sa and the raga.'],['How the svara is given.','Show and play, Show only, or Play only.'],['What to hold.','Tap one svara, several, or All svaras. They come in a mixed order, and each comes once before any comes again.'],['How many svaras.','Up to 20 in the round. A 5 second countdown before each shows what comes next, so you can take a breath. With 1 there is no countdown.'],['Hold for.','5, 8 or 10 seconds.'],['Octaves.','All octaves, or tap the ones you want. Each svara comes in one of them, from lower Pa (Violin: the lowest open string) to upper Ma.'],['Any octave counts.','On: the right svara in any octave counts as right.'],['Start.','Begins the hold. A green ring fills around the svara as you hold it, and the Note view also draws your pitch as a line.']]},
-  {t:'Name the svara', alt:'Name the svara', p:'Ear training with no microphone. The app plays one note over your Tanpura and you tap which svara it was. Every svara comes once, in a mixed order, before any comes again. The octave does not matter, only the name.', legend:[['Notes.','The raga\'s notes, or all 12 notes.'],['Octaves.','The octaves the notes are played in. Lower, Middle or Upper, any together, or All octaves.'],['Questions.','5 to 30, in fives.'],['Sa first.','On: a soft, quiet Sa plays before each note, so you hear what it is measured from. Start the Tanpura to hear Sa all the time.'],['The answer.','Tap a svara. Right turns green and moves on by itself. A wrong tap shows the right svara in green and yours in amber, and you can hear both. Tap Next when you are ready.'],['Hear again, Skip.','Hear again plays the note once more. Skip shows the answer and counts it as skipped.']], more:gdList(['<b>The result</b> shows how many you named right, and a row for each svara. Tap a row to see what you tapped instead, and to hear it again.','<b>The tip</b> names the two svaras you mixed up most.'])},
+  {t:'Name the svara', alt:'Name the svara', p:'Ear training with no microphone. The app plays one note over your Tanpura and you tap which svara it was. Every svara comes once, in a mixed order, before any comes again. Every note is played in the middle octave, so you only name the svara.', legend:[['Notes.','The raga\'s notes, or all 12 notes.'],['Questions.','5 to 30, in fives.'],['Tanpura.','It starts by itself, very softly, every time, so you hear Sa all through the round. Raise or lower it with its slider.'],['The answer.','Tap a svara. Right turns green and moves on by itself. A wrong tap shows the right svara in green and yours in amber, and you can hear both. Tap Next when you are ready.'],['Hear again, Skip.','Hear again plays the note once more. Skip shows the answer and counts it as skipped.']], more:gdList(['<b>The result</b> shows how many you named right, and a row for each svara. Tap a row to see what you tapped instead, and to hear it again.','<b>The tip</b> names the two svaras you mixed up most.'])},
   {t:'In or off tune', alt:'In or off tune', p:'Ear training with no microphone. The app plays a note and you say whether it is in tune. About half the notes are exact and half are a little sharp or flat. The notes are steady, with no vibrato.', legend:[['How far off.','Easy starts 50 cents away (half a semitone), Medium 30 and Hard 15. 100 cents is one semitone.'],['It adapts.','Each off note you find makes the next one closer. Each you miss makes it further. It stays between 5 and 50 cents. The text under the buttons says how far off the notes are now.'],['The answer.','In tune or Off tune. After you answer, the card says what it was, for example 30 cents sharp, and you can hear the exact note and the off note one after the other.'],['Sa first, Octaves, Notes.','The same as in Name the svara.']], more:gdList(['<b>The result</b> shows how many you got right, the closest off note you found, and a row for each svara.','<b>The tip</b> says whether you missed off notes or called in-tune notes off tune.'])},
   {t:'During a round', img:'sadhana-round', alt:'A Svara call round on the Violin board', p:'Every round opens in full screen. The top row shows how far you are and the raga. You can switch between Note and Violin board at any time, or swipe sideways.', legend:[['Back.','Leaves the round and returns to its settings. Your result so far is not shown; use Stop for that.'],['Note or Violin board.','Note shows a bigger circle with the gauge. Violin board shows where the svara is pressed.'],['The svara asked.','In a big circle, with its full name and the line that says whether you are flat or sharp. It turns green when you are right. In Play only it shows a question mark until you answer. In Hold a note, a green ring fills as you hold, and an amber ring counts down to the next svara.'],['The board.','The svara asked is lit in gold. A white ring shows where your own note is. In Play only nothing is lit until you answer.'],['The bottom bar.','Hear again plays the svara, Skip moves on, and Stop ends the round and shows your result. The Tanpura is here too.']]},
   {t:'Sadhana results: Svara call', img:'sadhana-res-call', alt:'The result of a Svara call round', p:'At the end of a round you see how each svara went, in plain words. Tap a svara for the numbers. 100 cents is one semitone. Voice is in tune within 10 cents and close within 25; Violin within 5 and 15. Marking in Settings (Relaxed, Normal or Strict) makes these wider or narrower.', legend:[['The score.','How many svaras you found on the first try. Beside it, Violin or Voice, your Sa, the raga and the time, and your last score.'],['A row for each svara.','The mark on the bar shows where you were: green in the middle is in tune, left is flat, right is sharp. Tap a row for the cents, how fast you found it, and anything the app noticed, such as a shaky voice or sliding up to the note. Hear plays the svara.'],['The tip.','The one thing to work on first. If you were flat or sharp almost all the time, it says so, because that usually points to your Sa or your strings.'],['Again.','Another round with the same settings.'],['Done.','Back to the settings of this practice.'],['Practise weak svaras.','Starts a round on up to 3 svaras that were furthest off.']]},
@@ -11901,7 +11920,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-26e', date:'26 Dec 2026', items:[
+  {id:'2026-12-26f', date:'26 Dec 2026', items:[
     {t:'Ear training in Sadhana', p:'Two new ways to practise with no microphone: Name the svara, where you hear a note and tap which svara it is, and In or off tune, where you decide whether a note is exact. In or off tune adapts: the off notes get closer as you find them.'}],
    fixes:[]},
   {id:'2026-12-24w', date:'24 Dec 2026', items:[
@@ -12188,7 +12207,6 @@ const SR_PLACES = [
   ['pra','In or off tune','Sadhana, Ear training','ear training hear listen flat sharp cents shruti pitch quiz tuning',()=>srGo.sad('tune')],
   ['pra','Ear training','Sadhana','listen hear ear name the svara in or off tune',()=>srGo.sad('name')],
   ['pra','How far off a note starts','Sadhana, In or off tune','easy medium hard cents difference',()=>srGo.sad('tune', '#prSetup~How far off')],
-  ['pra','Sa first before each note','Sadhana, Ear training','sa reference drone before note',()=>srGo.sad('name', '#prSetup~Sa first')],
   ['pra','Ear training (Play only)','Sadhana, Svara call','listen by ear guess hear only',()=>srGo.sad('call', '#prSetup~How it calls')],
   ['pra','How it calls: show, play or both','Sadhana, Svara call','show and play show only',()=>srGo.sad('call', '#prSetup~How it calls')],
   ['pra','Notes: this raga\'s or all 12','Sadhana, Svara call','which svaras called',()=>srGo.sad('call', '#prSetup~Notes')],
