@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-26l -->
+<!-- Build: 2026-12-26m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1917,6 +1917,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 .wn-pic.noimg{display:flex;align-items:center;justify-content:center;background:var(--trk,#e4e1d8);color:var(--on)}.wn-pic.noimg svg{width:34px;height:34px}
 .wn-cap{margin:12px 0 4px}.wn-cap b{display:block;font-size:17px}.wn-cap span{font-size:14px}
 .wn-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.wn-dots i{width:8px;height:8px;border-radius:4px;background:var(--bd)}.wn-dots i.on{background:var(--on)}
+.wn-view{overflow:hidden;touch-action:pan-y;border-radius:14px}.wn-track{display:flex}.wn-pg{flex:none;box-sizing:border-box;padding:0 1px}
 .wn-also{font-size:13px;color:var(--mut);margin:2px 0 0}
 .wn-ok{margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:700 16px inherit;cursor:pointer}
 .wn-date{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--mut);text-transform:uppercase;margin:6px 0 6px}.wn-it{margin:0 0 7px;font-size:15px}.wn-fx{margin:0 0 6px;font-size:13px;color:var(--mut);line-height:1.4}
@@ -3061,7 +3062,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-26l';
+const BUILD = '2026-12-26m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -12076,7 +12077,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-26l', date:'26 Dec 2026', items:[
+  {id:'2026-12-26m', date:'26 Dec 2026', items:[
     {t:'Swara dictation', p:'A new ear-training practice in Sadhana. The app plays a short phrase of your raga and you tap its svaras in order. It starts at 2 svaras and grows as you get them right.'},
     {t:'41 more ragas', p:'Mukhari, Nattakurinji, Yamunakalyani, Bageshri and many more janya ragas are now in the raga list.'}],
    fixes:[]},
@@ -12171,24 +12172,47 @@ function wnList(){   // Settings: the latest 10 new things, one heading a day, t
 let wnI = 0, wnShow = null;
 function wnDraw(){
   const ov = $('#wnOv'); if(!ov || !wnShow) return;
-  const {items, nfix, carousel} = wnShow, th = (i, big)=> i.img ? '<div class="wn-pic'+(big?' big':'')+'" style="background-image:url(img/guide/'+i.img+'-'+gdVer(i.img)+'.webp);background-size:'+(big?135:190)+'% auto;background-position:'+(i.pos||'50% 50%')+'"></div>'
+  const {items, nfix} = wnShow, th = (i, big)=> i.img ? '<div class="wn-pic'+(big?' big':'')+'" style="background-image:url(img/guide/'+i.img+'-'+gdVer(i.img)+'.webp);background-size:'+(big?135:190)+'% auto;background-position:'+(i.pos||'50% 50%')+'"></div>'
     : '<div class="wn-pic noimg'+(big?' big':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>';
-  let body, btn = 'Got it';
-  if(carousel){ const it = items[wnI]; body = th(it, true)+'<div class="wn-cap"><b>'+esc(it.t)+'</b><span>'+esc(it.p)+'</span></div>'+(items.length>1 ? '<div class="wn-dots">'+items.map((_,k)=>'<i'+(k===wnI?' class="on"':'')+'></i>').join('')+'</div>' : ''); if(wnI < items.length-1) btn = 'Next'; }
-  else body = items.map(i=>'<div class="wn-row">'+th(i)+'<div><b>'+esc(i.t)+'</b><span>'+esc(i.p)+'</span></div></div>').join('');
-  ov.querySelector('.wn-body').innerHTML = body+(nfix ? '<div class="wn-also">Also: '+nfix+(nfix===1 ? ' small fix' : ' small fixes')+'.</div>' : '');
-  const b = ov.querySelector('#wnOk'); b.textContent = btn;
+  const n = items.length, last = wnI >= n-1;
+  const track = ov.querySelector('.wn-track');
+  if(!track || track.children.length !== n){
+    ov.querySelector('.wn-body').innerHTML = '<div class="wn-view"><div class="wn-track" style="width:'+n*100+'%">'+items.map(it=>'<div class="wn-pg" style="width:'+100/n+'%">'+th(it, true)+'<div class="wn-cap"><b>'+esc(it.t)+'</b><span>'+esc(it.p)+'</span></div></div>').join('')+'</div></div>'+
+      (n>1 ? '<div class="wn-dots">'+items.map(()=>'<i></i>').join('')+'</div>' : '')+(nfix ? '<div class="wn-also">Also: '+nfix+(nfix===1 ? ' small fix' : ' small fixes')+'.</div>' : '');
+    wnSwipe(ov);
+  }
+  const tr = ov.querySelector('.wn-track'); tr.style.transition = 'transform .25s ease'; tr.style.transform = 'translateX('+(-wnI*100/n)+'%)';
+  ov.querySelectorAll('.wn-pg').forEach((g, k)=>g.setAttribute('aria-hidden', k===wnI ? 'false' : 'true'));
+  ov.querySelectorAll('.wn-dots i').forEach((d, k)=>d.classList.toggle('on', k===wnI));
+  ov.querySelector('#wnOk').textContent = last ? 'Got it' : 'Next';
 }
+function wnGo(d){ if(!wnShow) return; const k = Math.max(0, Math.min(wnShow.items.length-1, wnI + d)); if(k!==wnI){ wnI = k; } wnDraw(); }
+function wnSwipe(ov){   // drag the pages left or right; a short flick or a third of the width turns the page
+  const view = ov.querySelector('.wn-view'), tr = ov.querySelector('.wn-track'); let x0 = null, y0 = 0, dx = 0, lock = '';
+  view.addEventListener('pointerdown', e=>{ x0 = e.clientX; y0 = e.clientY; dx = 0; lock = ''; tr.style.transition = 'none'; });
+  view.addEventListener('pointermove', e=>{
+    if(x0===null) return; dx = e.clientX - x0; const dy = e.clientY - y0;
+    if(!lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if(lock!=='x') return; try{ view.setPointerCapture(e.pointerId); }catch(_){ }
+    const n = wnShow.items.length, W = view.clientWidth || 1, edge = (wnI===0 && dx>0) || (wnI===n-1 && dx<0);
+    tr.style.transform = 'translateX(calc('+(-wnI*100/n)+'% + '+(edge ? dx/3 : dx)+'px))';
+  });
+  const end = ()=>{ if(x0===null) return; const W = view.clientWidth || 1, d = lock==='x' ? dx : 0; x0 = null; wnGo(d < -W/3 || (d < -40 && wnFast) ? 1 : d > W/3 || (d > 40 && wnFast) ? -1 : 0); };
+  let t0 = 0, wnFast = false; view.addEventListener('pointerdown', ()=>{ t0 = performance.now(); wnFast = false; });
+  view.addEventListener('pointerup', ()=>{ wnFast = performance.now() - t0 < 300; end(); });
+  view.addEventListener('pointercancel', ()=>{ wnFast = false; end(); });
+}
+document.addEventListener('keydown', e=>{ if(!wnShow || !$('#wnOv')) return; if(e.key==='Escape') wnClose(); else if(e.key==='ArrowRight') wnGo(1); else if(e.key==='ArrowLeft') wnGo(-1); });
 function wnClose(){ const ov = $('#wnOv'); if(ov) ov.remove(); lsSet('whats_seen', WHATSNEW[0].id); wnShow = null; }
 function wnOpen(rels){
   const items = [].concat(...rels.map(r=>r.items)).slice(0, 6), nfix = rels.reduce((a,r)=>a + r.fixes.length, 0);
   if(!items.length){ lsSet('whats_seen', WHATSNEW[0].id); return; }
-  wnShow = {items, nfix, carousel: items.length <= 2}; wnI = 0;
+  wnShow = {items, nfix}; wnI = 0;
   const ov = document.createElement('div'); ov.id = 'wnOv'; ov.className = 'wn-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'What\'s new');
   ov.innerHTML = '<div class="wn-card"><div class="wn-hd"><img src="icons/srl-app-192-v4.webp" width="40" height="40" alt=""><div><div class="wn-h">What\'s new</div><div class="wn-s">The app was updated</div></div></div><div class="wn-body"></div><button type="button" class="wn-ok" id="wnOk">Got it</button></div>';
   document.body.append(ov); wnDraw();
-  ov.querySelector('#wnOk').addEventListener('click', ()=>{ if(wnShow.carousel && wnI < wnShow.items.length-1){ wnI++; wnDraw(); } else wnClose(); });
-  ov.addEventListener('keydown', e=>{ if(e.key==='Escape') wnClose(); });
+  ov.querySelector('#wnOk').addEventListener('click', ()=>{ if(wnI < wnShow.items.length-1) wnGo(1); else wnClose(); });
+  
   ov.querySelector('#wnOk').focus();
 }
 // once after an update (not in automatic test browsers, unless asked for with ?whatsnew=1)
