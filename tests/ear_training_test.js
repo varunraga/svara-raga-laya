@@ -26,7 +26,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
 
     // ---- the list and the settings pages ----
     const list = await p.evaluate(() => ({ modes: $$('#prPick .pr-mode').map(b => b.dataset.pmode), grp: $$('#prPick .pr-grp').map(e => e.textContent) }));
-    ok(JSON.stringify(list.modes) === '["call","walk","hold","name","tune","dict"]' && JSON.stringify(list.grp) === '["Sing or play","Ear training"]', T + 'the list: three to sing or play, then Ear training with two', list);
+    ok(JSON.stringify(list.modes) === '["call","sing","walk","hold","name","tune","dict"]' && JSON.stringify(list.grp) === '["Sing or play","Ear training"]', T + 'the list: three to sing or play, then Ear training with two', list);
     await open('name');
     let rows = await p.evaluate(() => { const hid = s => !!$(s).closest('.pr-row').hidden; return { call: hid('#prCall'), dir: hid('#prDir'), hold: hid('#prHoldLen'), notes: hid('#prNotes'), round: hid('#prRound'), diff: hid('#prDiff'), any: $('#prAnyOctRow').hidden, title: $('#prHeadTitle').textContent, lab: $('#prRoundLab').textContent, snd: !$('#prSndRow').hidden || tuMode === 'violin' }; });
     ok(rows.call && rows.dir && rows.hold && !rows.notes && !rows.round && rows.diff && rows.any && rows.title === 'Name the svara' && rows.lab === 'Questions', T + 'Name the svara settings: notes, octaves, questions; not How it calls, Direction, Hold or Any octave', rows);

@@ -2,7 +2,7 @@
 // and afterwards the app is as it was.  node tests/tour_test.js 8765
 const { chromium } = require('playwright'); const PORT = process.argv[2] || 8765; let bad = 0;
 const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); if (!c) bad++; };
-const HEADS = ['Play the Tanpura', 'Pick your Sa', 'Not sure of your Sa?', 'Check your pitch', 'Open Sadhana', 'Six ways to practise', 'Choose or build a tala', 'Hand or circle', 'Start the tala', 'Find a lesson', 'Make a daily routine', 'Open a lesson', 'Search and help'];
+const HEADS = ['Play the Tanpura', 'Pick your Sa', 'Not sure of your Sa?', 'Check your pitch', 'Open Sadhana', 'Seven ways to practise', 'Choose or build a tala', 'Hand or circle', 'Start the tala', 'Find a lesson', 'Make a daily routine', 'Open a lesson', 'Search and help'];
 const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tuOnB'], ['#tuViewSeg button:last-child'], ['.pr-mode:nth-of-type(-n+3) .pr-ic', '.pr-mode:nth-of-type(-n+3) .pr-mh b'], ['#tselBtn', '#talaBuildFold > summary'], ['#talaViewSw'], ['#talaDock'], ['#abFind'], ['#abRt'], ['#abHome .ab-n'], ['#btnSearch', '#paneAbhyasa .gq']];
 (async () => {
   const b = await chromium.launch();
