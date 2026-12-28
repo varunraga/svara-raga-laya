@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-28h -->
+<!-- Build: 2026-12-29a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3106,7 +3106,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-28h';
+const BUILD = '2026-12-29a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3126,12 +3126,31 @@ function audioSessionSet(type){
   try{ const as = navigator.audioSession; if(as && as.type !== type) as.type = type; }catch(e){ dbgCatch('audioSessionSet', e); }
 }
 let micTracksOpen = 0;
+/* Bluetooth earphones switch to phone-call mode when their microphone is used: a dull, quiet mic, and the sound is interrupted.
+   So when the chosen microphone is a Bluetooth one, the phone's own microphone is used for listening instead; the earphones keep playing. */
+const MIC_BT_RE = /airpods|bluetooth|buds|headset|headphone|earphone|earbud|beats|bose|sony|wh-|wf-|jabra|hands-?free/i;
+let micIsBt = false;
+async function micPreferBuiltIn(stream){
+  micIsBt = false;
+  try{
+    const tr = stream.getAudioTracks()[0]; if(!tr || !navigator.mediaDevices.enumerateDevices) return stream;
+    const label = tr.label || ''; if(!MIC_BT_RE.test(label)) return stream;
+    micIsBt = true;
+    const ins = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput' && d.deviceId && !MIC_BT_RE.test(d.label || ''));
+    const own = ins.find(d=>/iphone|ipad|built-?in|internal|front|back|bottom/i.test(d.label || '')) || ins[0];
+    if(!own) return stream;
+    const s2 = await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:own.deviceId}, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    const t2 = s2.getAudioTracks()[0]; if(!t2 || MIC_BT_RE.test(t2.label || '')){ s2.getTracks().forEach(t=>t.stop()); return stream; }
+    stream.getTracks().forEach(t=>t.stop()); micIsBt = false; return s2;
+  }catch(e){ dbgCatch('micPreferBuiltIn', e); return stream; }
+}
 async function getMicStream(){   // the microphone, with the session switched for it and back to "playback" once it is closed
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw new Error('no microphone support');
   audioSessionSet('play-and-record');
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch(e){ if(!micTracksOpen) audioSessionSet('playback'); throw e; }
+  stream = await micPreferBuiltIn(stream);
   stream.getAudioTracks().forEach(t=>{
     micTracksOpen++; let done = false; const stop = t.stop.bind(t);
     t.stop = function(){ stop(); if(!done){ done = true; micTracksOpen = Math.max(0, micTracksOpen - 1); if(!micTracksOpen) audioSessionSet('playback'); } };
@@ -4353,6 +4372,17 @@ function tpCtxStateChanged(){
   clearTimeout(tpHeldTimer);
   tpHeldTimer = setTimeout(()=>{ if(tpPlaying && tpCtx.state!=='running' && !tpHeld){ tpHeld = true; tpSyncUI(); } }, 2500);
 }
+/* opening the microphone (or the earphones changing) can cut the Tanpura's sound while its button still says playing: wake it again */
+let tpReviveT = [];
+function tpRevive(force){
+  if(!tpPlaying || !tpCtx) return;
+  try{
+    if(tpCtx.state!=='running'){ tpResumeNow(); setTimeout(()=>{ if(tpPlaying && tpCtx.state!=='running'){ tpStop(true); tpStart(); } }, 700); return; }
+    if(force){ tpStop(true); tpStart(); }   // running but possibly silent after the route changed: start it again
+  }catch(e){ dbgCatch('tpRevive', e); }
+}
+function tpReviveSoon(){ tpReviveT.forEach(clearTimeout); tpReviveT = [[500, false], [1300, micIsBt], [2800, false]].map(([ms, f])=>setTimeout(()=>tpRevive(f), ms)); }
+try{ if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', ()=>{ setTimeout(()=>tpRevive(true), 900); setTimeout(()=>tpRevive(false), 2500); }); }catch(e){}
 function tpResumeNow(){
   if(!tpCtx) return;
   tpKeeperPlay();
@@ -7684,6 +7714,7 @@ async function tuStart(streamOverride){
   tuGate = TU_BASE_GATE; tuLevels = []; tuZeroSince = 0; tuTpWas = tpPlaying; tuTpOffAt = 0; if(tpPlaying) tuCalibrate();
   stream.getAudioTracks().forEach(tr=>{ tr.addEventListener('ended', ()=>{ if(tuOn && tuStream===stream && tuOwnStream) tuRestartMic('ended'); }); });
   tuTimer = setInterval(tuFrame, TU_FRAME_MS);
+  tpReviveSoon();
   tuRender();
 }
 async function tuRestartMic(why){   // the phone took the microphone away: get it back without the player doing anything
@@ -12384,6 +12415,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-29a', date:'29 Dec 2026', items:[
+    {t:'Bluetooth earphones', p:'With Bluetooth earphones, the app now listens through the phone\u2019s own microphone, so the earphones stay in music mode. The Tanpura no longer goes silent when the microphone opens, and its button matches what you hear. Listening should need less loud and long singing.'}],
+   fixes:[]},
   {id:'2026-12-28h', date:'28 Dec 2026', items:[
     {t:'Dictation: keep writing from a fixed box', p:'Tap a box to change it, then tap svaras. After each one the next box is selected, so you can rewrite the rest of the phrase from there. Tap the selected box again to let go of it.'}],
    fixes:[]},
