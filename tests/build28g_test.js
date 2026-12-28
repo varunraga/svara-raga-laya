@@ -21,6 +21,15 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
   await p.evaluate(() => { const t = $$('#prRun .et-b')[0]; t.click(); }); await wait(100);
   const an = await p.evaluate(() => { const s = $('#prRun .dt-slot.sel'); return s ? getComputedStyle(s).animationName : null; });
   ok(an === 'dtPulse', 'Dictation: the selected box pulses', an);
+  // Dictation: editing from the middle goes on to the next boxes
+  await home({ mode: 'dict', dlen: 4, round: 5, level: 'easy' }); await p.click('#prStart'); await wait(1200);
+  const row = () => p.evaluate(() => $$('#prRun .dt-slot').map(x => x.textContent.trim())), sel = () => p.evaluate(() => $$('#prRun .dt-slot').findIndex(x => x.classList.contains('sel')));
+  const tap = async k => { await p.evaluate(k => { const b = [...$$('#prRun .et-b')].filter(x => x.textContent.trim() !== '\u1E60a'); b[k % b.length].click(); }, k); await wait(60); };
+  for (let k = 0; k < 4; k++) await tap(0);
+  const a = await row(); await p.evaluate(() => $$('#prRun .dt-slot')[1].click()); const s1 = await sel(); await tap(1); const s2 = await sel(); await tap(2); const s3 = await sel(); const cc = await row();
+  await p.evaluate(() => $$('#prRun .dt-slot')[3].click()); const s4 = await sel(); const E = { a, c: cc, s1, s2, s3, s4 };
+  ok(E.s1 === 1 && E.s2 === 2 && E.s3 === 3 && E.c[0] === E.a[0] && E.c[3] === E.a[3] && E.c[1] !== E.a[1], 'Dictation: after fixing box 2 the next svara goes in box 3, then box 4', E);
+  ok(E.s4 === -1, 'Dictation: tapping the selected box again lets go of it', E);
   // Tanpura: stops after a round it started, stays if it was already playing
   await p.evaluate(() => { if (tpPlaying) tpStop(); }); await home({ mode: 'call', round: 5 }); await p.click('#prStart'); await wait(1200);
   await p.evaluate(() => tpStart()); await wait(300);

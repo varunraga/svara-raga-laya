@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-28g -->
+<!-- Build: 2026-12-28h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3106,7 +3106,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-28g';
+const BUILD = '2026-12-28h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9782,12 +9782,12 @@ function etDictAdapt(cur){ return; /* fixed length: no growing or shrinking */
   if(cur.result==='right'){ pr.streak++; if(pr.streak>=2){ pr.len = Math.min(5, pr.len+1); pr.streak = 0; } } else { pr.streak = 0; pr.len = Math.max(2, pr.len-1); }
 }
 const etFilled = cur=>cur.ans.filter(Boolean).length;
-function etDictTap(tok){   // fills the selected box, then the next empty one is selected
+function etDictTap(tok){   // fills the selected box, then the next box is selected
   if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur) return;
   const cur = pr.cur; let i = cur.sel; if(i===null || i===undefined) i = cur.ans.findIndex(a=>!a); if(i < 0) return;
-  cur.ans[i] = tok; const nx = cur.ans.findIndex(a=>!a); cur.sel = nx < 0 ? null : nx; etRender();
+  cur.ans[i] = tok; const nx = i+1 < cur.ans.length ? i+1 : cur.ans.findIndex(a=>!a); cur.sel = nx < 0 ? null : nx; etRender();   // goes on to the next box, so a fix in the middle can be followed by rewriting the rest
 }
-function etDictSlot(i){ if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur || i < 0 || i >= pr.cur.ans.length) return; pr.cur.sel = i; etRender(); }
+function etDictSlot(i){ if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur || i < 0 || i >= pr.cur.ans.length) return; pr.cur.sel = (pr.cur.sel===i && pr.cur.ans[i]) ? null : i; etRender(); }   // tapping the selected filled box again lets go of it
 function etDictReset(){ if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur || !etFilled(pr.cur)) return; pr.cur.ans = pr.cur.phrase.map(()=>null); pr.cur.sel = 0; etRender(); }
 function etDictCheck(){
   if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur || etFilled(pr.cur) !== pr.cur.phrase.length) return;
@@ -12384,6 +12384,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-28h', date:'28 Dec 2026', items:[
+    {t:'Dictation: keep writing from a fixed box', p:'Tap a box to change it, then tap svaras. After each one the next box is selected, so you can rewrite the rest of the phrase from there. Tap the selected box again to let go of it.'}],
+   fixes:[]},
   {id:'2026-12-28g', date:'28 Dec 2026', items:[
     {t:'Sing the phrase: tap Start when ready', p:'The microphone now listens only after you tap Start singing (or Start playing). A short count of 3 follows, so you can get ready, and the app notes how loud the Tanpura is so it is not taken for your voice. A row of dots under the svaras shows where you are: filled for done, a pulsing one for the svara to sing now.'},
     {t:'Whole phrase: slower to judge', p:'A svara now counts only after you hold it a little longer, and its pitch is judged from the middle of the note, so the start of a slide does not count against you.'},
