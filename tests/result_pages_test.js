@@ -79,14 +79,15 @@ const MIC = () => {
   // what the app says it noticed really is in the readings
   const seen = await page.evaluate(() => { const keep = tuMode; tuMode = 'voice'; const S = (f, lv) => Array.from({ length: 200 }, (_, i) => ({ t: i * 25, dev: f(i), lv: lv ? lv(i) : .1 })), o = {
     steady: noteObs(S(i => 2 * Math.sin(i / 9)), true), shaky: noteObs(S(i => 14 * Math.sin(i * 1.0)), true), breath: noteObs(S(i => -i * .12, i => .1 * Math.pow(.99, i)), true), broke: noteObs(S(i => i > 90 && i < 110 ? null : 1), true),
-    slow: noteObs(S(i => 16 * Math.sin(i / 16)), true), slid: noteObs(S(i => i * .12), true), up: noteObs(S(i => -30 + i).slice(0, 32), false), clean: noteObs(S(() => 1).slice(0, 32), false) }; tuMode = keep; return o; });
+    slow: noteObs(S(i => 16 * Math.sin(i / 16)), true), slid: noteObs(S(i => i * .12), true), up: noteObs(S(i => -30 + i).slice(0, 32), false, true), upQuiet: noteObs(S(i => -30 + i).slice(0, 32), false), clean: noteObs(S(() => 1).slice(0, 32), false) }; tuMode = keep; return o; });
   ok(seen.steady.length === 0 && seen.clean.length === 0, 'a steady note: nothing to remark', [seen.steady, seen.clean]);
   ok(/shaky/.test(seen.shaky.join()) && !/breath first|broke/.test(seen.shaky.join()), 'fast small swings: shaky', seen.shaky);
   ok(/running out of breath/.test(seen.breath.join()), 'softer and flatter towards the end: short of breath', seen.breath);
   ok(/broke off or left the svara once/.test(seen.broke.join()), 'a break is counted', seen.broke);
   ok(/drifted slowly/.test(seen.slow.join()) && !/shaky/.test(seen.slow.join()), 'slow swings: drifting, not shaky', seen.slow);
   ok(/slid sharp/.test(seen.slid.join()) && !/breath/.test(seen.slid.join()), 'sliding without getting softer says nothing about breath', seen.slid);
-  ok(/slid up to it/.test(seen.up.join()), 'sliding up to a short note', seen.up);
+  ok(/slid up to it/.test(seen.up.join()), 'sliding up to a short note that was off tune', seen.up);
+  ok(!/slid/.test(seen.upQuiet.join()), 'a slide into a note that came out right is not remarked on', seen.upQuiet);
   // Settings
   await page.click('#btnSettings'); await wait(300);
   await page.click('#markSeg [data-mark=strict]'); await wait(100);
