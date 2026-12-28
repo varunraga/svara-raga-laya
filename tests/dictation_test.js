@@ -44,18 +44,23 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     if (out) await p.screenshot({ path: out + '/dict_wrong_' + w + 'x' + h + '.png' });
     await p.click('#prSkip'); await wait(2800);
     s = await st(); ok(s.len === 2 && s.phase === 'ask', T + 'after a miss it stays at 2', s);
-    // two right in a row -> 3
+    // fixed length: stays 2 after a right answer; Mixed gives 2..5
     await solve(true); await p.click('#etAns [data-check]'); await wait(200); s = await st(); ok(s.phase === 'right', T + 'right answer', s);
-    await wait(2400); s = await st(); await solve(true); await p.click('#etAns [data-check]'); await wait(2400); s = await st();
-    ok(s.len === 3, T + 'two right in a row makes the phrase 3 svaras', s);
-    // skip last two to finish
-    await p.click('#prSkip'); await wait(300); await p.click('#prSkip'); await wait(2800);
-    await p.click('#prSkip'); await wait(300); s = await st(); 
-    if (s.phase === 'wrong') { await p.click('#prSkip'); await wait(400); }
+    await wait(2400); s = await st(); ok(s.len === 2, T + 'phrase length stays fixed at 2', s);
+    const hb = await p.evaluate(() => ({ ph: !!$('#etAns .dt-ph'), mine: !!$('#etAns .dt-mine'), hearAgain: getComputedStyle($('#prHear')).display, tp: $$('#etAns .et-b.tp').length }));
+    ok(hb.ph && hb.mine && hb.hearAgain === 'none' && hb.tp === 0, T + 'Hear the phrase and Hear what I tapped; no Hear again', hb);
+    await p.click('#etAns .et-b[data-tap="S"]'); ok(await p.evaluate(() => $$('#etAns .et-b.tp').length) === 1, T + 'a tapped svara gets the green/yellow look', 0);
+    await p.evaluate(() => { window.LOG = []; }); await p.click('#etAns .dt-mine'); await wait(100); ok((await p.evaluate(() => window.LOG.length)) === 1, T + 'Hear what I tapped plays the tapped svaras', 0);
+    await p.click('#etAns [data-undo]'); ok(await p.evaluate(() => $$('#etAns .et-b.tp').length) === 0, T + 'Undo clears the look', 0);
+    // skip the rest to finish
+    for (let k = 0; k < 14 && await p.evaluate(() => $('#prSum').hidden); k++) { await p.click('#prSkip'); await wait(350); }
     ok(await p.evaluate(() => !$('#prSum').hidden), T + 'result screen shows', 0);
     const sum = await p.evaluate(() => ({ big: $('#prSumBig').textContent, hd: $('#prSumHd').textContent, rows: $$('#prSum .rs-row, #prSum .rs-item').length, tip: $('#prTip').textContent }));
     ok(/\/ 5$/.test(sum.big) && sum.rows >= 1 && sum.tip, T + 'result has a row per phrase and a tip', sum);
     if (out) await p.screenshot({ path: out + '/dict_sum_' + w + 'x' + h + '.png', fullPage: true });
+    await prefs({ dlen: 0, round: 30 }); await open(); await p.click('#prStart'); await wait(2800);
+    const lens = new Set(); for (let i = 0; i < 14; i++) { lens.add((await st()).len); await p.click('#prSkip'); await wait(120); await p.click('#prSkip'); await wait(2800); }
+    ok([...lens].every(l => l >= 2 && l <= 5) && lens.size >= 2, T + 'Mixed gives different lengths (Mohanam has 5 notes so up to 5)', [...lens]);
     // asymmetric raga: Kambhoji has Ni only in avarohanam
     await setRaga('janya-kambhoji'); await prefs({ dlen: 5, round: 30 }); await open(); await p.click('#prStart'); await wait(2800);
     const kam = []; for (let i = 0; i < 12; i++) { const k = await p.evaluate(() => ({ up: pr.cur.dir === 'up', toks: pr.cur.phrase.map(c => c.tok) })); kam.push(k); await p.click('#prSkip'); await wait(150); await p.click('#prSkip'); await wait(2800); }
