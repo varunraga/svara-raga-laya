@@ -1,4 +1,4 @@
-// Swara dictation in Sadhana: a phrase of the raga's own arohanam/avarohanam; tap svaras, Undo, Check; adapts 2..5; results.
+// Swara dictation in Sadhana: a phrase of the raga's own arohanam/avarohanam; tap svaras, tap a box to change it, Reset, Check; adapts 2..5; results.
 // Run: node tests/dictation_test.js 8765 [screenshotDir]
 const { chromium } = require('playwright');
 const port = process.argv[2] || 8765, out = process.argv[3]; let bad = 0;
@@ -29,12 +29,12 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     // Mohanam phrase must be a slice of its aro or avaro
     const sl = await p.evaluate(() => { const r = tuRaga, f = a => a.map(t => tuBase(t)); const A = f(r.aro), V = f(r.avaro), t = pr.cur.phrase.map(c => c.tok); const has = q => { for (let i = 0; i + t.length <= q.length; i++) if (q.slice(i, i + t.length).join() === t.join()) return true; return false; }; return has(pr.cur.dir === 'up' ? A : V); });
     ok(sl, T + 'the phrase is a slice of the arohanam or avarohanam', sl);
-    // Undo + Check disabled until full
-    let u = await p.evaluate(() => ({ chk: $('#etAns [data-check]').disabled, undo: $('#etAns [data-undo]').disabled }));
-    ok(u.chk && u.undo, T + 'Check and Undo start disabled', u);
-    await p.click('#etAns .et-b[data-tap="S"]'); u = await p.evaluate(() => ({ chk: $('#etAns [data-check]').disabled, undo: $('#etAns [data-undo]').disabled, slot: $$('#etAns .dt-slot')[0].textContent }));
-    ok(u.chk && !u.undo && u.slot, T + 'one tap fills the first box, Undo on, Check still off', u);
-    await p.click('#etAns [data-undo]'); u = await p.evaluate(() => $$('#etAns .dt-slot')[0].textContent); ok(u === '', T + 'Undo empties the box', u);
+    // Reset + Check disabled until full
+    let u = await p.evaluate(() => ({ chk: $('#etAns [data-check]').disabled, undo: $('#etAns [data-reset]').disabled }));
+    ok(u.chk && u.undo, T + 'Check and Reset start disabled', u);
+    await p.click('#etAns .et-b[data-tap="S"]'); u = await p.evaluate(() => ({ chk: $('#etAns [data-check]').disabled, undo: $('#etAns [data-reset]').disabled, slot: $$('#etAns .dt-slot')[0].textContent }));
+    ok(u.chk && !u.undo && u.slot, T + 'one tap fills the first box, Reset on, Check still off', u);
+    await p.click('#etAns [data-reset]'); u = await p.evaluate(() => $$('#etAns .dt-slot')[0].textContent); ok(u === '', T + 'Reset empties the box', u);
     if (out) await p.screenshot({ path: out + '/dict_ask_' + w + 'x' + h + '.png' });
     // wrong answer
     await solve(false); await p.click('#etAns [data-check]'); await wait(200);
@@ -49,9 +49,17 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await wait(2400); s = await st(); ok(s.len === 2, T + 'phrase length stays fixed at 2', s);
     const hb = await p.evaluate(() => ({ ph: !!$('#etAns .dt-ph'), mine: !!$('#etAns .dt-mine'), hearAgain: getComputedStyle($('#prHear')).display, tp: $$('#etAns .et-b.tp').length }));
     ok(hb.ph && hb.mine && hb.hearAgain === 'none' && hb.tp === 0, T + 'Hear the phrase and Hear what I tapped; no Hear again', hb);
-    await p.click('#etAns .et-b[data-tap="S"]'); ok(await p.evaluate(() => $$('#etAns .et-b.tp').length) === 1, T + 'a tapped svara gets the green/yellow look', 0);
+    await p.click('#etAns .et-b[data-tap="S"]'); ok(await p.evaluate(() => $$('#etAns .dt-slot.fill').length === 1 && $$('#etAns .et-b.tp').length === 0), T + 'a tapped svara fills a green/yellow box on top; the svara buttons stay plain', 0);
     await p.evaluate(() => { window.LOG = []; }); await p.click('#etAns .dt-mine'); await wait(100); ok((await p.evaluate(() => window.LOG.length)) === 1, T + 'Hear what I tapped plays the tapped svaras', 0);
-    await p.click('#etAns [data-undo]'); ok(await p.evaluate(() => $$('#etAns .et-b.tp').length) === 0, T + 'Undo clears the look', 0);
+    await p.click('#etAns [data-reset]'); ok(await p.evaluate(() => $$('#etAns .dt-slot.fill').length) === 0, T + 'Reset clears the boxes', 0);
+    // edit one box in the middle: tap it, tap another svara
+    await p.click('#etAns .et-b[data-tap="S"]'); await p.click('#etAns .et-b[data-tap="P"]');
+    let e = await p.evaluate(() => ({ t: $$('#etAns .dt-slot').map(x => x.textContent), sel: $$('#etAns .dt-slot').findIndex(x => x.classList.contains('sel')), chk: $('#etAns [data-check]').disabled }));
+    ok(e.t.join() === 'Sa,Pa' && e.sel === -1 && !e.chk, T + 'two taps fill both boxes, Check on, no box selected', e);
+    await p.click('#etAns .dt-slot[data-slot="0"]'); e = await p.evaluate(() => $$('#etAns .dt-slot').findIndex(x => x.classList.contains('sel'))); ok(e === 0, T + 'tapping a box selects it', e);
+    await p.click('#etAns .et-b[data-tap="R2"]'); e = await p.evaluate(() => ({ t: $$('#etAns .dt-slot').map(x => x.textContent), chk: $('#etAns [data-check]').disabled }));
+    ok(e.t[0] === 'Ri2' && e.t[1] === 'Pa' && !e.chk, T + 'the new svara replaces that box only', e);
+    await p.click('#etAns [data-reset]'); e = await p.evaluate(() => ({ t: $$('#etAns .dt-slot').map(x => x.textContent).join(''), sel: $$('#etAns .dt-slot').findIndex(x => x.classList.contains('sel')) })); ok(e.t === '' && e.sel === 0, T + 'Reset empties every box and selects the first', e);
     // skip the rest to finish
     for (let k = 0; k < 14 && await p.evaluate(() => $('#prSum').hidden); k++) { await p.click('#prSkip'); await wait(350); }
     ok(await p.evaluate(() => !$('#prSum').hidden), T + 'result screen shows', 0);
