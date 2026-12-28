@@ -19,6 +19,12 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(rows.len && rows.rnd && rows.lab === 'Phrases' && rows.call && rows.title === 'Sing the phrase', T + 'settings: Phrase length and Phrases, no "How it calls"', rows);
     if (out) await p.screenshot({ path: out + '/sing_setup_' + w + 'x' + h + '.png', fullPage: true });
     await p.click('#prStart'); await wait(900);
+    const go = async () => { if (await p.evaluate(() => pr && pr.phase === 'ready')) { await p.click('#prSingGo'); await wait(1900); } };
+    const r0 = await p.evaluate(() => ({ phase: pr.phase, go: !$('#prSingGo').hidden, mic: tuOn, dots: $$('#prPtr i').length, ask: $('#prAsk').textContent }));
+    ok(r0.phase === 'ready' && r0.go && r0.dots === 3 && /Sing|Play/.test(r0.ask), T + 'Start singing is shown first, with a dot for each svara', r0);
+    await wait(800); ok(await p.evaluate(() => pr.phase) === 'ready' && !(await p.evaluate(() => pr.i >= 0)), T + 'nothing is heard before Start', 0);
+    await go();
+    ok(await p.evaluate(() => $$('#prPtr i.now').length === 1 && $$('#prPtr i')[0].classList.contains('now')), T + 'the first dot pulses as the svara to sing', 0);
     const info = () => p.evaluate(() => ({ phase: pr.phase, i: pr.i, pn: pr.pn, n: pr.list.length, steps: $$('#prLine .pr-step').length, hear: getComputedStyle($('#prHear')).display, skip: $('#prSkip').textContent, prog: $('#prProg').textContent, big: $('#prBig').textContent, want: prName(pr.cur.c), hearTxt: $('#prHear').textContent }));
     let s = await info();
     ok(s.phase === 'ask' && s.n === 3 && s.steps === 3 && s.hear === 'none' && s.prog === '1 of 5', T + 'phrase of 3 shown as steps, no Hear button yet', s);
@@ -41,7 +47,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     if (out) await p.screenshot({ path: out + '/sing_done_' + w + 'x' + h + '.png' });
     await p.evaluate(() => { window.LOG = []; }); await p.click('#prHear'); await wait(200);
     ok(await p.evaluate(() => window.LOG.length) === 3, T + 'Hear the phrase plays the 3 svaras', await p.evaluate(() => window.LOG));
-    await p.click('#prSkip'); await wait(400); s = await info();
+    await p.click('#prSkip'); await wait(400); ok(await p.evaluate(() => pr.phase) === 'ready', T + 'the next phrase waits for Start', 0); await go(); s = await info();
     ok(s.pn === 1 && s.phase === 'ask' && s.hear === 'none' && s.prog === '2 of 5', T + 'Next: a new phrase, Hear hidden again', s);
     // Skip a phrase in the middle
     await p.click('#prSkip'); await wait(300);

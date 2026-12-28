@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-28f -->
+<!-- Build: 2026-12-28g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2098,7 +2098,9 @@ body.tf-full #paneRaga{padding-bottom:0}
 .dt-slot{min-width:54px;min-height:48px;padding:0 8px;border:2px dashed var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--tx);background:var(--card)}
 .dt-slot{font-family:inherit;cursor:pointer}span.dt-slot{cursor:default}
 .dt-slot.fill{border-style:solid;background:var(--on);border-color:var(--etOffC);color:var(--onTx)}
-.dt-slot.sel{border-style:solid;border-color:var(--tx);box-shadow:0 0 0 3px var(--acc)}
+.dt-slot.sel{border-style:solid;border-color:var(--tx);box-shadow:0 0 0 3px var(--acc);animation:dtPulse 1s ease-in-out infinite}
+@keyframes dtPulse{0%,100%{box-shadow:0 0 0 2px var(--acc);transform:scale(1)}50%{box-shadow:0 0 0 7px var(--acc);transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.dt-slot.sel{animation:none}}
 .dt-slot.ok{background:var(--tuOk);border:2px solid var(--tuOk);color:var(--tuOkTx)}
 .dt-slot.bad{background:var(--tuOff);border:2px solid var(--tuOff);color:var(--tuOffTx)}
 .dt-act,.dt-hear{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2116,12 +2118,23 @@ body.tf-full #paneRaga{padding-bottom:0}
 #prRun.r-dict.v-note .pr-ask{font-size:clamp(15px,2dvh,18px)}
 #prRun.r-dict.v-note .pr-say{min-height:0;margin-top:0}
 #prRun.r-dict .pr-full{font-size:clamp(17px,2.2dvh,21px);min-height:0}
-#prRun.r-dict .et-ans{gap:clamp(5px,1.7dvh,16px);margin:clamp(2px,.6dvh,8px) 0 0}
+#prRun.r-dict .et-ans{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:clamp(5px,1.7dvh,16px);margin:clamp(2px,.6dvh,8px) 0 0}
 #prRun.r-dict .dt-slot{min-height:clamp(38px,6.4dvh,70px);min-width:48px}
 #prRun.r-dict .et-b{min-height:clamp(40px,6.6dvh,74px);font-size:clamp(16px,2.3dvh,22px);padding:0 4px}
 #prRun.r-dict .dt-b{min-height:clamp(40px,6.6dvh,74px);font-size:clamp(14px,1.9dvh,16px);white-space:nowrap}
 #prRun.r-dict .dt-act,#prRun.r-dict .dt-hear{gap:clamp(6px,1.4dvh,16px)}
 @media (max-height:760px){ #prRun.r-dict.v-note .pr-orb{--orb:clamp(76px,13.2dvh,150px)} #prRun.r-dict .dt-slot{min-height:clamp(38px,5.2dvh,58px)} #prRun.r-dict .et-b,#prRun.r-dict .dt-b{min-height:clamp(40px,5.4dvh,60px)} #prRun.r-dict .et-ans{gap:clamp(5px,1.1dvh,12px)} #prRun.r-dict .dt-act,#prRun.r-dict .dt-hear{gap:clamp(6px,1dvh,12px)} }
+/* Sing the phrase: a dot under each svara shows where you are */
+.pr-ptr{display:grid;gap:4px;margin:-4px 0 6px}
+.pr-ptr i{justify-self:center;width:11px;height:11px;border-radius:50%;border:2px solid var(--bd);box-sizing:border-box;background:transparent}
+.pr-ptr i.done.ok{background:var(--tuOk);border-color:var(--tuOk)}
+.pr-ptr i.done.bad{background:var(--tuOff);border-color:var(--tuOff)}
+.pr-ptr i.now{background:var(--acc);border-color:var(--acc);animation:ptrPulse .9s ease-in-out infinite}
+@keyframes ptrPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pr-ptr i.now{animation:none}}
+#prRun.r-ear #prPtr{display:none!important}
+#prRun.r-ready #prGauge{display:none}
+#prSingGo{display:block;width:100%;margin:8px 0 0}#prSingGo[hidden]{display:none}
 #prHearMine{display:block;margin:6px auto 0;width:auto}#prHearMine[hidden]{display:none}
 #prRun.r-dict #prHear{display:none}
 #prRun.r-sing:not(.r-pd) #prHear{display:none}
@@ -2401,6 +2414,7 @@ body.tf-full #paneRaga{padding-bottom:0}
               <button type="button" data-pv="board" aria-pressed="false"><img class="pic pic-board" src="img/ic-violin-v1.webp" alt="">Violin board</button>
             </div>
             <div class="pr-line" id="prLine" hidden></div>
+            <div class="pr-ptr" id="prPtr" hidden aria-hidden="true"></div>
             <div class="pr-card" id="prCard" aria-live="polite">
               <div class="pr-orb"><svg class="pr-ring" id="prRing" viewBox="0 0 120 120" hidden aria-hidden="true"><circle class="bg" cx="60" cy="60" r="56"/><circle class="fg" id="prRingFg" cx="60" cy="60" r="56" pathLength="100" transform="rotate(-90 60 60)"/></svg>
               <div class="tu-dots" id="prDotsUp" aria-hidden="true"></div>
@@ -2411,6 +2425,7 @@ body.tf-full #paneRaga{padding-bottom:0}
               <div class="pr-full" id="prFull"></div>
               <div class="pr-say"><div class="pr-msg" id="prMsg"></div><div class="pr-you" id="prYou"></div></div>
               <button type="button" class="rs-hear" id="prHearMine" hidden>&#9654; Hear what I sang</button>
+              <button type="button" class="tu-start" id="prSingGo" hidden>Start singing</button>
               <div class="pr-bar" id="prBarWrap" aria-hidden="true"><div class="pr-zone-near" id="prZoneNear"></div><div class="pr-zone-ok" id="prZoneOk"></div><b id="prMark"></b></div>
               </div>
             </div>
@@ -3091,7 +3106,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-28f';
+const BUILD = '2026-12-28g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9115,8 +9130,10 @@ function prStartRound(list, kind){
   const go = ()=>prNext();
   if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
 }
+let prTpWas = null;   // was the Tanpura already playing when the round began? If not, it stops when the round ends
+function prTpEnd(){ if(prTpWas===null) return; const was = prTpWas; prTpWas = null; try{ if(!was && tpPlaying && !etTp) tpStop(); }catch(e){ dbgCatch('prTpEnd', e); } }
 function prStart(){
-  const p = prPrefs();
+  const p = prPrefs(); if(prTpWas===null) prTpWas = tpPlaying;
   if(p.mode==='walk'){
     const seq = prWalkSeq();
     if(!seq){ toast('Choose a raga for the scale walk'); $('#tuRagaBtn').click(); return; }
@@ -9160,9 +9177,7 @@ function prSingStart(){
   if(!tuRaga){ toast('Choose a raga first'); $('#tuRagaBtn').click(); return; }
   if(!etSeqs().some(q=>q.s.length >= 2)){ toast('This raga has too few notes for a phrase'); return; }
   pr = {kind:'sing', calls:[], i:-1, pn:-1, n:p.round, list:null, pool:prPool(), phase:'idle', results:[], phrases:[], startedAt:performance.now(), len:p.dlen, lvl:p.level, whole:p.singHow!=='one', seen:new Set(), lastDir:''};
-  prShow('run');
-  const go = ()=>prSingNext();
-  if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+  prShow('run'); prSingNext();   // the microphone opens, and listening begins, when Start is tapped
 }
 function prSingNext(){
   if(!pr) return;
@@ -9171,7 +9186,26 @@ function prSingNext(){
   const ph = etPhrase(pr.len);
   pr.ph = {notes:ph.notes, dir:ph.dir, marks:[], skipped:false}; pr.phrases.push(pr.ph); pr.list = ph.notes; pr.i = -1;
   pr.needFresh = false; pr.candIdx = null; pr.candSince = 0; pr.devBuf = []; pr.rawBuf = [];
-  if(pr.whole){ prWholeBegin(); return; }
+  prSingReady();
+}
+function prSingReady(){   // the phrase is shown; nothing is heard until Start
+  pr.cur = {c:pr.ph.notes[0], ready:true, tries:0, wrongs:[], devs:[], result:null}; pr.phase = 'ready'; pr.i = -1; pr.w = null; pr.wholeN = -1; prRenderRun();
+}
+function prSingGo(){
+  if(!pr || pr.kind!=='sing' || pr.phase!=='ready') return;
+  const run = ()=>{ if(pr && pr.phase==='ready') prSingPrep(); };
+  if(!tuOn){ pr.phase = 'prep'; tuStart().then(()=>{ if(!pr) return; if(tuOn){ pr.phase = 'ready'; run(); } else { pr = null; prShow('home'); prRenderHome(); } }); } else run();
+}
+function prSingPrep(){   // a short count-in; the Tanpura level is measured so it is not taken for your voice
+  clearTimeout(pr.timer); pr.phase = 'prep'; pr.cnt = 3; pr.w = {cand:null, segs:[], silSince:0, slideSince:0, startT:0, n:pr.ph.notes.length, lvs:[], floor:0};
+  prRenderRun();
+  const tick = ()=>{ if(!pr || pr.phase!=='prep') return; pr.cnt--; if(pr.cnt > 0){ prRenderRun(); pr.timer = setTimeout(tick, 400); return; } prSingBegin(); };
+  pr.timer = setTimeout(tick, 400);
+}
+function prSingBegin(){
+  const w = pr.w, l = w.lvs.slice().sort((a, b)=>a-b); w.floor = l.length ? l[Math.floor(l.length*.9)] || 0 : 0;
+  if(pr.whole){ prWholeBegin(w); return; }
+  pr.needFresh = false; pr.candIdx = null; pr.candSince = 0; pr.devBuf = []; pr.rawBuf = [];
   prSingStep();
 }
 function prSingStep(){
@@ -9183,16 +9217,19 @@ function prSingStep(){
   prRenderRun(); pr.cur.askT = Math.max(performance.now(), tuToneUntil);
 }
 /* ---- the whole phrase at once: the app follows the pitch while you sing, finds each svara you held, then lines them up with the phrase ---- */
-const PR_WHOLE = {voice:{min:200, settle:120, gap:250, merge:700, end:1400, endAll:800}, violin:{min:160, settle:100, gap:250, merge:700, end:1400, endAll:800}};
-function prWholeBegin(){
+const PR_WHOLE = {voice:{min:400, settle:150, gap:250, merge:700, end:1500, endAll:900}, violin:{min:350, settle:120, gap:250, merge:700, end:1500, endAll:900}};
+function prWholeBegin(w){
   const ph = pr.ph; clearTimeout(pr.timer);
   pr.cur = {c:ph.notes[0], whole:true, tries:0, wrongs:[], devs:[], result:null}; pr.phase = 'listen'; pr.i = 0;
-  pr.w = {cand:null, segs:[], silSince:0, slideSince:0, startT:performance.now(), n:ph.notes.length};
+  w.startT = performance.now(); pr.w = w;
   prRenderRun(); prWholeLive();
 }
 function prWholeClose(){
   const w = pr.w, c = w.cand, W = PR_WHOLE[tuMode]; w.cand = null; if(!c || c.t1 - c.t0 < W.min) return;
-  const d = c.devs.slice().sort((a, b)=>a-b), seg = {idx:c.idx, t0:c.t0, t1:c.t1, dev:d.length ? d[d.length>>1] : (c.last ?? 0), raw:c.raw}, last = w.segs[w.segs.length-1];
+  const dur = c.t1 - c.t0, mid = c.devs.filter(x=>x.t >= c.t0 + dur*.3 && x.t <= c.t0 + dur*.9).map(x=>x.dev), pool = (mid.length >= 3 ? mid : c.devs.map(x=>x.dev)), d = pool.slice().sort((a, b)=>a-b);
+  const lv = c.raw.map(x=>x.lv || 0).sort((a, b)=>a-b), loud = lv.length ? lv[lv.length>>1] : 0;
+  if(w.floor > 0.003 && loud < w.floor*1.6) return;   // as quiet as the Tanpura heard before you began: not you
+  const seg = {idx:c.idx, t0:c.t0, t1:c.t1, dev:d.length ? d[d.length>>1] : (c.last ?? 0), raw:c.raw}, last = w.segs[w.segs.length-1];
   if(last && last.idx===seg.idx && seg.t0 - last.t1 <= W.merge){ last.t1 = seg.t1; last.raw = last.raw.concat(seg.raw); last.dev = (last.dev + seg.dev)/2; } else w.segs.push(seg);
 }
 function prWholeTick(){
@@ -9203,7 +9240,7 @@ function prWholeTick(){
     w.silSince = 0; w.slideSince = 0; const idx = tuCur;
     if(w.cand && w.cand.idx===idx){ w.cand.t1 = now; }
     else { if(w.cand) prWholeClose(); w.cand = {idx, t0:now, t1:now, devs:[], raw:[], last:s.dev}; }
-    const c = w.cand; c.last = s.dev; if(now - c.t0 >= W.settle) c.devs.push(s.dev); c.raw.push(prSample(now, idx));
+    const c = w.cand; c.last = s.dev; if(now - c.t0 >= W.settle) c.devs.push({t:now, dev:s.dev}); c.raw.push(prSample(now, idx));
     if(c.t1 - c.t0 >= W.min && !c.counted){ c.counted = true; prWholeLive(true); }
   } else if(s.state==='sliding' && (!w.slideSince || now - w.slideSince < 1500)){
     if(!w.slideSince) w.slideSince = now; w.silSince = 0;   // moving from one svara to the next: not a silence
@@ -9219,11 +9256,13 @@ function prWholeTick(){
 function prWholeLive(changed){
   if(!pr || !pr.w || pr.phase!=='listen') return;
   const w = pr.w, segs = w.segs, ph = pr.ph, M = TU_MODES[tuMode];
-  if(changed || pr.wholeN !== segs.length){
+  if(changed || pr.wholeN !== segs.length || pr.wholeOpen !== !!(w.cand && w.cand.counted)){
+    pr.wholeOpen = !!(w.cand && w.cand.counted);
     pr.wholeN = segs.length; pr.i = Math.min(segs.length, w.n);
-    ph.marks = segs.slice(0, w.n).map((g, k)=>{ const c = ph.notes[k], same = g.idx===c.idx || (prPrefs().anyOct && (g.idx - c.idx) % 12 === 0); return same ? {c, ok:true, cents:g.dev, raw:g.raw} : {c, ok:false, sang:g.idx}; });
-    $('#prBig').textContent = Math.min(segs.length, w.n)+'/'+w.n;
-    $('#prMsg').textContent = segs.length ? 'Heard: '+segs.map(g=>prIdxName(g.idx)).join(' ') : '';
+    const open = w.cand && w.cand.t1 - w.cand.t0 >= PR_WHOLE[tuMode].min && w.cand.devs.length ? [{idx:w.cand.idx, dev:w.cand.last, raw:w.cand.raw}] : [];
+    ph.marks = segs.concat(open).slice(0, w.n).map((g, k)=>{ const c = ph.notes[k], same = g.idx===c.idx || (prPrefs().anyOct && (g.idx - c.idx) % 12 === 0); return same ? {c, ok:true, cents:g.dev, raw:g.raw} : {c, ok:false, sang:g.idx}; });
+    $('#prBig').textContent = Math.min(segs.length + open.length, w.n)+'/'+w.n;
+    $('#prMsg').textContent = segs.length + open.length ? 'Heard: '+segs.concat(open).map(g=>prIdxName(g.idx)).join(' ') : '';
     prRenderLine();
   }
   const on = tuState.listening && tuState.state==='note' && tuCur!==null, mark = $('#prMark'), you = $('#prYou');
@@ -9277,6 +9316,7 @@ function prRenderSingDone(){
   const bad = ph.marks.filter(m=>!m.ok && m.sang!==null);
   const ex = ph.extra ? 'You '+rsSang()+' '+ph.extra+' extra svara'+(ph.extra===1 ? '' : 's')+'.' : '';
   $('#prMsg').textContent = ph.skipped ? 'Listen to it now.' : ph.nothing ? 'Nothing was heard.' : bad.length ? bad.map(m=>'Wanted '+prShort(m.c)+', you '+rsSang()+' '+prIdxName(m.sang)).join(' \u00b7 ')+'.'+(ex ? ' '+ex : '') : all ? ex : ex ? ex+' The rest were right.' : 'Some svaras were not heard.';
+  $('#prSingGo').hidden = true;
   $('#prHearMine').hidden = !(pr.whole && ph.sungIdx && ph.sungIdx.length && !ph.skipped);
   $('#prCard').className = 'pr-card'+(all ? ' right' : ' missed'); $('#prCard').dataset.say = 'msg';
   $('#prSkip').hidden = false; $('#prSkip').textContent = pr.pn+1 >= pr.n ? 'Result' : 'Next'; $('#prHear').disabled = false; $('#prRun').classList.add('r-pd');
@@ -9355,7 +9395,7 @@ function prAnswer(idx, dev, raw, since){
 }
 function prSkip(){
   if(pr && pr.ear){ etSkip(); return; }
-  if(pr && pr.kind==='sing'){ if(pr.phase==='phdone') prSingNext(); else if(pr.phase==='ask' || pr.phase==='right' || pr.phase==='missed' || pr.phase==='listen'){ clearTimeout(pr.timer); pr.ph.skipped = true; pr.ph.marks.length = 0; prSingDone(); } return; }
+  if(pr && pr.kind==='sing'){ if(pr.phase==='phdone') prSingNext(); else if(pr.phase==='ask' || pr.phase==='right' || pr.phase==='missed' || pr.phase==='listen' || pr.phase==='ready' || pr.phase==='prep'){ clearTimeout(pr.timer); pr.ph.skipped = true; pr.ph.marks.length = 0; prSingDone(); } return; }
   if(pr && pr.kind==='hold'){ if(pr.all && pr.phase!=='done'){ pr.holds.push({c:pr.target, skipped:true}); prHoldNext(); } return; }
   if(!pr || !pr.cur || pr.phase==='right' || pr.phase==='missed') return;
   pr.cur.result = 'skipped'; pr.results.push(pr.cur); pr.phase = 'missed';
@@ -9371,6 +9411,7 @@ function prSample(t, idx){   // one reading as heard (not smoothed), against the
 function prTick(){
   if(pr && pr.ear) return;   // Ear training listens to nothing
   if(pr && pr.kind==='hold'){ prHoldTick(); return; }
+  if(pr && pr.kind==='sing' && pr.phase==='prep' && pr.w){ pr.w.lvs.push(tuState.level || 0); return; }
   if(pr && pr.kind==='sing' && pr.whole && pr.phase==='listen' && pr.w){ prWholeTick(); return; }
   if(!pr || !pr.cur) return;
   const now = performance.now(), s = tuState;
@@ -9403,6 +9444,7 @@ function prTick(){
 /* ---------- drawing ---------- */
 function prShow(which){
   if(which!=='run' && etTp) etTpEnd();
+  if(which!=='run') prTpEnd();
   $('#prHome').hidden = which!=='home'; $('#prRun').hidden = which!=='run'; $('#prSum').hidden = which!=='sum';
   $('#prRun').classList.toggle('r-ear', !!(pr && pr.ear)); $('#prRun').classList.toggle('r-dict', !!(pr && pr.kind==='dict')); $('#prRun').classList.toggle('r-sing', !!(pr && pr.kind==='sing')); $('#prRun').classList.toggle('r-pd', !!(pr && pr.kind==='sing' && pr.phase==='phdone')); $('#prHear').textContent = pr && pr.kind==='sing' ? 'Hear it' : 'Hear again'; $('#prRun').classList.toggle('r-whole', !!(pr && pr.kind==='sing' && pr.whole)); $('#prHearMine').hidden = true; if(!(pr && pr.ear)){ $('#prSkip').textContent = 'Skip'; $('#etAns').hidden = true; }
   if(pr && pr.kind) $('#prRunIc').innerHTML = PR_ICON[pr.kind] || '';
@@ -9463,7 +9505,7 @@ function prRenderRun(){
   const walk = pr.kind==='walk', sing = pr.kind==='sing', strip = walk || sing;
   const way = c.way==='down' ? 'Coming down' : 'Going up';
   $('#prProg').textContent = (sing ? pr.pn+1 : pr.i+1)+' of '+pr.n; $('#prRun').classList.remove('holding'); $('#prRing').toggleAttribute('hidden', true);
-  $('#prLine').hidden = !strip; $('#prRun').style.setProperty('--rows', strip ? Math.min(2, Math.ceil((sing ? pr.list.length : pr.n)/11)) : 0); $('#prTrace').toggleAttribute('hidden', true); $('#prSkip').hidden = false;
+  $('#prLine').hidden = !strip; $('#prPtr').hidden = !sing; $('#prRun').style.setProperty('--rows', strip ? Math.min(2, Math.ceil((sing ? pr.list.length : pr.n)/11)) : 0); $('#prTrace').toggleAttribute('hidden', true); $('#prSkip').hidden = false;
   if(strip) prRenderLine();
   $('#prTries').textContent = (pr.phase==='ask' || pr.phase==='wrong') && pr.cur.tries && pr.cur.tries < PR_TRIES ? 'Try '+(pr.cur.tries+1)+' of '+PR_TRIES : '';
   const hide = !sing && p.call==='play' && pr.phase!=='right' && pr.phase!=='missed';
@@ -9482,6 +9524,8 @@ function prRenderRun(){
   $('#prZoneOk').style.left = X(-M.bandOk); $('#prZoneOk').style.width = (2*M.bandOk)+'%';
   $('#prHear').disabled = false; $('#prRun').classList.remove('r-pd'); if(sing) $('#prSkip').textContent = 'Skip';
   $('#prHearMine').hidden = true;
+  $('#prRun').classList.toggle('r-ready', sing && (pr.phase==='ready' || pr.phase==='prep')); $('#prSingGo').hidden = !(sing && pr.phase==='ready'); $('#prSingGo').textContent = tuMode==='voice' ? 'Start singing' : 'Start playing';
+  if(sing && (pr.phase==='ready' || pr.phase==='prep')){ $('#prAsk').textContent = pr.phase==='ready' ? (tuMode==='voice' ? 'Sing this phrase' : 'Play this phrase') : 'Get ready\u2026'; $('#prBig').textContent = pr.phase==='ready' ? '\u266a' : String(pr.cnt); $('#prFull').textContent = ''; prDots(null); $('#prMsg').textContent = pr.phase==='ready' ? 'Tap Start, then '+(tuMode==='voice' ? 'sing' : 'play')+' it.' : ''; $('#prTries').textContent = ''; }
   if(sing && pr.whole && pr.phase==='listen'){ $('#prAsk').textContent = (tuMode==='voice' ? 'Sing' : 'Play')+' the whole phrase'; $('#prBig').textContent = Math.min(pr.w.segs.length, pr.w.n)+'/'+pr.w.n; $('#prFull').textContent = ''; prDots(null); $('#prMsg').textContent = pr.w.segs.length ? 'Heard: '+pr.w.segs.map(g=>prIdxName(g.idx)).join(' ') : ''; }
   prRenderLive();
 }
@@ -9520,6 +9564,16 @@ function prRenderLine(){
     el.setAttribute('aria-label', (play && !r) ? 'Hidden note' : TU_FULL[c.tok] + (r ? (r.cents===undefined ? ', missed' : ', '+Math.round(r.cents)+' cents') : i===pr.i ? ', now' : ''));
     host.append(el);
   });
+  if(pr.kind==='sing') prRenderPtr(from, to, rows);
+}
+function prRenderPtr(from, to, rows){   // a dot under each svara: done, the one to sing now (pulsing), and the ones to come
+  const host = $('#prPtr'), M = TU_MODES[tuMode]; host.innerHTML = ''; host.hidden = false;
+  host.style.gridTemplateColumns = 'repeat('+Math.ceil((to - from)/rows)+',minmax(0,1fr))';
+  const n = pr.list.length, live = pr.phase==='ask' || pr.phase==='listen' || pr.phase==='right' || pr.phase==='missed' || pr.phase==='wrong'; let now = -1;
+  if(live) for(let k = 0; k < n; k++){ if(!pr.ph.marks[k]){ now = k; break; } }
+  for(let k = from; k < to; k++){ const d = document.createElement('i'), m = pr.ph.marks[k];
+    d.className = pr.phase==='phdone' || m ? 'done '+(m && m.ok ? 'ok' : 'bad') : k===now ? 'now' : '';
+    host.append(d); }
 }
 /* ---------- what can be said about a sung or played note ----------
    sm: readings {t (ms), dev (cents, null when off the svara), lv (loudness)}. Only what the readings really show is said; a cause
@@ -9623,7 +9677,8 @@ function prFinish(){
    ===================================================== */
 const ET_DIFF = {beginner:70, easy:50, medium:30, hard:15}, ET_MIN = 5, ET_MAX = 70;
 function prEarMode(){ const m = prPrefs().mode; return m==='name' || m==='tune' || m==='dict'; }
-function etNoteName(tok){ return TU_SHORT[tok]; }
+function etNoteName(tok){ return tok==='S+' ? '\u1e60a' : TU_SHORT[tok]; }
+const etKey = c=>c.tok==='S' && c.oct>0 ? 'S+' : c.tok, etKeyPos = k=>k==='S+' ? 12 : TU_TOKEN_POS[k], etKeyFull = k=>k==='S+' ? 'Upper Sa' : TU_FULL[k];   // upper Sa is a button of its own in Dictation
 function etOctWord(c){ return c.oct>0 ? ' · higher octave' : c.oct<0 ? ' · lower octave' : ''; }   // said in words as well as shown by the dot
 function etPlayNote(c, det, delay, dur){
   try{
@@ -9736,7 +9791,7 @@ function etDictSlot(i){ if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cu
 function etDictReset(){ if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur || !etFilled(pr.cur)) return; pr.cur.ans = pr.cur.phrase.map(()=>null); pr.cur.sel = 0; etRender(); }
 function etDictCheck(){
   if(!pr || pr.kind!=='dict' || pr.phase!=='ask' || !pr.cur || etFilled(pr.cur) !== pr.cur.phrase.length) return;
-  const cur = pr.cur; cur.nRight = cur.phrase.filter((c, i)=>c.tok===cur.ans[i]).length;
+  const cur = pr.cur; cur.nRight = cur.phrase.filter((c, i)=>etKey(c)===cur.ans[i]).length;
   const right = cur.nRight===cur.phrase.length; cur.result = right ? 'right' : 'wrong'; pr.results.push(cur);
   etDictAdapt(cur); pr.phase = right ? 'right' : 'wrong'; etRender(); if(!right) etPlay();
   if(right) pr.timer = setTimeout(etNext, 1700);
@@ -9748,15 +9803,15 @@ function etRenderDict(cur, ph, ask, sk, card, box){
   $('#prAsk').textContent = ask ? 'Tap the svaras in the order you hear them' : right ? 'Right' : sk ? 'Skipped. It was' : 'Not quite. It was';
   $('#prMsg').textContent = ask || right ? '' : sk ? 'Listen to it now.' : 'You wrote '+cur.ans.map(a=>a ? etNoteName(a) : '\u2013').join(' ')+'.';
   card.className = 'pr-card'+(ph==='right' ? ' right' : ph==='wrong' ? ' wrong' : ''); card.dataset.say = 'msg';
-  const toks = [...new Set(etSeqs().flatMap(q=>q.s.map(c=>c.tok)))].sort((a, b)=>TU_TOKEN_POS[a]-TU_TOKEN_POS[b]);
+  const toks = [...new Set(etSeqs().flatMap(q=>q.s.map(c=>etKey(c))))].sort((a, b)=>etKeyPos(a)-etKeyPos(b));
   let h = '<div class="dt-slots" aria-label="Your answer">';
   for(let i=0; i<n; i++){
-    const t = ask ? cur.ans[i] : sk ? cur.phrase[i].tok : cur.ans[i];
-    const cls = 'dt-slot'+(ask ? (t ? ' fill' : '')+(cur.sel===i ? ' sel' : '') : sk ? '' : (cur.ans[i]===cur.phrase[i].tok ? ' ok' : ' bad'));
-    h += ask ? '<button type="button" class="'+cls+'" data-slot="'+i+'" aria-label="Box '+(i+1)+(t ? ': '+esc(TU_FULL[t])+'. Tap to change it' : ': empty')+'">'+(t ? esc(etNoteName(t)) : '')+'</button>' : '<span class="'+cls+'">'+(t ? esc(etNoteName(t)) : '')+'</span>';
+    const t = ask ? cur.ans[i] : sk ? etKey(cur.phrase[i]) : cur.ans[i];
+    const cls = 'dt-slot'+(ask ? (t ? ' fill' : '')+(cur.sel===i ? ' sel' : '') : sk ? '' : (cur.ans[i]===etKey(cur.phrase[i]) ? ' ok' : ' bad'));
+    h += ask ? '<button type="button" class="'+cls+'" data-slot="'+i+'" aria-label="Box '+(i+1)+(t ? ': '+esc(etKeyFull(t))+'. Tap to change it' : ': empty')+'">'+(t ? esc(etNoteName(t)) : '')+'</button>' : '<span class="'+cls+'">'+(t ? esc(etNoteName(t)) : '')+'</span>';
   }
   h += '</div>';
-  h += '<div class="et-grid" style="grid-template-columns:repeat('+(toks.length<=5 ? toks.length : toks.length===6 ? 3 : 4)+',minmax(0,1fr))">'+toks.map(t=>'<button type="button" class="et-b" data-tap="'+t+'" aria-label="'+esc(TU_FULL[t])+'"'+(ask ? '' : ' disabled')+'>'+esc(etNoteName(t))+'</button>').join('')+'</div>';
+  h += '<div class="et-grid" style="grid-template-columns:repeat('+(toks.length<=5 ? toks.length : toks.length===6 ? 3 : 4)+',minmax(0,1fr))">'+toks.map(t=>'<button type="button" class="et-b" data-tap="'+t+'" aria-label="'+esc(etKeyFull(t))+'"'+(ask ? '' : ' disabled')+'>'+esc(etNoteName(t))+'</button>').join('')+'</div>';
   h += '<div class="dt-hear"><button type="button" class="dt-b dt-ph" data-hearphrase="right">&#9654; Hear the phrase</button>'+(sk ? '' : '<button type="button" class="dt-b dt-mine" data-hearphrase="mine"'+(etFilled(cur) ? '' : ' disabled')+'>&#9654; Hear what I tapped</button>')+'</div>';
   if(ask) h += '<div class="dt-act"><button type="button" class="dt-b dt-undo" data-reset="1"'+(etFilled(cur) ? '' : ' disabled')+'>&#8630; Reset</button><button type="button" class="dt-b dt-chk" data-check="1"'+(etFilled(cur)===n ? '' : ' disabled')+'>&#10003; Check</button></div>';
   box.innerHTML = h;
@@ -9779,7 +9834,7 @@ function etFinishDict(){
     return {c:r.phrase[0], name:etPhraseText(r.phrase), way:'', pct:p, cls:p===100 ? 'ok' : p>=60 ? 'near' : 'off', word:r.result==='right' ? 'right' : r.result==='skipped' ? 'skipped' : r.nRight+' of '+len+' right', bad:100-p, lines, obs:[], play:()=>etPlayPhrase(r.phrase)};
   });
   rsRows(list, M, 'phrases');
-  const pairs = new Map(); res.filter(r=>r.result==='wrong').forEach(r=>r.phrase.forEach((c, i)=>{ if(r.ans[i]!==c.tok){ const k = [c.tok, r.ans[i]].sort((a, b)=>TU_TOKEN_POS[a]-TU_TOKEN_POS[b]).join('|'); pairs.set(k, (pairs.get(k)||0)+1); } }));
+  const pairs = new Map(); res.filter(r=>r.result==='wrong').forEach(r=>r.phrase.forEach((c, i)=>{ if(r.ans[i]!==etKey(c)){ const k = [etKey(c), r.ans[i]].sort((a, b)=>etKeyPos(a)-etKeyPos(b)).join('|'); pairs.set(k, (pairs.get(k)||0)+1); } }));
   const top = [...pairs.entries()].sort((a, b)=>b[1]-a[1])[0];
   $('#prTip').textContent = top ? 'You mixed up '+top[0].split('|').map(etNoteName).join(' and ')+' most. Tap a row to hear the phrase again.' : right===0 && skipped===n ? 'Every phrase was skipped. Try one, even if you are not sure.' : skipped && right===n-skipped ? 'Everything you answered was right.' : longest < 5 && prPrefs().dlen!==5 ? 'All right. Try a longer Phrase length, Mixed, or a higher Level next time.' : 'All right, up to 5 svaras. Try another raga.';
   pr.weak = []; $('#prWeakBtn').hidden = true;
@@ -9816,7 +9871,7 @@ const etCentsWord = c=>c+(c===1 ? ' cent' : ' cents');
 function etRender(){
   const cur = pr.cur, c = cur.c, tune = pr.kind==='tune', ph = pr.phase, ask = ph==='ask', card = $('#prCard'), box = $('#etAns');
   $('#prProg').textContent = (pr.i+1)+' of '+pr.n; $('#prRun').style.setProperty('--rows', 0);
-  $('#prLine').hidden = true; $('#prTrace').toggleAttribute('hidden', true); $('#prRing').toggleAttribute('hidden', true); $('#prTries').textContent = ''; $('#prYou').textContent = '';
+  $('#prLine').hidden = true; $('#prPtr').hidden = true; $('#prTrace').toggleAttribute('hidden', true); $('#prRing').toggleAttribute('hidden', true); $('#prTries').textContent = ''; $('#prYou').textContent = '';
   $('#prSkip').hidden = false; $('#prSkip').textContent = ask ? 'Skip' : (pr.i+1 >= pr.n ? 'Result' : 'Next'); $('#prHear').disabled = false;
   const sk = cur.result==='skipped';
   if(pr.kind==='dict'){ etRenderDict(cur, ph, ask, sk, card, box); box.hidden = false; return; }
@@ -9852,7 +9907,7 @@ $('#etAns').addEventListener('click', e=>{
   if(pr.kind==='dict'){
     if(b.dataset.tap) etDictTap(b.dataset.tap); else if(b.dataset.slot!==undefined) etDictSlot(+b.dataset.slot); else if(b.dataset.reset!==undefined) etDictReset(); else if(b.dataset.check!==undefined) etDictCheck();
     else if(b.dataset.hearphrase==='right') etPlayPhrase(pr.cur.phrase);
-    else if(b.dataset.hearphrase==='mine') etPlayPhrase(pr.cur.ans.map((t, i)=>t ? {tok:t, oct:pr.cur.phrase[i].oct} : null).filter(Boolean));
+    else if(b.dataset.hearphrase==='mine') etPlayPhrase(pr.cur.ans.map((t, i)=>t ? (t==='S+' ? {tok:'S', oct:1} : t==='S' ? {tok:'S', oct:0} : {tok:t, oct:pr.cur.phrase[i].oct}) : null).filter(Boolean));
     return;
   }
   if(b.dataset.cmp!==undefined) etCompare();
@@ -10003,7 +10058,7 @@ function prTraceDraw(svg, samples, len){
 function prRenderHold(){
   if(!pr || pr.kind!=='hold') return;
   const c = pr.target, M = TU_MODES[tuMode];
-  $('#prLine').hidden = true; $('#prRun').style.setProperty('--rows', 0); $('#prSkip').hidden = !pr.all; $('#prTries').textContent = '';
+  $('#prLine').hidden = true; $('#prPtr').hidden = true; $('#prRun').style.setProperty('--rows', 0); $('#prSkip').hidden = !pr.all; $('#prTries').textContent = '';
   $('#prProg').textContent = pr.all ? (Math.max(0, pr.i)+1)+' of '+pr.n : (pr.len/1000)+' sec'; const gap = pr.phase==='gap', left = gap ? Math.max(1, Math.ceil((PR_GAP - (performance.now() - pr.gapT0))/1000)) : 0, hide = prHidden(); $('#prRing').toggleAttribute('hidden', false); $('#prRun').classList.toggle('holding', pr.phase==='hold');
   $('#prAsk').textContent = gap ? (pr.i > 0 ? 'Next' : 'First')+' svara in '+left : hide ? 'Listen, then hold it' : 'Hold this';
   $('#prBig').textContent = hide ? '?' : prName(c); prDots(hide ? null : c);
@@ -10170,6 +10225,7 @@ $('#prDLen').addEventListener('change', ()=>{ prPrefs().dlen = +$('#prDLen').val
 $('#prLevel').addEventListener('change', ()=>{ prPrefs().level = $('#prLevel').value; persistLazy(); });
 $('#prHow').addEventListener('change', ()=>{ prPrefs().singHow = $('#prHow').value; persistLazy(); });
 $('#prStart').addEventListener('click', prStart);
+$('#prSingGo').addEventListener('click', prSingGo);
 $('#prHearMine').addEventListener('click', prWholeHearMine);
 $$('.pr-mode').forEach(b=>b.addEventListener('click', ()=>{ prPrefs().mode = b.dataset.pmode; persistLazy(); prStage = 'setup'; prRenderHome(); prIntoView(); }));
 $('#prBack').addEventListener('click', ()=>{ prStage = 'pick'; prRenderHome(); prIntoView(); });
@@ -11230,7 +11286,10 @@ function abPlan(B, mode, o){
     for(let j=k+1; ev[j] && !B.seq[ev[j].i] && ev[j].i===ev[j-1].i+1 && ev[j].round===e.round && ev[j].part===e.part && ev[j].time===e.time && ev[j].echo===e.echo && ev[j].stage===e.stage; j++) e.td += ev[j].dur; }
   return {ev, beats, you, end:t, rounds:tempos.length, times:o.line!=null ? AB_LINE_REPS : (!o.tri && mode!=='echo' ? B.sp : 1), tri:o.tri||'', tempos, line:o.line==null ? null : o.line};
 }
+let abTpWas = null;   // was the Tanpura already playing when the lesson opened? If not, it stops when the lesson ends
+function abTpEnd(reset){ try{ if(abTpWas===false && tpPlaying) tpStop(); }catch(e){ dbgCatch('abTpEnd', e); } if(reset) abTpWas = null; }
 function abOpenPractice(){   // the practice view, ready: nothing plays until Play
+  if(abTpWas===null) abTpWas = tpPlaying;
   const p = abPrefs(), mode = abMode(), B = abBuild();
   abSess = {B, mode, tri:abTriKind(), only:null, bpm:p.bpm};
   abRebuild();
@@ -11262,7 +11321,7 @@ function abPlayPallavi(){   // the card's button: the pallavi on its own, once
   S.only = null; S.range = S.B.pc.pal.slice(); abRebuild(); abResult = null; abView = 'practice';
   $('#abLessonSub').textContent = 'Pallavi'; abRenderNotes(); abSyncRunUI(); abPlay(0, 2);
 }
-function abExitPractice(){ abScaleStop(); if(abRun) abPause(true); abRecDrop(); if(abSess && abSess.mic){ abSess.mic = false; tuStop(); } abSess = null; abResult = null; abView = 'settings'; document.body.classList.remove('ab-resv'); releaseWakeLock(); }
+function abExitPractice(){ abTpEnd(true); abScaleStop(); if(abRun) abPause(true); abRecDrop(); if(abSess && abSess.mic){ abSess.mic = false; tuStop(); } abSess = null; abResult = null; abView = 'settings'; document.body.classList.remove('ab-resv'); releaseWakeLock(); }
 function abEvAt(at){ return abSess.plan.ev.find(e=>e.at>=at) || null; }
 function abPinIdle(){
   const S = abSess; if(!S) return; const e = abEvAt(S.startAt), m = AB_MODES.find(x=>x.id===S.mode).label;
@@ -11598,7 +11657,7 @@ function abResults(R, upto, silent){   // re-check the whole turn with the measu
   if(R.all.length && !silent){ abView = 'result'; abRenderResult(); window.scrollTo(0, 0); }
 }
 function abFinish(){
-  const R = abRun; if(!R) return; abPause(true); R.startAt = 0;
+  const R = abRun; if(!R) return; abPause(true); R.startAt = 0; if(!abRoutine) abTpEnd(false);
   if(abRoutine && abRoutine.sess===R){ abRtLessonDone(R); abSyncRunUI(); return; }
   if(abMarked(R.mode)) abResults(R);
   else { abRenderNotes(); }
@@ -11738,6 +11797,7 @@ function abRtStart(){
   const steps = []; abRtItems().forEach((x, g)=>{ for(let n=x.a;n<=x.b;n++) steps.push({t:x.t, n, sp:x.sp, mode:x.mode, g, gn:abRtLabel(x).name}); });
   if(!steps.length) return;
   const p = abPrefs(); p.rtDone = false; persistLazy();
+  if(abTpWas===null) abTpWas = tpPlaying;
   abRoutine = {steps, k:0, res:[], saved:{speed:p.speed, tri:p.tri, tisra:p.tisra, faster:p.faster, mode:p.mode, type:abType, n:abN}};
   if(!tpPlaying) tpStart();
   if(steps.some(s=>abMarked(s.mode)) && !tuOn){   // the microphone is opened before the first lesson, so it is settled when it is needed
@@ -11765,7 +11825,7 @@ function abRtLessonDone(R){   // one lesson of the routine has finished: keep it
 }
 function abRtRestore(){ const Rt = abRoutine; if(!Rt) return; const s = Rt.saved, p = abPrefs(); Object.assign(p, {speed:s.speed, tri:s.tri, tisra:s.tisra, faster:s.faster, mode:s.mode}); abType = s.type; abN = s.n; abRoutine = null; persistLazy(); }
 function abRtFinish(){
-  const Rt = abRoutine, res = Rt.res; abRtRestore(); abPrefs().rtDone = true; persistLazy();
+  const Rt = abRoutine, res = Rt.res; abRtRestore(); abTpEnd(true); abPrefs().rtDone = true; persistLazy();
   const mic = Rt.mic || (abSess && abSess.mic); if(abRun) abPause(true); abRecDrop(); if(abSess) abSess.mic = false; if(mic) tuStop();
   abView = 'result'; abRtPage = true;
   const marked = res.filter(r=>r.n!=null), ok = marked.reduce((s, r)=>s + r.ok, 0), n = marked.reduce((s, r)=>s + r.n, 0);
@@ -12324,6 +12384,12 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-28g', date:'28 Dec 2026', items:[
+    {t:'Sing the phrase: tap Start when ready', p:'The microphone now listens only after you tap Start singing (or Start playing). A short count of 3 follows, so you can get ready, and the app notes how loud the Tanpura is so it is not taken for your voice. A row of dots under the svaras shows where you are: filled for done, a pulsing one for the svara to sing now.'},
+    {t:'Whole phrase: slower to judge', p:'A svara now counts only after you hold it a little longer, and its pitch is judged from the middle of the note, so the start of a slide does not count against you.'},
+    {t:'Tanpura stops by itself', p:'If a Sadhana round, a lesson or a routine started the Tanpura, it stops when that round, lesson or routine ends or you leave it. If you had started it yourself, it keeps playing.'},
+    {t:'Dictation: upper Sa and box pulse', p:'Upper Sa (with a dot above) is now a separate button. The box you are editing pulses so you can tell it is selected. The extra gap above Skip and Stop is gone, and Sing the phrase fits on one screen.'}],
+   fixes:[]},
   {id:'2026-12-28f', date:'28 Dec 2026', items:[
     {t:'Sing the whole phrase at once', p:'In Sing the phrase, you can now sing the whole phrase in one go, with slides or jumps between the svaras. The app follows your pitch, finds each svara you held and checks them all at the end. It tells you about a missed or extra svara and the size of a wrong jump, and Hear what I sang plays back what it heard. One svara at a time is still there as a choice called Sing it.'}],
    fixes:[]},

@@ -27,11 +27,14 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
       window.T.off();
     }, [plan, glide]);
     const done = async (ms = 6000) => { await p.waitForFunction(() => pr && pr.phase === 'phdone', null, { timeout: ms }).catch(() => {}); await wait(150); return p.evaluate(() => ({ phase: pr.phase, marks: pr.ph.marks.map(m => m.ok ? 'ok' + Math.round(m.cents) : m.sang === null ? 'miss' : 'bad' + m.sang), extra: pr.ph.extra || 0, sung: pr.ph.sungIdx, skipped: pr.ph.skipped, big: $('#prBig').textContent, msg: $('#prMsg').textContent, mine: !$('#prHearMine').hidden, want: pr.ph.notes.map(c => c.idx) })); };
-    const next = async () => { await p.click('#prSkip'); await wait(500); };
+    const go = async () => { if (await p.evaluate(() => pr && pr.phase === 'ready')) { await p.click('#prSingGo'); await wait(1900); } };
+    const next = async () => { await p.click('#prSkip'); await wait(500); await go(); };
     await setup({ dlen: 3, round: 10, singHow: 'whole', level: 'easy' });
     const row = await p.evaluate(() => ({ how: !$('#prHow').closest('.pr-row').hidden, val: $('#prHow').value, opts: [...$('#prHow').options].map(o => o.textContent) }));
     ok(row.how && row.val === 'whole' && row.opts.length === 2, T + 'settings: "Sing it" with the whole phrase as the default', row);
     await p.click('#prStart'); await wait(900);
+    ok(await p.evaluate(() => pr.phase === 'ready' && !$('#prSingGo').hidden && !pr.w), T + 'whole phrase waits for Start before listening', 0);
+    await go();
     let s = await p.evaluate(() => ({ phase: pr.phase, whole: pr.whole, steps: $$('#prLine .pr-step').length, ask: $('#prAsk').textContent, big: $('#prBig').textContent, hear: getComputedStyle($('#prHear')).display }));
     ok(s.phase === 'listen' && s.whole && s.steps === 3 && /whole phrase/.test(s.ask) && s.big === '0/3' && s.hear === 'none', T + 'phrase shown; listening for the whole phrase', s);
     if (out) await p.screenshot({ path: out + '/whole_listen_' + w + 'x' + h + '.png' });
