@@ -14,7 +14,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await p.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); }); await p.evaluate(SETUP); await wait(300);
     await p.evaluate(() => { window.LOG = []; const o = window.tuNoteTo; window.tuNoteTo = function (...a) { window.LOG.push(a[0]); return o.apply(this, a); }; });
     const setup = async o => { await p.evaluate(o => { if ($('#prHome').hidden) prLeaveRound(); const q = prPrefs(); q.mode = 'sing'; Object.assign(q, o); prStage = 'setup'; prRenderHome(); }, o); };
-    await setup({ dlen: 3, round: 5 });
+    await setup({ dlen: 3, round: 5, singHow: 'one' });
     const rows = await p.evaluate(() => ({ len: !$('#prDLen').closest('.pr-row').hidden, rnd: !$('#prRound').closest('.pr-row').hidden, lab: $('#prRoundLab').textContent, call: $('#prCall').closest('.pr-row').hidden, title: $('#prHeadTitle').textContent, note: $('#prNoteLine').textContent }));
     ok(rows.len && rows.rnd && rows.lab === 'Phrases' && rows.call && rows.title === 'Sing the phrase', T + 'settings: Phrase length and Phrases, no "How it calls"', rows);
     if (out) await p.screenshot({ path: out + '/sing_setup_' + w + 'x' + h + '.png', fullPage: true });
