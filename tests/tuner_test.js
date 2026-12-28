@@ -63,11 +63,11 @@ async function run(name, ctxOpts) {
   let worst = 0, wrong = [];
   for (const oct of [-1, 0, 1, 2]) for (let pos = 0; pos < 12; pos++) {
     const c = oct * 1200 + POS[pos]; if (c < -498 || c > 2700) continue;
-    for (const offs of [0, 7, -12]) {
+    for (const offs of [0, 4, -12]) {
       await page.evaluate(([c]) => T.tone(T.at(c)), [c + offs]);
       const s = await settle(page, 380);
       const big = await page.evaluate(() => $('#tuBig').textContent);
-      const err = Math.abs(s.dev - offs); worst = Math.max(worst, err);
+      const want = await page.evaluate(([c, o]) => (c + o) - tuAimFor(c, c + o), [c, offs]); const err = Math.abs(s.dev - want); worst = Math.max(worst, err);
       if (s.state !== 'note' || s.note !== pos || s.octave !== oct || big !== NAMES[pos] || err > 1) wrong.push({ c, offs, state: s.state, note: s.note, oct: s.octave, dev: +s.dev.toFixed(2), big });
     }
   }
@@ -136,7 +136,7 @@ async function run(name, ctxOpts) {
   // ----- raga filter -----
   await page.click('#tuRagaBtn'); await wait(200);
   ok(await page.evaluate(() => $$('#tuRagaList .tu-rrow').length >= 72 + 35 + 1), name + ': raga list has all 12 notes, 72 melakartas and the janya ragas');
-  await page.fill('#tuRagaSearch', 'mohan'); await wait(100);
+  await page.fill('#tuRagaSearch', 'mohanam'); await wait(100);
   ok(await page.evaluate(() => $$('#tuRagaList .tu-rrow').length === 1 && /S R2 G3 P D2 Ṡ/.test($('#tuRagaList .tu-rsub').textContent)), name + ': search finds Mohanam with its scale');
   await page.screenshot({ path: `${out}/${name}_raga_search.png` });
   await page.click('#tuRagaList .tu-rrow'); await wait(150);

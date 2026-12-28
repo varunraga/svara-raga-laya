@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-28b -->
+<!-- Build: 2026-12-28c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3073,7 +3073,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-28b';
+const BUILD = '2026-12-28c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7616,10 +7616,18 @@ let tuVotes = [], tuSlideUntil = 0, tuGate = TU_BASE_GATE, tuCal = null, tuToneU
 const tuState = {listening:false, state:'off', f:0, cents:0, note:null, octave:0, dev:0, inRaga:true, string:-1, stringDev:0, gate:TU_BASE_GATE, level:0};
 window.tuState = tuState;
 
+/* A svara is in tune near its just position (against the Tanpura) or near its keyboard position (harmonium, piano): whichever is nearer.
+   The two differ by up to 16 cents (Ri1, Ga2, Da1, Ga3, Da2, Ni3), so a svara sung either way is not marked off. */
+function tuAimFor(t, c){   // t = the just target in cents; returns the nearer of the just and keyboard targets to the reading c
+  const o = Math.floor(t/1200), r = t - o*1200; let pos = 0, bd = Infinity;
+  for(let i=0;i<12;i++){ const d = Math.abs(r - TU_POS_CENTS[i]); if(d < bd){ bd = d; pos = i; } }
+  const alt = o*1200 + pos*100; if(Math.abs(alt - t) < 8) return t;   // Sa, Ri2, Ma1, Pa, Ni2 differ by under 5 cents: judged against the just position as before
+  return Math.abs(c - alt) < Math.abs(c - t) ? alt : t;
+}
 function tuIdx(c){   // cents above middle Sa -> nearest svara as octave*12 + position
   const o = Math.floor(c/1200), r = c - o*1200;
   let bi = 0, bd = Infinity;
-  for(let i=0;i<=12;i++){ const tc = i<12 ? TU_POS_CENTS[i] : 1200, dd = Math.abs(r - tc); if(dd < bd){ bd = dd; bi = i; } }
+  for(let i=0;i<=12;i++){ for(const tc of (i<12 ? [TU_POS_CENTS[i], i*100] : [1200])){ const dd = Math.abs(r - tc); if(dd < bd){ bd = dd; bi = i; } } }
   return (o + (bi===12 ? 1 : 0))*12 + (bi===12 ? 0 : bi);
 }
 async function tuStart(streamOverride){
@@ -7757,7 +7765,7 @@ function tuFrame(){
   if(tuCur===null){ tuCur = absIdx; tuCand = null; tuCandN = 0; }
   else if(absIdx !== tuCur){ if(tuCand===absIdx) tuCandN++; else { tuCand = absIdx; tuCandN = 1; } if(tuCandN >= M.hold){ tuCur = absIdx; tuCand = null; tuCandN = 0; } }
   else { tuCand = null; tuCandN = 0; }
-  const oct = Math.floor(tuCur/12), pos = ((tuCur%12)+12)%12, target = oct*1200 + TU_POS_CENTS[pos];
+  const oct = Math.floor(tuCur/12), pos = ((tuCur%12)+12)%12, target = tuAimFor(oct*1200 + TU_POS_CENTS[pos], c);
   // sliding (gamaka): over the last 200 ms the pitch moved a long way (start and end each smoothed over 3 readings).
   // Ordinary vibrato of about ±10 cents stays below this.
   const win = tuHist.filter(h=> now - h.t <= 200);
@@ -9028,7 +9036,7 @@ tuRender();
    one needs a fresh note (a pause or a change of note), so a held note can't answer twice; the app's own notes are
    never heard as answers (the tuner ignores them while they play).
    ===================================================== */
-const PR_HOLD = {violin:600, voice:800}, PR_TRIES = 3;
+const PR_HOLD = {violin:900, voice:1100}, PR_SETTLE = 300, PR_TRIES = 3;   // hold: how long a svara must be held; the first PR_SETTLE ms (the slide in) are not judged
 function prPrefs(){ const t = tuPrefs(); t.pr = t.pr || {}; const p = t.pr;
   if(!['both','show','play'].includes(p.call)) p.call = 'both';
   if(!['raga','all'].includes(p.notes)) p.notes = 'raga';
@@ -9256,7 +9264,7 @@ function prSkip(){
 function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); if(pr.ear){ if(pr.results.length) etFinish(); else { pr = null; prShow('home'); prRenderHome(); } return; } if(pr.kind==='hold'){ if(pr.all && pr.holds.some(h=>!h.skipped)){ prFinishHoldAll(); return; } pr = null; prShow('home'); prRenderHome(); return; } if(pr.kind==='sing'){ if(pr.results.length) prFinishSing(); else { pr = null; prShow('home'); prRenderHome(); } return; } const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
 
 function prSample(t, idx){   // one reading as heard (not smoothed), against the svara it belongs to
-  const h = tuHist[tuHist.length-1], tgt = Math.floor(idx/12)*1200 + TU_POS_CENTS[((idx%12)+12)%12]; let dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev;
+  const h = tuHist[tuHist.length-1], tgt = h ? tuAimFor(Math.floor(idx/12)*1200 + TU_POS_CENTS[((idx%12)+12)%12], h.c) : 0; let dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev;
   return {t, dev, lv:tuState.level};
 }
 /* ---------- the shared checker: called on every tuner reading ---------- */
@@ -9276,7 +9284,7 @@ function prTick(){
   // so a scale played at a steady pace is not left behind by the app's own pauses.
   const idx = tuCur;
   if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; pr.rawBuf = []; }
-  pr.devBuf.push(s.dev); (pr.rawBuf = pr.rawBuf || []).push(prSample(now, idx));
+  if(now - pr.candSince >= PR_SETTLE) pr.devBuf.push(s.dev); (pr.rawBuf = pr.rawBuf || []).push(prSample(now, idx));
   if(!asking) return;
   if(pr.needFresh){
     const last = pr.cur.wrongs.length ? pr.cur.wrongs[pr.cur.wrongs.length-1] : pr.prevIdx;
@@ -9285,7 +9293,7 @@ function prTick(){
   }
   prRenderLive();
   if(now - pr.candSince >= PR_HOLD[tuMode]){
-    const d = pr.devBuf.slice().sort((a,b)=>a-b)[pr.devBuf.length>>1];   // middle reading of the held note
+    const d = pr.devBuf.length ? pr.devBuf.slice().sort((a,b)=>a-b)[pr.devBuf.length>>1] : s.dev;   // middle reading of the held note
     const raw = pr.rawBuf, since = pr.candSince; pr.prevIdx = idx; pr.candIdx = null; pr.devBuf = []; pr.rawBuf = [];
     prAnswer(idx, d, raw, since);
   }
@@ -9832,7 +9840,7 @@ function prHoldTick(){
   // Each reading as heard (not the tuner's smoothed one), so a fast waver is measured at its real size.
   // Off the svara (or a slide) counts as not in tune.
   let dev = null;
-  if(on){ const h = tuHist[tuHist.length-1], tgt = Math.floor(tuCur/12)*1200 + TU_POS_CENTS[((tuCur%12)+12)%12]; dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev; }
+  if(on){ const h = tuHist[tuHist.length-1], tgt = h ? tuAimFor(Math.floor(tuCur/12)*1200 + TU_POS_CENTS[((tuCur%12)+12)%12], h.c) : 0; dev = h ? h.c - tgt : tuState.dev; if(Math.abs(dev) > 60) dev = tuState.dev; }
   pr.samples.push({t, dev, lv:tuState.level});
   if(t >= pr.len){ prFinishHold(); return; }
   prRenderHold();
@@ -11356,7 +11364,7 @@ function abJudge(R, e, off){
   }
   const m = {i:e.i, line:e.line, round:e.round, time:e.time, part:e.part, sp:e.sp, bpm:e.bpm, tok, why:[], at:R.t0 + e.ts + off, td:e.td};
   if(hit.length >= 2){
-    const devs = hit.map(x=>x.c - T).sort((a,b)=>a-b), dev = devs[devs.length>>1], lag = abOnset(R, T, hit[0]) - s;
+    const devs = hit.map(x=>x.c - tuAimFor(T, x.c)).sort((a,b)=>a-b), dev = devs[devs.length>>1], lag = abOnset(R, T, hit[0]) - s;
     m.lag = lag; m.dev = dev;
     m.timeOk = !(lag > tol || (early && lag < -tolE));   // starting a little early is judged more gently than starting late
     if(lag > tol) m.why.push('late by '+abSecs(lag)); else if(!m.timeOk) m.why.push('early by '+abSecs(lag));
@@ -12177,6 +12185,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-28c', date:'28 Dec 2026', items:[
+    {t:'Fairer pitch judging', p:'A svara now counts as in tune near its pure position or near its keyboard (harmonium) position, whichever is closer. The slide into a note is no longer judged, and each svara is judged over a longer steady stretch.'}],
+   fixes:[]},
   {id:'2026-12-28b', date:'28 Dec 2026', items:[
     {t:'Sing the phrase', p:'A new Sadhana practice. A short phrase of your raga is shown as written svaras, and you sing or play it svara by svara. Each svara is checked as you go, and afterwards you can hear the phrase.'},
    ],

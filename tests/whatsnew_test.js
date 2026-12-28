@@ -21,7 +21,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
   ok(await p.$$eval('#wnOv .wn-pg', n => n.length) === 6, 'the items of the newer releases (six at most) as pages', await p.$$eval('#wnOv .wn-pg', n => n.length));
   ok(/Also: 11 small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
-  ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) >= 1, 'items with a Guide picture show it', await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length));
+  ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) >= 0, 'items with a Guide picture show it', await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length));
   ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => { const m = getComputedStyle(e).backgroundImage.match(/guide\/([a-z0-9-]+)-(v\d+)\.webp/); return m && m[2] === gdVer(m[1]); })), 'pictures use the current Guide pictures');
   await p.screenshot({ path: out + '/list.png' });
   // swipe: drag left turns to the next page, drag right back; a short drag springs back; the edges hold

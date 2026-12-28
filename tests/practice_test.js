@@ -70,7 +70,7 @@ async function run(name, ctxOpts, shots) {
   ok((await P()).phase === 'ask', name + ': the app\'s own flute note never counts as an answer');
   await afterCall(); await quiet();
   // right
-  await play((await targetCents()) + 4); await wait(1000);
+  await play((await targetCents()) + 4); await wait(1600);
   p = await P();
   ok(p.phase === 'right' && await page.evaluate(() => /^\+[345] cents$/.test($('#prMsg').textContent) && $('#prCard').classList.contains('right')), name + ': a right, steady answer shows Right and about +4 cents', [p.phase, await page.evaluate(() => $('#prMsg').textContent)]);
   if (shots) await page.screenshot({ path: `${out}/${name}_right.png` });
@@ -87,7 +87,7 @@ async function run(name, ctxOpts, shots) {
   const tc = await targetCents();
   await page.evaluate(([c]) => T.glide(T.at(c - 300), T.at(c + 300), 0.5), [tc]); await wait(450);
   ok((await P()).phase === 'ask', name + ': a slide passing through the svara does not answer');
-  await quiet(); await play(tc); await wait(1000);
+  await quiet(); await play(tc); await wait(1600);
   ok((await P()).phase === 'right', name + ': then the steady note does');
   await quiet();
   // wrong: one step off, held wrong note counts once, three tries then it moves on
@@ -96,26 +96,26 @@ async function run(name, ctxOpts, shots) {
   const c2 = await targetCents(), idx2 = (await P()).idx;
   const wrongIdx = pool.find(x => x !== idx2 && Math.abs(x - idx2) <= 3) ?? pool.find(x => x !== idx2);
   const wrongCents = await page.evaluate(([w]) => Math.floor(w / 12) * 1200 + TU_POS_CENTS[((w % 12) + 12) % 12], [wrongIdx]);
-  await play(wrongCents); await wait(1000);
+  await play(wrongCents); await wait(1600);
   p = await P();
   const msg = await page.evaluate(() => $('#prMsg').textContent);
   ok(p.phase === 'wrong' && p.tries === 1 && /^You played .+, which is (higher|lower)\. Try again\.$/.test(msg) && await page.evaluate(() => $('#prTries').textContent === 'Try 2 of 3'), name + ': a wrong svara says what was played, how far off, and Try again', [p, msg]);
   if (shots) await page.screenshot({ path: `${out}/${name}_wrong.png` });
   await wait(1200);
   ok((await P()).tries === 1, name + ': holding the same wrong note does not use up another try');
-  await quiet(); await play(wrongCents); await wait(1000);
-  await quiet(); await play(wrongCents); await wait(1000);
+  await quiet(); await play(wrongCents); await wait(1600);
+  await quiet(); await play(wrongCents); await wait(1600);
   p = await P();
   ok(p.phase === 'missed' && await page.evaluate(() => /Three tries used/.test($('#prMsg').textContent) && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': after 3 wrong tries it shows the svara, plays it, and moves on', p);
   if (shots) await page.screenshot({ path: `${out}/${name}_missed.png` });
   await quiet();
   // octave: wrong octave says so; with Any octave counts it is right
   await nextCall(3);
-  await play((await targetCents()) + 1200); await wait(1000);
+  await play((await targetCents()) + 1200); await wait(1600);
   ok((await P()).phase === 'wrong' && /an octave higher/.test(await page.evaluate(() => $('#prMsg').textContent)), name + ': the right svara an octave up says "an octave higher"');
   await quiet();
   await page.evaluate(() => { prPrefs().anyOct = true; });
-  await play((await targetCents()) + 1200); await wait(1000);
+  await play((await targetCents()) + 1200); await wait(1600);
   ok((await P()).phase === 'right', name + ': with Any octave counts on, the other octave is right');
   await page.evaluate(() => { prPrefs().anyOct = false; });
   await quiet();
@@ -143,7 +143,7 @@ async function run(name, ctxOpts, shots) {
   await chip('prCall', 'play');
   await page.click('#prStart'); await wait(150);
   ok(await page.evaluate(() => $('#prBig').textContent === '?' && $('#prFull').textContent === '' && tuToneUntil > performance.now()), name + ': Play only: the flute plays and the name is hidden');
-  await afterCall(); await play(await targetCents()); await wait(1000);
+  await afterCall(); await play(await targetCents()); await wait(1600);
   ok(await page.evaluate(() => pr.phase === 'right' && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': the name is shown once answered');
   await quiet();
   // Show only: no sound
@@ -230,7 +230,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   await page.click('#prDone');
   // a student playing straight through at a steady pace (0.8 s a note) without waiting for the app
   await page.click('#prStart'); await wait(150);
-  for (let i = 0; i < 16; i++) { if (i > 0 && seq[i].idx === seq[i - 1].idx) { await page.evaluate(() => T.off()); await wait(250); } await play(await cents(seq[i])); await wait(800); }
+  for (let i = 0; i < 16; i++) { if (i > 0 && seq[i].idx === seq[i - 1].idx) { await page.evaluate(() => T.off()); await wait(250); } await play(await cents(seq[i])); await wait(1300); }
   await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 5000 }).catch(() => {});
   const pace = await page.evaluate(() => $('#prSumBig').textContent);
   ok(pace === '16 / 16', name + ': played straight through at 0.8 s a note, without waiting, every note counts', pace);
