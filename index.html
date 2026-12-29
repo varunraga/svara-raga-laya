@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-29c -->
+<!-- Build: 2026-12-29d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -546,6 +546,9 @@ body.ab-rtpage .ab-book{display:none}
 .ab-grid.alk{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
 .ab-n{min-height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:17px;font-weight:700;padding:4px 2px;line-height:1.1}
 .ab-n small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+.ab-lvl{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:14px;margin:12px 0 6px}.ab-lvl:first-of-type{margin-top:4px}.ab-lvl small{font-weight:500;font-size:12px;color:var(--mut)}
+.ab-advt{font-size:12px;font-weight:700;color:var(--mut);margin:8px 0 4px}.ab-advg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ab-advg .ab-n{min-height:48px;font-size:16px}.ab-jleg{font-size:12px;color:var(--mut);margin:0 0 2px;line-height:1.35}
 .ab-n.ok{border:2px solid var(--tuOk)} .ab-n.am{border:2px solid var(--tuNear)}
 .ab-n.last{background:var(--on);color:var(--onTx)} .ab-n.last small{color:inherit;opacity:.85}
 .ab-key{font-size:12px;color:var(--mut);margin:2px 4px 0;line-height:1.4}
@@ -941,6 +944,8 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 #paneLaya .tsc-btns .tsc-del{margin-left:0}
 #paneLaya #talaFixedRow{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #paneLaya #talaFixedRow .tala-saved-chip{padding:10px}
+.tala-adv{border:1px solid var(--bd);border-radius:12px;padding:8px 10px}.tala-adv summary{cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center;font-size:14px}.tala-adv .tsh-note{font-size:12px;color:var(--mut)}
+.tala-adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 #paneLaya .tsc-btns .btn.tiny{min-height:40px;padding:0 2px;font-size:12px;border-radius:8px;display:flex;align-items:center;justify-content:center}
 #paneLaya #talaLoadedLine .btn.tiny{min-height:40px;padding:0 12px;font-size:12.5px;border-radius:8px}
 #paneLaya .tala-clear{min-height:40px;padding:0 6px}
@@ -2799,8 +2804,8 @@ body.tf-full #paneRaga{padding-bottom:0}
           <div class="ab-lrow ab-stack" id="abSoundRow" style="--n:3"><span>Lesson played on</span><div class="ab-seg" id="abSound" role="group" aria-label="The instrument the app plays the lesson on"></div></div>
           </div>
           <div class="ab-grp" id="abSecAdv"><h3>Advanced</h3><p class="ab-gd">Extra ways to play the lesson.</p>
-          <details class="ab-adv" id="abAdv"><summary><span>Tisra nadai</span><small id="abAdvSum">Off</small></summary>
-            <div class="ab-lrow"><span>Tisra nadai<small>3 svaras a beat</small></span><div class="ab-seg" id="abTisra" role="group" aria-label="Tisra nadai"></div></div>
+          <details class="ab-adv" id="abAdv"><summary><span>Tishra nadai</span><small id="abAdvSum">Off</small></summary>
+            <div class="ab-lrow"><span>Tishra nadai<small>3 svaras a beat</small></span><div class="ab-seg" id="abTisra" role="group" aria-label="Tishra nadai"></div></div>
             <p class="ab-advd">The lesson goes three svaras to a beat and is played three times, so it ends on samam.</p></details>
           </div>
         </div>
@@ -3114,7 +3119,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-29c';
+const BUILD = '2026-12-29d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6634,14 +6639,18 @@ const TALA_FIXED = [['dhruva','chatushra'],['matya','chatushra'],['rupaka','chat
   const t = SULADI_TALA_PRESETS[k];
   return {id:'fx:'+k, fixed:true, name:t.name.replace(' Tala',''), type:'suladi', jaati:j, kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:t.angas.map(a=>({type:a, kalai:1, nadai:'normal'}))};
 });
+/* The 35 talas of the Advanced Alankaras: the seven talas in five jatis, kept in a folded list under the seven */
+const TALA_ADV = (()=>{ const out = []; Object.keys(SULADI_TALA_PRESETS).forEach(k=>['tishra','chatushra','khanda','mishra','sankeerna'].forEach(j=>{ const t = SULADI_TALA_PRESETS[k];
+  out.push({id:'fx:'+k+':'+j, fixed:true, name:t.name.replace(' Tala',''), type:'suladi', jaati:j, kalai:1, nadai:'normal', dwiNadai:false, mukhi:'off', angas:t.angas.map(a=>({type:a, kalai:1, nadai:'normal'}))}); })); return out; })();
+const TALA_FIXED_ALL = TALA_FIXED.concat(TALA_ADV);
 function talaFixedBeats(p){ return p.angas.reduce((n,a)=>n+(a.type==='laghu' ? TALA_JAATI_COUNTS[p.jaati] : a.type==='dhruta' ? 2 : 1),0); }
 function renderTalaFixedRow(){
   const wrap = $('#talaFixedRow'); if(!wrap) return;
   wrap.innerHTML = '<div class="tala-saved-head" style="flex-direction:column;align-items:flex-start;gap:2px"><span>Suladi Sapta Talas</span><span class="tsh-note">The seven talas of the Fundamental Alankaras. Always here.</span></div>';
-  TALA_FIXED.forEach(p=>{
+  const chipFor = p=>{
     const chip = document.createElement('div');
     chip.className = 'tala-saved-chip'+(p.id===talaLoadedId ? ' loaded' : '');
-    const j = p.jaati==='tishra' ? 'Tisra' : p.jaati.charAt(0).toUpperCase()+p.jaati.slice(1);
+    const j = p.jaati.charAt(0).toUpperCase()+p.jaati.slice(1);
     chip.innerHTML = '<div class="tsc-top"><span class="tsc-name">'+esc(p.name)+'</span>'+(p.id===talaLoadedId ? '<span class="tsc-badge">Loaded</span>' : '')+'</div>'
       + '<div class="tsc-sym">'+esc(talaAngaSymbolString(p.angas.map(a=>a.type)))+'</div>'
       + '<div class="tsc-meta">'+esc(j+' '+talaFixedBeats(p))+'</div>'
@@ -6651,9 +6660,16 @@ function renderTalaFixedRow(){
       e.stopPropagation();
       talaLoadPattern(p); if(act==='play' && !talaPlaying) talaStart();
     });
-    wrap.appendChild(chip);
-  });
+    return chip;
+  };
+  TALA_FIXED.forEach(p=>wrap.appendChild(chipFor(p)));
+  const det = document.createElement('details'); det.className = 'tala-adv'; det.style.gridColumn = '1 / -1'; if(talaAdvOpen || String(talaLoadedId||'').split(':').length===3) det.open = true;
+  det.innerHTML = '<summary><b>Advanced alankara talas</b><span class="tsh-note"> The 35 talas of the Advanced Alankaras: seven talas in five jatis.</span></summary><div class="tala-adv-grid"></div>';
+  const ag = det.querySelector('.tala-adv-grid'); TALA_ADV.forEach(p=>ag.appendChild(chipFor(p)));
+  det.addEventListener('toggle', ()=>{ talaAdvOpen = det.open; });
+  wrap.appendChild(det);
 }
+let talaAdvOpen = false;
 function renderTalaSavedRow(){
   try{ renderTalaFixedRow(); }catch(e){ dbgCatch('renderTalaSavedRow', e); }
   const wrap = $('#talaSavedRow'); if(!wrap) return;
@@ -6753,7 +6769,7 @@ function talaPresetKey(){
   if(talaType==='suladi'){
     // a Suladi Sapta preset only matches while EVERYTHING still is that preset: anga order, jaati, kalai, nadai, dwi nadai, mukhi and each anga's own kalai and nadai (tempo and tick sound are not part of it)
     const okJ = ['chatushra'];
-    if(typeof TALA_FIXED!=='undefined' && String(talaLoadedId||'').indexOf('fx:')===0){ const fx = TALA_FIXED.find(f=>f.id===talaLoadedId); if(fx) okJ.push(fx.jaati); }   // a fixed card keeps its own jaati
+    if(typeof TALA_FIXED_ALL!=='undefined' && String(talaLoadedId||'').indexOf('fx:')===0){ const fx = TALA_FIXED_ALL.find(f=>f.id===talaLoadedId); if(fx) okJ.push(fx.jaati); }   // a fixed card keeps its own jaati
     Object.keys(SULADI_TALA_PRESETS).forEach(k=>{ const a = SULADI_TALA_PRESETS[k].angas;
       if(a.length===talaAngas.length && talaAngas.every((x,i)=>x.type===a[i] && (x.kalai||1)===1 && (x.nadai||'normal')==='normal')
          && okJ.includes(talaJaati) && (talaKalai||1)===1 && talaNadai==='normal' && !talaDwiNadai && talaMukhi==='off') keys.push('o:'+k); });
@@ -10322,7 +10338,48 @@ const AB_TALAS = {
   ata:{name:'Ata', angas:[['L',5],['L',5],['D'],['D']]},
   eka:{name:'Eka', angas:[['L',4]]}
 };
-const AB_JATI = {3:'Tisra', 4:'Chatushra', 5:'Khanda', 7:'Mishra'};
+const AB_JATI = {3:'Tishra', 4:'Chatushra', 5:'Khanda', 7:'Mishra', 9:'Sankeerna'};
+const AB_ADV_ANGAS = {dhruva:'L D L L', matya:'L D L', rupaka:'D L', jhampa:'L U D', triputa:'L D D', ata:'L L D D', eka:'L'};
+[3,4,5,7,9].forEach(j=>Object.keys(AB_ADV_ANGAS).forEach(k=>{ AB_TALAS[k+j] = {name:k[0].toUpperCase()+k.slice(1), angas:AB_ADV_ANGAS[k].split(' ').map(x=>x==='L' ? ['L', j] : [x])}; }));
+// Advanced alankaras (from the lesson sheet): seven talas in five jatis; each row is one tala cycle, in the notes of the chosen melakarta
+const AB_ADV = [
+  {t:'dhruva', j:3, l:["sa ri ga ri sa sa ri ga ri ga ma", "ri ga ma ga ri ri ga ma ga ma pa", "ga ma pa ma ga ga ma pa ma pa da", "ma pa da pa ma ma pa da pa da ni", "pa da ni da pa pa da ni da ni Sa", "Sa ni da ni Sa Sa ni da ni da pa", "ni da pa da ni ni da pa da pa ma", "da pa ma pa da da pa ma pa ma ga", "pa ma ga ma pa pa ma ga ma ga ri", "ma ga ri ga ma ma ga ri ga ri sa"]},
+  {t:'dhruva', j:4, l:["sa ri ga ma ga ri sa ri ga ri sa ri ga ma", "ri ga ma pa ma ga ri ga ma ga ri ga ma pa", "ga ma pa da pa ma ga ma pa ma ga ma pa da", "ma pa da ni da pa ma pa da pa ma pa da ni", "pa da ni Sa ni da pa da ni da pa da ni Sa", "Sa ni da pa da ni Sa ni da ni Sa ni da pa", "ni da pa ma pa da ni da pa da ni da pa ma", "da pa ma ga ma pa da pa ma pa da pa ma ga", "pa ma ga ri ga ma pa ma ga ma pa ma ga ri", "ma ga ri sa ri ga ma ga ri ga ma ga ri sa"]},
+  {t:'dhruva', j:5, l:["sa ri ga ma pa ma ga sa ri ga ma ga sa ri ga ma pa", "ri ga ma pa da pa ma ri ga ma pa ma ri ga ma pa da", "ga ma pa da ni da pa ga ma pa da pa ga ma pa da ni", "ma pa da ni Sa ni da ma pa da ni da ma pa da ni Sa", "Sa ni da pa ma pa da Sa ni da pa da Sa ni da pa ma", "ni da pa ma ga ma pa ni da pa ma pa ni da pa ma ga", "da pa ma ga ri ga ma da pa ma ga ma da pa ma ga ri", "pa ma ga ri sa ri ga pa ma ga ri ga pa ma ga ri sa"]},
+  {t:'dhruva', j:7, l:["sa ri ga ma pa da pa ma ga sa ri ga ma pa ma ga sa ri ga ma pa da ni", "ri ga ma pa da ni da pa ma ri ga ma pa da pa ma ri ga ma pa da ni Sa", "Sa ni da pa ma ga ma pa da Sa ni da pa ma pa da Sa ni da pa ma ga ri", "ni da pa ma ga ri ga ma pa ni da pa ma ga ma pa ni da pa ma ga ri sa"]},
+  {t:'dhruva', j:9, l:["sa , ri , ga , ma pa da pa ma sa , ri , ga , ma pa ma sa , ri , ga , ma pa da", "ri , ga , ma , pa da ni da pa ri , ga , ma , pa da pa ri , ga , ma , pa da ni", "ga , ma , pa , da ni Sa ni da ga , ma , pa , da ni da ga , ma , pa , da ni Sa", "Sa , ni , da , pa ma ga ma pa Sa , ni , da , pa ma pa Sa , ni , da , pa ma ga", "ni , da , pa , ma ga ri ga ma ni , da , pa , ma ga ma ni , da , pa , ma ga ri", "da , pa , ma , ga ri sa ri ga da , pa , ma , ga ri ga da , pa , ma , ga ri sa"]},
+  {t:'matya', j:3, l:["sa ri ga sa ri ga ma pa", "ri ga ma ri ga ma pa da", "ga ma pa ga ma pa da ni", "ma pa da ma pa da ni Sa", "Sa ni da Sa ni da pa ma", "ni da pa ni da pa ma ga", "da pa ma da pa ma ga ri", "pa ma ga pa ma ga ri sa"]},
+  {t:'matya', j:4, l:["sa ri ga ri sa ri sa ri ga ma", "ri ga ma ga ri ga ri ga ma pa", "ga ma pa ma ga ma ga ma pa da", "ma pa da pa ma pa ma pa da ni", "pa da ni da pa da pa da ni Sa", "Sa ni da ni Sa ni Sa ni da pa", "ni da pa da ni da ni da pa ma", "da pa ma pa da pa da pa ma ga", "pa ma ga ma pa ma pa ma ga ri", "ma ga ri ga ma ga ma ga ri sa"]},
+  {t:'matya', j:5, l:["sa ri ga ma ga ri ga sa ri ga ma pa", "ri ga ma pa ma ga ma ri ga ma pa da", "ga ma pa da pa ma pa ga ma pa da ni", "ma pa da ni da pa da ma pa da ni Sa", "Sa ni da pa da ni da Sa ni da pa ma", "ni da pa ma pa da pa ni da pa ma ga", "da pa ma ga ma pa ma da pa ma ga ri", "pa ma ga ri ga ma ga pa ma ga ri sa"]},
+  {t:'matya', j:7, l:["sa ri ga ma pa da pa ma ga sa ri ga ma pa da ni", "ri ga ma pa da ni da pa ma ri ga ma pa da ni Sa", "Sa ni da pa ma ga ma pa da Sa ni da pa ma ga ri", "ni da pa ma ga ri ga ma pa ni da pa ma ga ri sa"]},
+  {t:'matya', j:9, l:["sa , ri , ga , ma pa ma ga ma sa , ri , ga , ma pa da", "ri , ga , ma , pa da pa ma pa ri , ga , ma , pa da ni", "ga , ma , pa , da ni da pa da ga , ma , pa , da ni Sa", "Sa , ni , da , pa ma pa da pa Sa , ni , da , pa ma ga", "ni , da , pa , ma ga ma pa ma ni , da , pa , ma ga ri", "da , pa , ma , ga ri ga ma ga da , pa , ma , ga ri sa"]},
+  {t:'rupaka', j:3, l:["sa ri ga ma pa", "ri ga ma pa da", "ga ma pa da ni", "ma pa da ni Sa", "Sa ni da pa ma", "ni da pa ma ga", "da pa ma ga ri", "pa ma ga ri sa"]},
+  {t:'rupaka', j:4, l:["sa ri sa ri ga ma", "ri ga ri ga ma pa", "ga ma ga ma pa da", "ma pa ma pa da ni", "pa da pa da ni Sa", "Sa ni Sa ni da pa", "ni da ni da pa ma", "da pa da pa ma ga", "pa ma pa ma ga ri", "ma ga ma ga ri sa"]},
+  {t:'rupaka', j:5, l:["sa ri sa ri ga ma pa", "ri ga ri ga ma pa da", "ga ma ga ma pa da ni", "ma pa ma pa da ni Sa", "Sa ni Sa ni da pa ma", "ni da ni da pa ma ga", "da pa da pa ma ga ri", "pa ma pa ma ga ri sa"]},
+  {t:'rupaka', j:7, l:["sa ri sa ri ga ma pa da ni", "ri ga ri ga ma pa da ni Sa", "Sa ni Sa ni da pa ma ga ri", "ni da ni da pa ma ga ri sa"]},
+  {t:'rupaka', j:9, l:["sa ri sa , ri , ga , ma pa da", "ri ga ri , ga , ma , pa da ni", "ga ma ga , ma , pa , da ni Sa", "Sa ni Sa , ni , da , pa ma ga", "ni da ni , da , pa , ma ga ri", "da pa da , pa , ma , ga ri sa"]},
+  {t:'jhampa', j:3, l:["sa ri ga ri ga ,", "ri ga ma ga ma ,", "ga ma pa ma pa ,", "ma pa da pa da ,", "pa da ni da ni ,", "da ni Sa ni Sa ,", "Sa ni da ni da ,", "ni da pa da pa ,", "da pa ma pa ma ,", "pa ma ga ma ga ,", "ma ga ri ga ri ,", "ga ri sa ri sa ,"]},
+  {t:'jhampa', j:4, l:["sa ri ga ri ga ma ,", "ri ga ma ga ma pa ,", "ga ma pa ma pa da ,", "ma pa da pa da ni ,", "pa da ni da ni Sa ,", "Sa ni da ni da pa ,", "ni da pa da pa ma ,", "da pa ma pa ma ga ,", "pa ma ga ma ga ri ,", "ma ga ri ga ri sa ,"]},
+  {t:'jhampa', j:5, l:["sa ri ga sa ri ga ma ,", "ri ga ma ri ga ma pa ,", "ga ma pa ga ma pa da ,", "ma pa da ma pa da ni ,", "pa da ni pa da ni Sa ,", "Sa ni da Sa ni da pa ,", "ni da pa ni da pa ma ,", "da pa ma da pa ma ga ,", "pa ma ga pa ma ga ri ,", "ma ga ri ma ga ri sa ,"]},
+  {t:'jhampa', j:7, l:["sa ri ga sa ri sa ri ga ma ,", "ri ga ma ri ga ri ga ma pa ,", "ga ma pa ga ma ga ma pa da ,", "ma pa da ma pa ma pa da ni ,", "pa da ni pa da pa da ni Sa ,", "Sa ni da Sa ni Sa ni da pa ,", "ni da pa ni da ni da pa ma ,", "da pa ma da pa da pa ma ga ,", "pa ma ga pa ma pa ma ga ri ,", "ma ga ri ma ga ma ga ri sa ,"]},
+  {t:'jhampa', j:9, l:["sa , ri , ga , ma pa ma pa da ,", "ri , ga , ma , pa da pa da ni ,", "ga , ma , pa , da ni da ni Sa ,", "Sa , ni , da , pa ma pa ma ga ,", "ni , da , pa , ma ga ma ga ri ,", "da , pa , ma , ga ri ga ri sa ,"]},
+  {t:'triputa', j:3, l:["sa ri ga sa ri ga ma", "ri ga ma ri ga ma pa", "ga ma pa ga ma pa da", "ma pa da ma pa da ni", "pa da ni pa da ni Sa", "Sa ni da Sa ni da pa", "ni da pa ni da pa ma", "da pa ma da pa ma ga", "pa ma ga pa ma ga ri", "ma ga ri ma ga ri sa"]},
+  {t:'triputa', j:4, l:["sa ri ga ri sa ri ga ma", "ri ga ma ga ri ga ma pa", "ga ma pa ma ga ma pa da", "ma pa da pa ma pa da ni", "pa da ni da pa da ni Sa", "Sa ni da ni Sa ni da pa", "ni da pa da ni da pa ma", "da pa ma pa da pa ma ga", "pa ma ga ma pa ma ga ri", "ma ga ri ga ma ga ri sa"]},
+  {t:'triputa', j:5, l:["sa ri ga ma pa ri ga ma pa", "ri ga ma pa da ga ma pa da", "ga ma pa da ni ma pa da ni", "ma pa da ni Sa pa da ni Sa", "Sa ni da pa ma ni da pa ma", "ni da pa ma ga da pa ma ga", "da pa ma ga ri pa ma ga ri", "pa ma ga ri sa ma ga ri sa"]},
+  {t:'triputa', j:7, l:["sa ri ga ma pa da ni ma pa da ni", "ri ga ma pa da ni Sa pa da ni Sa", "Sa ni da pa ma ga ri pa ma ga ri", "ni da pa ma ga ri sa ma ga ri sa"]},
+  {t:'triputa', j:9, l:["sa , ri , ga , ma pa da ma pa da ni", "ri , ga , ma , pa da ni pa da ni Sa", "Sa , ni , da , pa ma ga pa ma ga ri", "ni , da , pa , ma ga ri ma ga ri sa"]},
+  {t:'ata', j:3, l:["sa ri ga ri ga ma pa , pa ,", "ri ga ma ga ma pa da , da ,", "ga ma pa ma pa da ni , ni ,", "ma pa da pa da ni Sa , Sa ,", "Sa ni da ni da pa ma , ma ,", "ni da pa da pa ma ga , ga ,", "da pa ma pa ma ga ri , ri ,", "pa ma ga ma ga ri sa , sa ,"]},
+  {t:'ata', j:4, l:["sa ri ga ma sa ri ga ma pa , pa ,", "ri ga ma pa ri ga ma pa da , da ,", "ga ma pa da ga ma pa da ni , ni ,", "ma pa da ni ma pa da ni Sa , Sa ,", "Sa ni da pa Sa ni da pa ma , ma ,", "ni da pa ma ni da pa ma ga , ga ,", "da pa ma ga da pa ma ga ri , ri ,", "pa ma ga ri pa ma ga ri sa , sa ,"]},
+  {t:'ata', j:5, l:["sa ri , ga , sa , ri ga , ma , ma ,", "ri ga , ma , ri , ga ma , pa , pa ,", "ga ma , pa , ga , ma pa , da , da ,", "ma pa , da , ma , pa da , ni , ni ,", "pa da , ni , pa , da ni , Sa , Sa ,", "Sa ni , da , Sa , ni da , pa , pa ,", "ni da , pa , ni , da pa , ma , ma ,", "da pa , ma , da , pa ma , ga , ga ,", "pa ma , ga , pa , ma ga , ri , ri ,", "ma ga , ri , ma , ga ri , sa , sa ,"]},
+  {t:'ata', j:7, l:["sa ri , ga ma pa da sa , ri ga ma pa da ni , ni ,", "ri ga , ma pa da ni ri , ga ma pa da ni Sa , Sa ,", "Sa ni , da pa ma ga Sa , ni da pa ma ga ri , ri ,", "ni da , pa ma ga ri ni , da pa ma ga ri sa , sa ,"]},
+  {t:'ata', j:9, l:["sa ri , ga , ma , pa da sa , ri ga , ma , pa da ni , ni ,", "ri ga , ma , pa , da ni ri , ga ma , pa , da ni Sa , Sa ,", "Sa ni , da , pa , ma ga Sa , ni da , pa , ma ga ri , ri ,", "ni da , pa , ma , ga ri ni , da pa , ma , ga ri sa , sa ,"]},
+  {t:'eka', j:3, l:["sa ri ga", "ri ga ma", "ga ma pa", "ma pa da", "pa da ni", "da ni Sa", "Sa ni da", "ni da pa", "da pa ma", "pa ma ga", "ma ga ri", "ga ri sa"]},
+  {t:'eka', j:4, l:["sa ri ga ma", "ri ga ma pa", "ga ma pa da", "ma pa da ni", "pa da ni Sa", "Sa ni da pa", "ni da pa ma", "da pa ma ga", "pa ma ga ri", "ma ga ri sa"]},
+  {t:'eka', j:5, l:["sa ri ga ma pa", "ri ga ma pa da", "ga ma pa da ni", "ma pa da ni Sa", "Sa ni da pa ma", "ni da pa ma ga", "da pa ma ga ri", "pa ma ga ri sa"]},
+  {t:'eka', j:7, l:["sa ri ga ma pa da ni", "ri ga ma pa da ni Sa", "Sa ni da pa ma ga ri", "ni da pa ma ga ri sa"]},
+  {t:'eka', j:9, l:["sa ri ga ma pa ri ga ma pa", "ri ga ma pa da ga ma pa da", "ga ma pa da ni ma pa da ni", "ma pa da ni Sa pa da ni Sa", "Sa ni da pa ma ni da pa ma", "ni da pa ma ga da pa ma ga", "da pa ma ga ri pa ma ga ri", "pa ma ga ri sa ma ga ri sa"]}
+];
+
 // alankara patterns: steps from the line's first note (null = the note before is held one more akshara)
 const AB_ALK = [
   {tala:'dhruva', o:[0,1,2,3,2,1,0,1,2,1,0,1,2,3]},
@@ -10866,7 +10923,8 @@ const AB_TYPES = [
   {id:'dhatu', title:'Dhatu varisai', ic:'<path d="M3 16l4-8 4 8 4-8 4 8"/>'},
   {id:'mandra', title:'Mandra sthayi varisai', ic:'<path d="M12 4v15M6 13l6 6 6-6"/>'},
   {id:'tara', title:'Tara sthayi varisai', ic:'<path d="M12 20V5M6 11l6-6 6 6"/>'},
-  {id:'alankara', title:'Alankaras', ic:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'},
+  {id:'alankara', title:'Fundamental alankaras', ic:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'},
+  {id:'alkadv', title:'Advanced alankaras', ic:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'},
   {id:'geetham', title:'Geethams', piece:true, ic:'<circle cx="7" cy="17" r="2.5"/><path d="M9.5 17V5l9 2v10"/><circle cx="16" cy="17" r="2.5"/>'},
   {id:'swarajathi', title:'Swarajathis', piece:true, ic:'<circle cx="6" cy="17" r="2"/><path d="M8 17V6M8 6l11-1v4M8 10l11-1"/><circle cx="17" cy="15" r="2"/><path d="M19 15V9"/>'}
 ];
@@ -10878,17 +10936,17 @@ const AB_MODES = [
   {id:'steps', label:'Step by step', desc:'Listen once, play along once, then Your turn on your own. The tala carries on between the three; Your turn is marked.'},
 ];
 const AB_SPEEDS = [{s:1, label:'1st speed', short:'1st'}, {s:2, label:'2nd speed', short:'2nd'}, {s:4, label:'3rd speed', short:'3rd'}];
-function abSpeedLabel(sp){ return sp===3 ? 'Tisra nadai' : AB_SPEEDS.find(x=>x.s===sp).label; }
+function abSpeedLabel(sp){ return sp===3 ? 'Tishra nadai' : AB_SPEEDS.find(x=>x.s===sp).label; }
 function abMarked(mode){ return mode==='turn' || mode==='echo' || mode==='steps'; }   // modes that listen to you and mark
 const AB_LINE_REPS = 12;   // Practise this line: up to 12 times, or until Stop
-const AB_FINGERS = ['little','ring','middle','index','thumb','little'];
+const AB_FINGERS = ['little','ring','middle','index','thumb','little','ring','middle'];
 const AB_DEG = {sa:0, ri:1, ga:2, ma:3, pa:4, da:5, ni:6};
 const AB_LETTER = 'SRGMPDN';
 
 function abPrefs(){ S.abhyasa = S.abhyasa || {}; const a = S.abhyasa; a.raga ||= {}; a.last ||= {}; if(!a.speed) a.speed = 1; if(!a.bpm) a.bpm = 60; if(!a.mode) a.mode = 'listen'; return a; }
 function abOnTab(){ const p = $('#paneAbhyasa'); return !!(p && p.classList.contains('on')); }
-function abCount(type){ return type==='alankara' ? AB_ALK.length : AB_PIECES[type] ? AB_PIECES[type].length : AB_TEXT[type].length; }
-function abTalaOf(type, n){ return AB_PIECES[type] ? AB_PIECES[type][n-1].tala : type==='alankara' ? AB_ALK[n-1].tala : type==='jhanti' ? 'adi2' : 'adi'; }   // Jhanti varisai is sung in Adi tala, 2 kalai
+function abCount(type){ return type==='alkadv' ? AB_ADV.length : type==='alankara' ? AB_ALK.length : AB_PIECES[type] ? AB_PIECES[type].length : AB_TEXT[type].length; }
+function abTalaOf(type, n){ return AB_PIECES[type] ? AB_PIECES[type][n-1].tala : type==='alkadv' ? AB_ADV[n-1].t+AB_ADV[n-1].j : type==='alankara' ? AB_ALK[n-1].tala : type==='jhanti' ? 'adi2' : 'adi'; }   // Jhanti varisai is sung in Adi tala, 2 kalai
 function abTalaBeats(t){   // [{g:'clap'|'wave'|finger, a:anga, k:action number, rep:0|1}]; in 2 kalai every action comes twice, as on the Tala tab
   const out = [], T = AB_TALAS[t], reps = T.kalai===2 ? 2 : 1; let k = 0;
   const add = (g, a)=>{ for(let r=0;r<reps;r++) out.push({g, a, k, rep:r}); k++; };
@@ -10899,7 +10957,7 @@ function abTalaBeats(t){   // [{g:'clap'|'wave'|finger, a:anga, k:action number,
   }); return out;
 }
 function abTalaText(t){ const T = AB_TALAS[t], L = T.angas.find(x=>x[0]==='L'); return T.name + ' tala' + (T.kalai===2 ? ', 2 kalai' : '') + (!t.startsWith('adi') && L ? ' ('+AB_JATI[L[1]]+' jati)' : '') + ' · ' + abTalaBeats(t).length + ' beats'; }
-function abLessonName(type, n){ const t = AB_TYPES.find(x=>x.id===type); return AB_PIECES[type] ? AB_PIECES[type][n-1].name : type==='alankara' ? 'Alankara '+n : t.title+' '+n; }
+function abLessonName(type, n){ const t = AB_TYPES.find(x=>x.id===type); return AB_PIECES[type] ? AB_PIECES[type][n-1].name : type==='alkadv' ? 'Advanced alankara '+n : type==='alankara' ? 'Fundamental alankara '+n : t.title+' '+n; }
 
 /* ---------- ragas: which ragas each lesson can use ---------- */
 function abLadder(r){   // the raga's notes going up, without upper Sa, when it can carry these lessons; else null
@@ -10912,7 +10970,7 @@ function abLadder(r){   // the raga's notes going up, without upper Sa, when it 
 }
 function abFitsVarisai(r){ if(r.builtIn && !r.mela) return false;   // varisai are taught in the 72 melakartas (and your own ragas), not in janyas that share a melakarta's notes
   const L = abLadder(r); return !!L && L.length===7 && L.every((t,i)=>tuBase(t)[0]===AB_LETTER[i]); }
-function abRagaOk(type, r){ return type==='alankara' ? !!abLadder(r) : abFitsVarisai(r); }
+function abRagaOk(type, r){ return type==='alankara' ? !!abLadder(r) : abFitsVarisai(r); }   // Advanced alankaras (like the varisai) are in the 72 melakartas
 function abRagaList(type){ return tuAllRagas().filter(r=>abRagaOk(type, r)).sort((x,y)=>(x.mela||999)-(y.mela||999) || x.name.localeCompare(y.name)); }
 function abRaga(type, n){
   if(AB_PIECES[type]){ const pc = abPieceOf(type, n || abN), r = tuAllRagas().find(x=>x.id===pc.rid); if(r) return r; }   // a piece has its own raga
@@ -10931,6 +10989,7 @@ function abTok(base, o){ return base + (o>0 ? "'".repeat(o) : o<0 ? ','.repeat(-
 function abSeq(type, n, r){
   if(AB_PIECES[type]) return abPieceBuild(type, n, r).seq;
   const L = abLadder(r);
+  if(type==='alkadv') return AB_ADV[n-1].l.flatMap(abParse).map(x=>x ? {tok:abTok(L[x.d], x.o)} : null);
   if(type!=='alankara') return AB_TEXT[type][n-1].flatMap(abParse).map(x=>x ? {tok:abTok(L[x.d], x.o)} : null);
   const k = L.length, P = AB_ALK[n-1].o, mx = Math.max(...P.filter(v=>v!==null)), at = i=>({tok:abTok(L[((i%k)+k)%k], Math.floor(i/k))}), out = [];
   for(let s=0; s+mx<=k; s++) P.forEach(v=>out.push(v===null ? null : at(s+v)));
@@ -11004,14 +11063,28 @@ let abStage = 'home', abType = 'sarali', abN = 1, abView = 'settings', abSess = 
 function abRenderHome(){
   let h = abFindHtml()+abRtCard();
   for(const t of AB_TYPES){
+    if(t.id==='alkadv') continue;
     if(t.piece){
       h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+abCount(t.id)+' pieces</small></div><div class="ab-pgrid">';
       AB_PIECES[t.id].forEach((pc, k)=>{ h += '<button type="button" class="ab-n ab-pn" data-t="'+t.id+'" data-n="'+(k+1)+'" aria-label="Open '+esc(pc.name)+'">'+esc(pc.name)+'<small>'+esc(pc.raga)+'</small></button>'; });
       h += '</div></div>'; continue; }
-    const tl = t.id==='alankara' ? 'One in each tala' : abTalaText(abTalaOf(t.id, 1)).split(' · ')[0];
-    h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+esc(tl)+'</small></div><div class="ab-grid'+(t.id==='alankara'?' alk':'')+'">';
+    if(t.id==='alankara'){   // two levels in one card: the seven Fundamentals, and the 35 Advanced (7 talas in 5 jatis)
+      h += '<div class="ab-tcard" id="abAlkCard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>Alankaras</b><small>'+abCount('alankara')+' + '+abCount('alkadv')+'</small></div>'
+        + '<div class="ab-lvl">Fundamentals<small>One in each tala</small></div><div class="ab-grid alk">';
+      for(let n=1;n<=abCount('alankara');n++)
+        h += '<button type="button" class="ab-n" data-t="alankara" data-n="'+n+'" aria-label="Open '+esc(abLessonName('alankara', n))+'">'+n+'<small>'+esc(AB_TALAS[AB_ALK[n-1].tala].name)+'</small></button>';
+      h += '</div><div class="ab-lvl">Advanced<small>7 talas in 5 jatis</small></div><p class="ab-jleg">Across each row, the jati (beats in a laghu): Tishra 3, Chatushra 4, Khanda 5, Mishra 7, Sankeerna 9.</p>';
+      const talas = Object.keys(AB_ADV_ANGAS);
+      talas.forEach((k, ti)=>{
+        h += '<div class="ab-advt">'+esc(AB_TALAS[k+3].name)+'</div><div class="ab-advg">';
+        for(let jj=0;jj<5;jj++){ const n = ti*5+jj+1;
+          h += '<button type="button" class="ab-n" data-t="alkadv" data-n="'+n+'" aria-label="Open '+esc(abLessonName('alkadv', n))+' ('+esc(AB_JATI[AB_ADV[n-1].j])+')">'+n+'<small>'+AB_ADV[n-1].j+'</small></button>'; }
+        h += '</div>'; });
+      h += '</div>'; continue; }
+    const tl = abTalaText(abTalaOf(t.id, 1)).split(' · ')[0];
+    h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+esc(tl)+'</small></div><div class="ab-grid">';
     for(let n=1;n<=abCount(t.id);n++)
-      h += '<button type="button" class="ab-n" data-t="'+t.id+'" data-n="'+n+'" aria-label="Open '+esc(abLessonName(t.id, n))+'">'+n+(t.id==='alankara' ? '<small>'+esc(AB_TALAS[AB_ALK[n-1].tala].name)+'</small>' : '')+'</button>';
+      h += '<button type="button" class="ab-n" data-t="'+t.id+'" data-n="'+n+'" aria-label="Open '+esc(abLessonName(t.id, n))+'">'+n+'</button>';
     h += '</div></div>';
   }
   $('#abHome').innerHTML = h;
@@ -11057,7 +11130,9 @@ function abModesFor(speed, tri){ return speed===4 && !tri ? AB_MODES.filter(m=>m
 function abSpd(){ const p = abPrefs(); return abIsPiece() ? 1 : p.tisra ? 3 : p.speed; }   // pieces are always sung in 1st speed: only the tempo changes
 function abMode(){ const p = abPrefs(); return abModesFor(abSpd(), !!abTriKind()).some(m=>m.id===p.mode) ? p.mode : 'along'; }
 // Trikalam, short: lessons of 10 lines (sa ri | ga ma pa Sa | ni da pa ma): lines 1-2 in 1st speed, 3-6 in 2nd, 7-10 in 3rd = 5 whole tala cycles
-function abTriShortOk(type, n){ return (type==='jhanti' && n>=3) || type==='alankara' || (type==='dhatu' && n>=5); }
+function abAlkType(type){ return type==='alankara' || type==='alkadv'; }
+function abTriReps(type, lines){ return abAlkType(type) && lines%4!==0 ? 2 : 1; }   // "Every line": 3rd speed once, or twice when once would stop part-way through a tala cycle
+function abTriShortOk(type, n){ return (type==='jhanti' && n>=3) || type==='alankara' || (type==='alkadv' && AB_ADV[n-1].l.length===10) || (type==='dhatu' && n>=5); }
 // the lines of each speed: lessons of 10 lines: 1-2, 3-6, 7-10; Dhatu 5 and 6 (20 lines): 1-4, 5-12, 13-20 = 10 whole tala cycles
 function abTriSplits(type, n){ return type==='dhatu' ? [[0,4,1],[4,12,2],[12,20,4]] : [[0,2,1],[2,6,2],[6,10,4]]; }
 function abTriKind(){ const p = abPrefs(); return abIsPiece() || !p.tri || p.tisra ? '' : (p.tri==='short' && abTriShortOk(abType, abN)) ? 'short' : 'every'; }
@@ -11083,9 +11158,9 @@ function abRenderLesson(){
   const tb = $('#abTri'); tb.hidden = !tri;
   if(tri){ const shortOk = abTriShortOk(abType, abN), B1 = abBuild(1);
     const opt = (v, t, d)=>'<button type="button" role="radio" data-v="'+v+'" aria-checked="'+(tri===v)+'"><span class="rd" aria-hidden="true"></span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
-    const cyc = B1.lines*(1 + 1/2 + 1/4);
-    const sp = abTriSplits(abType, abN); tb.innerHTML = shortOk ? opt('short', 'Lines 1 to '+sp[0][1]+' in 1st speed, '+(sp[0][1]+1)+' to '+sp[1][1]+' in 2nd speed, '+(sp[1][1]+1)+' to '+sp[2][1]+' in 3rd speed', (sp[2][1]===20 ? '10' : '5')+' tala cycles, ending on samam') + opt('every', 'Every line in 1st, then 2nd, then 3rd speed', (Math.round(cyc*100)/100)+' tala cycles')
-                           : '<p>Every line in 1st, then 2nd, then 3rd speed · '+(Math.round(cyc*100)/100)+' tala cycles</p>'; }
+    const reps = abTriReps(abType, B1.lines), cyc = B1.lines*(1 + 1/2 + reps/4), evTxt = 'Every line in 1st, then 2nd, then '+(reps>1 ? '3rd speed twice' : '3rd speed');
+    const sp = abTriSplits(abType, abN); tb.innerHTML = shortOk ? opt('short', 'Lines 1 to '+sp[0][1]+' in 1st speed, '+(sp[0][1]+1)+' to '+sp[1][1]+' in 2nd speed, '+(sp[1][1]+1)+' to '+sp[2][1]+' in 3rd speed', (sp[2][1]===20 ? '10' : '5')+' tala cycles, ending on samam') + opt('every', evTxt, (Math.round(cyc*100)/100)+' tala cycles')
+                           : '<p>'+evTxt+' · '+(Math.round(cyc*100)/100)+' tala cycles</p>'; }
   { const bi = $('#abBpm'); if(document.activeElement!==bi) bi.value = p.bpm; } $('#abBpmDown').disabled = p.bpm<=1; $('#abBpmUp').disabled = p.bpm>=500;
   abChips($('#abFast'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.faster ? 'on' : 'off');
   $('#abFastTo').hidden = !p.faster;
@@ -11264,7 +11339,7 @@ function abBarSync(){
 /* ---------- raga picker ---------- */
 function abPickerRender(){
   const q = ($('#abRagaSearch').value||'').trim().toLowerCase(), list = $('#abRagaList'), cur = abRaga(abType).id;
-  $('#abRagaNote').textContent = abType==='alankara' ? 'Alankaras work in all 72 melakarta ragas, and in janya ragas that use the same notes going up and coming down.' : 'Varisais are for the 72 melakarta ragas (all seven svaras, the same going up and coming down).';
+  $('#abRagaNote').textContent = abType==='alkadv' ? 'Advanced alankaras work in the 72 melakarta ragas.' : abType==='alankara' ? 'Alankaras work in all 72 melakarta ragas, and in janya ragas that use the same notes going up and coming down.' : 'Varisais are for the 72 melakarta ragas (all seven svaras, the same going up and coming down).';
   list.innerHTML = ''; let lastGroup = '';
   for(const r of abRagaList(abType).filter(r=>!q || r.search.includes(q) || String(r.mela||'')===q)){
     const g = r.mela ? 'Melakarta ragas' : 'Janya ragas'; if(g!==lastGroup){ const hd = document.createElement('div'); hd.className = 'lbl'; hd.textContent = g; list.append(hd); lastGroup = g; }
@@ -11297,7 +11372,7 @@ function abPlan(B, mode, o){
   o = o || {}; const N = B.seq.length, A = B.per, nb = B.beats.length, ev = [], beats = [], you = [];
   const chunks = [];   // one pass of the lesson: [{i0, i1, sp, time, part, echo}]
   if(o.tri==='short') abTriSplits(abType, abN).forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
-  else if(o.tri) [1,2,4].forEach((sp,k)=>chunks.push({i0:0, i1:N, sp, time:0, part:k}));
+  else if(o.tri) [1,2,4].concat(abTriReps(abType, B.lines)>1 ? [4] : []).forEach((sp,k)=>chunks.push({i0:0, i1:N, sp, time:k>2 ? 1 : 0, part:Math.min(k,2)}));
   else if(o.line!=null){ const l = o.line, c = {i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, part:null};
     if(mode==='steps'){ chunks.push({...c, time:0, stage:'listen'}, {...c, time:0, stage:'along'}); for(let r=0;r<AB_LINE_REPS;r++) chunks.push({...c, time:r, stage:'turn'}); }
     else for(let r=0;r<AB_LINE_REPS;r++){ if(mode==='echo') chunks.push({...c, time:r, echo:'app'}, {...c, time:r, echo:'you'}); else chunks.push({...c, time:r}); } }
@@ -11803,7 +11878,7 @@ const AB_RT_SPEEDS = [{v:'1', label:'1st speed'}, {v:'2', label:'2nd speed'}, {v
 let abRoutine = null, abRtEdit = null;
 function abRtItems(){ return (abPrefs().routine || []).filter(x=>AB_TYPES.some(y=>y.id===x.t)); }
 function abRtCount(it){ return it.reduce((s, x)=>s + x.b - x.a + 1, 0); }
-function abRtLabel(x){ const ty = AB_TYPES.find(y=>y.id===x.t), nm = x.t==='alankara' ? 'Alankara' : ty.title;
+function abRtLabel(x){ const ty = AB_TYPES.find(y=>y.id===x.t), nm = x.t==='alankara' ? 'Fundamental alankara' : x.t==='alkadv' ? 'Advanced alankara' : ty.title;
   return {name: nm+' '+(x.a===x.b ? x.a : x.a+' to '+x.b), how: AB_RT_SPEEDS.find(s=>s.v===String(x.sp)).label+' · '+AB_MODES.find(m=>m.id===x.mode).label}; }
 function abRtCard(){
   const it = abRtItems(), ic = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -12112,7 +12187,7 @@ const GUIDE = [
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open Practice tools', tab:'laya', fn:'practice'}},
  ]},
  {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
-  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras, Geethams and Swarajathis. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
+  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras (7 Fundamental and 35 Advanced, the seven talas in five jatis), Geethams and Swarajathis. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
   {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note. Previous and Next, under the lesson name, open the other lessons of the same kind with the same settings.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.']]},
    {t:'How you practise', img:'abhyasa-settings2', alt:'The lower settings cards', legend:[['How you practise.','Choose what the app does while the lesson plays (below).'],['Sound.','What you play or sing (Violin or Voice), and the instrument the app plays the lesson on. Songs with a repeat also have a "When the song repeats" card above.'],['Advanced.','Tisra nadai, "At the repeat" and other extras.']]},
    {t:'Five ways to practise', img:'abhyasa-modes', alt:'The five practice modes', p:'Pick one in the "How you practise" card. A good order is Listen, then Play along, then Your turn. Step by step does those three for you in a row.', legend:[['Listen.','The app plays the lesson with the tala beat. You listen and follow the svaras on screen. Nothing is marked.'],['Play along.','The app plays the lesson and you play or sing together with it. Nothing is marked.'],['Your turn.','The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'],['Echo.','The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'],['Step by step.','Listen once, play along once, then Your turn on your own, with the tala carrying on between the three. Only Your turn is marked.']]},
@@ -12423,6 +12498,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-29d', date:'29 Dec 2026', items:[
+    {t:'35 Advanced alankaras', p:'Under Alankaras in the Abhyasa tab there are now two levels. Fundamentals are the seven you already know. Advanced are 35 more: the seven talas in five jatis (Tishra, Chatushra, Khanda, Mishra and Sankeerna), in any of the 72 melakartas. The 35 talas are also on the Tala tab, in a folded list.'},
+    {t:'Trikalam, ending on the last beat', p:'In every Alankara, Trikalam with every line now ends exactly on the last beat of the tala. Where 1st, 2nd and 3rd speed once would stop part-way through a cycle, the 3rd speed plays twice. Short Trikalam stays only where it fits.'}],
+   fixes:['Tishra is now spelled the same everywhere.']},
   {id:'2026-12-29c', date:'29 Dec 2026', items:[
     {t:'Cleaner tabs', p:'The Tanpura, Tala and Lessons tabs no longer start with a heading and a note, so they look like the Raga tab. Each tab\u2019s description is at its end. The four colour themes in Settings now sit evenly across the row.'}],
    fixes:[]},
@@ -12430,7 +12509,7 @@ const WHATSNEW = [
     {t:'Cream colour', p:'A new Cream \u00b7 Amber colour, with warm cream pages and dark brown bars in light mode and a bright lemon yellow in dark mode. Pick it in Settings, under the light colours.'}],
    fixes:[]},
   {id:'2026-12-29a', date:'29 Dec 2026', items:[
-    {t:'Bluetooth earphones', p:'With Bluetooth earphones, the app now listens through the phone\u2019s own microphone, so the earphones stay in music mode. The Tanpura no longer goes silent when the microphone opens, and its button matches what you hear. Listening should need less loud and long singing.'}],
+    {t:'Wireless earphones', p:'With Bluetooth earphones, the app now listens through the phone\u2019s own microphone, so the earphones stay in music mode. The Tanpura no longer goes silent when the microphone opens, and its button matches what you hear. Listening should need less loud and long singing.'}],
    fixes:[]},
   {id:'2026-12-28h', date:'28 Dec 2026', items:[
     {t:'Dictation: keep writing from a fixed box', p:'Tap a box to change it, then tap svaras. After each one the next box is selected, so you can rewrite the rest of the phrase from there. Tap the selected box again to let go of it.'}],
@@ -12825,6 +12904,7 @@ const SR_PLACES = [
   ['tal','Your saved talas','Laya tab','patterns load rename delete share send',()=>srGo.laya('#talaSavedRow')],
   ['tal','Suladi Sapta Talas','Laya tab','seven talas dhruva matya rupaka jhampa triputa ata eka cards',()=>srGo.laya('#talaFixedRow')],
   ['tal','Tanpura with the tala','Laya tab','play drone volume scale',()=>srGo.laya('#talaTpStrip')],
+  ['les','Advanced alankaras (35)','Abhyasa tab, Alankaras','fundamental tishra chatushra khanda mishra sankeerna dhruva matya rupaka jhampa triputa ata eka jati suladi sapta',()=>srGo.ab('#abAlkCard')],
   ['les','Find a lesson','Abhyasa tab','search list',()=>srGo.ab('#abHome .ab-find')],
   ['les','Daily routine','Abhyasa tab','set up start practise every day change same as last time add lessons',()=>srGo.ab('#abRt')],
   ['les','Raga of a lesson','Abhyasa tab, in a lesson','change choose melakarta raga and sa',()=>srGo.lset('#abRagaBtn')],
@@ -12838,7 +12918,7 @@ const SR_PLACES = [
   ...AB_MODES.map(m=>['les',m.label,'Abhyasa tab, how you practise','mode how you practise '+m.desc,()=>srGo.lset('#abMode~'+m.label)]),
   ['les','Violin or Voice in a lesson','Abhyasa tab, in a lesson','instrument sound',()=>srGo.lset('#abInst')],
   ['les','Sound of a lesson','Abhyasa tab, in a lesson','piano synth synthesized violin notes',()=>srGo.lset('#abSoundRow')],
-  ['les','Tisra nadai in a lesson','Abhyasa tab, in a lesson, Advanced','tishra gati three',()=>srGo.lset('#abAdv')],
+  ['les','Tishra nadai in a lesson','Abhyasa tab, in a lesson, Advanced','tishra gati three',()=>srGo.lset('#abAdv')],
   ['les','Write svaras as sa ri ga, S R G or Kannada','Abhyasa tab, in a lesson','script notation letters language',()=>srGo.lset('#abWrite')],
   ['les','Size of the svaras: A, A+, A++','Abhyasa tab, in a lesson','bigger smaller text font zoom large',()=>srGo.lset('#abSize')],
   ['set','Settings','','options preferences',()=>srGo.set()],

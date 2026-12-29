@@ -38,7 +38,7 @@ async function run(name, vp, dark) {
   ok(await page.textContent('.tab[data-tab="abhyasa"]').then(t => /Abhyasa\s*Lessons/.test(t)), name + ': Abhyasa / Lessons tab');
   await page.click('.tab[data-tab="abhyasa"]'); await wait(200);
   ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras|Geethams|Swarajathis', name + ': six lesson types, then Geethams and Swarajathis, on one page');
-  ok(await page.$$eval('#abHome .ab-n', b => b.length) === 60, name + ': 50 lesson numbers and 10 pieces');
+  ok(await page.$$eval('#abHome .ab-n', b => b.length) === 95, name + ': 85 lesson numbers (7 + 35 alankaras) and 10 pieces');
   ok(await page.$$eval('#abHome .ab-grid.alk .ab-n small', b => b.map(x => x.textContent).join('|')) === 'Dhruva|Matya|Rupaka|Jhampa|Triputa|Ata|Eka', name + ': alankaras show their talas');
   ok(await page.$$eval('#paneAbhyasa h2, #paneAbhyasa .ab-sub', b => b.length) === 0, name + ': no heading or description on top');
   await shot('1-home');
