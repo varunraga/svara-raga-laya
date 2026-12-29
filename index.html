@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-29f -->
+<!-- Build: 2026-12-29g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2785,7 +2785,10 @@ body.tf-full #paneRaga{padding-bottom:0}
             <button type="button" class="ab-sc-both" id="abScalePlayBoth" data-w="both"></button>
           </div>
           </div>
-          <div class="ab-grp" id="abSecSpeed"><h3>Speed</h3><p class="ab-gd">How many svaras go to each beat. Trikalam plays 1st, 2nd and 3rd speed one after the other.</p>
+          <div class="ab-grp" id="abSecPart" hidden><h3>Part</h3><p class="ab-gd">A varnam has two parts. Poorvanga is the Pallavi, Anupallavi and Mukthayi swaram. Uttaranga is the Charanam and the Chittai swarams. Both plays Poorvanga, then Uttaranga.</p>
+            <div class="ab-seg" id="abPart" role="group" aria-label="Part of the varnam"></div><p class="ab-gd" id="abPartSum"></p>
+          </div>
+          <div class="ab-grp" id="abSecSpeed"><h3>Speed</h3><p class="ab-gd" id="abSpeedNote">How many svaras go to each beat. Trikalam plays 1st, 2nd and 3rd speed one after the other.</p>
             <div class="ab-seg" id="abSpeed" role="group" aria-label="Speed"></div>
           <div class="ab-tri" id="abTri" role="radiogroup" aria-label="Trikalam" hidden></div>
           </div>
@@ -2821,7 +2824,7 @@ body.tf-full #paneRaga{padding-bottom:0}
           <div class="ab-notes" id="abNotes"></div>
         </div>
       </div>
-      <p class="pane-foot">Abhyasa · Varisais and alankaras from your lesson sheets, in any melakarta raga; geethams and swarajathis in their own ragas.</p>
+      <p class="pane-foot">Abhyasa · Varisais and alankaras from your lesson sheets, in any melakarta raga; geethams, swarajathis, nottuswarams and varnams in their own ragas.</p>
     </div>
   </section>
 </main>
@@ -3125,7 +3128,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-29f';
+const BUILD = '2026-12-29g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -10798,6 +10801,191 @@ shyA ma La vi gra ha | shAn ta gu ru gu ha ||
 M P D P M G | R G S S , , ||
 san nu ta shrI rA ma | chan dra pra bhO , , ||`}
   ],
+  varnam:[
+    {id:'sami-ninne-kori', name:"Sami Ninne Kori", raga:'Shankarabharanam', rid:'mela29', tala:'adi2', cells:32, text:`[pallavi]
+Ṡ , , , N Ṡ D N P , M P M G M , | P , D N P , D N Ṡ Ṙ Ṡ N D P D N ||
+sa , , , , , , , mi , , , ni , , , | nne , , , , , ko , , , , , ri , , , ||
+Ṡ , Ṡ D P M P , P M G R S R G S | Ṇ P̣ Ḍ Ṇ S , P M G R G M P , D N ||
+cha , la , , , ma , ru , , , lu , , ko | , , , , , , nna , , di , , ra , , , ||
+[anupallavi]
+S , D D P M D P , M G M P G M R | G M P D D P M P D N Ṡ N Ṡ , Ṙ Ġ ||
+tha , , , , , , ma , , sa , , mu , , | se , , , , , ya , , , , , ka , , , ||
+Ṁ Ġ Ṙ Ṡ Ṡ Ṙ Ṡ N D P D N Ṡ Ṙ Ṡ , | Ṡ D P P , M G R S M G M P , D N ||
+da , , ya , , ju , , , da , , , ra , | , , , ku , , , , ma , , , ra , , , ||
+[Mukthayi swaram]
+Ṡ Ṙ N Ṡ D N Ṡ P D N Ṡ D P M P D | M P G M P R G M S R G M P D N Ṡ ||
+~
+Ṙ Ġ Ṁ Ġ Ṙ Ġ Ṙ Ṡ N P D N Ṡ , P , | Ṡ N D P , M G R S R , G M P D N ||
+~
+(Sami ninne)
+[charanam]
+P , D N Ṡ Ṡ N D P M G R G , M , | P , M D , P Ṡ N D P M G M R G M ||
+nee , , , , ra , , ja , , , , , , , | kshi , , nee , , pai , , , , , , , , , ||
+[Chittai swaram 1]
+P , , M , , P , , G , M , R , G | S , , R , , Ṇ , , S , R , G , M ||
+~
+[Chittai swaram 2]
+P D , P M G M P , M G M R G , R | S Ṇ Ḍ Ṇ , P̣ Ḍ Ṇ S R , Ṇ S R G M ||
+~
+[Chittai swaram 3]
+M , D P M G M , P G M R G S , Ṇ | S M G R S Ṇ Ḍ Ṇ S R G M P , G M ||
+~
+P D N P D N Ṡ Ṙ Ṡ Ġ Ṙ , Ṡ N D N | Ṡ , Ṙ N D P , D M G R S , R G M ||
+~
+[Chittai swaram 4]
+P , M P G M R G S , M G R S Ṇ P̣ | Ḍ , Ṇ S R S Ṇ , S R G M P , D P ||
+~
+Ṡ , N Ṙ , Ṡ Ṁ Ġ Ṙ Ġ Ṡ , N P D N | Ṡ , Ṡ , N D P , M G R S , R G M ||
+~`},
+    {id:'ninnu-kori', name:"Ninnu Kori", raga:'Mohanam', rid:'janya-mohanam', tala:'adi2', cells:32, text:`[pallavi]
+G , G , R , R , S S R R G G R R | S R G R S R S Ḍ S R G P G R S R ||
+ni , nnu , ko , , , ri , , , , , , , | yu , , , nna , , , nu , , , ra , , , ||
+G P G G R S R G R R S Ḍ S R G R | G P G P D P D Ṡ D D P G D P G R ||
+ni , , , , , khi , , , , , la , , , | lo , , ka , , na , , , , ya , , ka , ||
+[anupallavi]
+G , G , P , , , G G P P D D P , | D Ṡ D D P G D P D G D P G R S R ||
+na , nnu , pa , , , lim , , , , , pa , | sa , ma , , , ya , , mu , , ra , , , ||
+G G P P D P D Ṡ D Ṡ Ṙ Ṡ Ġ Ṙ , Ṡ | D Ṡ Ṙ Ṡ , D P D Ṡ D , P G R S R ||
+na , , , , , mi , , da , , kru , pa , | , , ju , , da , , ra , , , da , , , ||
+[Mukthayi swaram]
+G , R G R S R , S R S G R G S R | S Ḍ S R G R G P G P D , P , , , ||
+~
+G P D P D Ṡ Ṙ Ġ Ṙ , Ġ Ṡ , Ṙ D , | Ṡ P , D Ṡ Ṙ Ġ Ṡ , D P , G R S R ||
+~
+(Ninnu kori)
+[charanam]
+G , G , G P G R R G P G P , , , | P G D , P , P G D P G P G R S R ||
+sa nnu , , tan , , , ga , , , sri , , , | , , , , ni , va , , , sa , , , , , ||
+[Chittai swaram 1]
+G , , , R , S , R , , , Ḍ , , , | R , Ḍ , S , , , R , , , G , R , ||
+~
+[Chittai swaram 2]
+G , G R G R S R G , G P̣ Ḍ Ḍ S R | G , G G D P G R G , G Ṡ D P G R ||
+~
+[Chittai swaram 3]
+P , D D P , G R S , R G R , S Ḍ | S , R G P , D , Ṡ Ṡ , D P , G R ||
+~
+[Chittai swaram 4]
+Ṡ , Ṙ Ġ Ṙ Ṡ Ṙ Ṡ D Ṡ D P G R S R | S , , , , , S S R R G G P P D D ||
+~
+Ṡ Ṙ Ġ Ṙ Ġ Ṙ D Ṡ Ṙ Ṡ Ṙ Ṡ P D Ṡ D | Ṡ D G P D P D P Ṙ Ṡ D P G R S R ||
+~`},
+    {id:'evari-bodhana', name:"Evari Bodhana", raga:'Abhogi', rid:'janya-abhogi', tala:'adi2', cells:32, text:`[pallavi]
+R , G , G R S , S R S S Ḍ Ṃ Ḍ , | Ṃ Ḍ S Ḍ , S Ḍ S R G , M G G R S ||
+e , vva , ri , , , bho , , , da , , , | na , , , , , vi , , , , ni , , , , ||
+R G M G , M R G S R , Ḍ S R G M | D M D Ṡ , Ṡ D Ṡ D M , G M G R S ||
+ee , , , , , la , , , , gu , , , , | je , , , , , se , , , , vu , ra , , ||
+[anupallavi]
+Ṡ , D Ṡ D M D D M G , R G M R G | S R G M , M D M G R G M D D Ṡ , ||
+ja , , va , , mu , , ga , , nan , , , | ne , , la , , ra , , , she , , , sha , ||
+D Ṡ Ṙ Ṡ , Ṙ Ġ Ṁ Ṙ Ġ , Ṁ Ġ Ġ Ṙ Ṡ | Ġ Ġ Ṙ Ṡ Ṙ D Ṙ Ṡ Ṡ D M D M G R S ||
+cha , , len , , dra , , , , sri , , , , | ven , , ka , te , , shwa , ra , , , , , ||
+[Mukthayi swaram]
+R G M R , G S R G S , R S Ḍ Ṃ Ḍ | S Ḍ S R , G S R G M , D M G R S ||
+~
+R G M G , M D M D Ṡ , Ṙ Ġ Ṡ Ṙ Ġ | Ṁ Ġ Ṙ Ġ , Ṙ Ṡ D Ṙ Ṡ , D M G R S ||
+~
+(Evari bodhana)
+[charanam]
+M , D M D , , , D Ṡ D M D D Ṡ , | D Ṡ D D M , G M G R S R G S R G ||
+ma , ru , ba , , , , , , , ri , , , | ko , , , rva , ja , la , , nu , ra , , ||
+[Chittai swaram 1]
+M , , , , , D , M , D , , , Ṡ , | D , M , , , G , R , S , , R , G ||
+~
+[Chittai swaram 2]
+M D Ṡ D , M D M G R , G M G R S | Ḍ S , R G M D Ṡ , D M G R S R G ||
+~
+[Chittai swaram 3]
+D Ṡ D M G R G M D M G R G S R S | R G M D Ṡ Ṙ Ġ Ṙ Ṡ D M G R S R G ||
+~
+[Chittai swaram 4]
+S , , Ṡ , Ṡ Ṙ Ġ Ṡ Ṙ , Ṙ Ṡ D M D | Ṡ , , Ṡ D Ṙ Ṡ D , Ṡ D M , G R S ||
+~
+R G M D , Ṡ Ṙ Ġ Ṁ Ṙ , Ġ Ṙ Ṡ D Ṡ | Ṙ Ṡ , D M D Ṡ D , M G R S , R G ||
+~`},
+    {id:'vanajakshiro', name:"Vanajakshiro", raga:'Kalyani', rid:'mela65', tala:'adi2', cells:32, text:`[pallavi]
+Ṡ Ṡ , Ṡ N D Ṙ Ṡ N N D D P M G M | P D N D , Ṙ Ṡ N D P M G M P D N ||
+va na , ja , , kshi , , ro , , , , ee , | vi , , ra , ha , , mo , , rva , ne , , ||
+Ṡ Ṙ Ġ Ṙ Ṡ N Ġ Ṙ Ṡ N Ṙ Ṡ N D N P | N , , , , , Ṡ N D P M G M P D N ||
+va , , , , , su , , , de , , vu , , | ni , , , , , tho , di , , de , ve , , ||
+[anupallavi]
+P , M G N D , G D P , M G R S Ṇ | S R G M , , G M P G , M N D N P ||
+vi , , , , na , , , ve , , na , ga , | pu , , ra , , mu , , na , , , , , , ||
+D N Ṡ Ṙ , Ṡ Ṙ Ġ Ṡ Ṙ Ġ Ṙ Ṡ N D N | D Ġ Ṙ Ṡ N D P N D P M G M P D N ||
+ve , , la , yu , , sou , , , nda , , , | Ra , , , , , ra , , , , ju , ni , , ||
+[Mukthayi swaram]
+Ṡ Ṙ , N Ṡ N D N , Ṡ N D P M G R | S R S P , M D , P N D Ṙ Ṡ N D N ||
+~
+D Ġ Ṙ N , Ṙ N , Ṡ D , N P D N Ṡ | Ġ Ṙ Ṡ , N D P , M G R G M P D N ||
+~
+(Vanajakshiro)
+[charanam]
+N , , , , , Ṡ D Ṡ N D P M G M , | P , , , , , M P D N P D N D Ṙ Ṡ ||
+ni , , , , , lu , , , pa , , ra , , | ni , , , , , mo , ha , , ma , , , ye ||
+[Chittai swaram 1]
+P , , , M , G , R , D , M , G , | R , Ṇ , S , R , G , M , , P , D ||
+~
+[Chittai swaram 2]
+P , D P , M G M P , M G , R S Ṇ | S , R Ṇ , S Ḍ Ṇ S , R G , M P D ||
+~
+[Chittai swaram 3]
+N , , , , , Ṡ Ṙ N Ṡ N D N D P M | P , , D N D P D P M P M G M P D ||
+~
+N Ṡ N Ġ Ṙ Ġ Ṡ Ṙ N Ṡ , Ṙ Ṡ Ṙ N Ṡ | D N , Ṡ N D P M G M P D , N Ġ Ṙ ||
+~
+[Chittai swaram 4]
+Ṙ , , , , , D Ġ Ṙ Ṡ N P D N Ṡ Ṙ | Ṡ , , , , , Ṡ N D P M G , M P D ||
+~
+M , P D N P , D N Ṡ Ṙ , Ṡ N D N | Ṡ N , D P M G M P D P N D , , , ||
+~
+P D N D , P D N Ṡ N , D N Ṙ Ṡ N | D N Ṙ N , D P M P D N N Ṡ , , , ||
+~
+D N Ṡ Ṙ Ṙ Ġ Ġ Ṁ Ġ Ṙ Ṡ N Ṡ Ṙ Ṡ N | D Ṡ N D P N D P M G , M , P , D ||
+~`},
+    {id:'jalajaksha', name:"Jalajaksha", raga:'Hamsadhwani', rid:'janya-hamsadhwani', tala:'adi2', cells:32, text:`[pallavi]
+G , R , S , , , Ṇ S R G R R S Ṇ | S R S S Ṇ P̣ Ṇ S R P̣ , Ṇ , S , R ||
+ja , la , ja , , , ksha , , , ni , , , | nne , , , , , da , , ba , , , si , , ||
+G R S Ṇ S R P̣ Ṇ S R G P G N P , | Ṡ N Ṡ Ṙ , Ṡ N P , P G G R S , R ||
+cha , , la , , ma , , , ru , , , lu , | ko , , , , nna , , , di , , , ra , , ||
+[anupallavi]
+P G R S Ṇ S R , G , R R S S Ṇ P̣ | Ṇ S R G , S G R G P , N Ṡ , , , ||
+che , , , li , ya , ne , , , la , , , | ra , , , , va de , , , , mi ra , , , ||
+Ṙ Ṡ N P N Ṡ Ṙ Ġ Ṡ Ṙ Ġ Ṗ Ġ Ṙ Ṡ N | Ṙ Ṙ , Ṡ N P P P G R S Ṇ P̣ Ṇ S R ||
+che , , , lu , vu , dai , , , na , , , | sree , , ven , , ka te , , , , sha , , , ||
+[Mukthayi swaram]
+G , R G R S R , Ṇ S R G R R S Ṇ | R , Ṇ G R Ṇ S R P̣ Ṇ S R G , , P ||
+~
+G R S R , G P N R G P Ṇ S R G P | P̣ Ṇ S R , G P N R G P N Ṡ , , Ṙ ||
+~
+Ṙ Ṡ N P , N Ġ Ṙ Ṡ N , P N Ṡ Ṙ Ġ | P , N Ṡ , Ṙ Ġ Ṙ P N Ṡ Ṙ Ġ Ṙ N Ṙ ||
+~
+Ġ Ṗ Ġ Ṙ Ṡ N Ṡ Ṙ Ṡ N P G R G P N | Ġ Ṙ , Ṡ N P Ṙ Ṡ , N P G , R S R ||
+~
+(Jalajaksha)
+[charanam]
+N , , , , , Ṡ , Ṙ , Ṡ N P P G R | G , , G R S R , R S Ṇ S R G , P ||
+nee , , , , , sa , , , ti , , do , , | ra , , , , , ne , , , , ga , , , na ||
+[Chittai swaram 1]
+N , , P , , G , , R , , S , Ṇ , | P̣ , , R , , Ṇ , , S , R , G , P ||
+~
+[Chittai swaram 2]
+N , P G R S R , G R S Ṇ P̣ , R Ṇ | , G R Ṇ P̣ Ṇ S R , R G Ṇ S R G P ||
+~
+[Chittai swaram 3]
+N P G R Ṇ G R Ṇ P̣ Ṇ P̣ S Ṇ R S G | R P G N P Ṡ N Ṙ N Ġ Ṙ N Ṙ N P G ||
+~
+P N Ṡ Ṙ Ġ G P N Ṡ Ṙ R G P N Ṡ N | Ġ Ṙ Ṡ N P Ṙ Ṡ N P G R Ṇ S R G P ||
+~
+[Chittai swaram 4]
+Ṡ , , , , , N Ṙ Ṡ N P G R S R G | P , , , , , Ṡ N P G R S R G P N ||
+~
+Ṡ Ṙ , N Ṙ N P G P R , G P G R S | R Ṇ , G R P G N R G P N Ṡ , , , ||
+~
+N P G P , R G P N , G P N Ṡ Ṙ , | P N Ṡ Ṙ , Ġ N Ṡ N Ġ Ṙ , N , P N ||
+~
+Ġ Ṙ , N Ṡ Ṙ Ṗ Ġ , Ṙ Ṡ N P N Ṡ Ṙ | Ṡ , , P , , N P G R S Ṇ S R G P ||
+~`}
+  ],
   swarajathi:[
     {id:'rara-venu', name:'Rara venu gopabala', raga:'Bilahari', rid:'janya-bilahari', tala:'adi', text:`[pallavi]
 S   , , R  | G  , P  , |
@@ -11015,7 +11203,8 @@ const AB_TYPES = [
   {id:'alkadv', title:'Advanced alankaras', ic:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'},
   {id:'geetham', title:'Geethams', piece:true, ic:'<circle cx="7" cy="17" r="2.5"/><path d="M9.5 17V5l9 2v10"/><circle cx="16" cy="17" r="2.5"/>'},
   {id:'swarajathi', title:'Swarajathis', piece:true, ic:'<circle cx="6" cy="17" r="2"/><path d="M8 17V6M8 6l11-1v4M8 10l11-1"/><circle cx="17" cy="15" r="2"/><path d="M19 15V9"/>'},
-  {id:'nottu', title:'Nottuswarams by Sri Muttuswami Dikshitar', piece:true, ic:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="12" r="2.2"/><path d="M11.2 12V5"/>'}
+  {id:'nottu', title:'Nottuswarams by Sri Muttuswami Dikshitar', piece:true, ic:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="12" r="2.2"/><path d="M11.2 12V5"/>'},
+  {id:'varnam', title:'Varnams', piece:true, varnam:true, ic:'<path d="M4 18c3-9 5-9 8 0s5 9 8 0"/><circle cx="12" cy="6" r="1.6"/>'}
 ];
 const AB_MODES = [
   {id:'listen', label:'Listen', desc:'The app plays the lesson with the tala beat. You listen and follow the svaras on screen.'},
@@ -11087,6 +11276,10 @@ function abSeq(type, n, r){
 }
 /* ---------- geethams and swarajathis: each line of the notation is one tala cycle; the sahitya sits under the svaras ---------- */
 function abIsPiece(type){ return !!AB_PIECES[type || abType]; }
+function abIsVarnam(type){ const t = AB_TYPES.find(x=>x.id===(type || abType)); return !!(t && t.varnam); }
+function abVsp(){ const v = abPrefs().vsp; return v==='2' || v==='3' || v==='tri' ? v : '1'; }   // a varnam: 1st, 2nd, Tishra, or Trikalam
+function abVPart(){ const v = abPrefs().vpart; return v==='u' || v==='both' ? v : 'p'; }
+function abVTishra(nsv){ for(let r=1;r<=12;r++) if(Math.abs(((nsv + nsv/2 + r*nsv/3)/16) - Math.round((nsv + nsv/2 + r*nsv/3)/16)) < 1e-9) return r; return 1; }   // Tishra rounds so that 1st + 2nd + Tishra x r end on the last beat of whole tala cycles
 function abPieceOf(type, n){ return AB_PIECES[type][n-1]; }
 function abPieceTokens(s){   // the svara line: {L:'S'..'N', o:octave} or {h:1} for a held svara
   const out = [];
@@ -11105,7 +11298,7 @@ function abPieceParse(pc){   // once per piece: sections, lines (svaras with the
     const s = raw[k];
     if(s[0]==='['){ items.push({k:'sec', name:s.slice(1, -1).trim()}); continue; }
     if(s[0]==='('){ items.push({k:'rep', text:s.slice(1, -1).trim()}); continue; }
-    const sah = (raw[++k] || '').replace(/\|+/g, ' ').split(/\s+/).filter(Boolean), sv = abPieceTokens(s);
+    const sah = raw[k+1]==='~' ? (k++, []) : (raw[++k] || '').replace(/\|+/g, ' ').split(/\s+/).filter(Boolean), sv = abPieceTokens(s);
     items.push({k:'line', cells:sv.map((t, j)=>({...t, y:sah[j] || ''})), kak:!!(pc.kak && pc.kak.includes(li))}); li++;
   }
   pc.items0 = items;
@@ -11117,18 +11310,20 @@ function abPieceBase(r, L, kak){   // the raga's own name for this letter (Ri2, 
 }
 function abPieceBuild(type, n, r){   // the piece as one run of lines: {seq, sah, items (what is drawn), pal (the pallavi's lines), nOwn}
   const pc = abPieceOf(type, n); abPieceParse(pc);
-  const again = abPrefs().rep!=='mark', lines = [], items = [], pal = []; let sec = '';
+  const again = abIsVarnam(type) ? abPrefs().vrep==='again' : abPrefs().rep!=='mark', lines = [], items = [], pal = [], lpart = []; let sec = '', part = 'p';
   for(const it of pc.items0){
-    if(it.k==='sec'){ sec = it.name.toLowerCase(); items.push({k:'sec', name:it.name}); continue; }
-    if(it.k==='line'){ if(sec==='pallavi') pal.push(lines.length); items.push({k:'line', l:lines.length}); lines.push(it); continue; }
+    if(it.k==='sec'){ sec = it.name.toLowerCase(); if(/^(charanam|chittai)/.test(sec)) part = 'u'; items.push({k:'sec', name:it.name}); continue; }
+    if(it.k==='line'){ if(sec==='pallavi') pal.push(lines.length); items.push({k:'line', l:lines.length}); lines.push(it); lpart.push(part); continue; }
     const ls = [];   // the repeat marker: the pallavi sung again here (when chosen)
-    if(again) for(const l of pal.map(i=>lines[i])){ ls.push(lines.length); lines.push(l); }
+    if(again) for(const l of pal.map(i=>lines[i])){ ls.push(lines.length); lines.push(l); lpart.push(part); }
     items.push({k:'rep', text:it.text, ls});
   }
   const seq = [], sah = [];
   for(const ln of lines) for(const c of ln.cells){ seq.push(c.h ? null : {tok:abTok(abPieceBase(r, c.L, ln.kak), c.o)}); sah.push(c.y); }
   const nOwn = items.filter(x=>x.k==='line').length;
-  return {seq, sah, items, pal:pal.length ? [pal[0], pal[pal.length-1]] : null, nOwn, hasRep:items.some(x=>x.k==='rep')};
+  const rng = k=>{ const a = lpart.indexOf(k), b = lpart.lastIndexOf(k); return a<0 ? null : {l0:a, l1:b}; };
+  const parts = abIsVarnam(type) ? {p:rng('p'), u:rng('u')} : null;
+  return {seq, sah, items, pal:pal.length ? [pal[0], pal[pal.length-1]] : null, nOwn, hasRep:items.some(x=>x.k==='rep'), parts};
 }
 const AB_REPEAT_SVG = '<svg class="ab-rsign" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="9" r="1.7" fill="currentColor"/><circle cx="6" cy="15" r="1.7" fill="currentColor"/><rect x="11" y="4" width="1.6" height="16" fill="currentColor"/><rect x="15" y="4" width="4.4" height="16" rx=".6" fill="currentColor"/></svg>';
 const AB_SEC_NAME = s=>{ const m = s.match(/^(pallavi|anupallavi|charanam)\s*(\d*)$/i); return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + (m[2] ? ' '+m[2] : '') : s; };
@@ -11200,7 +11395,7 @@ function abShowStage(st){
   if(st==='home'){ abExitPractice(); abRenderHome(); } else abRenderLesson();
   abBarSync();
 }
-function abOpenLesson(type, n){ abType = type; abN = n; abResult = null; abView = 'settings'; abSess = null; abShowStage('lesson'); window.scrollTo(0, 0); }
+function abOpenLesson(type, n){ abType = type; abN = n; { const p = abPrefs(); if(abIsVarnam() && !p.vtempo){ p.vtempo = 1; if(p.bpm===60) p.bpm = 100; } } abResult = null; abView = 'settings'; abSess = null; abShowStage('lesson'); window.scrollTo(0, 0); }
 function abLeaveLesson(){ abScaleStop(); abExitPractice(); abShowStage('home'); abScrollToType(); }
 function abScrollToType(){   // back on the lesson numbers: land on the type you were practising
   const b = $('.ab-n[data-t="'+abType+'"][data-n="'+abN+'"]'); if(!b) return;
@@ -11215,8 +11410,8 @@ document.addEventListener('click', e=>{ if(document.body.classList.contains('ab-
   document.addEventListener('touchend', e=>{ if(y0===null) return; const t = e.changedTouches[0]; if(t.clientY - y0 > 60 && Math.abs(t.clientX - x0) < 70) document.body.classList.add('ab-showbars'); y0 = null; }, {passive:true}); }
 function abHeadBack(){ if(abRoutine){ abRtAbort(); return; } if(abRtPage){ abRtLeavePage(); return; } if(abView==='result'){ abResBack(); return; } if(abView==='practice'){ abExitPractice(); abRenderLesson(); window.scrollTo(0, 0); } else abLeaveLesson(); }
 function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+(x.pic?'<img class="pic pic-'+x.pic+'" src="img/ic-'+x.pic+'-v1.webp" alt="">':'')+esc(x.label)+'</button>').join(''); }
-function abModesFor(speed, tri){ return speed===4 && !tri ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : tri ? AB_MODES.filter(m=>m.id!=='echo') : AB_MODES; }
-function abSpd(){ const p = abPrefs(); return abIsPiece() ? 1 : p.tisra ? 3 : p.speed; }   // pieces are always sung in 1st speed: only the tempo changes
+function abModesFor(speed, tri){ return (speed===4 || (speed===3 && abIsVarnam())) && !tri ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : tri ? AB_MODES.filter(m=>m.id!=='echo') : AB_MODES; }
+function abSpd(){ const p = abPrefs(); return abIsVarnam() ? (abVsp()==='tri' ? 1 : +abVsp()) : abIsPiece() ? 1 : p.tisra ? 3 : p.speed; }   // pieces are always sung in 1st speed: only the tempo changes
 function abMode(){ const p = abPrefs(); return abModesFor(abSpd(), !!abTriKind()).some(m=>m.id===p.mode) ? p.mode : 'along'; }
 // Trikalam, short: lessons of 10 lines (sa ri | ga ma pa Sa | ni da pa ma): lines 1-2 in 1st speed, 3-6 in 2nd, 7-10 in 3rd = 5 whole tala cycles
 function abAlkType(type){ return type==='alankara' || type==='alkadv'; }
@@ -11224,7 +11419,7 @@ function abTriReps(type, lines){ return abAlkType(type) && lines%4!==0 ? 2 : 1; 
 function abTriShortOk(type, n){ return (type==='jhanti' && n>=3) || type==='alankara' || (type==='alkadv' && AB_ADV[n-1].l.length===10) || (type==='dhatu' && n>=5); }
 // the lines of each speed: lessons of 10 lines: 1-2, 3-6, 7-10; Dhatu 5 and 6 (20 lines): 1-4, 5-12, 13-20 = 10 whole tala cycles
 function abTriSplits(type, n){ return type==='dhatu' ? [[0,4,1],[4,12,2],[12,20,4]] : [[0,2,1],[2,6,2],[6,10,4]]; }
-function abTriKind(){ const p = abPrefs(); return abIsPiece() || !p.tri || p.tisra ? '' : (p.tri==='short' && abTriShortOk(abType, abN)) ? 'short' : 'every'; }
+function abTriKind(){ const p = abPrefs(); if(abIsVarnam()) return abVsp()==='tri' ? 'every' : ''; return abIsPiece() || !p.tri || p.tisra ? '' : (p.tri==='short' && abTriShortOk(abType, abN)) ? 'short' : 'every'; }
 const AB_LOOPS = [{v:'1', label:'Off'}, {v:'2', label:'2'}, {v:'3', label:'3'}, {v:'5', label:'5'}, {v:'10', label:'10'}, {v:'0', label:'Keep going'}];
 function abLoopPref(){ const v = abPrefs().loop; return AB_LOOPS.some(x=>+x.v===v) ? v : 1; }   // 1 = off, 0 = keep going
 function abLoopOk(){ const p = abPrefs(); return !p.faster && (abSess ? abSess.mode : p.mode)==='listen'; }   // Repeat is for Listen; Get faster already sets the rounds
@@ -11243,13 +11438,22 @@ function abRenderLesson(){
   abScaleRender(r);
   abSaSync();
   const tri = abTriKind();
-  $('#abSecSpeed').hidden = pz; $('#abSecAdv').hidden = pz; $('#abRagaBtn').classList.toggle('fixed', pz);   // a piece has its own raga and is sung in 1st speed
+  const vz = abIsVarnam(); $('#abSecSpeed').hidden = pz && !vz; $('#abSecAdv').hidden = pz; $('#abSecPart').hidden = !vz; $('#abRagaBtn').classList.toggle('fixed', pz);   // a piece has its own raga and is sung in 1st speed
   abChips($('#abTisra'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.tisra ? 'on' : 'off'); $('#abAdvSum').textContent = p.tisra ? 'On' : 'Off'; if(p.tisra) $('#abAdv').open = true;
   $('#abSpeed').classList.toggle('dim', !!p.tisra);
+  $('#abSpeedNote').textContent = vz ? 'How fast the svaras go. Trikalam plays the part in 1st speed, then 2nd speed, then Tishra, which is repeated until it ends on the last beat of the tala.' : 'How many svaras go to each beat. Trikalam plays 1st, 2nd and 3rd speed one after the other.';
+  if(vz){
+    abChips($('#abSpeed'), [{v:'1', label:'1st'}, {v:'2', label:'2nd'}, {v:'3', label:'Tishra'}, {v:'tri', label:'Trikalam'}], abVsp());
+    $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = ['1st<small> speed</small>', '2nd<small> speed</small>', 'Tishra', 'Trikalam<small> 1st, 2nd, Tishra</small>'][i]; });
+    abChips($('#abPart'), [{v:'p', label:'Poorvanga'}, {v:'u', label:'Uttaranga'}, {v:'both', label:'Both'}], abVPart());
+    const PB = abPieceBuild(abType, abN, r), vps = abVParts({pc:PB}); $('#abPartSum').textContent = vps.map(x=>x.name+': '+(x.l1-x.l0+1)+' lines'+(abVsp()==='3' && abVTishra((x.l1-x.l0+1)*32)>1 ? ', Tishra '+abVTishra((x.l1-x.l0+1)*32)+' times to end on the last beat' : '')).join(' · ');
+  } else {
   abChips($('#abSpeed'), AB_SPEEDS.map(x=>({v:x.s, label:x.label})).concat([{v:'tri', label:'Trikalam'}]), p.tisra ? 'none' : tri ? 'tri' : p.speed);
   $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = i<AB_SPEEDS.length ? AB_SPEEDS[i].short+'<small> speed</small>' : 'Trikalam<small> 1st, 2nd, 3rd</small>'; });
+  }
   const tb = $('#abTri'); tb.hidden = !tri;
-  if(tri){ const shortOk = abTriShortOk(abType, abN), B1 = abBuild(1);
+  if(tri && vz){ const PB = abPieceBuild(abType, abN, r), vps = abVParts({pc:PB}); tb.innerHTML = '<p>'+vps.map(x=>{ const n = (x.l1-x.l0+1)*32, tr = abVTishra(n), cyc = Math.round((n + n/2 + tr*n/3)/16*100)/100; return x.name+': 1st speed, then 2nd, then Tishra '+(tr>1 ? tr+' times' : 'once')+' · '+cyc+' tala cycles'; }).join('<br>')+'</p>'; }
+  else if(tri){ const shortOk = abTriShortOk(abType, abN), B1 = abBuild(1);
     const opt = (v, t, d)=>'<button type="button" role="radio" data-v="'+v+'" aria-checked="'+(tri===v)+'"><span class="rd" aria-hidden="true"></span><span><b>'+t+'</b><small>'+d+'</small></span></button>';
     const reps = abTriReps(abType, B1.lines), cyc = B1.lines*(1 + 1/2 + reps/4), evTxt = 'Every line in 1st, then 2nd, then '+(reps>1 ? '3rd speed twice' : '3rd speed');
     const sp = abTriSplits(abType, abN); tb.innerHTML = shortOk ? opt('short', 'Lines 1 to '+sp[0][1]+' in 1st speed, '+(sp[0][1]+1)+' to '+sp[1][1]+' in 2nd speed, '+(sp[1][1]+1)+' to '+sp[2][1]+' in 3rd speed', (sp[2][1]===20 ? '10' : '5')+' tala cycles, ending on samam') + opt('every', evTxt, (Math.round(cyc*100)/100)+' tala cycles')
@@ -11262,12 +11466,12 @@ function abRenderLesson(){
     const n = Math.floor((to - p.bpm)/5) + 1, list = []; for(let b=p.bpm; b<=to; b+=5) list.push(b);
     $('#abFastSum').textContent = n<=1 ? 'Set a speed above '+p.bpm+' to get faster' : (n<=5 ? list.join(', ') : list.slice(0,3).join(', ')+' … '+list[list.length-1])+': '+n+' times through, then it stops'; }
   abChips($('#abMode'), abModesFor(abSpd(), !!tri).map(m=>({v:m.id, label:m.label})), mode);
-  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && abSpd()===4 ? ' (Your turn and Echo are for 1st and 2nd speed: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.)' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked (in 3rd speed, at 4 svaras a beat, the app cannot follow every note).' : '');
+  $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && vz && abSpd()===3 ? ' (Your turn and Echo are for 1st and 2nd speed: in Tishra, at 3 svaras a beat, the app cannot follow every note.)' : !tri && abSpd()===4 ? ' (Your turn and Echo are for 1st and 2nd speed: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.)' : tri && mode==='turn' && vz ? ' In Trikalam, 1st and 2nd speed are marked; Tishra plays with the tala but is not marked.' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked (in 3rd speed, at 4 svaras a beat, the app cannot follow every note).' : '');
   abNavSync();
   abChips($('#abInst'), [{v:'violin', label:'Violin', pic:'violin'}, {v:'voice', label:'Voice', pic:'voice'}], tuMode);
   abChips($('#abSound'), [{v:'piano', label:'Piano', pic:'piano'}, {v:'pianosyn', label:'Piano (synth.)', pic:'synth'}, {v:'violin', label:'Violin', pic:'violin'}], abVoice());
   $('#abSoundRow').hidden = mode==='turn';
-  { const has = pz && abPieceBuild(abType, abN, r).hasRep; $('#abRepRow').hidden = !has; if(has) abChips($('#abRep'), [{v:'again', label:'Pallavi again'}, {v:'mark', label:'Marker only'}], abPrefs().rep==='mark' ? 'mark' : 'again'); }
+  { const has = pz && abPieceBuild(abType, abN, r).hasRep; $('#abRepRow').hidden = !has; if(has) abChips($('#abRep'), [{v:'again', label:'Pallavi again'}, {v:'mark', label:'Marker only'}], vz ? (abPrefs().vrep==='again' ? 'again' : 'mark') : abPrefs().rep==='mark' ? 'mark' : 'again'); }
   abRenderNotes(abResult && abResult.marks);
   abSyncRunUI();
 }
@@ -11327,7 +11531,7 @@ function abBuild(sp){   // the lesson in the chosen raga and speed, split into l
   const p = abPrefs(), r = abRaga(abType), tl = abTalaOf(abType, abN), beats = abTalaBeats(tl), pc = abIsPiece() ? abPieceBuild(abType, abN, r) : null;
   sp = pc ? 1 : (sp || (p.tisra ? 3 : abTriKind() ? 1 : p.speed));
   const seq = pc ? pc.seq : abSeq(abType, abN, r), per = pc && abPieceOf(abType, abN).cells ? abPieceOf(abType, abN).cells : beats.length*sp, lines = Math.ceil(seq.length/per);
-  return {raga:r, tala:tl, beats, sp, seq, per, lines, pc, sah:pc ? pc.sah : null};
+  return {raga:r, tala:tl, beats, sp, ps:pc && abIsVarnam() ? abSpd() : sp, seq, per, lines, pc, sah:pc ? pc.sah : null};
 }
 function abRenderNotes(marks){
   // on the settings page: written like the lesson book; in the practice view and the result: one box per beat, each svara tappable
@@ -11459,32 +11663,39 @@ function abClick(when, gesture, soft, dest){   // the Tala tab's classic tick: '
   src.buffer = talaClassicBuf(ctx, gesture==='clap' ? 'clap' : 'other'); g.gain.value = vol*(gesture==='clap' ? 0.6 : 0.42);
   src.connect(g); g.connect(dest); src.start(when);
 }
-const AB_SPEED_NAME = {1:'1st speed', 2:'2nd speed', 4:'3rd speed'};
+const AB_SPEED_NAME = {1:'1st speed', 2:'2nd speed', 3:'Tishra', 4:'3rd speed'};
 /* The run, as a list of every akshara with its own time (seconds from the start), and the tala beats. Parts of a run can be
    at different speeds (Trikalam) and rounds at different tempos (Get faster); the tala never stops between them.
    e: {i (svara in the lesson), at (its place in the run), ts, td (start, length incl. held aksharas), play, score, line, time, part, round, bpm, sp} */
 function abPlan(B, mode, o){
-  o = o || {}; const N = B.seq.length, A = B.per, nb = B.beats.length, ev = [], beats = [], you = [];
+  o = o || {}; const N = B.seq.length, A = B.per, nb = B.beats.length, ev = [], beats = [], you = [], PS = B.ps || B.sp;
   const chunks = [];   // one pass of the lesson: [{i0, i1, sp, time, part, echo}]
-  if(o.tri==='short') abTriSplits(abType, abN).forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
+  if(o.parts){   // a varnam: each part (Poorvanga, Uttaranga) in turn, repeated, in one speed or in Trikalam (1st, 2nd, then Tishra enough times to end on the last beat)
+    o.parts.forEach((pt, pi)=>{ for(let rd=0; rd<Math.max(1, o.loops||1); rd++){
+      const i0 = pt.l0*A, i1 = Math.min(N, (pt.l1+1)*A);
+      if(o.vtri){ const tr = abVTishra(i1 - i0); [1,2].concat(Array(tr).fill(3)).forEach((sp, k)=>chunks.push({i0, i1, sp, time:k>1 ? k-2 : 0, part:Math.min(k,2), pt:pi, rnd:rd, tr:sp===3 ? tr : 0})); }
+      else if(mode==='echo') for(let l=pt.l0;l<=pt.l1;l++){ chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, time:0, part:null, echo:'app', pt:pi, rnd:rd}); chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, time:0, part:null, echo:'you', pt:pi, rnd:rd}); }
+      else { const tr = PS===3 ? abVTishra(i1 - i0) : 1; for(let k=0;k<tr;k++) chunks.push({i0, i1, sp:PS, time:k, part:null, pt:pi, rnd:rd, tr:tr>1 ? tr : 0}); } } });
+  }
+  else if(o.tri==='short') abTriSplits(abType, abN).forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
   else if(o.tri) [1,2,4].concat(abTriReps(abType, B.lines)>1 ? [4] : []).forEach((sp,k)=>chunks.push({i0:0, i1:N, sp, time:k>2 ? 1 : 0, part:Math.min(k,2)}));
-  else if(o.line!=null){ const l = o.line, c = {i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, part:null};
+  else if(o.line!=null){ const l = o.line, c = {i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, part:null};
     if(mode==='steps'){ chunks.push({...c, time:0, stage:'listen'}, {...c, time:0, stage:'along'}); for(let r=0;r<AB_LINE_REPS;r++) chunks.push({...c, time:r, stage:'turn'}); }
     else for(let r=0;r<AB_LINE_REPS;r++){ if(mode==='echo') chunks.push({...c, time:r, echo:'app'}, {...c, time:r, echo:'you'}); else chunks.push({...c, time:r}); } }
-  else if(o.range) chunks.push({i0:o.range[0]*A, i1:Math.min(N,(o.range[1]+1)*A), sp:B.sp, time:0, part:null});   // a stretch of lines once (the pallavi again)
+  else if(o.range) chunks.push({i0:o.range[0]*A, i1:Math.min(N,(o.range[1]+1)*A), sp:PS, time:0, part:null});   // a stretch of lines once (the pallavi again)
   else if(mode==='echo') for(let l=0;l<B.lines;l++){ chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, time:0, part:null, echo:'app'}); chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, time:0, part:null, echo:'you'}); }
   else for(let r=0;r<B.sp;r++) chunks.push({i0:0, i1:N, sp:B.sp, time:r, part:null});   // as before: at 2nd speed the lesson goes round twice
   if(mode==='steps' && o.line==null){ const base = chunks.splice(0); for(const st of ['listen','along','turn']) for(const c of base) chunks.push({...c, stage:st}); }
   const tempos = []; for(let bpm=o.bpm; bpm<=(o.to||o.bpm); bpm+=5) tempos.push(bpm);
-  if(o.loops>1 && tempos.length===1) for(let k=1;k<o.loops;k++) tempos.push(o.bpm);   // Repeat: the same tempo, round after round
+  if(o.loops>1 && tempos.length===1 && !o.parts) for(let k=1;k<o.loops;k++) tempos.push(o.bpm);   // Repeat: the same tempo, round after round
   let t = 0, at = 0, nbeat = 0;
   tempos.forEach((bpm, round)=>{
     const t0r = t, beat = 60/bpm;
     for(const c of chunks){
       const dd = beat/c.sp, cs = t;   // one akshara at this part's speed
       for(let i=c.i0;i<c.i1;i++){
-        const st = c.stage || mode, play = st!=='turn' && c.echo!=='you', score = (st==='turn' && c.sp!==4) || c.echo==='you';
-        ev.push({i, at:at++, ts:t, dur:dd, td:dd, play, score, line:Math.floor(i/A), time:c.time, part:c.part, round, bpm, sp:c.sp, echo:c.echo, stage:c.stage||null});
+        const st = c.stage || mode, play = st!=='turn' && c.echo!=='you', score = (st==='turn' && c.sp!==4 && !(o.parts && c.sp===3)) || c.echo==='you';
+        ev.push({i, at:at++, ts:t, dur:dd, td:dd, play, score, line:Math.floor(i/A), time:c.time, part:c.part, round:o.parts && tempos.length===1 ? (c.rnd||0) : round, pt:c.pt, tr:c.tr||0, bpm, sp:c.sp, echo:c.echo, stage:c.stage||null});
         t += dd;
       }
       if(c.echo==='you') you.push({ys:cs, ye:t});
@@ -11494,7 +11705,7 @@ function abPlan(B, mode, o){
   // a svara's length includes the held aksharas (–) after it
   for(let k=0;k<ev.length;k++){ const e = ev[k]; if(!B.seq[e.i]) continue;
     for(let j=k+1; ev[j] && !B.seq[ev[j].i] && ev[j].i===ev[j-1].i+1 && ev[j].round===e.round && ev[j].part===e.part && ev[j].time===e.time && ev[j].echo===e.echo && ev[j].stage===e.stage; j++) e.td += ev[j].dur; }
-  return {ev, beats, you, end:t, rounds:tempos.length, loops:o.loops>1 ? o.loops : 0, times:o.line!=null ? AB_LINE_REPS : (!o.tri && mode!=='echo' ? B.sp : 1), tri:o.tri||'', tempos, line:o.line==null ? null : o.line};
+  return {ev, beats, you, end:t, rounds:o.parts && tempos.length===1 ? Math.max(1, o.loops||1) : tempos.length, parts:o.parts||null, loops:o.loops>1 ? o.loops : 0, times:o.line!=null ? AB_LINE_REPS : (!o.tri && !o.parts && mode!=='echo' ? B.sp : 1), tri:o.tri || (o.vtri ? 'every' : ''), tempos, line:o.line==null ? null : o.line};
 }
 let abTpWas = null;   // was the Tanpura already playing when the lesson opened? If not, it stops when the lesson ends
 function abTpEnd(reset){ try{ if(abTpWas===false && tpPlaying) tpStop(); }catch(e){ dbgCatch('abTpEnd', e); } if(reset) abTpWas = null; }
@@ -11511,9 +11722,16 @@ function abOpenPractice(){   // the practice view, ready: nothing plays until Pl
   $('#abDots').innerHTML = B.beats.map(bt=>'<i class="'+(bt.g==='clap' ? 'cl' : '')+'"></i>').join('');
   abRenderNotes(); abPinIdle(); abSyncRunUI(); window.scrollTo(0, 0);
 }
+function abVParts(B){   // the lines of the part(s) chosen: [{name, l0, l1}]
+  const P = B.pc.parts, k = abVPart(), out = [];
+  if((k==='p' || k==='both') && P.p) out.push({name:'Poorvanga', ...P.p});
+  if((k==='u' || k==='both') && P.u) out.push({name:'Uttaranga', ...P.u});
+  return out;
+}
 function abRebuild(){   // (re)make the run for the session: whole lesson, or one line (Practise this line)
   const S = abSess, p = abPrefs(), B = S.B;
-  S.plan = abPlan(B, S.mode, {tri: S.only!=null ? '' : S.tri, bpm:p.bpm, to:abFasterTo(), line:S.only, range:S.only!=null ? null : S.range, loops:S.only==null && !S.range ? abLoops() : 1});
+  const vp = abIsVarnam() && S.only==null && !S.range && B.pc && B.pc.parts ? abVParts(B) : null;
+  S.plan = abPlan(B, S.mode, {parts:vp, vtri:!!(vp && S.tri), ps:B.ps, tri: S.only!=null || vp ? '' : S.tri, bpm:p.bpm, to:abFasterTo(), line:S.only, range:S.only!=null ? null : S.range, loops:S.only==null && !S.range ? abLoops() : 1});
   Object.assign(S, {marks:{}, all:[], scored:new Set(), scoredList:[], startAt:0, readings:[], done:false});
   let prev = null; for(const e of S.plan.ev){ if(!e.score || !B.seq[e.i]) continue; e.prevE = prev && Math.abs(prev.ts + prev.td - e.ts) < 1e-6 ? prev : null; e.rep = !!(e.prevE && abTarget(B.seq[prev.i].tok) === abTarget(B.seq[e.i].tok)); prev = e; }
 }
@@ -11835,7 +12053,7 @@ function abPaint(){
   const st = e.stage || R.mode, you = st==='turn' || (R.mode==='echo' && e.echo==='you');
   const what = (e.stage ? 'Step '+(['listen','along','turn'].indexOf(e.stage)+1)+' of 3: ' : '') + (R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : st==='turn' ? 'Your turn: play or sing' : st==='along' ? 'Play along' : 'Listen');
   const quiet = you && tuOn && now - R.lastHeard > 2.5*60/e.bpm;
-  const where = (P.line!=null ? 'Practising line '+(e.line+1) : 'Line '+(e.line+1)+' of '+R.B.lines) + (e.part!=null ? ' · '+AB_SPEED_NAME[e.sp] : '') + (P.times>1 && (P.line==null || st==='turn' || !e.stage) ? ' · time '+(e.time+1)+' of '+P.times : '') + (P.rounds>1 ? ' · round '+(e.round+1)+(P.loops ? (abLoopPref()===0 ? '' : ' of '+P.rounds) : ' of '+P.rounds+' · '+e.bpm+' a min') : '');
+  const vpt = P.parts && P.parts[e.pt], where = (P.line!=null ? 'Practising line '+(e.line+1) : vpt ? vpt.name+' \u00b7 line '+(e.line-vpt.l0+1)+' of '+(vpt.l1-vpt.l0+1) : 'Line '+(e.line+1)+' of '+R.B.lines) + (e.part!=null ? ' · '+AB_SPEED_NAME[e.sp] : '') + (e.tr>1 ? ' \u00b7 time '+(e.time+1)+' of '+e.tr : '') + (P.times>1 && (P.line==null || st==='turn' || !e.stage) ? ' · time '+(e.time+1)+' of '+P.times : '') + (P.rounds>1 ? ' · round '+(e.round+1)+(P.loops ? (abLoopPref()===0 ? '' : ' of '+P.rounds) : ' of '+P.rounds+' · '+e.bpm+' a min') : '');
   const whereS = document.body.classList.contains('ab-vbon') && P.line==null ? where.replace(/^Line \d+ of \d+( \u00b7 )?/, '') : where;   // with the violin board showing, the plain line count is left out: the notes strip already says it
   $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : (whereS ? whereS + ' \u00b7 ' : '') + what + (R.tri && st==='turn' && e.sp===4 ? ' (not marked)' : '');
   pin.classList.toggle('you', you);
@@ -12062,8 +12280,10 @@ $('#abHome').addEventListener('click', e=>{ const b = e.target.closest('.ab-n');
   else if(r.id==='abRtMore'){ const cut = r.previousElementSibling.classList.toggle('cut'); r.textContent = cut ? r.dataset.t : 'Show less'; } });
 $('#abHead').addEventListener('click', abHeadBack);
 $('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const p = abPrefs();
+  if(abIsVarnam()){ p.vsp = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); return; }
   p.tisra = false; if(b.dataset.v==='tri'){ if(!p.tri) p.tri = 'short'; } else { p.tri = ''; p.speed = +b.dataset.v; }
   persistLazy(); abResult = null; abRenderLesson(); });
+$('#abPart').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().vpart = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abTisra').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().tisra = b.dataset.v==='on'; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abTri').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; abPrefs().tri = b.dataset.v; persistLazy(); abRenderLesson(); });
 $('#abRepeat').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().loop = +b.dataset.v; persistLazy(); abRenderLesson(); });
@@ -12081,7 +12301,7 @@ $('#abPrev').addEventListener('click', ()=>abStepTo(abPrevN())); $('#abNext').ad
 $('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); $('#paneAbhyasa').dataset.size = abPrefs().size; abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], b.dataset.v); });
 $('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
-$('#abRep').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().rep = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
+$('#abRep').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs()[abIsVarnam() ? 'vrep' : 'rep'] = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abInst').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){ dbgCatch('abRtAbort', _); } abRenderLesson(); });
 $('#abSound').addEventListener('click', async e=>{ const b = e.target.closest('button'); if(!b) return; const v = b.dataset.v; abPrefs().sound = v; persistLazy(); abRenderLesson();
   if(v!=='pianosyn') await tuLoadSound(v); const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(_){} tuNoteTo('S', ctx.currentTime+0.05, 0.8, ctx.destination, v); });
@@ -12293,7 +12513,7 @@ const GUIDE = [
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open Practice tools', tab:'laya', fn:'practice'}},
  ]},
  {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
-  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras (7 Fundamental and 35 Advanced, the seven talas in five jatis), Geethams, Swarajathis and Nottuswarams. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
+  {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras (7 Fundamental and 35 Advanced, the seven talas in five jatis), Geethams, Swarajathis, Nottuswarams and Varnams. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
   {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note. Previous and Next, under the lesson name, open the other lessons of the same kind with the same settings.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.'],['Repeat.','In Listen, plays the lesson again and again with no pause: 2, 3, 5 or 10 times, or Keep going (up to 50 rounds). The same button is in the play bar, before you press Play.']]},
    {t:'How you practise', img:'abhyasa-settings2', alt:'The lower settings cards', legend:[['How you practise.','Choose what the app does while the lesson plays (below).'],['Sound.','What you play or sing (Violin or Voice), and the instrument the app plays the lesson on. Songs with a repeat also have a "When the song repeats" card above.'],['Advanced.','Tisra nadai, "At the repeat" and other extras.']]},
    {t:'Five ways to practise', img:'abhyasa-modes', alt:'The five practice modes', p:'Pick one in the "How you practise" card. A good order is Listen, then Play along, then Your turn. Step by step does those three for you in a row.', legend:[['Listen.','The app plays the lesson with the tala beat. You listen and follow the svaras on screen. Nothing is marked.'],['Play along.','The app plays the lesson and you play or sing together with it. Nothing is marked.'],['Your turn.','The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'],['Echo.','The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'],['Step by step.','Listen once, play along once, then Your turn on your own, with the tala carrying on between the three. Only Your turn is marked.']]},
@@ -12604,6 +12824,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-29g', date:'29 Dec 2026', items:[
+    {t:'Varnams', p:'The last lesson type in the Abhyasa tab: five varnams (Sami Ninne Kori, Ninnu Kori, Evari Bodhana, Vanajakshiro and Jalajaksha), all in Adi tala, 2 kalai. Choose Poorvanga (Pallavi, Anupallavi, Mukthayi swaram), Uttaranga (Charanam and the Chittai swarams) or Both, which plays Poorvanga and then Uttaranga. Speeds are 1st, 2nd and Tishra. Trikalam plays the part in 1st speed, 2nd speed and then Tishra, repeated as many times as it takes to end exactly on the last beat of the tala. The written svaras and words stay the same in every speed; only the playing speeds up. Repeat in Listen works for each part.'}],
+   fixes:[]},
   {id:'2026-12-29f', date:'29 Dec 2026', items:[
     {t:'Repeat a lesson without a pause', p:'In Listen, a lesson can now play again and again with no gap. Choose Repeat in the lesson\u2019s settings (Off, 2, 3, 5, 10 or Keep going), or tap the Repeat button in the play bar before you press Play. The top of the page shows which round you are on. Keep going plays up to 50 rounds. Repeat is for Listen; when Get faster each time is on, that sets the rounds.'}],
    fixes:['In Nottuswarams with a 4-beat tala, two avartanas sit on each row.']},
@@ -13069,7 +13292,7 @@ function srBuild(){
   SR_PLACES.forEach((p, i)=>add('p'+p[1], p[0], p[1], p[2], p[3], p[4], p[5]));
   for(const t of AB_TYPES) add('lt'+t.id, 'les', t.title, 'Abhyasa tab, all '+abCount(t.id), 'lessons varisa exercises beginner', ()=>{ srLeave(); go('abhyasa'); const c = $('#abHome .ab-n[data-t="'+t.id+'"]'); if(c){ const card = c.closest('.ab-tcard'); card.id = card.id || 'abCard-'+t.id; srLight('#'+card.id); } });
   for(const x of abFindAll()){ const pc = abIsPiece(x.t) && AB_PIECES[x.t][x.n-1], tl = abTalaText(abTalaOf(x.t, x.n)).split(' · ')[0];
-    add('l'+x.t+x.n, 'les', x.name, pc ? (x.t==='geetham' ? 'Geetham' : x.t==='nottu' ? 'Nottuswaram' : 'Swarajathi')+' in '+pc.raga+' · '+tl : tl, x.group+' lesson '+(pc ? 'song' : ''), ()=>srGo.les(x.t, x.n)).w = -0.02*x.n; }
+    add('l'+x.t+x.n, 'les', x.name, pc ? (x.t==='geetham' ? 'Geetham' : x.t==='nottu' ? 'Nottuswaram' : x.t==='varnam' ? 'Varnam' : 'Swarajathi')+' in '+pc.raga+' · '+tl : tl, x.group+' lesson '+(pc ? 'song' : ''), ()=>srGo.les(x.t, x.n)).w = -0.02*x.n; }
   const scale = r=>r.aro.map(tuShow).join(' ')+(r.aro.map(tuBase).slice().reverse().join()===r.avaro.map(tuBase).join() ? '' : ' | '+r.avaro.map(tuShow).join(' '));
   const useRaga = r=>{ tuPrefs().raga = r.id; persistLazy(); tuLoadRaga(); tuRender(); };
   for(const r of tuAllRagas()){
