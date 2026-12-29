@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-29b -->
+<!-- Build: 2026-12-29c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -82,7 +82,7 @@ body.pg-tabs #talaDock{opacity:0}
 .tab-ttl{padding:12px 16px 0}
 .tab-ttl b{display:block;font:700 19px/1.2 Georgia,'Times New Roman',serif}
 .tab-ttl span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
-.tab-ttl + .pad{padding-top:10px}
+#paneSvara .banner + .pad,#paneLaya .banner + .pad,#paneAbhyasa .banner + .pad{padding-top:10px}
 body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{display:none}
 .pane-title{font-size:18px;font-weight:600;margin:4px 0 2px}
 .pane-sub{color:var(--mut);margin:0 0 12px;font-size:14px}
@@ -2235,7 +2235,6 @@ body.tf-full #paneRaga{padding-bottom:0}
     <button type="button" class="gq" data-guide="svara" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-svara4-1280.webp" srcset="img/banner-svara4-720.webp 720w, img/banner-svara4-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura" width="1280" height="427">
-    <div class="tab-ttl"><b>Tanpura</b><span>A drone to sing or play along with</span></div>
     <div class="pad">
       <div class="card tp-card" id="tpHost">
         <div class="tp-top">
@@ -2487,7 +2486,6 @@ body.tf-full #paneRaga{padding-bottom:0}
     <button type="button" class="gq" data-guide="laya" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-laya3-1280.webp" srcset="img/banner-laya3-720.webp 720w, img/banner-laya3-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Mridangam, kanjira, talam and morsing" width="1280" height="427">
-    <div class="tab-ttl"><b>Tala</b><span>Build a tala, hear it and watch the hand count it</span></div>
     <div class="pad">
       <div class="card tala-card" id="talaHost">
           <div class="tala-layout">
@@ -2755,7 +2753,6 @@ body.tf-full #paneRaga{padding-bottom:0}
     <button type="button" class="gq" data-guide="abhyasa" aria-label="Help for this tab">?</button>
     <img class="banner" src="img/banner-abhyasa2-1280.webp" srcset="img/banner-abhyasa2-720.webp 720w, img/banner-abhyasa2-1280.webp 1280w"
          sizes="(min-width:640px) 640px, 100vw" alt="Harmonium, lesson book and violin; a guru teaching a singer and a violinist" width="1280" height="427">
-    <div class="tab-ttl"><b>Lessons</b><span>Standard lessons, played with the Tanpura and a tala</span></div>
     <div class="pad">
       <div id="abHome" aria-label="Lessons"></div>
       <div id="abLesson" hidden>
@@ -3117,7 +3114,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-29b';
+const BUILD = '2026-12-29c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -12426,6 +12423,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-29c', date:'29 Dec 2026', items:[
+    {t:'Cleaner tabs', p:'The Tanpura, Tala and Lessons tabs no longer start with a heading and a note, so they look like the Raga tab. Each tab\u2019s description is at its end. The four colour themes in Settings now sit evenly across the row.'}],
+   fixes:[]},
   {id:'2026-12-29b', date:'29 Dec 2026', items:[
     {t:'Cream colour', p:'A new Cream \u00b7 Amber colour, with warm cream pages and dark brown bars in light mode and a bright lemon yellow in dark mode. Pick it in Settings, under the light colours.'}],
    fixes:[]},
