@@ -83,7 +83,7 @@ async function run(name, vp, dark) {
   ok(/Mayamalavagowla · 15/.test(await page.textContent('#abRagaName')), 'default raga Mayamalavagowla');
   ok(await page.textContent('#abLessonSub') === 'Adi tala · 8 beats', 'tala under the title', await page.textContent('#abLessonSub'));
   ok(await page.textContent('#abSaTxt') === 'C', 'Sa from the Tanpura');
-  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along|Step by step|Echo|Your turn', 'four ways to practise');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along|Echo|Your turn|Step by step', 'four ways to practise');
   await page.click('#abMode button[data-v="turn"]'); await wait(60);
   ok(/only the tala beat/.test(await page.textContent('#abModeDesc')), 'Your turn explained');
   await page.click('#abSpeed button[data-v="4"]'); await wait(60);
