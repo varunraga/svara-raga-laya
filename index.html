@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-29j -->
+<!-- Build: 2026-12-29k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3144,7 +3144,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-29j';
+const BUILD = '2026-12-29k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -12497,7 +12497,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,600,"v21"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,682],"abhyasa-settings2":[390,779],"abhyasa-modes":[390,232],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,785,"v22"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v18"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,272,"v18"],"laya-hand":[390,428],"abhyasa-home":[390,720],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,268,"v21"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -12875,6 +12875,8 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-29k', date:'29 Dec 2026', items:[],
+   fixes:['Search finds the Cream \u00b7 Amber colour.', 'The Guide pictures for a lesson\u2019s settings and practice modes match their notes again.']},
   {id:'2026-12-29j', date:'29 Dec 2026', items:[
     {t:'New lesson and practice icons', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Geethams, Swarajathis, Nottuswarams and Varnams, and the Sadhana pages Svara call and Sing the phrase, now have their own pictures. They follow your theme colours, light or dark. The Alankaras keep their picture for now.'}],
    fixes:[]},
@@ -13323,7 +13325,7 @@ const SR_PLACES = [
   ['set','Dark theme','Turns it on','night black mode appearance moon',()=>srTheme('dark')],
   ['set','Light theme','Turns it on','day white mode appearance sun',()=>srTheme('light')],
   ['set','Match the phone\'s light or dark','Turns it on','auto automatic theme system appearance',()=>srTheme('auto')],
-  ['set','Colors of the app','Settings, Appearance','theme temple green marigold aubergine peach midnight indigo mint plum royal purple',()=>srGo.set('#ltSeg')],
+  ['set','Colors of the app','Settings, Appearance','theme temple green marigold aubergine peach midnight indigo mint plum royal purple cream amber lemon yellow warm brown',()=>srGo.set('#ltSeg')],
   ['set','Violin strings: Sa Pa Sa Pa or Pa Sa Pa Sa','Settings','order open strings tuning',()=>srGo.set('#strSeg')],
   ['set','Marking: Relaxed, Normal or Strict','Settings','how strictly score results easy hard difficulty',()=>srGo.set('#markCard')],
   ['set','Tala sync','Settings','bluetooth delay late sound picture hand tick milliseconds auto reset lag',()=>srGo.set('#syncAuto')],
