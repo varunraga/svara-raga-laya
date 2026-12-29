@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-29a -->
+<!-- Build: 2026-12-29b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -114,6 +114,10 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 /* light: royal purple with mint */
 :root[data-theme="light"][data-lt="royal"]{ --bar:#1B0F3D; --barTx:#E9E4F7; --acc:#2FA58F; --on:#28165C; --onTx:#FFFFFF; --navOn:#7FE3CF;
   --prIcBg:#28165C; --prIcFg:#FFFFFF; --prOrb:#DCD3F0; --tuNeedle:#28165C; --pillOn:#E6E0F6; --pillBd:#28165C; }
+/* light: cream with amber (the cream of the Tala practice page): dark brown bars */
+:root[data-theme="light"][data-lt="cream"]{ --bg:#FBF3E0; --card:#FFFFFF; --bar:#3A2A1A; --barTx:#F6EAD0; --acc:#E39A12; --on:#C8780A; --onTx:#FFFFFF; --navOn:#F6B93B;
+  --tx:#2B1E10; --mut:#7A6650; --bd:#E8D6AE; --trk:#EADBB8; --shadow:0 6px 24px rgba(90,60,15,.16);
+  --prIcBg:#C8780A; --prIcFg:#FFFFFF; --prOrb:#F5DDA6; --tuNeedle:#3A2A1A; --pillOn:#FBE7B4; --pillBd:#C8780A; --tlGold:#C8780A; }
 /* dark: mint */
 :root[data-theme="dark"][data-dk="mint"]{ --acc:#5FD6C4; --on:#5FD6C4; --onTx:#08302A; --navOn:#5FD6C4;
   --prIcBg:#1E4A43; --prIcFg:#5FD6C4; --prOrb:#1F3F3A; --pillOn:#1E4A43; --pillBd:#5FD6C4;
@@ -122,6 +126,10 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 :root[data-theme="dark"][data-dk="peach"]{ --acc:#FFB59A; --on:#FFB59A; --onTx:#3A1608; --navOn:#FFB59A;
   --prIcBg:#5A3326; --prIcFg:#FFB59A; --prOrb:#4D3027; --pillOn:#5A3326; --pillBd:#FFB59A;
   --tlGold:#FFB59A; --tlGoldInk:#FFD6C7; --tlGoldBg:#4F2E24; --tlGoldSub:#36241F; }
+/* dark: cream (bright lemon) */
+:root[data-theme="dark"][data-dk="cream"]{ --acc:#FFE24D; --on:#FFE24D; --onTx:#3A3000; --navOn:#FFE24D;
+  --prIcBg:#544A14; --prIcFg:#FFE24D; --pillOn:#544A14; --pillBd:#FFE24D;
+  --tlGold:#FFE24D; --tlGoldInk:#FFF08A; --tlGoldBg:#544A14; }
 .th-row{display:flex;gap:10px;flex-wrap:wrap}
 .set-credit{font-size:12.5px;color:var(--mut);margin:0 0 6px;line-height:1.45}
 .th-sw{display:flex;flex-direction:column;align-items:center;gap:5px;width:88px;padding:8px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12px;font-weight:600}
@@ -838,6 +846,7 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 /* light colour themes: the Laya "gold" follows the theme accent, like dark mode */
 :root[data-theme="light"][data-lt="plum"] :is(#paneLaya,#talaPv,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport){--gold:#E8876A;--gold-ink:#6B2E1A;--gold-bg:#F8D5C6;--gold-bg-subtle:#FFF1EA}
 :root[data-theme="light"][data-lt="royal"] :is(#paneLaya,#talaPv,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport){--gold:#2FA58F;--gold-ink:#145446;--gold-bg:#C8EBE3;--gold-bg-subtle:#EAF7F4}
+:root[data-theme="light"][data-lt="cream"] :is(#paneLaya,#talaPv,#talaDock,#talaFloatBar,#mdTalaSave,#mdTalaImport){--gold:#C8780A;--gold-ink:#6A3F05;--gold-bg:#F5DDA6;--gold-bg-subtle:#FFF4D8}
 :root[data-theme="dark"] #paneLaya,:root[data-theme="dark"] #talaPv,:root[data-theme="dark"] #talaDock,:root[data-theme="dark"] #talaFloatBar,:root[data-theme="dark"] #mdTalaSave,:root[data-theme="dark"] #mdTalaImport{
   --gold:var(--tlGold); --gold-ink:var(--tlGoldInk); --gold-bg:var(--tlGoldBg); --gold-bg-subtle:var(--tlGoldSub);
   --teal:#5CC2B3; --teal-bg:#1F3B37; --teal-ink:#A8E4DA;
@@ -1197,7 +1206,7 @@ body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bo
   .tala-saved-chip:hover{border-color:var(--gold)}
   .tala-saved-chip.loaded{border-color:var(--gold);background:var(--gold-bg-subtle)}
   :root[data-theme="light"] .tala-saved-chip.loaded{background:#FFF7E8}
-  :root[data-theme="light"][data-lt="plum"] .tala-saved-chip.loaded,:root[data-theme="light"][data-lt="royal"] .tala-saved-chip.loaded{background:var(--gold-bg-subtle)}   /* RAGA's lighter cream; other themes keep their own tint */
+  :root[data-theme="light"][data-lt="plum"] .tala-saved-chip.loaded,:root[data-theme="light"][data-lt="royal"] .tala-saved-chip.loaded,:root[data-theme="light"][data-lt="cream"] .tala-saved-chip.loaded{background:var(--gold-bg-subtle)}   /* RAGA's lighter cream; other themes keep their own tint */
   /* card type styles, as in the RAGA Music Classes app: bold name, gold letter-spaced symbols, quiet detail line */
   .tsc-top{display:flex;align-items:center;gap:8px;justify-content:space-between}
   .tsc-name{font-weight:800;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
@@ -2851,7 +2860,7 @@ body.tf-full #paneRaga{padding-bottom:0}
       <button data-theme-pick="light">Light</button>
       <button data-theme-pick="dark">Dark</button>
     </div>
-        <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 38%,#25272A 38% 68%,#FFB020 68% 100%)"></i>Temple green · Marigold</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#3F1738 0 38%,#25272A 38% 68%,#E8876A 68% 100%)"></i>Aubergine · Peach</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#28165C 0 38%,#25272A 38% 68%,#2FA58F 68% 100%)"></i>Midnight indigo · Mint</button></div>
+        <div class="th-row" id="ltSeg"><button type="button" class="th-sw" data-lt="green"><i style="background:linear-gradient(90deg,#0D3B2B 0 38%,#25272A 38% 68%,#FFB020 68% 100%)"></i>Temple green · Marigold</button><button type="button" class="th-sw" data-lt="plum"><i style="background:linear-gradient(90deg,#3F1738 0 38%,#25272A 38% 68%,#E8876A 68% 100%)"></i>Aubergine · Peach</button><button type="button" class="th-sw" data-lt="royal"><i style="background:linear-gradient(90deg,#28165C 0 38%,#25272A 38% 68%,#2FA58F 68% 100%)"></i>Midnight indigo · Mint</button><button type="button" class="th-sw" data-lt="cream"><i style="background:linear-gradient(90deg,#3A2A1A 0 38%,#FBF3E0 38% 68%,#E39A12 68% 100%)"></i>Cream · Amber</button></div>
     </div>
     <div class="set-card"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><h3>Violin strings</h3></div><p class="set-nt">The order of your open strings, thickest to thinnest. Used by the string helper in the Tuner and by the violin board.</p>
     <div class="seg" id="strSeg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-str="spsp">Sa Pa Sa Pa</button><button type="button" data-str="psps">Pa Sa Pa Sa</button></div>
@@ -3106,7 +3115,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-29a';
+const BUILD = '2026-12-29b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3303,10 +3312,10 @@ function applyTheme(){
   const p = themePref();
   const t = p==='auto' ? (mqDark.matches ? 'dark' : 'light') : p;
   document.documentElement.dataset.theme = t;
-  let lt = lsGet('ltColor', 'green'); if(!{green:1,plum:1,royal:1}[lt]) lt='green'; const dk = {green:'marigold', plum:'peach', royal:'mint'}[lt];
+  let lt = lsGet('ltColor', 'green'); if(!{green:1,plum:1,royal:1,cream:1}[lt]) lt='green'; const dk = {green:'marigold', plum:'peach', royal:'mint', cream:'cream'}[lt];
   document.documentElement.dataset.lt = lt; document.documentElement.dataset.dk = dk;
   $$('#ltSeg [data-lt]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lt===lt)));
-  const bar = t==='dark' ? '#1A1B1D' : ({plum:'#2E0F29', royal:'#1B0F3D'}[lt] || '#0D3B2B');
+  const bar = t==='dark' ? '#1A1B1D' : ({plum:'#2E0F29', royal:'#1B0F3D', cream:'#3A2A1A'}[lt] || '#0D3B2B');
   $$('meta[name="theme-color"]').forEach(m=>{ m.removeAttribute('media'); m.content = bar; });
   $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themePick===p)));
   $('#btnTheme').setAttribute('aria-label', t==='dark' ? 'Switch to light theme' : 'Switch to dark theme');
@@ -12415,6 +12424,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-29b', date:'29 Dec 2026', items:[
+    {t:'Cream colour', p:'A new Cream \u00b7 Amber colour, with warm cream pages and dark brown bars in light mode and a bright lemon yellow in dark mode. Pick it in Settings, under the light colours.'}],
+   fixes:[]},
   {id:'2026-12-29a', date:'29 Dec 2026', items:[
     {t:'Bluetooth earphones', p:'With Bluetooth earphones, the app now listens through the phone\u2019s own microphone, so the earphones stay in music mode. The Tanpura no longer goes silent when the microphone opens, and its button matches what you hear. Listening should need less loud and long singing.'}],
    fixes:[]},
