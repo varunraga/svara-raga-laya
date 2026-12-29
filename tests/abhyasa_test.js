@@ -37,7 +37,7 @@ async function run(name, vp, dark) {
   ok(await page.textContent('.tab[data-tab="raga"] .t2') === 'Tuner & Sadhana', name + ': nav says Tuner & Sadhana');
   ok(await page.textContent('.tab[data-tab="abhyasa"]').then(t => /Abhyasa\s*Lessons/.test(t)), name + ': Abhyasa / Lessons tab');
   await page.click('.tab[data-tab="abhyasa"]'); await wait(200);
-  ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras|Geethams|Swarajathis|Nottuswarams by Sri Muttuswami Dikshitar|Varnams', name + ': six lesson types, then Geethams, Swarajathis, Nottuswarams and Varnams, on one page');
+  ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.map(x => x.textContent).join('|')) === 'Sarali varisai|Jhanti varisai|Dhatu varisai|Mandra sthayi varisai|Tara sthayi varisai|Alankaras|Geethams|Swarajathis|Nottuswarams|Varnams', name + ': six lesson types, then Geethams, Swarajathis, Nottuswarams and Varnams, on one page');
   ok(await page.$$eval('#abHome .ab-n', b => b.length) === 105, name + ': 85 lesson numbers (7 + 35 alankaras), 10 pieces, 5 nottuswarams and 5 varnams');
   ok(await page.$$eval('#abHome .ab-grid.alk .ab-n small', b => b.map(x => x.textContent).join('|')) === 'Dhruva|Matya|Rupaka|Jhampa|Triputa|Ata|Eka', name + ': alankaras show their talas');
   ok(await page.$$eval('#paneAbhyasa h2, #paneAbhyasa .ab-sub', b => b.length) === 0, name + ': no heading or description on top');
@@ -83,11 +83,11 @@ async function run(name, vp, dark) {
   ok(/Mayamalavagowla · 15/.test(await page.textContent('#abRagaName')), 'default raga Mayamalavagowla');
   ok(await page.textContent('#abLessonSub') === 'Adi tala · 8 beats', 'tala under the title', await page.textContent('#abLessonSub'));
   ok(await page.textContent('#abSaTxt') === 'C', 'Sa from the Tanpura');
-  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Your turn|Echo|Step by step', 'five ways to practise');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along|Step by step|Echo|Your turn', 'four ways to practise');
   await page.click('#abMode button[data-v="turn"]'); await wait(60);
   ok(/only the tala beat/.test(await page.textContent('#abModeDesc')), 'Your turn explained');
   await page.click('#abSpeed button[data-v="4"]'); await wait(60);
-  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along', '3rd speed: only Listen and Play along');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along', '3rd speed: only Listen and Play along');
   await page.click('#abSpeed button[data-v="1"]'); await wait(60);
   ok(await page.$eval('#abMode button[aria-pressed="true"]', x => x.dataset.v) === 'turn', 'back to 1st speed keeps Your turn');
   // Sa chip changes the Tanpura
@@ -123,7 +123,7 @@ async function run(name, vp, dark) {
   await page.click('#abRagaList .tu-rrow'); await wait(150);
   ok(/Dheerasankarabharanam/.test(await page.textContent('#abRagaName')), 'picked Shankarabharanam');
   // ---- Listen at a fast tempo ----
-  await page.click('#abMode button[data-v="listen"]');
+  await page.click('#abMode button[data-v="along"]');
   await page.evaluate(() => { const p = abPrefs(); p.bpm = 140; persistLazy(); abRenderLesson(); });   // the + button moves 1 BPM a click
   for (let i = 0; i < 20; i++) await page.click('#abBpmUp');
   ok(await page.inputValue('#abBpm') === '160', 'tempo up to 160');
@@ -217,7 +217,7 @@ async function run(name, vp, dark) {
 
   // ---- Trikalam ----
   await page.evaluate(() => abOpenLesson('jhanti', 3)); await wait(100);
-  await page.click('#abMode button[data-v="listen"]');
+  await page.click('#abMode button[data-v="along"]');
   await page.evaluate(() => { const p = abPrefs(); p.bpm = 60; p.faster = false; abRenderLesson(); });
   await page.click('#abSpeed button[data-v="tri"]'); await wait(100);
   ok(await page.evaluate(() => [...document.querySelectorAll('#abTri button')].map(b => b.querySelector('b').textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join('|')) === 'Lines 1 to 2 in 1st speed, 3 to 6 in 2nd speed, 7 to 10 in 3rd speed*|Every line in 1st, then 2nd, then 3rd speed', 'Trikalam on Jhanti 3: the short way (chosen) and every line');
@@ -227,7 +227,7 @@ async function run(name, vp, dark) {
     const part = k => P.ev.filter(e => e.part === k); const lines = k => [...new Set(part(k).map(e => e.line))].join(',');
     return { per, end: P.end, beats: P.beats.length, l0: lines(0), l1: lines(1), l2: lines(2), sp: [0, 1, 2].map(k => part(k)[0].sp), lastBeat: P.beats[P.beats.length - 1].n }; });
   ok(tri.l0 === '0,1' && tri.l1 === '2,3,4,5' && tri.l2 === '6,7,8,9' && tri.sp.join() === '1,2,4', 'lines 1-2 in 1st, 3-6 in 2nd, 7-10 in 3rd', tri);
-  ok(Math.abs(tri.end - 5 * 16) < 1e-6 && tri.beats === 80 && tri.lastBeat === 15, 'exactly 5 cycles of 16 beats: it ends on samam', tri);
+  ok(Math.abs(tri.end - 2 * 5 * 16) < 1e-6 && tri.beats === 160 && tri.lastBeat === 15, 'exactly 5 cycles of 16 beats: it ends on samam', tri);
   await page.evaluate(() => abExitPractice());
   await page.evaluate(() => { abOpenLesson('sarali', 4); }); await wait(100);
   ok(await page.evaluate(() => abPrefs().tri && /^Every line in 1st, then 2nd, then 3rd speed · 7 tala cycles/.test($('#abTri').textContent) && !$('#abTri button')), 'Sarali: Trikalam is every line in each speed (7 cycles), no short way', await page.textContent('#abTri'));
@@ -325,11 +325,11 @@ async function run(name, vp, dark) {
   await page.click('#abPlay'); await page.click('#abStop'); await page.click('#abStop'); await wait(100);
 
   // ---- Tisra nadai (Advanced) ----
-  await page.click('#abMode button[data-v="listen"]');
+  await page.click('#abMode button[data-v="along"]');
   ok(await page.evaluate(() => !$('#abAdv').open), 'Advanced is folded');
   await page.click('#abAdv summary'); await page.click('#abTisra button[data-v="on"]'); await wait(100);
   const ts = await page.evaluate(() => { abOpenPractice(); const P = abSess.plan; return { sp: abSess.B.sp, times: P.times, beats: P.beats.length, endsOnSamam: P.beats.length % abSess.B.beats.length === 0, n: P.ev.length, sub: $('#abNotesSub').textContent }; });
-  ok(ts.sp === 3 && ts.times === 3 && ts.endsOnSamam && ts.n === 16 * 3, 'Tisra nadai: 3 svaras a beat, three times through, ends on samam', ts);
+  ok(ts.sp === 3 && ts.times === 3 && ts.endsOnSamam && ts.n === 16 * 3 * 2, 'Tisra nadai: 3 svaras a beat, three times through, ends on samam', ts);
   await page.evaluate(() => abExitPractice()); await page.evaluate(() => abRenderLesson());
   await shot('13-tisra');
   await page.click('#abTisra button[data-v="off"]');
@@ -340,21 +340,21 @@ async function run(name, vp, dark) {
   ok(await page.isVisible('#abRtSet'), 'home: Daily routine card with Set up routine');
   await page.click('#abRtSet'); await wait(150);
   await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="b"]', '2');
-  await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="mode"]', 'listen');
+  await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="mode"]', 'along');
   await page.click('#abRtAdd');
   await page.selectOption('#abRtList .ab-rtrow[data-k="1"] select[data-f="a"]', '3');
   await page.selectOption('#abRtList .ab-rtrow[data-k="1"] select[data-f="mode"]', 'turn');
   await shot('16-routine-edit');
   await page.click('#abRtSave'); await wait(150);
   const rt = await page.evaluate(() => ({ r: JSON.stringify(abPrefs().routine), li: [...document.querySelectorAll('#abRt li')].map(x => x.textContent) }));
-  ok(rt.r === '[{"t":"sarali","a":1,"b":2,"sp":1,"mode":"listen"},{"t":"sarali","a":3,"b":3,"sp":1,"mode":"turn"}]' && rt.li.length === 2, 'routine saved on the phone and listed on the card', rt);
+  ok(rt.r === '[{"t":"sarali","a":1,"b":2,"sp":1,"mode":"along"},{"t":"sarali","a":3,"b":3,"sp":1,"mode":"turn"}]' && rt.li.length === 2, 'routine saved on the phone and listed on the card', rt);
   await shot('17-routine-card');
   await page.evaluate(() => { const p = abPrefs(); p.bpm = 160; p.speed = 2; p.mode = 'along'; persistLazy(); });
   await page.click('#abRtStart'); await until(page, () => !!abRun, 5000);
-  ok(await page.evaluate(() => abSess.mode === 'listen' && abN === 1 && abSess.B.sp === 1 && $('#abLessonSub').textContent === 'Daily routine · 1 of 3' && tpPlaying), 'Start routine: lesson 1, Listen, 1st speed, with the Tanpura');
+  ok(await page.evaluate(() => abSess.mode === 'along' && abN === 1 && abSess.B.sp === 1 && $('#abLessonSub').textContent === 'Daily routine · 1 of 3' && tpPlaying), 'Start routine: lesson 1, Listen, 1st speed, with the Tanpura');
   await shot('18-routine-run');
   await until(page, () => abRoutine && abRoutine.k === 1 && !!abRun, 30000);
-  ok(await page.evaluate(() => abN === 2 && abSess.mode === 'listen'), 'goes on to the next lesson by itself');
+  ok(await page.evaluate(() => abN === 2 && abSess.mode === 'along'), 'goes on to the next lesson by itself');
   await until(page, () => abRoutine && abRoutine.k === 2 && !!abRun && tuOn, 30000);
   await page.evaluate(() => M.playRun({ 4: 45 }, [], { delay: 0.15 }));
   await until(page, () => !abRoutine, 30000);
@@ -373,7 +373,7 @@ async function run(name, vp, dark) {
   ok(await page.evaluate(() => /Start routine/.test($('#abRtStart').textContent) && !!$('#abRtChange')), 'a routine stopped half way stays on the card');
   // a big routine: 8 items, 40 lessons
   const big = await page.evaluate(async () => { const keep = JSON.stringify(abPrefs().routine), T = AB_TYPES.filter(x => !x.piece).map(x => x.id), vis = () => [...document.querySelectorAll('#abRt .ab-rtl li')].filter(e => e.offsetHeight).length, o = {};
-    abPrefs().routine = [[0,1,10],[1,1,5],[2,1,4],[3,1,5],[4,1,3],[5,1,7],[0,11,14],[1,6,7]].map(([k, a, b], i) => ({ t: T[k], a, b, sp: 1, mode: i % 2 ? 'turn' : 'listen' })); abPrefs().rtDone = false; abRenderHome();
+    abPrefs().routine = [[0,1,10],[1,1,5],[2,1,4],[3,1,5],[4,1,3],[5,1,7],[0,11,14],[1,6,7]].map(([k, a, b], i) => ({ t: T[k], a, b, sp: 1, mode: i % 2 ? 'turn' : 'along' })); abPrefs().rtDone = false; abRenderHome();
     o.short = vis(); o.btn = $('#abRtMore').textContent; $('#abRtMore').click(); o.all = vis(); $('#abRtMore').click(); o.again = vis();
     const steps = []; abRtItems().forEach((x, g) => { for (let n = x.a; n <= x.b; n++) steps.push({ t: x.t, n, g, gn: abRtLabel(x).name, mode: x.mode }); }); const p = abPrefs();
     abRoutine = { steps, k: 40, saved: { speed: p.speed, tri: p.tri, tisra: p.tisra, faster: p.faster, mode: p.mode, type: abType, n: abN }, res: steps.map(s => ({ name: abLessonName(s.t, s.n), mode: s.mode, sp: 1, g: s.g, gn: s.gn, ...(s.mode === 'turn' ? { ok: 29, n: 32 } : {}) })) };
@@ -400,7 +400,7 @@ async function run(name, vp, dark) {
   const j7b = await page.$eval('#abNotes .ab-nt', x => [...x.querySelectorAll('.ab-w')].slice(0, 2).map(w => w.textContent));
   ok(j7b.join('|') === 'sa\u2013sari|\u2013rigaga', '2nd speed: "sa – sari" in one beat, "– ri gaga" in the next', j7b);
   await page.click('#abSpeed button[data-v="1"]'); await page.click('#abHead'); await page.click('.ab-n[data-t="jhanti"][data-n="2"]'); await wait(150);
-  await page.click('#abMode button[data-v="listen"]'); await page.click('#abPlay'); await page.click('#abPlay'); await wait(1500);
+  await page.click('#abMode button[data-v="along"]'); await page.click('#abPlay'); await page.click('#abPlay'); await wait(1500);
   const g = await page.evaluate(async () => { const seen = []; for (let i = 0; i < 10; i++) { seen.push($('#abPinBeat').textContent); await new Promise(r => setTimeout(r, 190)); } return seen; });
   await page.evaluate(() => window.scrollTo(0, 99999)); await wait(150);
   ok(await page.evaluate(() => window.scrollY) > 200 && await page.$eval('#abPin', p => p.getBoundingClientRect().top) < 80, 'tala panel stays pinned at the top when scrolled down');
@@ -438,7 +438,7 @@ async function run(name, vp, dark) {
   ok(page.url().includes('index.html') && /Press Back again/.test(await page.textContent('#toast')), 'a Back after the pause warns again, not closes');
   // ---- alankara in Mohana ----
   await page.click('.tab[data-tab="abhyasa"]'); await page.click('.ab-n[data-t="alankara"][data-n="4"]'); await wait(150);
-  ok(await page.textContent('#abLessonSub') === 'Jhampa tala (Mishra jati) · 10 beats', 'Jhampa 10 beats', await page.textContent('#abLessonSub'));
+  ok(await page.textContent('#abLessonSub') === 'Jhampa tala (Mishra Jāthi) · 10 beats', 'Jhampa 10 beats', await page.textContent('#abLessonSub'));
   await page.click('#abRagaBtn'); await page.fill('#abRagaSearch', 'moha'); await page.click('#abRagaList .tu-rrow'); await wait(150);
   ok(await page.$$eval('#abNotes .ab-nl', r => r.length) === 6, 'Jhampa alankara in Mohana: 6 lines');
   await shot('7-alankara');

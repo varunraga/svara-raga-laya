@@ -9,7 +9,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   await p.goto('http://localhost:' + port + '/index.html'); await p.waitForTimeout(400);
   await p.click('.tab[data-tab="abhyasa"]'); await p.waitForTimeout(300);
   await p.evaluate(() => abOpenLesson('sarali', 1)); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => !document.querySelector('#abRepeatRow').hidden), 'Repeat row shows in Listen');
+  ok(await p.evaluate(() => !document.querySelector('#abSecRepeat').hidden), 'Repeat row shows in Listen');
   const one = await p.evaluate(() => { abOpenPractice(); const P = abSess.plan; return { r: P.rounds, end: P.end, hid: document.querySelector('#abRepBtn').hidden }; });
   ok(one.r === 1 && !one.hid, 'Off: one round, chip in the play bar', one);
   await p.evaluate(() => { abExitPractice(); abSyncRunUI(); }); await p.click('#abRepeat button[data-v="3"]');
@@ -22,8 +22,8 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   ok(await p.evaluate(() => document.querySelector('#abRepBtn').disabled && /round 1 of 2/.test(document.querySelector('#abPinSub').textContent)), 'while playing: chip locked, page says round 1 of 2', await p.evaluate(() => document.querySelector('#abPinSub').textContent));
   await p.click('#abPlay'); await p.click('#abStop'); await p.waitForTimeout(300);
   await p.evaluate(() => { abPrefs().faster = true; abOpenLesson('sarali', 1); }); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => document.querySelector('#abRepeatRow').hidden), 'Get faster on: Repeat row hidden');
+  ok(await p.evaluate(() => document.querySelector('#abSecRepeat').hidden), 'Get faster on: Repeat row hidden');
   await p.evaluate(() => { abPrefs().faster = false; abPrefs().mode = 'turn'; abOpenLesson('sarali', 1); }); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => document.querySelector('#abRepeatRow').hidden), 'Your turn: Repeat row hidden');
+  ok(await p.evaluate(() => document.querySelector('#abSecRepeat').hidden), 'Your turn: Repeat row hidden');
   ok(!errs.length, 'no page errors ' + errs.join(';')); await b.close(); process.exit(bad ? 1 : 0);
 })();

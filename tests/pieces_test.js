@@ -37,7 +37,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
   await page.click('.tab[data-tab="abhyasa"]'); await wait(200);
 
   // ---- the two cards ----
-  ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.slice(6).map(x => x.textContent).join('|')) === 'Geethams|Swarajathis', 'Geethams and Swarajathis cards after the lessons');
+  ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.slice(6).map(x => x.textContent).join('|')) === 'Geethams|Swarajathis|Nottuswarams|Varnams', 'Geethams and Swarajathis cards after the lessons');
   const cards = await page.$$eval('#abHome .ab-pgrid', g => g.map(x => [...x.querySelectorAll('.ab-pn')].map(b => b.firstChild.textContent + ' / ' + b.querySelector('small').textContent)));
   ok(cards[0].join('; ') === 'Lambodara / Malahari; Kunda gaura / Malahari; Kereya neeranu / Malahari; Padumanabha / Malahari; Vara veena / Mohanam; Kamala jadala / Kalyani; Mandara dhare / Kambhoji; Kamala sulochana / Ananda bhairavi', 'eight geethams with their ragas', cards[0]);
   ok(cards[1].join('; ') === 'Rara venu gopabala / Bilahari; Sambasivayanave / Khamas', 'two swarajathis with their ragas', cards[1]);
@@ -61,11 +61,11 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
 
   // ---- Lambodara: settings page ----
   await page.click('.ab-n[data-t="geetham"][data-n="1"]'); await wait(300);
-  ok(await page.textContent('#abLessonTitle') === 'Lambodara' && await page.textContent('#abLessonSub') === 'Rupaka tala (Chatushra jati) · 6 beats', 'title and tala', await page.textContent('#abLessonSub'));
+  ok(await page.textContent('#abLessonTitle') === 'Lambodara' && await page.textContent('#abLessonSub') === 'Rupaka tala (Chatushra Jāthi) · 6 beats', 'title and tala', await page.textContent('#abLessonSub'));
   ok(await page.textContent('#abRagaName') === 'Malahari' && await page.isHidden('#abSpeed') && await page.isHidden('#abAdv') && await page.isHidden('#abTri'), 'raga is fixed; no speed, Trikalam or Tisra nadai choices');
   await page.click('#abRagaBtn', { force: true, timeout: 500 }).catch(() => {}); await wait(100);
   ok(await page.evaluate(() => !document.querySelector('#mdAbRaga.on, #mdAbRaga.open, #mdAbRaga[aria-hidden="false"]') ), 'the raga picker does not open for a piece');
-  ok(await page.isVisible('#abBpmUp') && await page.isVisible('#abFast') && await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Your turn|Echo|Step by step', 'tempo, Get faster and the five ways to practise stay');
+  ok(await page.isVisible('#abBpmUp') && await page.isVisible('#abFast') && await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along|Step by step|Echo|Your turn', 'tempo, Get faster and the four ways to practise stay');
   ok(await page.isVisible('#abRep') && await page.$$eval('#abRep button', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|')) === 'Pallavi again*|Marker only', 'At the repeat: Pallavi again (chosen) | Marker only');
   const l0 = await page.evaluate(() => ({ sv: [...document.querySelectorAll('.ab-nl[data-line="0"] .ab-sv')].map(x => x.textContent), sy: [...document.querySelectorAll('.ab-nl[data-line="0"] .ab-sy')].map(x => x.textContent),
     secs: [...document.querySelectorAll('#abNotes .ab-sec')].map(x => x.textContent) }));
@@ -95,7 +95,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
   const pa = await page.evaluate(() => ({ range: abSess.range, n: abSess.plan.ev.length, first: abSess.plan.ev[0].i, last: abSess.plan.ev[abSess.plan.ev.length - 1].i, run: !!abRun, sub: $('#abLessonSub').textContent }));
   ok(JSON.stringify(pa.range) === '[4,9]' && pa.n === 36 && pa.first === 24 && pa.last === 59 && pa.run && pa.sub === 'Pallavi', 'Play pallavi again: lines 5 to 10 once', pa);
   await page.click('#abStop'); await wait(200);
-  ok(await page.evaluate(() => !abSess.range && abView === 'practice' && abSess.plan.ev.length === 180), 'first Stop returns to the whole piece');
+  ok(await page.evaluate(() => !abSess.range && abView === 'practice' && abSess.plan.ev.length === 360), 'first Stop returns to the whole piece (both passes)');
   await page.click('#abStop'); await wait(200);
   ok(await page.evaluate(() => abView === 'settings'), 'second Stop returns to the settings');
 

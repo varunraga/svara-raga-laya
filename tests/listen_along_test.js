@@ -1,0 +1,57 @@
+const { chromium } = require('playwright');
+const port = process.argv[2] || 8765; let bad = 0;
+const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) bad++; };
+(async () => {
+  const b = await chromium.launch(); const errs = [];
+  const c = await b.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true }); const p = await c.newPage();
+  p.on('pageerror', e => errs.push(String(e)));
+  await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); });
+  await p.goto('http://localhost:' + port + '/index.html'); await p.waitForTimeout(400);
+  await p.click('.tab[data-tab="abhyasa"]'); await p.waitForTimeout(300);
+  // a saved Listen choice from an older version becomes the merged mode
+  await p.evaluate(() => { abPrefs().mode = 'listen'; abOpenLesson('sarali', 1); }); await p.waitForTimeout(300);
+  ok(await p.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along|Step by step|Echo|Your turn', 'modes and their order');
+  ok(await p.$eval('#abMode button[aria-pressed="true"]', b => b.textContent) === 'Listen and Play along', 'Listen and Play along is the default (an old Listen choice maps to it)');
+  ok(await p.evaluate(() => !document.querySelector('#abSecRepeat').hidden && !document.querySelector('#abSecRepeat').closest('.ab-grp:not(#abSecRepeat)')), 'Repeat sits in its own card');
+  const one = await p.evaluate(() => { abOpenPractice(); const P = abSess.plan, n = abSess.B.seq.length; const st = P.ev.map(e => e.stage); return { n: P.ev.length / n, first: st[0], mid: st[n], soft: P.ev.filter(e => e.soft).length / n, score: P.ev.some(e => e.score), along: P.beats.filter(b => b.st === 'along').length, listen: P.beats.filter(b => b.st === 'listen').length, rounds: P.rounds }; });
+  ok(one.n === 2 && one.first === 'listen' && one.mid === 'along' && one.soft === 1 && !one.score && one.along === one.listen && one.along > 0, 'two passes: listen, then play along (softer, tala clearer), nothing marked', one);
+  ok(await p.evaluate(() => { document.querySelector('#abPlay').click(); return true; }) && (await p.waitForTimeout(5600), /Listen/.test(await p.textContent('#abPinSub'))), 'page says Listen in the first pass', await p.textContent('#abPinSub'));
+  await p.click('#abPlay'); await p.click('#abStop'); await p.waitForTimeout(200);
+  // the sound: in the second pass the lesson goes through the softer path and the tala ticks are louder
+  await p.evaluate(() => { abExitPractice(); abPrefs().bpm = 400; abOpenLesson('sarali', 1); window.__c = { soft: 0, loud: 0, mul: 0 }; const nt = window.tuNoteTo, ac = window.abClick; window.tuNoteTo = function (t, w, d, g) { if (abSess && g === abSess.soft) window.__c.soft++; else window.__c.loud++; return nt.apply(this, arguments); }; window.abClick = function (w, g, s, d, m) { if (m > 1) window.__c.mul++; return ac.apply(this, arguments); }; abOpenPractice(); });
+  await p.click('#abPlay'); await p.waitForTimeout(9000);
+  const snd = await p.evaluate(() => window.__c); ok(snd.soft > 0 && snd.loud > 0 && snd.mul > 0, 'second pass: lesson through the soft path, tala ticks louder', snd);
+  await p.click('#abPlay'); await p.click('#abStop'); await p.waitForTimeout(200);
+  await p.evaluate(() => { abPrefs().bpm = 60; });
+  await p.evaluate(() => { abPrefs().loop = 3; abOpenLesson('sarali', 1); abOpenPractice(); });
+  const rep = await p.evaluate(() => { const P = abSess.plan, n = abSess.B.seq.length; return { len: P.ev.length / n, order: [0, 1, 2, 3, 4, 5].map(k => P.ev[k * n].stage).join(',') }; });
+  ok(rep.len === 6 && rep.order === 'listen,along,listen,along,listen,along', 'Repeat 3 repeats the pair', rep);
+  await p.evaluate(() => { abExitPractice(); abPrefs().loop = 1; abPrefs().mode = 'steps'; abOpenLesson('sarali', 1); abOpenPractice(); });
+  const st = await p.evaluate(() => { const P = abSess.plan, n = abSess.B.seq.length; return { stages: [0, 1, 2].map(k => P.ev[k * n].stage).join(','), soft: P.ev[n].soft, mark: P.ev[2 * n].score }; });
+  ok(st.stages === 'listen,along,turn' && st.soft && st.mark, 'Step by step: listen, play along (soft), then Your turn (marked)', st);
+  await p.evaluate(() => { abExitPractice(); abPrefs().mode = 'along'; });
+  // Nottuswarams: played twice as fast, written the same
+  const nt = await p.evaluate(() => { abOpenLesson('nottu', 1); abPrefs().bpm = 80; abOpenPractice(); const P = abSess.plan; const e = P.ev.find(x => x.i === 1); return { dur: P.ev[1].ts - P.ev[0].ts, beat: 60 / 80, bpm: P.ev[0].bpm, fast: P.fast }; });
+  ok(Math.abs(nt.dur - nt.beat / 2) < 1e-6 && nt.bpm === 80 && nt.fast === 2, 'Nottuswarams: each beat takes half as long, the shown tempo is unchanged', nt);
+  const rows = await p.evaluate(() => { const bt = [...document.querySelectorAll('#abNotes .ab-bt')]; const tops = bt.slice(0, 12).map(x => x.offsetTop); return { first: tops.slice(0, 6).every(t => t === tops[0]), second: tops.slice(6).every(t => t === tops[6]) && tops[6] > tops[0] }; });
+  ok(rows.first && rows.second, 'Rupaka: 2+4 (six boxes) on one row', rows);
+  await p.evaluate(() => abExitPractice());
+  const comp = await p.evaluate(() => { abOpenLesson('nottu', 2); return document.querySelector('.ab-comp') && document.querySelector('.ab-comp').textContent; });
+  ok(comp === 'Composer: Sri Muttuswami Dikshitar', 'Nottuswarams: composer on top of the notation', comp);
+  ok(await p.evaluate(() => { abOpenLesson('geetham', 1); return !document.querySelector('.ab-comp'); }), 'Geethams: no composer line');
+  // Varnams
+  const vn = await p.evaluate(() => { abOpenLesson('varnam', 2); const sec = document.querySelector('.ab-sec'), nt = document.querySelector('#abNotes .ab-bt .ab-sv'); const cs = getComputedStyle(sec); return { comp: document.querySelector('.ab-comp').textContent, bold: +cs.fontWeight >= 700, same: cs.fontSize === getComputedStyle(nt).fontSize, nopart: !document.querySelector('#abPart'), rows: [...document.querySelectorAll('#abNotes .ab-nl')][0].querySelectorAll('.ab-bt').length }; });
+  ok(vn.comp === 'Composer: Ramnad Sreenivasa Iyengar' && vn.bold && vn.same && vn.nopart && vn.rows === 32, 'Varnam settings: composer, bold heading at the svara size, no Part card, 32 boxes a line like the play page', vn);
+  const sp = await p.evaluate(() => { const o = {}; for (const v of ['1', '2', '3']) { abPrefs().vsp = v; abPrefs().vpart = 'p'; abPrefs().mode = 'along'; abOpenLesson('varnam', 2); abOpenPractice(); const P = abSess.plan; o[v] = { beats: Math.round(P.ev[0].dur * 1000) / 1000, sp: P.ev[0].sp, modes: abModesFor(abSpd(), false).map(m => m.id).join(), name: abSpName(P.ev[0].sp) }; abExitPractice(); } return o; });
+  ok(sp['1'].sp === 2 && sp['2'].sp === 4 && sp['3'].sp === 3 && sp['1'].name === '1st speed' && sp['2'].name === '2nd speed' && sp['3'].name === 'Tishra', 'Varnam speeds: 1st = 2 svaras a beat, 2nd = 4, Tishra = 3', sp);
+  ok(sp['1'].modes === 'along,steps,echo,turn' && sp['2'].modes === 'along' && sp['3'].modes === 'along', 'Your turn and Echo only in 1st speed', sp);
+  // Tishra: whole cycles; only the Mukthayi swaram is sung again where needed
+  const tj = await p.evaluate(() => { const o = []; for (let n = 1; n <= 5; n++) { abPrefs().vsp = '3'; abPrefs().vpart = 'both'; abPrefs().mode = 'along'; abOpenLesson('varnam', n); abOpenPractice(); const P = abSess.plan, beat = 60 / abPrefs().bpm, nb = abSess.B.beats.length; const per = {}; P.ev.forEach(e => { if (e.stage === 'listen') per[e.pt] = (per[e.pt] || 0) + e.dur; }); o.push({ n, cycles: Object.values(per).map(x => Math.round(x / beat / nb * 1000) / 1000), mk: [...new Set(P.ev.filter(e => e.mk).map(e => e.mk))].join() }); abExitPractice(); } return o; });
+  ok(tj.every(x => x.cycles.every(c => Math.abs(c - Math.round(c)) < 1e-6)), 'Tishra ends on the last beat of the tala for every part', tj);
+  ok(tj[0].mk === 'Chittai swaram 4' && tj[4].mk === 'Mukthayi swaram' && !tj[1].mk, 'only the last section is repeated (Mukthayi swaram, or the last Chittai swaram)', tj);
+  // Part chips on the play page
+  const pt = await p.evaluate(() => { abPrefs().vsp = '1'; abPrefs().vpart = 'p'; abOpenLesson('varnam', 2); abOpenPractice(); const chips = document.querySelector('#abPinPart'); const n0 = abSess.plan.parts.length; document.querySelector('#abPinPart button[data-v="both"]').click(); return { shown: !chips.hidden, n0, n1: abSess.plan.parts.length, names: abSess.plan.parts.map(x => x.name).join() }; });
+  ok(pt.shown && pt.n0 === 1 && pt.n1 === 2 && pt.names === 'Poorvanga,Uttaranga', 'Part chips on the play page change what plays', pt);
+  ok(await p.evaluate(() => /Repeat/.test(document.querySelector('#abRepBtn').textContent) && !!document.querySelector('#abRepBtn svg')), 'Repeat button has an icon');
+  ok(!errs.length, 'no page errors ' + errs.join(';')); await b.close(); process.exit(bad ? 1 : 0);
+})();
