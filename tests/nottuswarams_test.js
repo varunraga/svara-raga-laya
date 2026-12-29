@@ -14,6 +14,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; 
     ok(info.map(i => i.beats).join() === '6,6,4,4,6', w + ': tala beats 6, 6, 4, 4, 6');
     await p.evaluate(() => { abOpenLesson('nottu', 3); abOpenPractice(); }); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.querySelectorAll('#abNotes .ab-bt').length === 128 && document.documentElement.scrollWidth <= innerWidth), w + ': 128 boxes, no sideways scroll');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#abNotes .ab-bxs')].every(x => new Set([...x.querySelectorAll('.ab-bt')].map(b => b.offsetTop)).size === 2)), w + ': Shyamale Meenakshi, 2 avartanas (8 boxes) on each row, 2 rows a line');
     await p.evaluate(() => abExitPractice());
     ok(await p.evaluate(() => !document.querySelector('#abTriRow:not([hidden])') ), w + ': no Trikalam row');
     await c.close();
