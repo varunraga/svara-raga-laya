@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const port = process.argv[2] || '8765'; let fails = 0;
 const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) fails++; };
 (async () => {
-  const keys = ['sing','call','sarali','jhanti','dhatu','mandra','tara','geetham','swarajathi','nottu','varnam'];
+  const keys = ['sing','call','sarali','jhanti','dhatu','mandra','tara','geetham','swarajathi','nottu','varnam','alankara'];
   const sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
   for (const k of keys) { ok(fs.existsSync(__dirname + '/../img/ic-' + k + '-v1.webp') && fs.statSync(__dirname + '/../img/ic-' + k + '-v1.webp').size < 6000, k + ': small file exists'); ok(sw.includes('"img/ic-' + k + '-v1.webp"'), k + ': in the offline list'); }
   const b = await chromium.launch(); const errs = [];
@@ -16,7 +16,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
     await p.click('.tab[data-tab="abhyasa"]'); await p.waitForTimeout(400);
     const r = await p.evaluate(() => { const ic = [...document.querySelectorAll('#abHome .ab-th .pr-ic .ic-mk')]; const svg = [...document.querySelectorAll('#abHome .ab-th .pr-ic svg')].length;
       return { n: ic.length, svg, colour: ic.every(e => getComputedStyle(e).backgroundColor === getComputedStyle(e.parentElement).color), masked: ic.every(e => (getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage).includes('ic-')) }; });
-    ok(r.n === 9, th + ' ' + lt + ': nine lesson types use the new icons', r); ok(r.svg === 2, 'Daily routine and the Alankaras card keep their line icons', r.svg);
+    ok(r.n === 10, th + ' ' + lt + ': ten lesson types use the new icons', r); ok(r.svg === 1, 'Daily routine keeps its line icon', r.svg);
     ok(r.colour && r.masked, th + ' ' + lt + ': icons follow the circle colour and are masked');
     await p.click('.tab[data-tab="raga"]'); await p.waitForTimeout(300); await p.click('#tuViewSeg button:nth-child(2)'); await p.waitForTimeout(300);
     ok(await p.$$eval('.pr-mode[data-pmode="call"] .ic-mk, .pr-mode[data-pmode="sing"] .ic-mk', n => n.length) === 2, 'Svara call and Sing the phrase use the new icons');

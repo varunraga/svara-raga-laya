@@ -26,7 +26,8 @@ const app = process.argv[2]; const url = app==='raga' ? 'http://localhost:8765/i
   await p.click('#talaPracticeFold summary'); await p.click('#talaCountInBtn');
   ok(T+'Count-in works from inside the fold and the summary follows', await p.evaluate(()=>talaCountIn===false && /Count-in off/.test(document.getElementById('talaPracticeHint').textContent)));
   } else {
-  ok(T+'Practice helpers card is always visible with Count-in on', await p.evaluate(()=>{ const c=document.getElementById('talaCountInBtn'); return c.offsetParent!==null && c.getAttribute('aria-pressed')==='true'; }));
+  await p.click('#talaPractice summary');
+  ok(T+'Practice helpers card opens with Count-in on', await p.evaluate(()=>{ const c=document.getElementById('talaCountInBtn'); return c.offsetParent!==null && c.getAttribute('aria-pressed')==='true'; }));
   await p.click('#talaCountInBtn');
   ok(T+'Count-in switch works', await p.evaluate(()=>talaCountIn===false && document.getElementById('talaCountInBtn').getAttribute('aria-pressed')==='false'));
   }

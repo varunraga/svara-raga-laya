@@ -70,7 +70,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
   ok(await page.isVisible('#abRep') && await page.$$eval('#abRep button', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|')) === 'Pallavi again*|Marker only', 'At the repeat: Pallavi again (chosen) | Marker only');
   const l0 = await page.evaluate(() => ({ sv: [...document.querySelectorAll('.ab-nl[data-line="0"] .ab-sv')].map(x => x.textContent), sy: [...document.querySelectorAll('.ab-nl[data-line="0"] .ab-sy')].map(x => x.textContent),
     secs: [...document.querySelectorAll('#abNotes .ab-sec')].map(x => x.textContent) }));
-  ok(l0.sv.join(' ') === 'ma pa da Sa Sa Ri' && l0.sy.join(' ') === 'shree \u2013 ga Na naa tha', 'first line: svaras with the sahitya under each', l0);
+  ok(l0.sv.join(' ') === 'ma pa da sa sa ri' && l0.sy.join(' ') === 'shree \u2013 ga Na naa tha', 'first line: svaras with the sahitya under each', l0);
   ok(l0.secs.join('|') === 'Charanam 1|Pallavi|Charanam 2|Charanam 3', 'sections in the order of the file', l0.secs);
   const rc = await page.evaluate(() => [...document.querySelectorAll('.ab-rcard')].map(c => { const r = c.getBoundingClientRect(), b = c.querySelector('button').getBoundingClientRect(), h = c.querySelector('.ab-rhd b').getBoundingClientRect();
     return { t: c.querySelector('b').textContent, svg: !!c.querySelector('svg.ab-rsign'), btn: c.querySelector('button').textContent.trim(), right: Math.round(r.right - b.right), below: b.top > h.bottom, lines: c.querySelectorAll('.ab-nl').length, shown: c.querySelector('.ab-rls') ? getComputedStyle(c.querySelector('.ab-rls')).display : 'none' }; }));

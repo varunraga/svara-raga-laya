@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-29l -->
+<!-- Build: 2026-12-30a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -780,8 +780,8 @@ body.ab-lesson .ab-fbar{flex-wrap:wrap;row-gap:6px}
 .ab-rpt-btn{min-height:36px;margin-top:0;padding:2px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
 .ab-nr:nth-child(3){margin-top:8px}
 .ab-nr{white-space:nowrap;zoom:var(--fit,1)}.ab-nr .ab-pt{white-space:nowrap}
-.ab-pin>.ab-rpt-btn{position:absolute;top:8px;right:10px;min-height:34px;padding:2px 10px;font-size:13px}
-.ab-pin:has(#abRepBtn:not([hidden])) .ab-pint{padding-right:0}
+.ab-pin>.ab-rpt-btn{position:absolute;bottom:10px;right:12px;min-height:34px;padding:2px 10px;font-size:13px;z-index:1}
+.ab-pin:has(#abRepBtn:not([hidden])){padding-bottom:54px}
 .ab-rpt-btn:disabled{opacity:.5}
 .ab-rpt-btn[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
 .ab-ic{width:16px;height:16px;vertical-align:-2px}
@@ -2293,8 +2293,8 @@ body.tf-full #paneRaga{padding-bottom:0}
 .tph-h+.tph-row{border-top:0;margin-top:4px}
 .tph-t{flex:1;min-width:0}.tph-t b{display:block;font-size:16px;font-weight:800;color:var(--tx)}.tph-t small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 /* Tap (tempo) and Match scale from mic stand out as actions: amber outline, and a soft amber fill for the mic button */
-#paneLaya .tala-tempo-row #talaTap{border:2px solid #FFB020;background:linear-gradient(0deg,rgba(255,176,32,.12),rgba(255,176,32,.12)),var(--paper);color:var(--tx);font-weight:800}
-#tpMicMatch{border:2px solid #FFB020;background:linear-gradient(0deg,rgba(255,176,32,.18),rgba(255,176,32,.18)),var(--paper);box-shadow:0 1px 6px rgba(255,176,32,.22)}
+#paneLaya .tala-tempo-row #talaTap,#paneRaga #tpMicMatch,#tpMicMatch{border:2px solid #FFB020;background:#FBE3A6;color:#1A1200;font-weight:800;box-shadow:0 1px 6px rgba(255,176,32,.35)}
+:root[data-theme=dark] #paneLaya .tala-tempo-row #talaTap,:root[data-theme=dark] #tpMicMatch{background:#5A4210;color:#FFE9B0}
 /* the two cards of the seven Fundamental Alankara talas and the 35 Suladi talas in all J\u0101this */
 .tala-tc{grid-column:1/-1;border:2px solid #FFB020;border-radius:16px;background:var(--paper);box-shadow:0 2px 10px rgba(255,176,32,.22);padding:0 12px}
 .tala-tc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0}
@@ -2315,6 +2315,40 @@ body.tf-full #paneRaga{padding-bottom:0}
 .pr-chipl .pm-inst,.tf-back .pm-inst{margin-left:6px;padding:0;background:none;border:0}
 .pr-chipl .pm-inst span,.tf-back .pm-inst span{display:none}
 .pr-chipl .pm-inst img,.tf-back .pm-inst img{width:26px;height:26px}
+
+/* 29m: the Tempo plan is a tappable card (open = On); Practice helpers is a folding card */
+.tpl-card{border:0;background:none;box-shadow:none;padding:0;margin:14px 0}
+.tpc-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:2px solid #FFB020;border-radius:16px;background:linear-gradient(0deg,rgba(255,176,32,.28),rgba(255,176,32,.28)),var(--paper);color:var(--tx);font:inherit;cursor:pointer;min-height:64px;box-shadow:0 2px 10px rgba(255,176,32,.25)}
+.tpc-head>svg:first-child{flex:none;width:30px;height:30px;color:#B36B00}
+.tpc-head .tpc-t{flex:1;min-width:0}.tpc-head .tpc-t b{font-size:19px}.tpc-head .tpc-t small{font-size:14px}
+.tpc-chev{flex:none;width:24px;height:24px;transition:transform .15s}.tpc-head[aria-expanded="true"] .tpc-chev,.tph-card[open] .tpc-chev{transform:rotate(180deg)}
+.tpl-card .tala-train{margin-top:8px;border:2px solid #FFB020;border-radius:16px;background:var(--paper);padding:4px 12px 14px}
+.tpl-card .tpc-live{margin-top:8px}
+.tph-card{padding:0}.tph-card>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;cursor:pointer}
+.tph-card>summary::-webkit-details-marker{display:none}
+.tph-card .tpc-t b{display:block;font-size:18px;font-weight:800;color:var(--tx)}.tph-card .tpc-t small{display:block;font-size:13px;color:var(--mut)}
+.tph-card>.tph-row{margin:0 14px;padding:12px 0}.tph-card>.tph-row:last-child{margin-bottom:6px}
+
+/* 29m: the Violin / Voice badge sits inside the raga chip (left of the name), so nothing overlaps */
+.pr-chipl .pm-inst,.tf-chip .pm-inst{margin:0;padding:0;background:none;border:0;flex:none}
+.pr-chipl .pm-inst img{display:block}.tf-chip .pm-inst img{width:20px;height:20px;display:block}
+.pr-chipl .pm-inst span,.tf-chip .pm-inst span{display:none}
+.pr-chipl .pm-inst[hidden],.tf-chip .pm-inst[hidden]{display:none}
+#prRagaLab,#tfRagaName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prProg{white-space:nowrap}
+.pr-hd{grid-template-columns:auto auto minmax(0,1fr)}
+#prRun .pr-hd .tf-back{font-size:14px;padding:0 8px;gap:5px}#prRun .pr-hd .tf-back span{font-size:18px}
+#prRun .pr-hd .pr-chipl{font-size:14px;gap:4px;padding:0 5px}#prRun .pr-hd .pr-ic.xs{width:24px;height:24px}
+.pr-chipl .pm-inst img{width:22px;height:22px}
+@media (max-width:400px){#prRun .pr-hd .pr-ic.xs{display:none}#prRagaLab{font-size:13px}}
+.ab-nt .dl.up::after{top:calc(50% - .74em)} .ab-nt .dl.dn::after{bottom:calc(50% - .78em)}
+.ab-notes.boxes .dl.up::after{top:-3px} .ab-notes.boxes .dl.dn::after{bottom:-3px}
+/* 29m: the sahitya is its own colour and weight, and bigger on the settings page */
+.ab-s.ab-pc .ab-sy{font-weight:700;color:#8A4B00}
+:root[data-theme=dark] .ab-s.ab-pc .ab-sy{color:#F2B35A}
+.ab-notes.setv .ab-s.ab-pc .ab-sy{font-size:.95em;font-style:italic}
+.ab-notes.boxes .ab-s.ab-pc .ab-sy{font-size:.82em}
+.tpl-card .tp-tile.on b,.tpl-card .tp-tile.on span{color:#1A1200}
 </style>
 </head>
 <body>
@@ -2412,8 +2446,8 @@ body.tf-full #paneRaga{padding-bottom:0}
     <div class="pad">
       <div class="card tu" id="tuHost">
         <div class="tf-head" id="tfHead" hidden>
-          <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner<span class="pm-inst" aria-hidden="true"></span></button>
-          <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span id="tfRagaName">12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
+          <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner</button>
+          <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span class="pm-inst" aria-hidden="true"></span><span id="tfRagaName">12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
           <div class="tf-menu" id="tfMenu" role="menu" hidden></div>
           <div class="pr-viewseg" id="tfSw" role="group" aria-label="Show the gauge or the violin board">
             <button type="button" data-tf="gauge" aria-pressed="true"><img class="pic pic-gauge" src="img/ic-gauge-v1.webp" alt="">Gauge</button>
@@ -2518,8 +2552,8 @@ body.tf-full #paneRaga{padding-bottom:0}
           <div id="prRun" hidden>
             <div class="pr-hd">
               <button type="button" class="tf-back" id="prRunBack" aria-label="Back to the settings of this practice"><span aria-hidden="true">&#8592;</span> Sadhana</button>
-              <span class="pr-chipl"><span class="pr-ic xs" id="prRunIc"></span><span id="prProg">1 of 10</span></span>
-              <span class="pr-chipl"><span id="prRagaLab">12 notes</span><span class="pm-inst" aria-hidden="true"></span></span>
+              <span class="pr-chipl"><span class="pr-ic xs" id="prRunIc"></span><span id="prProg">1 of 10</span><span class="pm-inst" aria-hidden="true"></span></span>
+              <span class="pr-chipl"><span id="prRagaLab">12 notes</span></span>
             </div>
             <div class="pr-viewseg" id="prSw" role="group" aria-label="Show the note or the violin board">
               <button type="button" data-pv="note" aria-pressed="true"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Note</button>
@@ -2799,8 +2833,7 @@ body.tf-full #paneRaga{padding-bottom:0}
             <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
           </div>
           <div class="tpl-card" id="talaPlanCard">
-            <div class="tpc-h"><div class="tpc-t"><b>Tempo plan</b><small>Gets faster by itself, round by round</small></div>
-              <button type="button" class="tpc-sw" id="talaTrainBtn" aria-pressed="false" aria-label="Tempo plan" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><span>Off</span><span>On</span></button></div>
+            <button type="button" class="tpc-head" id="talaTrainBtn" aria-pressed="false" aria-expanded="false" aria-label="Tempo plan" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 22V17M11 22V12M17 22V8M23 22V4"/></svg><span class="tpc-t"><b>Tempo plan</b><small id="talaPlanSub">Off \u00b7 tap to build speed round by round</small></span><svg class="tpc-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="tpc-live" id="talaTrainLive" hidden><b id="talaTrainStatus"></b><div class="t"><i id="talaTrainBar"></i></div></div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <span class="tpc-pill" id="talaPlanTot"></span>
@@ -2835,13 +2868,13 @@ body.tf-full #paneRaga{padding-bottom:0}
               <button type="button" class="btn" id="talaTrainResume" style="display:none;margin-top:10px;width:100%">Resume plan</button>
             </div>
           </div>
-          <div class="tala-practice tph-card" id="talaPractice">
-            <div class="tph-h"><b>Practice helpers</b></div>
+          <details class="tala-practice tph-card" id="talaPractice">
+            <summary class="tph-h"><span class="tpc-t"><b>Practice helpers</b><small id="talaPracticeHint">Count-in off \u00b7 Accent off</small></span><svg class="tpc-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
             <div class="tph-row"><span class="tph-t"><b>Count-in</b><small>Three clicks before the tala starts, so you can begin on the beat.</small></span>
               <button type="button" class="tph-sw" id="talaCountInBtn" aria-pressed="false" aria-label="Count-in" title="3 count-in clicks before the tala starts: when the app opens and when you pick a new tala"><span>Off</span><span>On</span></button></div>
             <div class="tph-row"><span class="tph-t"><b>Accent each anga</b><small>The first beat of each anga is louder; the other beats are softer.</small></span>
               <button type="button" class="tph-sw" id="talaAccentBtn" aria-pressed="false" aria-label="Accent each anga" title="The first beat of each anga is louder and brighter; the other beats are softer"><span>Off</span><span>On</span></button></div>
-          </div>
+          </details>
           <div class="tala-save-row">
               <button type="button" class="btn" id="talaSaveBtn">Save this pattern</button>
           </div>
@@ -3220,7 +3253,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-29l';
+const BUILD = '2026-12-30a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5661,6 +5694,7 @@ function talaCountNumShow(n){
 }
 function talaChipsSync(){
   $('#talaAccentBtn').setAttribute('aria-pressed', talaAccent?'true':'false');
+  try{ const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Accent '+(talaAccent?'on':'off'); }catch(e){}   // before the Count-in setting exists at start-up
 }
 $('#talaAccentBtn').addEventListener('click', ()=>{ talaAccent = !talaAccent; try{ localStorage.setItem('srl_tala_accent', talaAccent?'1':'0'); }catch(e){ dbgCatch('talaAccentBtn', e); } talaChipsSync(); });
 talaChipsSync();
@@ -7123,7 +7157,9 @@ function talaChipSync(){
   $('#talaCountInBtn').setAttribute('aria-pressed', talaCountIn?'true':'false');
   $('#talaTrainBtn').setAttribute('aria-pressed', talaTrain.on?'true':'false');
   $('#talaTrainBox').style.display = talaTrain.on ? '' : 'none';
-  const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Tempo plan '+(talaTrain.on?'on':'off');
+  $('#talaTrainBtn').setAttribute('aria-expanded', talaTrain.on?'true':'false');
+  const h = $('#talaPracticeHint'); if(h) h.textContent = 'Count-in '+(talaCountIn?'on':'off')+' \u00b7 Accent '+(talaAccent?'on':'off');
+  try{ talaPlanSub(); }catch(e){ dbgCatch('talaPlanSub', e); }
 }
 $('#talaCountInBtn').addEventListener('click', ()=>{ talaCountIn = !talaCountIn; try{ localStorage.setItem('srl_tala_countin', talaCountIn?'1':'0'); }catch(e){ dbgCatch('talaChipSync', e); } talaChipSync(); });
 /* ---------- Tempo plan: steps of "N rounds at X BPM" (a round = one full cycle of the tala) ---------- */
@@ -7167,12 +7203,20 @@ function talaPlanFromRamp(){
   talaPlan.steps = res.tempos.map(v=>[Math.min(50,Math.round(r.rounds)), v]);
   return res;
 }
+function talaPlanSub(){
+  const el = $('#talaPlanSub'); if(!el) return;
+  if(!talaTrain.on){ el.textContent = 'Off \u00b7 tap to build speed round by round'; return; }
+  const P = talaPlan.steps || []; if(!P.length){ el.textContent = 'On'; return; }
+  let r = 0; P.forEach(x=>{ r += x[0]; });
+  el.textContent = 'On \u00b7 '+r+' round'+(r===1?'':'s')+', '+P[0][1]+' \u2192 '+P[P.length-1][1]+' BPM';
+}
 function talaPlanRenderBars(now){
   const el = $('#talaPlanBars'); if(!el) return;
   const mx = Math.max.apply(null, talaPlan.steps.map(x=>x[1]));
   el.innerHTML = talaPlan.steps.map((x,i)=>'<div class="'+(i===now?'now':(now>=0 && i<now ? 'done' : ''))+'" style="flex:'+x[0]+';height:'+Math.round(30+66*x[1]/mx)+'px">'+x[1]+'</div>').join('');
   let rounds = 0, secs = 0, f = 8; try{ f = talaCurrentBeats().reduce((a,b)=>a+(b.durationFrac||1),0) || 8; }catch(e){ dbgCatch('talaPlanRenderBars', e); }
   talaPlan.steps.forEach(x=>{ rounds += x[0]; secs += x[0]*f*60/x[1]; });
+  try{ talaPlanSub(); }catch(e){ dbgCatch('talaPlanSub', e); }
   $('#talaPlanTot').textContent = talaPlan.steps.length+' step'+(talaPlan.steps.length===1?'':'s')+' · '+rounds+' round'+(rounds===1?'':'s')+' · about '+(secs<90 ? Math.round(secs)+' s' : Math.max(1,Math.round(secs/60))+' min');
 }
 function talaPlanRenderRows(){
@@ -11478,15 +11522,15 @@ const AB_WRITE = [{v:'sa', label:'sa ri ga'}, {v:'SRG', label:'S R G'}, {v:'kn',
 // first letter and a dot above it (Ṡa Ṙi); lower octave in small letters with a dot below the first letter (ṇi ḍa)
 function abSvara(tok, style){
   const L = tuBase(tok)[0], o = tuOct(tok), dot = o>0 ? ' up' : o<0 ? ' dn' : '';
-  if(style==='sa'){ const n = AB_NAME[L], first = o>0 ? n[0].toUpperCase() : n[0];
-    return dot ? '<span class="dl'+dot+'">'+first+'</span>'+n.slice(1) : n; }
-  const g = style==='kn' ? AB_KN[L] : L;
+  if(style==='sa'){ const n = AB_NAME[L];   // the upper octave is the same small letter with a dot above
+    return dot ? '<span class="dl'+dot+'">'+n[0]+'</span>'+n.slice(1) : n; }
+  const g = style==='kn' ? AB_KN[L] : (o>0 ? L.toLowerCase() : L);
   return dot ? '<span class="dl'+dot+'">'+g+'</span>' : g;
 }
 
 /* ---------- screens ---------- */
-const AB_PIC = new Set(['sarali','jhanti','dhatu','mandra','tara','geetham','swarajathi','nottu','varnam']);
-const AB_IC = t=>AB_PIC.has(t) ? IC_MK(t) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+AB_TYPES.find(x=>x.id===t).ic+'</svg>';
+const AB_PIC = new Set(['sarali','jhanti','dhatu','mandra','tara','geetham','swarajathi','nottu','varnam','alankara','alkadv']);
+const AB_IC = t=>AB_PIC.has(t) ? IC_MK(t==='alkadv' ? 'alankara' : t) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+AB_TYPES.find(x=>x.id===t).ic+'</svg>';
 let abStage = 'home', abType = 'sarali', abN = 1, abView = 'settings', abSess = null, abRun = null, abResult = null;
 function abRenderHome(){
   let h = abFindHtml()+abRtCard();
@@ -12641,7 +12685,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,803,"v23"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,407,"v22"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,268,"v21"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,803,"v23"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,479,"v23"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,268,"v21"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -12704,7 +12748,7 @@ const GUIDE = [
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
   {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']], more:'<p>While a tala plays, the finger or palm that counts the beat glows, so you can see which finger is on. If the beat arrives late on Bluetooth earphones, open Settings and move Tala sync towards +, or leave it on Auto. The tempo buttons also appear on your phone\'s lock screen, so you can change the speed with the screen off.</p>'},
   {t:'Hand background', img:'laya-hand', alt:'The hand with the background colours', p:'The small Background button under the hand opens four colours: cream, green, blue and grey. Choose the one you see best. The hand is drawn in the same colours in every tala.', legend:[['The colours.','Tap the Background button under the hand and these four appear in its place. Tap one to use it.'],['The chosen colour.','The ring shows the colour in use.']]},
-  {t:'Tempo plan and Practice helpers', img:'laya-practice', alt:'The Tempo plan card and Practice helpers', legend:[['Play.','Starts the tala.'],['Tempo plan.','Its own card under Play. Switch it On and the tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes.'],['Count-in.','In Practice helpers: a few clicks before the tala begins, so you can start on the beat.'],['Accent each anga.','In Practice helpers: the first beat of every anga is louder, so you hear where one anga ends and the next begins.']],
+  {t:'Tempo plan and Practice helpers', img:'laya-practice', alt:'The Tempo plan card and Practice helpers', legend:[['Play.','Starts the tala.'],['Tempo plan.','Its own card under Play. Tap it to open it (it says On) and the tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes. Tap it again to close it (Off).'],['Count-in.','Inside Practice helpers (tap the card to open it): a few clicks before the tala begins, so you can start on the beat.'],['Accent each anga.','Inside Practice helpers: the first beat of every anga is louder, so you hear where one anga ends and the next begins.']],
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open the Tempo plan', tab:'laya', fn:'practice'}},
  ]},
  {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
@@ -13019,6 +13063,11 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30a', date:'30 Dec 2026', items:[
+    {t:'Tempo plan card', p:'The Tempo plan is one tappable card under Play, with a speed-graph icon. Tap it to open and set the plan (it says On, with the rounds and the BPM range); tap it again to close it (Off). Practice helpers is a card that opens to show the Count-in and Accent each anga switches.'},
+    {t:'Upper octave notes', p:'Upper-octave svaras are now written as the same small letter with a dot above (sa, ri, ga and S, R, G as well as Kannada), instead of a capital letter.'},
+    {t:'Sahitya stands out', p:'In pieces and varnams the sahitya has its own colour and weight, and is bigger on the settings page.'}],
+   fixes:['The Violin / Voice badge no longer overlaps the raga name in the Tuner and Sadhana pages.', 'Tap and Match scale from mic have a clear amber fill and outline.', 'The Repeat button sits at the bottom right of the hand card, clear of everything else.', 'The Alankara icon is the new one.']},
   {id:'2026-12-29l', date:'29 Dec 2026', items:[
     {t:'Tempo plan has its own card', p:'In the Laya tab, the Tempo plan now sits in its own card under Play, with an Off / On switch, a speed graph, plain steps to set the start and end BPM, rounds and step, and a live line showing which step you are on. Count-in and Accent each anga moved to a card called Practice helpers.'},
     {t:'Talas in two cards', p:'The talas below are now two cards that open and close: Fundamental Alankara talas (7) and Suladi talas in all J\u0101this (35, two to a row, grouped by J\u0101ti).'},
@@ -13531,7 +13580,7 @@ function srBuild(){
   for(const x of L) if(x.g==='tool') x.g = /^Svara tab/.test(x.s) ? (/metronome|tap tempo/i.test(x.t) ? 'met' : 'tan') : 'tun';   // the controls, grouped by tool
   for(const x of L){ if(x.id==='pSadhana' || x.id==='pSettings'){ x.nav = x.id==='pSadhana' ? 'sadhana practice' : 'settings options preferences'; x.w += 0.5; } }
   for(const x of L) if(x.nav) x.N = srToks(x.t+' '+x.nav+' tab page screen section');
-  L.forEach(x=>{ const m = /^lt?(sarali|jhanti|dhatu|mandra|tara|geetham|swarajathi|nottu|varnam)(\d*)$/.exec(x.id); if(m) x.ic = m[1]; else if(x.g==='pra' && (x.t==='Sing the phrase' || x.t==='Svara call')) x.ic = x.t==='Svara call' ? 'call' : 'sing'; });
+  L.forEach(x=>{ const m = /^lt?(sarali|jhanti|dhatu|mandra|tara|geetham|swarajathi|nottu|varnam|alankara)(\d*)$/.exec(x.id); if(m) x.ic = m[1]; else if(x.g==='pra' && (x.t==='Sing the phrase' || x.t==='Svara call')) x.ic = x.t==='Svara call' ? 'call' : 'sing'; });
   SR.items = L; SR.by = {}; SR.voc = new Set(); L.forEach(x=>{ SR.by[x.id] = x; x.J = x.T.join(''); x.P = x.T.slice(1).map((w, i)=>x.T[i]+w).filter(w=>!/\d/.test(w)); for(const a of [x.T, x.K]) for(const w of a) SR.voc.add(w); });
 }
 /* --- matching --- */
