@@ -39,6 +39,7 @@ const MIC = () => {   // test microphone: violin-like tone whose pitch is schedu
   // ---- the two cards ----
   ok(await page.$$eval('#abHome .ab-tcard .ab-th b', b => b.slice(6).map(x => x.textContent).join('|')) === 'Geethams|Swarajathis|Nottuswarams|Varnams', 'Geethams and Swarajathis cards after the lessons');
   const cards = await page.$$eval('#abHome .ab-pgrid', g => g.map(x => [...x.querySelectorAll('.ab-pn')].map(b => b.firstChild.textContent + ' / ' + b.querySelector('small').textContent)));
+  cards.splice(0, 2, cards[0].concat(cards[1]));
   ok(cards[0].join('; ') === 'Lambodara / Malahari; Kunda gaura / Malahari; Kereya neeranu / Malahari; Padumanabha / Malahari; Vara veena / Mohanam; Kamala jadala / Kalyani; Mandara dhare / Kambhoji; Kamala sulochana / Ananda bhairavi', 'eight geethams with their ragas', cards[0]);
   ok(cards[1].join('; ') === 'Rara venu gopabala / Bilahari; Sambasivayanave / Khamas', 'two swarajathis with their ragas', cards[1]);
   await page.evaluate(() => document.querySelectorAll('#abHome .ab-tcard')[6].scrollIntoView()); await wait(100); await shot('1-home');

@@ -30,8 +30,8 @@ console.log(JSON.stringify(ui));
 await p.evaluate(()=>{abPrefs().tri='short';abPrefs().speed=1;abRenderLesson();});await p.waitForTimeout(300);
 await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:'/tmp/d/adv_lesson_'+w+'.png',fullPage:false});
 await p.click('.tab[data-tab="laya"]');await p.waitForTimeout(500);
-const tl=await p.evaluate(()=>({n:document.querySelectorAll('#talaFixedRow .tala-adv-grid .tala-saved-chip').length,f:document.querySelectorAll('#talaFixedRow > .tala-saved-chip').length}));
-ok(tl.n===35&&tl.f===7,w+' Tala tab: 7 cards and 35 Advanced in a folded list',tl);
+const tl=await p.evaluate(()=>({n:document.querySelectorAll('#talaAdvCard .tc-grid .tala-saved-chip').length,f:document.querySelectorAll('#talaFundCard .tc-grid .tala-saved-chip').length}));
+ok(tl.n===35&&tl.f===7,w+' Tala tab: 7 Fundamental and 35 Suladi talas in two cards',tl);
 ok(errs.length===0,w+' no page errors',errs);
 await c.close();}
 await b.close();console.log(bad?bad+' FAILED':'ALL PASSED');})();

@@ -58,7 +58,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  await pick('rupakam');
  await p.evaluate(()=>{ localStorage.removeItem('srl_tala_plan'); talaPlan.saved=false; talaPlan.kind='ramp'; talaPlan.ramp={from:60,to:100,rounds:2,by:10}; talaSetBpm(180); $('#talaTrainBtn').click(); });
  const tb=await p.evaluate(()=>({box:getComputedStyle($('#talaTrainBox')).display, tiles:[...document.querySelectorAll('#talaPlanTiles .tp-tile b')].map(x=>x.textContent).join('|'), on:document.querySelector('#talaPlanTiles .on').dataset.kind, from:$('#talaRampLo').value, to:$('#talaRampHi').value, lab:$('#talaRampLoL').textContent, add:getComputedStyle($('#talaPlanAdd')).display, build:getComputedStyle($('#talaPlanBuild')).display, btn:$('#talaTrainBtn').textContent}));
- ok(tb.box!=='none' && tb.tiles==='Gradual ramp|Up and down|Mixed tempos' && tb.on==='ramp' && tb.from==='180' && tb.to==='220' && /Start at/.test(tb.lab) && tb.build!=='none' && tb.btn==='Tempo plan','opens on Gradual ramp, Start at = your tempo, 3 plan types',tb);
+ ok(tb.box!=='none' && tb.tiles==='Gradual ramp|Up and down|Mixed tempos' && tb.on==='ramp' && tb.from==='180' && tb.to==='220' && /Start BPM/.test(tb.lab) && tb.build!=='none' && /Off/.test(tb.btn),'opens on Gradual ramp, Start at = your tempo, 3 plan types',tb);
  const addHid=await p.evaluate(()=>getComputedStyle($('#talaPlanMixed')).display); ok(addHid==='none','Add step is hidden outside Mixed tempos',addHid);
  const setR=(lo,hi,rd,by)=>p.evaluate(([lo,hi,rd,by])=>{ [['#talaRampLo',lo],['#talaRampHi',hi],['#talaRampRounds',rd],['#talaRampBy',by]].forEach(x=>{ $(x[0]).value=x[1]; $(x[0]).dispatchEvent(new Event('input',{bubbles:true})); }); return {steps:talaPlan.steps.map(x=>x.join('x')).join(' '), prev:$('#talaPlanPrev').textContent, note:$('#talaPlanNote').textContent}; },[lo,hi,rd,by]);
  let r=await setR(60,100,2,10); ok(r.steps==='2x60 2x70 2x80 2x90 2x100','ramp up 60 to 100 by 10',r);
@@ -71,7 +71,7 @@ for(const [name,o] of [['laptop',{viewport:{width:1366,height:900}}],['phone',de
  r=await setR(60,100,2,0); ok(/at least 1/.test(r.prev),'Change by 0 is refused',r);
  await p.evaluate(()=>{ document.querySelector('#talaPlanTiles [data-kind="updown"]').click(); }); r=await setR(60,100,2,20);
  ok(r.steps==='2x60 2x80 2x100 2x80 2x60','Up and down: 60, 80, 100, 80, 60',r);
- const ud=await p.evaluate(()=>$('#talaRampLoL').textContent+'/'+$('#talaRampHiL').textContent); ok(ud==='Lowest (BPM)/Highest (BPM)','Up and down labels are Lowest / Highest',ud);
+ const ud=await p.evaluate(()=>$('#talaRampLoL').textContent+'/'+$('#talaRampHiL').textContent); ok(ud==='Lowest BPM/Highest BPM','Up and down labels are Lowest / Highest',ud);
  r=await setR(60,100,2,10); await p.evaluate(()=>document.querySelector('#talaPlanEdit').click());
  const ed=await p.evaluate(()=>({k:talaPlan.kind,n:talaPlan.steps.length,add:getComputedStyle($('#talaPlanAdd')).display,rows:document.querySelectorAll('#talaPlanRows .tp-row').length}));
  ok(ed.k==='mixed' && ed.n===9 && ed.rows===9 && ed.add!=='none','Edit these steps turns the generated steps into Mixed tempos',ed);

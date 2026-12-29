@@ -1,0 +1,31 @@
+// Build 29l: Tempo plan card, Practice helpers, two tala cards, Pillari/Sanchari Geethams, Repeat button corner, rows that never wrap, hand-picture kick
+const { chromium } = require('playwright');
+const port = process.argv[2] || 8765;
+(async()=>{ const b = await chromium.launch(); let fails = 0; const errs = [];
+ const ok = (n,c,x)=>{ console.log((c?'PASS ':'FAIL ')+n+(x!==undefined&&!c?'  '+JSON.stringify(x):'')); if(!c) fails++; };
+ const ctx = await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}); const p = await ctx.newPage();
+ p.on('pageerror', e=>errs.push(e.message));
+ await p.goto('http://localhost:'+port+'/index.html'); await p.waitForTimeout(1200);
+ await p.click('.tab[data-tab="laya"]'); await p.waitForTimeout(400);
+ const L = await p.evaluate(()=>({card:!!document.getElementById('talaPlanCard'), helpers:document.getElementById('talaPractice').textContent.includes('Practice helpers'), noFold:!document.getElementById('talaPracticeFold'),
+   fund:document.querySelectorAll('#talaFundCard .tc-grid .tala-saved-chip').length, adv:document.querySelectorAll('#talaAdvCard .tc-grid .tala-saved-chip').length, jh:document.querySelectorAll('#talaAdvCard .tc-jh').length}));
+ ok('Tempo plan card and Practice helpers exist, old fold gone', L.card && L.helpers && L.noFold, L);
+ ok('Fundamental Alankara talas (7) and Suladi talas in all Jathis (35 in 5 groups)', L.fund===7 && L.adv===35 && L.jh===5, L);
+ await p.evaluate(()=>{ document.getElementById('talaTrainBtn').click(); });
+ const pl = await p.evaluate(()=>({sw:document.getElementById('talaTrainBtn').getAttribute('aria-pressed'), box:getComputedStyle(document.getElementById('talaTrainBox')).display, pill:document.getElementById('talaPlanTot').textContent}));
+ ok('Tempo plan switch opens the plan with a summary pill', pl.sw==='true' && pl.box!=='none' && /steps/.test(pl.pill), pl);
+ await p.evaluate(()=>{ go('abhyasa'); abShowStage('home'); });
+ await p.waitForTimeout(400);
+ const G = await p.evaluate(()=>{ const c=document.getElementById('abGeeCard'); const lv=[...c.querySelectorAll('.ab-lvl')].map(x=>x.firstChild.textContent); const g=[...c.querySelectorAll('.ab-pgrid')].map(x=>x.querySelectorAll('.ab-pn').length); return {lv,g}; });
+ ok('Geethams split into Pillari (4) and Sanchari (4)', G.lv.join('|')==='Pillari Geethams|Sanchari Geethams' && G.g.join()==='4,4', G);
+ await p.evaluate(()=>{ abOpenLesson('varnam',1); abPrefs().write='sa'; abPrefs().size=2; abRenderLesson(); });
+ await p.waitForTimeout(500);
+ const R = await p.evaluate(()=>{ const rows=[...document.querySelectorAll('#abNotes .ab-nr')]; return {n:rows.length, over:rows.filter(r=>r.scrollWidth>r.clientWidth+2).length, ws:getComputedStyle(rows[0]).whiteSpace}; });
+ ok('Varnam rows never wrap or overflow at the biggest text size', R.n>0 && R.over===0 && R.ws==='nowrap', R);
+ await p.evaluate(()=>{ abPrefs().size=0; abOpenPractice(); abPrefs().mode='along'; });
+ const rb = await p.evaluate(()=>{ const bt=document.getElementById('abRepBtn'); return {par:bt.parentElement.className, pos:getComputedStyle(bt).position}; });
+ ok('Repeat button sits in the card corner', /ab-pin/.test(rb.par) && rb.pos==='absolute', rb);
+ const K = await p.evaluate(()=>typeof talaHandKick==='function' && typeof talaHandWkDead!=='undefined');
+ ok('hand picture safety net is present', K);
+ ok('no page errors', errs.length===0, errs);
+ await b.close(); console.log(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0); })();

@@ -21,7 +21,7 @@ const KEY = RAGA ? 'raga_tala_countin' : 'srl_tala_countin';
   ok(r.ci.length === 3 && r.lp.length >= 1, 'first Play: 3 count-in clicks, then the loop', r);
   const g = [r.ci[1] - r.ci[0], r.ci[2] - r.ci[1], r.lp[0] - r.ci[2]]; ok(g.every(x => x > 900 && x < 1100), 'clicks one second apart at 120 BPM, the loop starts one second after the last', g);
   ok(/3/.test(r.seen) && /2/.test(r.seen) && /1/.test(r.seen), 'big 3, 2, 1 shown', r.seen);
-  ok(/Count-in/.test(r.note) && /Practice tools/.test(r.note), 'one-time note says when it plays and how to turn it off', r.note);
+  ok(/Count-in/.test(r.note) && /Practice helpers/.test(r.note), 'one-time note says when it plays and how to turn it off', r.note);
   await p.waitForTimeout(3000);
   r = await play(2000); ok(r.ci.length === 0 && r.lp.length >= 1, 'Stop and Play again: no count-in', r);
   // a new tala picked: count-in again
