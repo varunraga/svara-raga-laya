@@ -188,7 +188,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   // ----- Scale walk: home -----
   await pickMode('walk');
   ok(await page.evaluate(() => $('.pr-mode[data-pmode="walk"]').getAttribute('aria-current') === 'true' && $('#prHeadTitle').textContent === 'Scale walk' && prPrefs().mode === 'walk'), name + ': Scale walk can be chosen');
-  ok(JSON.stringify(await rows()) === JSON.stringify(['How each note is given', 'Direction', 'Any octave counts']), name + ': Scale walk shows only its own settings', await rows());
+  ok(JSON.stringify(await rows()) === JSON.stringify(['How each note is given','Direction','Pattern','Any octave counts']), name + ': Scale walk shows only its own settings', await rows());
   ok(await page.evaluate(() => /Choose a raga first/.test($('#prNoteLine').textContent)), name + ': with no raga it asks for one');
   await page.click('#prStart'); await wait(250);
   ok(await page.evaluate(() => $('#mdRaga').classList.contains('show') && pr === null), name + ': Start with no raga opens the raga list');
