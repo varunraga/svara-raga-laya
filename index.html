@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30l -->
+<!-- Build: 2026-12-30m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -313,6 +313,31 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-start{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:inherit;font-weight:700;font-size:16px}
 .tu-start.on{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 .tu-strings{margin-top:12px}
+.tu-tourbtn{display:block;margin:0 auto 12px;min-height:44px;padding:0 16px;border:2px solid var(--on);border-radius:999px;background:var(--card);color:var(--tx);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.tu-tourbtn span{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:4px;border-radius:50%;background:var(--on);color:var(--onTx,#ffb81c);font-size:13px;font-weight:800}
+#tuHost.tf .tu-tourbtn,#tuHost.prf .tu-tourbtn{display:none!important}
+/* the Tuner tour: a lit part of the screen and a card that says what it is */
+.tut{position:fixed;inset:0;z-index:950}.tut[hidden]{display:none}
+.tut-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.66),0 0 0 3px #f5a623 inset;pointer-events:none;transition:all .2s}
+.tut-card{position:fixed;left:14px;right:14px;max-width:420px;margin:0 auto;box-sizing:border-box;background:var(--card);color:var(--tx);border-radius:18px;padding:14px 16px 12px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.tut-card h3{margin:0 0 6px;font-size:19px}.tut-card p{margin:0 0 10px;font-size:15px;line-height:1.45}
+.tut-f{display:flex;align-items:center;gap:8px}.tut-f span{flex:1;font-size:13px;color:var(--mut)}
+.tut-f button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--mut);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.tut-f button.go{background:var(--on);color:var(--onTx,#ffb81c);padding:0 20px;font-weight:700}
+.ts-guide{margin:0 0 10px}
+.ts-foot{display:flex;gap:8px}.ts-foot .tu-start{flex:1 1 0;min-width:0;font-size:15px}
+.ts-gstart{flex:1 1 0;min-width:0;min-height:48px;box-sizing:border-box;border:2px solid var(--on);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}.ts-gstart[hidden]{display:none}
+.ts-gbar{padding:10px 12px;border-radius:14px;background:#e6f2ea;color:#0e3a2a;text-align:center}
+.ts-gbar.fin{background:#d8f0e0}
+.ts-gt{font-weight:800;font-size:16.5px}.ts-gbar.fin .ts-gt{font-size:18px}
+.ts-dots{display:flex;gap:6px;justify-content:center;margin:6px 0}.ts-dots i{width:34px;height:8px;border-radius:5px;background:#cfd6d0}.ts-dots i.d{background:#2f9e63}.ts-dots i.n{background:#f5a623}
+.ts-gl{font-size:14.5px;line-height:1.4}
+.ts-gbtns{display:flex;gap:8px;justify-content:center;margin-top:8px}.ts-gbtns:not(:has(button:not([hidden]))){display:none}
+.ts-gbtns button{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid #0e3a2a;background:none;color:#0e3a2a;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}
+.ts-gbtns button#tsGuideAgain{background:#0e3a2a;color:#ffb81c}
+:root[data-theme="dark"] .ts-gbar{background:#1f3b2d;color:#e8f5ec}:root[data-theme="dark"] .ts-gbar.fin{background:#1d4a30}
+:root[data-theme="dark"] .ts-gbtns button{border-color:#7fe0a8;color:#e8f5ec}:root[data-theme="dark"] .ts-gbtns button#tsGuideAgain{background:#7fe0a8;color:#0e2a1a}
+:root[data-theme="dark"] .ts-dots i{background:#3b4a40}
 .tu-strings .hd{display:flex;justify-content:space-between;align-items:baseline}
 .tu-strings .hd b{font-size:15px}
 .ts-box{position:relative;margin-top:8px;border-radius:16px;overflow:hidden;background:#231f1e}
@@ -2519,6 +2544,7 @@ body.tf-full #paneRaga{padding-bottom:0}
           <button type="button" data-view="practice" aria-pressed="false"><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/></svg>Sadhana</span><small>Guided svara practice</small></button>
         </div>
         <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><b>Start here: tune your strings</b><small>Do this before each practice</small></span><span class="go">Tune now</span></button>
+        <button type="button" class="tu-tourbtn" id="tuTourBtn"><span aria-hidden="true">?</span> Show me how the Tuner works</button>
         <div id="tuPick">
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
           <span class="tu-seglab" aria-hidden="true">Listening to</span><span class="tu-seglab-d">The app listens to what you play or sing. Pick one.</span>
@@ -3024,11 +3050,24 @@ body.tf-full #paneRaga{padding-bottom:0}
     <span class="t1">Abhyasa</span><span class="t2">Lessons</span></button>
 </div></nav>
 
+<div class="tut" id="tuTour" role="dialog" aria-modal="true" aria-labelledby="ttH" hidden>
+  <div class="tut-hole" id="ttHole"></div>
+  <div class="tut-card" id="ttCard"><h3 id="ttH"></h3><p id="ttP"></p><div class="tut-f"><span id="ttStep"></span><button type="button" id="ttSkip">Skip tour</button><button type="button" class="go" id="ttNext">Next</button></div></div>
+</div>
+
 <div class="modal-bg" id="mdStrings" role="dialog" aria-modal="true" aria-labelledby="mdStringsTitle">
   <div class="modal">
     <div class="modal-hd"><div><h2 id="mdStringsTitle">Tune your strings</h2><span class="ts-sub" id="tuStrTitle">Sa Pa Sa Pa tuning</span></div>
       <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="tu-strings" id="tuStrings">
+          <div class="ts-guide" id="tsGuide" hidden>
+            <div class="ts-gbar" id="tsGuideBar" hidden>
+              <div class="ts-gt" id="tsGuideT" aria-live="polite"></div>
+              <div class="ts-dots" id="tsGuideDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="ts-gl" id="tsGuideL"></div>
+              <div class="ts-gbtns"><button type="button" id="tsGuideAgain" hidden>Check all again</button><button type="button" id="tsGuideDone" hidden>Done</button><button type="button" id="tsGuideStop" hidden>Stop</button></div>
+            </div>
+          </div>
           <div class="ts-box" id="tsBox" data-view="pegs">
             <div id="tsPic"></div>
             <button type="button" class="ts-tab" data-view="pegs" aria-pressed="true">Pegs</button>
@@ -3043,7 +3082,7 @@ body.tf-full #paneRaga{padding-bottom:0}
           </div>
         </div>
     <div id="stTpSlot"></div>
-    <div class="ts-foot"><button type="button" class="tu-start" id="stStart" aria-pressed="false"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">Start tuner</button></div>
+    <div class="ts-foot"><button type="button" class="ts-gstart" id="tsGuideStart">Tune all strings</button><button type="button" class="tu-start" id="stStart" aria-pressed="false"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt="">Start tuner</button></div>
   </div>
 </div>
 
@@ -3312,7 +3351,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30l';
+const BUILD = '2026-12-30m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8259,9 +8298,9 @@ const TS_G = (()=>{   // where things are in the pictures, in the drawing's own 
   };
 })();
 const TS_COL = {pegs:'#FF9A5C', fine:'#FFC83D', ok:'#5BD08A', pick:'#F6E7C4'};
-const ts = {done:[false,false,false,false], view:'pegs', auto:'pegs', autoT:0, sh:-1, cand:-1, candN:0, dev:0, ok:false, okT:0, offT:0, lastT:0, rel:false, msg:null, msgT:0, paintKey:'', picKey:'', centsT:0, base:'', vbW:890};
+const ts = {guide:'', guideLast:'', done:[false,false,false,false], view:'pegs', auto:'pegs', autoT:0, sh:-1, cand:-1, candN:0, dev:0, ok:false, okT:0, offT:0, lastT:0, rel:false, msg:null, msgT:0, paintKey:'', picKey:'', centsT:0, base:'', vbW:890};
 function tsOpen(){ const m = $('#mdStrings'); return !!(m && m.classList.contains('show')); }
-function tsReset(){ ts.done.fill(false); ts.view = ts.auto = 'pegs'; ts.sh = ts.cand = -1; ts.ok = false; ts.okT = ts.offT = ts.lastT = 0; ts.rel = false; ts.msg = null; ts.paintKey = ''; }
+function tsReset(){ ts.guide = ''; ts.guideLast = ''; ts.done.fill(false); ts.view = ts.auto = 'pegs'; ts.sh = ts.cand = -1; ts.ok = false; ts.okT = ts.offT = ts.lastT = 0; ts.rel = false; ts.msg = null; ts.paintKey = ''; }
 function tsName(i){ const n = TU_STRINGS[i].name; return /^(Low|High)/.test(n) ? n : 'Middle '+n; }
 function tsPick(i){ tuLockString = (tuLockString===i ? -1 : i); ts.rel = false; ts.sh = -1; ts.lastT = 0; ts.ok = false; if(tuLockString===i){ tuPlayString(i); setTimeout(()=>tsPaint(true), 2100); } tuLastPaint = ''; tuPaint(); tsPaint(true); }
 function tsBuild(){ for(let n=0;n<3;n++) if(!tsBuild1()) break; }   // the size depends on what is around it, so look again until it settles
@@ -8325,6 +8364,27 @@ function tsAdvice(){   // the words and the arrow for the string being tuned
   }
   o.k = [i, o.tool, o.dir, o.lvl].join(); return o;
 }
+function tsGuideAim(i){ tuLockString = i; ts.rel = false; ts.sh = -1; ts.cand = -1; ts.lastT = 0; ts.ok = false; ts.okT = ts.offT = 0; tuPlayString(i); setTimeout(()=>tsPaint(true), 2100); tuLastPaint = ''; ts.paintKey = ''; }
+function tsGuideStart(){
+  tsReset(); ts.guide = 'run'; tuLockString = -1; tsGuidePaint();
+  if(!tuOn){ tuStart().then(()=>{ if(!tuOn && ts.guide==='run'){ ts.guide = ''; tsGuidePaint(); } }); }
+}
+function tsGuideEnd(){ ts.guide = ''; ts.guideLast = ''; tuLockString = -1; ts.rel = false; ts.paintKey = ''; tsGuidePaint(); tsPaint(true); }
+function tsGuidePaint(){
+  const st = $('#tsGuideStart'); if(!st) return; const g = ts.guide, bar = $('#tsGuideBar');
+  st.hidden = !!g; bar.hidden = !g; $('#tsGuide').hidden = !g; bar.classList.toggle('fin', g==='fin'); if(!g) return;
+  const n = ts.done.filter(Boolean).length, cur = tuLockString >= 0 ? tuLockString : Math.max(0, ts.done.indexOf(false));
+  const T = g==='fin' ? 'All four strings in tune \u2713' : 'Tuning all strings \u00b7 '+Math.min(4, n+1)+' of 4';
+  const L = g==='fin' ? 'Strings drift a little as you tune the next one. Bow each once more to check.' : (ts.guideLast ? ts.guideLast+' string \u2713 done. Now bow the <b>'+tsName(cur)+'</b> string.' : 'Bow the <b>'+tsName(cur)+'</b> string.');
+  if($('#tsGuideT').textContent !== T) $('#tsGuideT').textContent = T;
+  if($('#tsGuideL').innerHTML !== L) $('#tsGuideL').innerHTML = L;
+  $$('#tsGuideDots i').forEach((d,i)=>{ d.className = ts.done[i] ? 'd' : (g==='run' && i===cur ? 'n' : ''); });
+  $('#tsGuideAgain').hidden = $('#tsGuideDone').hidden = g!=='fin'; $('#tsGuideStop').hidden = g!=='run';
+}
+$('#tsGuideStart').addEventListener('click', tsGuideStart);
+$('#tsGuideStop').addEventListener('click', tsGuideEnd);
+$('#tsGuideAgain').addEventListener('click', ()=>{ ts.done.fill(false); ts.guide = 'run'; ts.guideLast = ''; tuLockString = -1; ts.paintKey = ''; if(!tuOn) tuStart(); tsGuidePaint(); });
+$('#tsGuideDone').addEventListener('click', tsGuideEnd);
 function tsPaint(force){
   { const t = $('#tuStrTitle'), x = TU_TUNINGS[tuStringsMode()].label+' tuning'; if(force && t.textContent !== x) t.textContent = x; }
   if(!tsOpen() || tuMode!=='violin') return;
@@ -8345,13 +8405,19 @@ function tsPaint(force){
       live = true; ts.lastT = now;
       const ad = Math.abs(ts.dev), ok0 = TU_MODES.violin.bandOk;
       ts.ok = ad <= (ts.ok ? ok0+2 : ok0);
-      if(ts.ok){ ts.offT = 0; if(!ts.okT) ts.okT = now; if(!ts.done[ts.sh] && now - ts.okT > 700){ ts.done[ts.sh] = true; ts.rel = L>=0; } }
+      if(ts.ok){ ts.offT = 0; if(!ts.okT) ts.okT = now; if(!ts.done[ts.sh] && now - ts.okT > 700){ ts.done[ts.sh] = true; ts.rel = L>=0; if(ts.guide==='run') ts.guideLast = tsName(ts.sh); } }
       else { ts.okT = 0; if(ad > ok0*2 && ts.done[ts.sh]){ if(!ts.offT) ts.offT = now; if(now - ts.offT > 700) ts.done[ts.sh] = false; } else ts.offT = 0; }
       const want = ad > TU_FINE_MAX+4 ? 'pegs' : ad < TU_FINE_MAX-4 ? 'fine' : ts.auto;   // a note near the line between the two does not flip the picture
       if(want !== ts.auto){ if(!ts.autoT) ts.autoT = now; if(now - ts.autoT > 500){ ts.auto = want; ts.autoT = 0; tsSetView(want); } } else ts.autoT = 0;
     }
   }
   if(ts.rel && !heard && now - ts.lastT > 600){ tuLockString = -1; ts.rel = false; }   // the chosen string is done: the next one is picked up by itself
+  if(ts.guide==='run'){   // Tune all strings: the next string that is not in tune yet is asked for, once the last one has stopped sounding
+    const nx = ts.done.indexOf(false);
+    if(nx < 0){ ts.guide = 'fin'; tuLockString = -1; ts.rel = false; }
+    else if(tuLockString < 0 || (ts.done[tuLockString] && !heard)) tsGuideAim(nx);
+  }
+  tsGuidePaint();
   if(!live && !msg && s.listening && ts.sh>=0 && now - ts.lastT < 120) live = true;
   const last = !live && s.listening && ts.sh>=0 && now - ts.lastT < 15000 && s.state!=='tone';   // between bows the last reading stays, faded
   if(!msg) msg = (live || last) ? tsAdvice() : tsIdle(s);
@@ -8892,6 +8958,7 @@ function stCardSync(){
   let show = tuMode==='violin';
   try{ if(show && tuView==='practice' && !($('#prHome').hidden === false && prStage==='pick')) show = false; }catch(e){ dbgCatch('stCardSync', e); }
   c.style.display = show ? '' : 'none';
+  try{ const r = $('#tuTourBtn'); if(r) r.style.display = (tuView==='tuner') ? '' : 'none'; }catch(e){ dbgCatch('stCardSync', e); }
 }
 function stStartPaint(){
   const b = $('#stStart'); if(!b) return;
@@ -8905,7 +8972,7 @@ function stOpen(){
 }
 function stClean(){
   if(tuOn && !stOpenOn) tuStop();
-  tuLockString = -1;
+  ts.guide = ''; tuLockString = -1;
   const tp = $('#tuTp'); if(tp.parentNode===$('#stTpSlot')) prPlaceTp();
   tuRender();
 }
@@ -9047,7 +9114,7 @@ setInterval(()=>{ if(tuFull==='board'){ const pl = $('#vbTuHost .vb-play'), t = 
 $('#tfMore').addEventListener('click', e=>{ e.stopPropagation(); const pl = $('#vbTuHost .vb-play'); if(tuFull==='board' && pl && pl.getAttribute('aria-pressed')==='true'){ pl.click(); setTimeout(tfMoreSync, 60); return; } if($('#tfMenu').hidden) tfMenuOpen(); else tfMenuClose(); });
 document.addEventListener('click', e=>{ if(!e.target.closest('#tfMenu') && !e.target.closest('#tfMore')) tfMenuClose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') tfMenuClose(); });
-function tfOpen(v){ tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); }
+function tfOpen(v){ tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); try{ tuTourMaybe(); }catch(_){ } }
 function tfClose(){ tuFull = null; tfSync(true); const card = $('#tuHost'), bar = $('.appbar'); if(card) window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8)}); }
 let tfBarMode = '';
 function tfStripPaint(deg, cls, showing, big, pill){
@@ -9060,9 +9127,66 @@ function tfStripPaint(deg, cls, showing, big, pill){
   const gd = $('#tfGuide'); if(gd){ const txt = (tuState.listening && showing && pill) ? pill : ''; if(gd.textContent !== txt) gd.textContent = txt; gd.className = 'tf-guide' + (txt ? ' '+(cls==='tu-ok'||cls==='tu-near'||cls==='tu-off' ? cls : '') : ''); }
 }
 $('#tfBack').addEventListener('click', tfClose);
+/* ---------- the Tuner tour: Gauge (3 steps), then the Violin board (3 steps) ---------- */
+const TU_TOUR = {
+  gauge:[
+    {el:'.tu-gauge', h:'The needle', p:'It moves left when you are flat and right when you are sharp. Aim for the green zone in the middle.'},
+    {el:'#tuLadder', h:'The svara letters', p:'Each box is a svara of your raga. The lit one is the note the app hears. Green means in tune, yellow means close.'},
+    {el:'.tu-dock', h:'Start tuner', p:'Press Start tuner, then play or sing a note. Tuning note plays a svara so you can hear it first.'}],
+  board:[
+    {el:'#vbTuHost', h:'The violin board', p:'The close-up shows where to press each svara of your raga. The gold dot is the note you are playing now.'},
+    {el:'#tfSw', h:'Gauge or Violin board', p:'Switch between the two at any time. The microphone stays as it is.'},
+    {el:'.tu-dock', h:'Start tuner', p:'Press Start tuner, play a note, and watch the gold dot move to where you pressed.'}]
+};
+let tuTourSt = null;   // {part, i, replay}
+const tuTourOn = ()=>!!tuTourSt;
+function tuTourMark(part){ const t = tuPrefs(); t[part==='board' ? 'tourB' : 'tourG'] = true; persistLazy(); }
+function tuTourOpen(part, replay){
+  tuTourSt = {part, i:0, replay:!!replay}; tuTourMark(part);
+  if(!tuFull || (part==='board') !== (tuFull==='board')) tfOpen(part==='board' ? 'board' : 'gauge');
+  tuReadySync();
+  setTimeout(tuTourRender, 450);
+}
+function tuTourRender(){
+  const t = tuTourSt; if(!t) return; const st = TU_TOUR[t.part][t.i], el = document.querySelector(st.el), box = $('#tuTour');
+  if(!el || el.getBoundingClientRect().height < 4){ if(t.i < TU_TOUR[t.part].length-1){ t.i++; tuTourRender(); } else tuTourNext(); return; }
+  box.hidden = false;
+  const r = el.getBoundingClientRect(), hole = $('#ttHole'), pad = 5;
+  hole.style.cssText = 'left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+2*pad)+'px;height:'+(r.height+2*pad)+'px';
+  $('#ttH').textContent = st.h; $('#ttP').textContent = st.p;
+  const last = t.i === TU_TOUR[t.part].length-1;
+  $('#ttStep').textContent = 'Step '+(t.i+1)+' of '+TU_TOUR[t.part].length;
+  $('#ttNext').textContent = !last ? 'Next' : t.part==='gauge' ? 'Next: violin board' : 'Done';
+  const card = $('#ttCard'); card.style.top = '0px'; const ch = card.offsetHeight;
+  let top = r.bottom + 14; if(top + ch > innerHeight - 8) top = r.top - 14 - ch; if(top < 8) top = innerHeight - ch - 12;
+  card.style.top = Math.max(8, top)+'px';
+  setTimeout(()=>{ try{ $('#ttNext').focus({preventScroll:true}); }catch(_){ } }, 30);
+}
+function tuTourNext(){
+  const t = tuTourSt; if(!t) return;
+  if(t.i < TU_TOUR[t.part].length-1){ t.i++; tuTourRender(); return; }
+  if(t.part==='gauge'){ t.part = 'board'; t.i = 0; tuTourMark('board'); $('#tuTour').hidden = true; tfOpen('board'); setTimeout(tuTourRender, 600); return; }
+  tuTourEnd();
+}
+function tuTourEnd(skipped){
+  const t = tuTourSt; tuTourSt = null; $('#tuTour').hidden = true;
+  if(skipped){ tuTourMark('gauge'); tuTourMark('board'); }
+  if(t && t.replay && tuFull) tfClose();
+  tuReadySync();
+}
+$('#ttNext').addEventListener('click', tuTourNext);
+$('#ttSkip').addEventListener('click', ()=>tuTourEnd(true));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && tuTourSt){ e.preventDefault(); tuTourEnd(true); } });
+window.addEventListener('resize', ()=>{ if(tuTourSt) setTimeout(tuTourRender, 80); });
+$('#tuTourBtn').addEventListener('click', ()=>tuTourOpen('gauge', true));
+function tuTourMaybe(){   // the first time each screen opens, the tour for it begins (not under an automated test, unless ?tutour=1)
+  if(tuTourSt || !tuFull) return; if(navigator.webdriver && !/[?&]tutour=1/.test(location.search)) return;
+  const part = tuFull==='board' ? 'board' : 'gauge', t = tuPrefs(); if(t[part==='board' ? 'tourB' : 'tourG']) return;
+  setTimeout(()=>{ if(!tuTourSt && tuFull && !tuOn) tuTourOpen(part, false); }, 350);
+}
 function tfGo(v){ tfOpen(v); }   // the screen opens quiet: the microphone starts only when Start is pressed
 function tuReadySync(){
-  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn;
+  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt;
   if(show){
     const sw = $('#tfSw'), h = $('#tuHost'); if(sw && h) c.style.top = Math.max(120, sw.getBoundingClientRect().bottom - h.getBoundingClientRect().top + 24)+'px';
     $('#tuReadyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+$('#tuRagaName').textContent.replace(/^All 12 notes$/, 'all 12 notes');
@@ -13206,6 +13330,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30m', date:'30 Dec 2026', items:[
+    {t:'Tuner tour', p:'The first time you open the Gauge, and the first time you open the Violin board, a short tour shows what each part is for. Show me how the Tuner works, on the Tuner page, plays it again whenever you like: the Gauge first, then the Violin board.'},
+    {t:'Tune all strings, one by one', p:'In Tune your strings, one button now takes you through the four strings in order. It asks for each string, ticks it when it holds in tune, moves on to the next, and ends with a card that lets you check all four again.'}],
+   fixes:[]},
   {id:'2026-12-30l', date:'30 Dec 2026', items:[
     {t:'Start before anything sounds', p:'The Tuner and the Sadhana practices now open quietly. A Start button (Start tuner, or Start) begins the microphone, the Tanpura and the first note only when you press it.'},
     {t:'Tuner polish', p:'The raga name is no longer cut off, the needle shows two letters (Da, Ga, Ri), the Tuning note is easier to read in dark theme, and the violin board has one clear label for strings an octave lower.'}],
