@@ -7,7 +7,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
   for (const [w, h] of [[360, 740], [390, 844], [320, 568]]) {
     const T = w + 'x' + h + ': ', c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await c.newPage(), errs = [], wait = ms => p.waitForTimeout(ms);
     p.on('pageerror', e => errs.push(String(e)));
-    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30r'); });
+    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30s'); });
     await p.goto('http://localhost:' + port + '/index.html'); await wait(500);
     await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { const x = getSharedAudioCtx(), d = x.createMediaStreamDestination(), o = x.createOscillator(); o.connect(d); o.start(); return d.stream; }; go('raga'); });
     await wait(300);

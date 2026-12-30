@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30r -->
+<!-- Build: 2026-12-30s -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -315,9 +315,9 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-chip.hit{background:var(--on);color:var(--onTx);border-color:var(--on);opacity:1}
 .tu-chip.hit.out{background:var(--card);color:var(--tuOff);border:2px solid var(--tuOff)}
 .tu-start{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:inherit;font-weight:700;font-size:16px}
- /* the previews on the Tuner page (Gauge, Violin board) are a soft cream-amber so they read as things to open */
-#tuHost:not(.tf):not(.prf) .tu-gauge,#tuHost:not(.tf):not(.prf) #vbTuHost .vb-tuner{background:#FFF3D6!important;border:2px solid #E8A317!important}
-:root[data-theme="dark"] #tuHost:not(.tf):not(.prf) .tu-gauge,:root[data-theme="dark"] #tuHost:not(.tf):not(.prf) #vbTuHost .vb-tuner{background:#3a3014!important;border-color:#B9861A!important}
+ /* the previews on the Tuner page (Gauge, Violin board) are plain cards, so they read as things to open */
+#tuHost:not(.tf):not(.prf) .tu-gauge,#tuHost:not(.tf):not(.prf) #vbTuHost .vb-tuner{background:#fff!important;border:1px solid rgba(13,59,43,.18)!important;box-shadow:0 2px 10px rgba(13,59,43,.12)!important}
+:root[data-theme="dark"] #tuHost:not(.tf):not(.prf) .tu-gauge,:root[data-theme="dark"] #tuHost:not(.tf):not(.prf) #vbTuHost .vb-tuner{background:#1c2823!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 2px 10px rgba(0,0,0,.4)!important}
 .tu-start.on{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 .tu-strings{margin-top:12px}
 /* the Tuner tour: a lit part of the screen and a card that says what it is */
@@ -3369,7 +3369,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30r';
+const BUILD = '2026-12-30s';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13398,6 +13398,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30s', date:'30 Dec 2026', items:[
+    {t:'Cleaner previews', p:'The Gauge and Violin board previews on the Tuner page are now plain cards with a soft shadow, in the light and the dark theme.'}],
+   fixes:[]},
   {id:'2026-12-30r', date:'30 Dec 2026', items:[
     {t:'Patterns in Scale walk', p:'Choose Pairs, Triplets, Fours, Skips or Zig-zag to walk the raga in short phrases, such as S R, R G, G M. It works with Up and down, Going up only, Coming down only and Full range.'},
     {t:'Phrases, two rows at a time', p:'In a patterned walk the phrases show two rows at a time. Finished rows slide away and a small note shows how many rows are done and how many are still to come.'},
