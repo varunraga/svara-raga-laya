@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30b -->
+<!-- Build: 2026-12-30c -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2295,6 +2295,9 @@ body.tf-full #paneRaga{padding-bottom:0}
 /* Tap (tempo) and Match scale from mic stand out as actions: amber outline, and a soft amber fill for the mic button */
 #paneLaya .tala-tempo-row #talaTap,#paneRaga #tpMicMatch,#tpMicMatch{border:2px solid #FFB020;background:#FBE3A6;color:#1A1200;font-weight:800;box-shadow:0 1px 6px rgba(255,176,32,.35)}
 :root[data-theme=dark] #paneLaya .tala-tempo-row #talaTap,:root[data-theme=dark] #tpMicMatch{background:#5A4210;color:#FFE9B0}
+#mtTap{border:2px solid #FFB020;color:var(--tx);font-weight:800;box-shadow:0 1px 6px rgba(255,176,32,.35)}
+#mtTap.hit{background:#FBE3A6;color:#1A1200}
+:root[data-theme=dark] #mtTap{box-shadow:0 1px 6px rgba(255,176,32,.25)}
 /* the two cards of the seven Fundamental Alankara talas and the 35 Suladi talas in all J\u0101this */
 .tala-tc{grid-column:1/-1;margin-top:6px;border:2px solid #FFB020;border-radius:16px;background:var(--paper);box-shadow:0 2px 10px rgba(255,176,32,.22);padding:0 12px}
 .tala-tc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0}
@@ -3253,7 +3256,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30b';
+const BUILD = '2026-12-30c';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
