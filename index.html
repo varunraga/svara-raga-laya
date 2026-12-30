@@ -589,6 +589,7 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .ab-chip{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;padding:4px 10px;text-align:left;min-width:0}
 .ab-chip small{font-size:11px;color:var(--mut);font-weight:700}
 .ab-chip b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ab-chip-raga b{white-space:normal;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ab-chip-raga{flex:1}
 .ab-chip select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
 .ab-scale{margin:8px 2px 10px}
@@ -2372,12 +2373,15 @@ body.tf-full #paneRaga{padding-bottom:0}
 .pr-chipl .pm-inst span,.tf-chip .pm-inst span{display:none}
 .pr-chipl .pm-inst[hidden],.tf-chip .pm-inst[hidden]{display:none}
 #prRagaLab,#tfRagaName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prRagaLab{white-space:normal;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}
+@media (max-width:400px){#prRun .pr-hd .pr-chipl .pm-inst{display:none}#prRagaLab{font-size:13px}#prRagaLab.long{font-size:10.5px;font-weight:800;letter-spacing:-.1px}}
+@media (max-width:340px){#prRun .pr-hd{gap:5px}#prRun .pr-hd .tf-back{padding:0 5px;font-size:13px;gap:3px}#prRun .pr-hd .pr-chipl .pm-inst{display:none}#prRagaLab{font-size:11px}}
 #prProg{white-space:nowrap}
 .pr-hd{grid-template-columns:auto auto minmax(0,1fr)}
 #prRun .pr-hd .tf-back{font-size:14px;padding:0 8px;gap:5px}#prRun .pr-hd .tf-back span{font-size:18px}
 #prRun .pr-hd .pr-chipl{font-size:14px;gap:4px;padding:0 5px}#prRun .pr-hd .pr-ic.xs{width:24px;height:24px}
 .pr-chipl .pm-inst img{width:22px;height:22px}
-@media (max-width:400px){#prRun .pr-hd .pr-ic.xs{display:none}#prRagaLab{font-size:13px}}
+@media (max-width:400px){#prRun .pr-hd .pr-ic.xs{display:none}#prRagaLab{font-size:13px}#prRagaLab.long{font-size:10.5px;font-weight:800;letter-spacing:-.1px}}
 .ab-nt .dl.up::after{top:calc(50% - .74em)} .ab-nt .dl.dn::after{bottom:calc(50% - .78em)}
 .ab-notes.boxes .dl.up::after{top:-3px} .ab-notes.boxes .dl.dn::after{bottom:-3px}
 /* 29m: the sahitya is its own colour and weight, and bigger on the settings page */
@@ -9760,7 +9764,7 @@ function prRunSync(fresh){
   $$('#prSw button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pv===view ? 'true' : 'false'));
   if(vbPr){ vbPr.el.classList.toggle('shut', !vbPr.full()); vbPr.key = ''; vbDraw(vbPr); }
   if(on){
-    $('#prRagaLab').textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : '12 notes';
+    { const rl = $('#prRagaLab'); rl.textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : '12 notes'; rl.classList.toggle('long', rl.textContent.length > 9); }
     if(fresh){ if(vbPr) vbPr.fk = ''; $('#prProg').textContent = pr && pr.n ? '1 of '+pr.n : pr && pr.len ? (pr.len/1000)+' sec' : ''; window.scrollTo({top:0}); }
     prGaugeStatic(); if(view==='board'){ prFit(); requestAnimationFrame(prFit); setTimeout(prFit, 250); }
   } else if(prWasRun) window.scrollTo({top:0});
