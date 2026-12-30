@@ -28,7 +28,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(await p.evaluate(() => !tpPlaying), T + 'and stops');
     // Tuner on inside the sheet
     await p.click('#stStart'); await wait(1500);
-    ok(await p.evaluate(() => tuOn) && /Tuner off/.test(await p.textContent('#stStart')), T + 'Tuner on in the sheet turns the microphone on', await p.textContent('#stStart'));
+    ok(await p.evaluate(() => tuOn) && /Stop tuner/.test(await p.textContent('#stStart')), T + 'Tuner on in the sheet turns the microphone on', await p.textContent('#stStart'));
     ok(/Bow one open string|Bow the|string/.test(await p.textContent('#tuStrAdvice')), T + 'the advice line talks about open strings', await p.textContent('#tuStrAdvice'));
     await p.click('#mdStrings [data-close]'); await wait(400);
     ok(await p.evaluate(() => !tuOn && !document.getElementById('mdStrings').classList.contains('show') && document.getElementById('tuTp').parentNode.id !== 'stTpSlot'), T + 'closing the sheet turns the microphone off and puts the Tanpura back');

@@ -66,7 +66,7 @@ const vis = (page, sel) => page.evaluate(s => { const e = document.querySelector
     ok(await page.evaluate(() => tuOn && tuFull === 'board'), tag + 'Violin board Tuner on opens the board full screen, listening');
     await page.evaluate(() => T.tone(T.at(0))); await wait(1500);
     const st = await page.evaluate(() => ({ note: document.getElementById('tfNote').textContent, left: parseFloat(document.getElementById('tfNeedle').style.left), guide: document.getElementById('tfGuide').textContent }));
-    ok(/Sa/.test(st.note) && !/Tuner off|\u00b7/.test(st.note) && Math.abs(st.left - 50) < 8, tag + 'the strip shows the note name and follows the sung note', st);
+    ok(/Sa/.test(st.note) && !/Stop tuner|\u00b7/.test(st.note) && Math.abs(st.left - 50) < 8, tag + 'the strip shows the note name and follows the sung note', st);
     ok(st.guide.length > 0, tag + 'a guidance line shows under the strip', st);
     await page.click('#tfSw button[data-tf="gauge"]'); await wait(300);
     ok(await page.evaluate(() => tuOn && tuFull === 'gauge'), tag + 'switching view keeps the tuner listening');

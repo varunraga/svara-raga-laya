@@ -325,7 +325,7 @@ async function run(name, ctxOpts) {
   await page.click('.tab[data-tab="laya"]'); await wait(200);
   ok(await page.evaluate(() => !tuOn && tuState.state === 'off'), name + ': leaving the Raga tab stops listening');
   await page.click('.tab[data-tab="raga"]'); await wait(200);
-  ok(await page.evaluate(() => $('#tuStart').textContent === 'Tuner on'), name + ': back on the tab it waits for Tuner on');
+  ok(await page.evaluate(() => $('#tuStart').textContent === 'Start tuner'), name + ': back on the tab it waits for Tuner on');
 
   // ----- remembered -----
   await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuMode = 'voice'; tuPrefs().mode = 'voice'; persist(); });
