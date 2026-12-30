@@ -18,7 +18,7 @@ async function run(name, ctxOpts, shots) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(URL); await page.waitForLoadState('networkidle');
+  await page.addInitScript(require('./autoready')); await page.goto(URL); await page.waitForLoadState('networkidle');
   await page.click('.tab[data-tab="raga"]'); await wait(200);
   const P = () => page.evaluate(() => pr && pr.cur ? { phase: pr.phase, i: pr.i, tries: pr.cur.tries, idx: pr.cur.c.idx, tok: pr.cur.c.tok, oct: pr.cur.c.oct, results: pr.results.length } : { phase: pr ? pr.phase : null });
   const targetCents = () => page.evaluate(() => pr.cur.c.oct * 1200 + TU_POS_CENTS[TU_TOKEN_POS[pr.cur.c.tok]]);
@@ -201,7 +201,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   // ----- Scale walk: run (Show only, so the test doesn't wait for the flute) -----
   await chip('prCall', 'show');
   await page.evaluate(SETUP); await wait(300);
-  await page.click('#prStart'); await wait(150);
+  await page.click('#prStart'); await wait(700);
   ok(await page.evaluate(() => $('#prTrace').getBoundingClientRect().height === 0), name + ': no empty pitch line space in the walk card');
   ok(await page.evaluate(() => pr && pr.kind === 'walk' && pr.n === 16 && !$('#prLine').hidden && $$('#prLine .pr-step').length === 16 && $('#prLine .pr-step').classList.contains('now') && $('#prProg').textContent === '1 of 16' && $('#prAsk').textContent === 'Going up'), name + ': the walk shows the whole line, the first note marked, "Going up · note 1 of 16"');
   const seq = await page.evaluate(() => pr.list.map(c => ({ tok: c.tok, oct: c.oct, idx: c.idx })));

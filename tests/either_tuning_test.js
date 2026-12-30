@@ -8,6 +8,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
   const c = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true }), p = await c.newPage(), errs = [], wait = ms => p.waitForTimeout(ms);
   p.on('pageerror', e => errs.push(String(e)));
   await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); });
+  await p.addInitScript(require('./autoready'));
   await p.goto('http://localhost:' + port + '/index.html'); await wait(400);
   const r = await p.evaluate(() => {
     const out = { badIdx: [], badDev: [], far: [] };

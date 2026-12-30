@@ -1,0 +1,43 @@
+// The Ready card: the Tuner full screen and Sadhana rounds are set up but silent until Start is pressed. Run: node tests/ready_test.js 8765
+const { chromium } = require('playwright');
+const port = process.argv[2] || 8765; let bad = 0;
+const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : '  ' + JSON.stringify(x))); if (!c) bad++; };
+(async () => {
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  for (const [w, h] of [[360, 740], [412, 915]]) {
+    const T = w + 'x' + h + ': ', c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await c.newPage(), errs = [], wait = ms => p.waitForTimeout(ms);
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30c'); });
+    await p.goto('http://localhost:' + port + '/index.html'); await wait(500);
+    await p.evaluate(() => { window.gum = 0; navigator.mediaDevices.getUserMedia = async () => { gum++; const x = getSharedAudioCtx(), d = x.createMediaStreamDestination(), o = x.createOscillator(); o.connect(d); o.start(); return d.stream; }; });
+    await p.evaluate(() => go('raga')); await wait(300);
+    // Tuner: both Tuner on buttons open quiet, with the card
+    for (const id of ['#tuOnG', '#tuOnB']) {
+      await p.click(id); await wait(500);
+      ok(await p.evaluate(() => !tuOn && gum === 0 && !!tuFull) && await p.isVisible('#tuReady') && await p.isVisible('#tuReadyGo'), T + id + ' opens the full screen with the microphone off and the Ready card', await p.evaluate(() => ({ tuOn, gum, tuFull })));
+      const r = await p.evaluate(() => { const c = $('#tuReady').getBoundingClientRect(), sw = $('#tfSw').getBoundingClientRect(); return { below: c.top >= sw.bottom, inside: c.left >= 0 && c.right <= innerWidth }; });
+      ok(r.below && r.inside, T + 'the card sits under the switch and on screen', r);
+      await p.evaluate(() => tfClose()); await wait(200);
+    }
+    await p.click('#tuOnG'); await wait(300); await p.click('#tuReadyGo'); await wait(1000);
+    ok(await p.evaluate(() => tuOn && gum === 1) && !(await p.isVisible('#tuReady')), T + 'Start tuner opens the microphone and the card goes', await p.evaluate(() => ({ tuOn, gum })));
+    ok(/Stop tuner/.test(await p.textContent('#tuStart')), T + 'the dock button now says Stop tuner');
+    await p.click('#tuStart'); await wait(500);
+    ok(await p.evaluate(() => !tuOn) && await p.isVisible('#tuReady'), T + 'Stop tuner brings the Ready card back');
+    await p.evaluate(() => { tfClose(); });
+    // Sadhana: a round is silent until Start
+    await p.evaluate(() => { [...document.querySelectorAll('#tuViewSeg button')].find(x => x.dataset.view === 'practice').click(); }); await wait(400);
+    await p.evaluate(() => prStartRound()); await wait(700);
+    ok(await p.isVisible('#prRdy') && await p.evaluate(() => !tuOn && pr && pr.phase === 'idle' && gum === 1), T + 'a Svara call round shows the Ready card, with nothing heard and the microphone off', await p.evaluate(() => ({ tuOn, ph: pr && pr.phase, gum })));
+    ok(/Svara call/.test(await p.textContent('#prRdyT')) && /Sa = /.test(await p.textContent('#prRdyS')), T + 'the card names the practice and the Sa', await p.textContent('#prRdyT'));
+    await p.click('#prRdyGo'); await wait(1500);
+    ok(await p.evaluate(() => tuOn && pr && pr.phase !== 'idle') && !(await p.isVisible('#prRdy')), T + 'Start begins the round', await p.evaluate(() => ({ tuOn, ph: pr && pr.phase })));
+    await p.evaluate(() => prStopRound()); await wait(300);
+    // Back from the card leaves nothing running
+    await p.evaluate(() => { prShow('home'); pr = null; tuStop(); }); await wait(300); await p.evaluate(() => prStartRound()); await wait(500); await p.click('#prRunBack'); await wait(500);
+    ok(!(await p.isVisible('#prRdy')) && await p.evaluate(() => !tuOn), T + 'Back from the card leaves nothing running');
+    ok(errs.length === 0, T + 'no page errors', errs);
+    await c.close();
+  }
+  await b.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
+})();

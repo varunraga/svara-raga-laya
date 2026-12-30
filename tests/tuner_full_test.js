@@ -62,7 +62,7 @@ const vis = (page, sel) => page.evaluate(s => { const e = document.querySelector
     await page.click('#tfBack'); await wait(200);
     // each Tuner on opens its own screen with the microphone on
     await page.evaluate(SETUP); await page.evaluate(() => { tuStop(); Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => T.dest.stream, configurable: true }); }); await wait(300);
-    await page.click('#tuOnB'); await wait(900);
+    await page.click('#tuOnB'); await wait(500); await page.click('#tuReadyGo'); await wait(900);
     ok(await page.evaluate(() => tuOn && tuFull === 'board'), tag + 'Violin board Tuner on opens the board full screen, listening');
     await page.evaluate(() => T.tone(T.at(0))); await wait(1500);
     const st = await page.evaluate(() => ({ note: document.getElementById('tfNote').textContent, left: parseFloat(document.getElementById('tfNeedle').style.left), guide: document.getElementById('tfGuide').textContent }));
@@ -73,7 +73,7 @@ const vis = (page, sel) => page.evaluate(s => { const e = document.querySelector
     await page.click('#tuStart'); await wait(300);
     ok(await page.evaluate(() => !tuOn && tuFull === 'gauge'), tag + 'Tuner off in the dock stays on the full screen');
     await page.click('#tfBack'); await wait(300);
-    await page.click('#tuOnG'); await wait(900);
+    await page.click('#tuOnG'); await wait(500); await page.click('#tuReadyGo'); await wait(900);
     ok(await page.evaluate(() => tuOn && tuFull === 'gauge'), tag + 'Gauge Tuner on opens the gauge full screen, listening');
     await page.click('#tuStart'); await wait(300);
     // leaving the tab closes the full screen

@@ -6,6 +6,7 @@ let bad = 0; const ok = (c, m, x) => { if (!c) { bad++; console.log('FAIL', m, x
   const b = await chromium.launch(); const c = await b.newContext({ ...devices['Pixel 7'] }); const p = await c.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); } catch (e) {} });
+  await p.addInitScript(require('./autoready'));
   await p.goto(URL); await p.waitForTimeout(1200);
   await p.evaluate(() => document.querySelector('.nav [data-tab="raga"]').click()); await p.waitForTimeout(400);
   const vis = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && !e.hidden && e.offsetHeight > 0; }, s);

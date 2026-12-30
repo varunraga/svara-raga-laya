@@ -9,6 +9,7 @@ const src = fs.readFileSync(__dirname + '/guide_shots.js', 'utf8'), MIC = eval('
   let c = await b.newContext({ viewport: { width: 393, height: 852 } }), p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   const init = () => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_fs_hint', '1'); };
   await p.addInitScript(init); await p.goto('http://localhost:' + port + '/index.html'); await p.waitForTimeout(400); await p.click('.tab[data-tab="raga"]');
+  await p.addInitScript(require('./autoready'));
   const raga = re => p.evaluate(re => { tuPrefs().raga = tuAllRagas().find(r => new RegExp(re, 'i').test(r.name)).id; tuLoadRaga(); tuRender(); }, re);
   await raga('^mayamalavagowla'); await p.click('#tuModeSeg [data-mode="voice"]'); await p.click('#tuViewSeg button[data-view="practice"]'); await p.click('.pr-mode[data-pmode="call"]');
   // equal chances

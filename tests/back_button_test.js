@@ -19,6 +19,7 @@ const L=[ // name, tab, what is opened, what each Back shows, answer to "Discard
 (async()=>{ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 for(const [n,tab,js,want,ans] of L){ const p=await (await b.newContext({viewport:{width:393,height:852},hasTouch:true})).newPage(), errs=[]; let asked=0; p.on('pageerror',e=>{ if(!/localStorage/.test(e.message)) errs.push(e.message); }); p.on('dialog',d=>{ asked++; (ans?d.accept():d.dismiss()).catch(()=>{}); });
  await p.addInitScript(()=>{ try{ localStorage.setItem('srl_tour_seen','1'); localStorage.setItem('srl_offline_told','1'); localStorage.setItem('srl_whats_seen',JSON.stringify('x')); }catch(e){} }); await p.goto('http://localhost:'+process.argv[2]+'/index.html'); await p.waitForTimeout(500);
+ await p.addInitScript(require('./autoready'));
  await p.evaluate(()=>{ const w=document.querySelector('#wnOv'); if(w) w.remove(); }); for(const t of ['abhyasa','raga','laya','svara',tab]){ await p.click('.tab[data-tab="'+t+'"]'); await p.waitForTimeout(50); } if(/sadhana/.test(n)) await p.evaluate(SETUP); if(js) await p.evaluate(js+';0'); await p.waitForTimeout(900);
  const got=[]; for(let i=0;i<want.length;i++){ await p.goBack({timeout:2500}).catch(()=>{}); await p.waitForTimeout(320); got.push(p.url()==='about:blank'?'closed':await p.evaluate(ST)); }
  ok(got.join(' > ')===want.join(' > ')&&asked===(ans===undefined?0:1)&&!errs.length,n+': '+want.join(' > '),{got,asked,errs}); await p.context().close(); }

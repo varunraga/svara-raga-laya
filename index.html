@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30k -->
+<!-- Build: 2026-12-30l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -259,8 +259,15 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 2px 0;flex-wrap:wrap}
 .tu-meta .sa{font-size:13px;color:var(--mut)}
 .tu-raga{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;min-height:40px;padding:0 10px;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px;max-width:62%}
-.tu-raga span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tu-raga span{overflow:hidden;white-space:normal;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tu-raga small{color:var(--mut);font-size:12px}
+/* the Ready card: a round or the Tuner is set up, silent, until Start */
+.pr-ready,.tu-ready{position:absolute;left:12px;right:12px;z-index:40;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.pr-ready[hidden],.tu-ready[hidden]{display:none}
+.pr-ready h3,.tu-ready h3{margin:0 0 4px;font-size:19px}.pr-ready p,.tu-ready p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.pr-ready-go,.tu-ready-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--on);color:var(--onTx,#ffb81c);font:inherit;font-weight:800;font-size:20px;cursor:pointer}
+.pr-ready-go img,.tu-ready-go img{width:30px;height:30px}.pr-ready-s{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+#prRun{position:relative}
 .tu-note{text-align:center;margin-top:10px;min-height:118px}
 .tu-dots{font-size:20px;line-height:12px;height:12px;letter-spacing:2px;color:var(--tx)}
 .tu-big{font-size:52px;font-weight:700;line-height:1.05;letter-spacing:.5px}
@@ -2022,7 +2029,7 @@ body.tf-full main{padding-bottom:0!important}
 body.tf-full .pad{padding-bottom:0}
 body.tf-full #paneRaga{padding-bottom:0}
 #tuHost.tf .tf-head{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:4px 8px;margin:-2px 0 6px}
-#tuHost.tf{display:flex;flex-direction:column;min-height:calc(100dvh - 30px)}
+#tuHost.tf{display:flex;flex-direction:column;min-height:calc(100dvh - 30px);position:relative}
 #tuHost.tf .tu-dock{margin-top:auto}
 #tuHost.tf #tuViewSeg,#tuHost.tf #tuTuneBtn,#tuHost.tf #tuPick{display:none}
 .tf-chips{display:contents}
@@ -2495,6 +2502,7 @@ body.tf-full #paneRaga{padding-bottom:0}
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
       <div class="card tu" id="tuHost">
+        <div class="tu-ready" id="tuReady" role="group" aria-labelledby="tuReadyT" hidden><h3 id="tuReadyT">Ready to tune?</h3><p>The microphone is off. Play or sing when you press Start.</p><button type="button" class="tu-ready-go" id="tuReadyGo"><img src="img/ic-mic-v1.webp" alt="">Start tuner</button><span class="pr-ready-s" id="tuReadyS"></span></div>
         <div class="tf-head" id="tfHead" hidden>
           <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner</button>
           <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span class="pm-inst" aria-hidden="true"></span><span id="tfRagaName">12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
@@ -2600,6 +2608,7 @@ body.tf-full #paneRaga{padding-bottom:0}
             </div>
           </div>
           <div id="prRun" hidden>
+            <div class="pr-ready" id="prRdy" role="group" aria-labelledby="prRdyT" hidden><h3 id="prRdyT"></h3><p id="prRdyD"></p><button type="button" class="pr-ready-go" id="prRdyGo"><img src="img/ic-mic-v1.webp" alt="">Start</button><span class="pr-ready-s" id="prRdyS"></span></div>
             <div class="pr-hd">
               <button type="button" class="tf-back" id="prRunBack" aria-label="Back to the settings of this practice"><span aria-hidden="true">&#8592;</span> Sadhana</button>
               <span class="pr-chipl"><span class="pr-ic xs" id="prRunIc"></span><span id="prProg">1 of 10</span><span class="pm-inst" aria-hidden="true"></span></span>
@@ -3303,7 +3312,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30k';
+const BUILD = '2026-12-30l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8432,7 +8441,7 @@ function tuRender(){
   $$('#tuModeSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===tuMode ? 'true' : 'false'));
   stCardSync();
   const b = $('#tuStart'); b.innerHTML = '<img class=\"pic pic-mic\" src=\"img/ic-mic-v1.webp\" alt=\"\">'+(tuOn ? 'Stop tuner' : 'Start tuner'); b.classList.toggle('on', tuOn); b.setAttribute('aria-pressed', tuOn?'true':'false');
-  stStartPaint();
+  stStartPaint(); tuReadySync();
   tuDrawBands(); tuRenderLadder(); tsPaint(true);
   { const sr = $('#tuSteadyRow'); if(sr){ sr.hidden = tuMode!=='voice'; $$('#tuSteadySeg button').forEach(b=>b.setAttribute('aria-pressed', (b.dataset.steady==='1')===tuSteadyOn() ? 'true' : 'false')); } tuRefLabel(); }
   tuTpSync();
@@ -8975,7 +8984,7 @@ $('#tuWhatBtn').addEventListener('click', tuNamesOpen);
 $('#tuStart').addEventListener('click', ()=>{
   if(tuOn){ tuStop(); return; }
   tuRefStop();
-  if(!tuFull) tfOpen(tuPrefs().fview==='board' ? 'board' : 'gauge');
+  if(!tuFull){ tfOpen(tuPrefs().fview==='board' ? 'board' : 'gauge'); return; }   // opens quiet; Start tuner then listens
   tuStart();
   if(tuFull) return;
   // bring the note, needle and ladder on screen together (the card starts under the banner on phones)
@@ -9001,6 +9010,7 @@ function tfSync(quiet){
   if(vbTu){ vbTu.el.classList.toggle('shut', tuFull!=='board'); vbTu.key = ''; try{ vbDraw(vbTu); }catch(_){ dbgCatch('tfSync', _); } }
   try{ deepSync(); }catch(_){}
   tuLastPaint = ''; try{ tuPaint(); }catch(_){}
+  try{ tuReadySync(); }catch(_){}
   if(!quiet) window.scrollTo({top:0});
   tfMoreSync();
   if(tuFull==='board'){ tfFit(); requestAnimationFrame(tfFit); setTimeout(tfFit, 250); }
@@ -9050,9 +9060,18 @@ function tfStripPaint(deg, cls, showing, big, pill){
   const gd = $('#tfGuide'); if(gd){ const txt = (tuState.listening && showing && pill) ? pill : ''; if(gd.textContent !== txt) gd.textContent = txt; gd.className = 'tf-guide' + (txt ? ' '+(cls==='tu-ok'||cls==='tu-near'||cls==='tu-off' ? cls : '') : ''); }
 }
 $('#tfBack').addEventListener('click', tfClose);
-function tfGo(v, on){ tfOpen(v); if(on && !tuOn){ tuRefStop(); tuStart(); } }
-$('#tuOnG').addEventListener('click', ()=>tfGo('gauge', true));
-$('#tuOnB').addEventListener('click', ()=>tfGo('board', true));
+function tfGo(v){ tfOpen(v); }   // the screen opens quiet: the microphone starts only when Start is pressed
+function tuReadySync(){
+  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn;
+  if(show){
+    const sw = $('#tfSw'), h = $('#tuHost'); if(sw && h) c.style.top = Math.max(120, sw.getBoundingClientRect().bottom - h.getBoundingClientRect().top + 24)+'px';
+    $('#tuReadyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+$('#tuRagaName').textContent.replace(/^All 12 notes$/, 'all 12 notes');
+  }
+  c.hidden = !show;
+}
+$('#tuReadyGo').addEventListener('click', ()=>{ tuRefStop(); tuStart(); });
+$('#tuOnG').addEventListener('click', ()=>tfGo('gauge'));
+$('#tuOnB').addEventListener('click', ()=>tfGo('board'));
 { const g = $('.tu-gauge'); g.addEventListener('click', ()=>{ if(!tuFull) tfOpen('gauge'); }); g.addEventListener('keydown', e=>{ if(!tuFull && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); tfOpen('gauge'); } }); }
 $('#tfRaga').addEventListener('click', ()=>$('#tuRagaBtn').click());
 $$('#tfSw button').forEach(b=>b.addEventListener('click', ()=>tfOpen(b.dataset.tf)));
@@ -9431,8 +9450,24 @@ function prStartRound(list, kind){
   pr = {kind: kind || 'call', calls:[], i:-1, n: list ? list.length : prPrefs().round, list: list || null, pool, phase:'idle', results:[], startedAt: performance.now()};
   prShow('run');
   const go = ()=>prNext();
-  if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+  prRdyGate(()=>{ if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go(); });
 }
+/* a round is set up but silent: nothing sounds, and the microphone stays off, until Start is pressed */
+let prRdyFn = null;
+function prRdyHide(){ const c = $("#prRdy"); if(c) c.hidden = true; prRdyFn = null; }
+function prRdyGate(go){
+  const c = $("#prRdy"); if(!c || !pr){ go(); return; }
+  const mic = !pr.ear, k = pr.kind, n = pr.n > 1 && k!=='walk' ? ' \u00b7 '+pr.n+(k==='hold' || k==='call' ? ' svaras' : ' rounds') : '';
+  $('#prRdyT').textContent = (PR_TITLE[k] || 'Practice') + n;
+  $('#prRdyD').textContent = mic ? 'The microphone is off. It starts, and the practice begins, when you press Start.' : 'Nothing plays yet. The first note sounds when you press Start.';
+  const r = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes';
+  $('#prRdyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+r;
+  $('#prRdyGo').firstElementChild.style.display = mic ? '' : 'none';
+  const sw = $('#prSw').getBoundingClientRect(), rr = $('#prRun').getBoundingClientRect();
+  c.style.top = Math.max(120, sw.bottom - rr.top + 44)+'px'; c.hidden = false; prRdyFn = go;
+  setTimeout(()=>{ try{ $('#prRdyGo').focus({preventScroll:true}); }catch(_){ } }, 50);
+}
+$('#prRdyGo').addEventListener('click', ()=>{ const g = prRdyFn; prRdyHide(); if(g) g(); });
 let prTpWas = null;   // was the Tanpura already playing when the round began? If not, it stops when the round ends
 function prTpEnd(){ if(prTpWas===null) return; const was = prTpWas; prTpWas = null; try{ if(!was && tpPlaying && !etTp) tpStop(); }catch(e){ dbgCatch('prTpEnd', e); } }
 function prStart(){
@@ -9748,6 +9783,7 @@ function prTick(){
 function prShow(which){
   if(which!=='run' && etTp) etTpEnd();
   if(which!=='run') prTpEnd();
+  if(which!=='run') prRdyHide();
   $('#prHome').hidden = which!=='home'; $('#prRun').hidden = which!=='run'; $('#prSum').hidden = which!=='sum';
   $('#prRun').classList.toggle('r-ear', !!(pr && pr.ear)); $('#prRun').classList.toggle('r-dict', !!(pr && pr.kind==='dict')); $('#prRun').classList.toggle('r-sing', !!(pr && pr.kind==='sing')); $('#prRun').classList.toggle('r-pd', !!(pr && pr.kind==='sing' && pr.phase==='phdone')); $('#prHear').textContent = pr && pr.kind==='sing' ? 'Hear it' : 'Hear again'; $('#prRun').classList.toggle('r-whole', !!(pr && pr.kind==='sing' && pr.whole)); $('#prHearMine').hidden = true; if(!(pr && pr.ear)){ $('#prSkip').textContent = 'Skip'; $('#etAns').hidden = true; }
   if(pr && pr.kind) $('#prRunIc').innerHTML = PR_ICON[pr.kind] || '';
@@ -10021,10 +10057,10 @@ function etStart(){
   if(tuOn) tuStop();   // nothing here listens: the microphone is let go
   pr = {kind:p.mode, ear:true, n:p.round, pool, calls:[], i:-1, results:[], phase:'idle', startedAt:performance.now(), diff:ET_DIFF[p.diff], minHeard:null, len:p.dlen, lvl:p.level, streak:0, seen:new Set(), lastDir:''};
   if(p.mode==='tune') pr.plan = etPlan(pr.n);
-  prShow('run'); etTpBegin();
+  prShow('run');
   const v = prVoice(), go = ()=>{ if(pr && pr.ear && pr.phase==='idle') etNext(); };
-  let ld = null; try{ if(v!=='pianosyn') ld = tuLoadSound(v); }catch(_){ }
-  Promise.race([Promise.resolve(ld), new Promise(r=>setTimeout(r, 2500))]).then(go, go);   // the recorded piano is ready before the first note
+  let ld = null; try{ if(v!=='pianosyn') ld = tuLoadSound(v); }catch(_){ }   // the recorded piano starts loading now, while the card waits
+  prRdyGate(()=>{ etTpBegin(); Promise.race([Promise.resolve(ld), new Promise(r=>setTimeout(r, 2500))]).then(go, go); });   // the recorded piano is ready before the first note
 }
 /* the Tanpura plays softly under every ear round, at the same level each time (the slider can change it for that round) */
 const ET_TP_VOL = 15;   // the same soft level every round
@@ -10310,7 +10346,7 @@ function prStartHold(){
   else pr = {kind:'hold', target:list[0], cur:{c:list[0]}, len:p.holdLen*1000, phase:'wait', samples:[], t0:0, settleSince:0, startedAt:performance.now()};   // one svara: no countdown, and its details open at the end
   prShow('run');
   const go = ()=>{ if(!pr || pr.kind!=='hold') return; if(pr.all) prHoldNext(); else { prRenderHold(); if(p.call !== 'show') prPlayTarget(); } };
-  if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go();
+  prRdyGate(()=>{ if(!tuOn){ tuStart().then(()=>{ if(tuOn) go(); else { pr = null; prShow('home'); } }); } else go(); });
 }
 function prHoldNext(){   // a round: count down to the next one, then wait for you to settle on it
   clearInterval(pr.timer); pr.i++;
@@ -13170,6 +13206,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30l', date:'30 Dec 2026', items:[
+    {t:'Start before anything sounds', p:'The Tuner and the Sadhana practices now open quietly. A Start button (Start tuner, or Start) begins the microphone, the Tanpura and the first note only when you press it.'},
+    {t:'Tuner polish', p:'The raga name is no longer cut off, the needle shows two letters (Da, Ga, Ri), the Tuning note is easier to read in dark theme, and the violin board has one clear label for strings an octave lower.'}],
+   fixes:['The Tuner button now says Start tuner and Stop tuner. The floating Tanpura bar stays away on pages that have their own Tanpura card. Long raga names wrap in the Sadhana header and the lesson Raga chip.']},
   {id:'2026-12-30c', date:'30 Dec 2026', items:[
     {t:'A line about each lesson type', p:'Every card on the Abhyasa tab now has a short line under its title, saying what that kind of lesson is for.'}],
    fixes:[]},

@@ -14,7 +14,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
       localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1');
       window.__gum = 0; try { navigator.mediaDevices.getUserMedia = async () => { window.__gum++; throw new Error('no microphone in this test'); }; } catch (e) { }
     });
-    await p.goto('http://localhost:' + port + '/index.html'); await wait(400);
+    await p.addInitScript(require('./autoready')); await p.goto('http://localhost:' + port + '/index.html'); await wait(400);
     await p.click('.tab[data-tab="raga"]'); await p.click('#tuViewSeg button[data-view="practice"]');
     await p.evaluate(() => { tuPrefs().raga = 'janya-mohanam'; tuLoadRaga(); tuRender(); }); await wait(300);
     // every note the app plays is logged with the cents it was shifted by and whether it was steady
