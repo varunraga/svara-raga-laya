@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30p -->
+<!-- Build: 2026-12-30q -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3357,7 +3357,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30p';
+const BUILD = '2026-12-30q';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8029,7 +8029,7 @@ async function tuStart(streamOverride){
   tuStream = stream; tuSrc = ctx.createMediaStreamSource(stream);
   tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N8; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
   tuBuf8 = new Float32Array(TU_N8); tuBuf = tuBuf8.subarray(TU_N8 - TU_N);
-  tuOn = true; tuHist = []; tuVotes = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
+  tuOn = true; tuReadyDone = true; tuHist = []; tuVotes = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
   tuState.listening = true;
   acquireWakeLock();
   tuGate = TU_BASE_GATE; tuLevels = []; tuZeroSince = 0; tuTpWas = tpPlaying; tuTpOffAt = 0; if(tpPlaying) tuCalibrate();
@@ -9119,8 +9119,9 @@ setInterval(()=>{ if(tuFull==='board'){ const pl = $('#vbTuHost .vb-play'), t = 
 $('#tfMore').addEventListener('click', e=>{ e.stopPropagation(); const pl = $('#vbTuHost .vb-play'); if(tuFull==='board' && pl && pl.getAttribute('aria-pressed')==='true'){ pl.click(); setTimeout(tfMoreSync, 60); return; } if($('#tfMenu').hidden) tfMenuOpen(); else tfMenuClose(); });
 document.addEventListener('click', e=>{ if(!e.target.closest('#tfMenu') && !e.target.closest('#tfMore')) tfMenuClose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') tfMenuClose(); });
-function tfOpen(v){ tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); try{ tuTourMaybe(); }catch(_){ } }
-function tfClose(){ tuFull = null; tfSync(true); const card = $('#tuHost'), bar = $('.appbar'); if(card) window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8)}); }
+let tuReadyDone = false;   // the Start card is for arriving from the preview: once the tuner has started, stopping it does not bring the card back
+function tfOpen(v){ if(!tuFull) tuReadyDone = false; tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); try{ tuTourMaybe(); }catch(_){ } }
+function tfClose(){ tuFull = null; tuReadyDone = false; tfSync(true); const card = $('#tuHost'), bar = $('.appbar'); if(card) window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8)}); }
 let tfBarMode = '';
 function tfStripPaint(deg, cls, showing, big, pill){
   const bar = $('#tfBar'); if(!bar) return;
@@ -9190,7 +9191,7 @@ function tuTourMaybe(){   // the first time each screen opens, the tour for it b
 }
 function tfGo(v){ tfOpen(v); }   // the screen opens quiet: the microphone starts only when Start is pressed
 function tuReadySync(){
-  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt;
+  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt && !tuReadyDone;
   if(show){
     $('#tuReadyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+$('#tuRagaName').textContent.replace(/^All 12 notes$/, 'all 12 notes');
   }
@@ -13350,6 +13351,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30q', date:'30 Dec 2026', items:[
+    {t:'Start card only once', p:'In the Tuner full screen, the Start card appears when you arrive from the Tuner page. Stopping the tuner, or switching between the Gauge and the Violin board, no longer brings it back.'}],
+   fixes:[]},
   {id:'2026-12-30p', date:'30 Dec 2026', items:[
     {t:'Start card must be answered', p:'The screen behind the Start card is dimmed and takes no taps. Press Start, or Cancel (the phone Back button works too) to return.'},
     {t:'Raga names on two lines', p:'In the Tuner and Sadhana the raga chip at the top right is dark green and the name wraps to two lines at full size. The Violin or Voice icon shows on every screen except ear rounds.'},

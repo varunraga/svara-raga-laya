@@ -23,16 +23,24 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(await p.evaluate(() => tuOn && gum === 1) && !(await p.isVisible('#tuReady')), T + 'Start tuner opens the microphone and the card goes', await p.evaluate(() => ({ tuOn, gum })));
     ok(/Stop tuner/.test(await p.textContent('#tuStart')), T + 'the dock button now says Stop tuner');
     await p.click('#tuStart'); await wait(500);
-    ok(await p.evaluate(() => !tuOn) && await p.isVisible('#tuReady'), T + 'Stop tuner brings the Ready card back');
+    ok(await p.evaluate(() => !tuOn) && !(await p.isVisible('#tuReady')), T + 'Stop tuner does NOT bring the Ready card back');
+    await p.evaluate(() => tfOpen('board')); await wait(300);
+    ok(!(await p.isVisible('#tuReady')), T + 'switching Gauge/Violin board after a stop shows no card');
+    await p.click('#tuStart'); await wait(700); await p.click('#tuStart'); await wait(500);
+    ok(await p.evaluate(() => !tuOn) && !(await p.isVisible('#tuReady')), T + 'start and stop again: still no card');
+    await p.evaluate(() => { tfClose(); }); await wait(200);
+    await p.click('#tuOnB'); await wait(400);
+    ok(await p.isVisible('#tuReady'), T + 'coming in again from the preview shows the card again');
     await p.evaluate(() => { tfClose(); });
     // Sadhana: a round is silent until Start
     await p.evaluate(() => { [...document.querySelectorAll('#tuViewSeg button')].find(x => x.dataset.view === 'practice').click(); }); await wait(400);
     await p.evaluate(() => prStartRound()); await wait(700);
-    ok(await p.isVisible('#prRdy') && await p.evaluate(() => !tuOn && pr && pr.phase === 'idle' && gum === 1), T + 'a Svara call round shows the Ready card, with nothing heard and the microphone off', await p.evaluate(() => ({ tuOn, ph: pr && pr.phase, gum })));
+    ok(await p.isVisible('#prRdy') && await p.evaluate(() => !tuOn && pr && pr.phase === 'idle' && gum === 2), T + 'a Svara call round shows the Ready card, with nothing heard and the microphone off', await p.evaluate(() => ({ tuOn, ph: pr && pr.phase, gum })));
     ok(/Svara call/.test(await p.textContent('#prRdyT')) && /Sa = /.test(await p.textContent('#prRdyS')), T + 'the card names the practice and the Sa', await p.textContent('#prRdyT'));
     await p.click('#prRdyGo'); await wait(1500);
     ok(await p.evaluate(() => tuOn && pr && pr.phase !== 'idle') && !(await p.isVisible('#prRdy')), T + 'Start begins the round', await p.evaluate(() => ({ tuOn, ph: pr && pr.phase })));
-    await p.evaluate(() => prStopRound()); await wait(300);
+    await p.evaluate(() => prStopRound()); await wait(400);
+    ok(!(await p.isVisible('#prRdy')), T + 'stopping a round does not bring the Start card back');
     // Back from the card leaves nothing running
     await p.evaluate(() => { prShow('home'); pr = null; tuStop(); }); await wait(300); await p.evaluate(() => prStartRound()); await wait(500); await wait(200);
     // the screen behind the card is dimmed and takes no taps; Cancel (like the phone's Back) returns to the settings
