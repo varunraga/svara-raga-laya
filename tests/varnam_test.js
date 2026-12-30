@@ -36,7 +36,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#abNotes .ab-bxs')].length === 12), w + ': 12 lines on the practice page, no sideways scroll');
     ok(await p.evaluate(() => [...document.querySelectorAll('#abNotes .ab-s')].length === 12 * 32), w + ': 384 svaras shown, once, as written');
     await p.evaluate(() => { abExitPractice(); abSyncRunUI(); abPrefs().vsp = '3'; abRenderLesson(); });
-    ok(await p.evaluate(() => [...document.querySelectorAll('#abMode button')].map(x => x.textContent).join() === 'Listen and Play along'), w + ': in Tishra only Listen and Play along', await p.evaluate(() => [...document.querySelectorAll('#abMode button')].map(x => x.textContent).join()));
+    ok(await p.evaluate(() => [...document.querySelectorAll('#abMode button')].map(x => x.textContent).join() === 'Listen,Play along'), w + ': in Tishra only Listen and Play along', await p.evaluate(() => [...document.querySelectorAll('#abMode button')].map(x => x.textContent).join()));
     await c.close();
   }
   ok(!errs.length, 'no page errors ' + errs.join(';')); await b.close(); process.exit(bad ? 1 : 0);

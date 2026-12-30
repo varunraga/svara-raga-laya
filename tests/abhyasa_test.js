@@ -83,11 +83,11 @@ async function run(name, vp, dark) {
   ok(/Mayamalavagowla · 15/.test(await page.textContent('#abRagaName')), 'default raga Mayamalavagowla');
   ok(await page.textContent('#abLessonSub') === 'Adi tala · 8 beats', 'tala under the title', await page.textContent('#abLessonSub'));
   ok(await page.textContent('#abSaTxt') === 'C', 'Sa from the Tanpura');
-  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along|Echo|Your turn|Step by step', 'four ways to practise');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along|Echo|Your turn|Step by step', 'four ways to practise');
   await page.click('#abMode button[data-v="turn"]'); await wait(60);
   ok(/only the tala beat/.test(await page.textContent('#abModeDesc')), 'Your turn explained');
   await page.click('#abSpeed button[data-v="4"]'); await wait(60);
-  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen and Play along', '3rd speed: only Listen and Play along');
+  ok(await page.$$eval('#abMode button', b => b.map(x => x.textContent).join('|')) === 'Listen|Play along', '3rd speed: only Listen and Play along');
   await page.click('#abSpeed button[data-v="1"]'); await wait(60);
   ok(await page.$eval('#abMode button[aria-pressed="true"]', x => x.dataset.v) === 'turn', 'back to 1st speed keeps Your turn');
   // Sa chip changes the Tanpura
@@ -227,7 +227,7 @@ async function run(name, vp, dark) {
     const part = k => P.ev.filter(e => e.part === k); const lines = k => [...new Set(part(k).map(e => e.line))].join(',');
     return { per, end: P.end, beats: P.beats.length, l0: lines(0), l1: lines(1), l2: lines(2), sp: [0, 1, 2].map(k => part(k)[0].sp), lastBeat: P.beats[P.beats.length - 1].n }; });
   ok(tri.l0 === '0,1' && tri.l1 === '2,3,4,5' && tri.l2 === '6,7,8,9' && tri.sp.join() === '1,2,4', 'lines 1-2 in 1st, 3-6 in 2nd, 7-10 in 3rd', tri);
-  ok(Math.abs(tri.end - 2 * 5 * 16) < 1e-6 && tri.beats === 160 && tri.lastBeat === 15, 'exactly 5 cycles of 16 beats: it ends on samam', tri);
+  ok(Math.abs(tri.end - 5 * 16) < 1e-6 && tri.beats === 80 && tri.lastBeat === 15, 'exactly 5 cycles of 16 beats: it ends on samam', tri);
   await page.evaluate(() => abExitPractice());
   await page.evaluate(() => { abOpenLesson('sarali', 4); }); await wait(100);
   ok(await page.evaluate(() => abPrefs().tri && /^Every line in 1st, then 2nd, then 3rd speed · 7 tala cycles/.test($('#abTri').textContent) && !$('#abTri button')), 'Sarali: Trikalam is every line in each speed (7 cycles), no short way', await page.textContent('#abTri'));
@@ -329,7 +329,7 @@ async function run(name, vp, dark) {
   ok(await page.evaluate(() => !$('#abAdv').open), 'Advanced is folded');
   await page.click('#abAdv summary'); await page.click('#abTisra button[data-v="on"]'); await wait(100);
   const ts = await page.evaluate(() => { abOpenPractice(); const P = abSess.plan; return { sp: abSess.B.sp, times: P.times, beats: P.beats.length, endsOnSamam: P.beats.length % abSess.B.beats.length === 0, n: P.ev.length, sub: $('#abNotesSub').textContent }; });
-  ok(ts.sp === 3 && ts.times === 3 && ts.endsOnSamam && ts.n === 16 * 3 * 2, 'Tisra nadai: 3 svaras a beat, three times through, ends on samam', ts);
+  ok(ts.sp === 3 && ts.times === 3 && ts.endsOnSamam && ts.n === 16 * 3, 'Tisra nadai: 3 svaras a beat, three times through, ends on samam', ts);
   await page.evaluate(() => abExitPractice()); await page.evaluate(() => abRenderLesson());
   await shot('13-tisra');
   await page.click('#abTisra button[data-v="off"]');

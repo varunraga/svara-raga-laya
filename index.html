@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30g -->
+<!-- Build: 2026-12-30h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -572,7 +572,7 @@ body.ab-rtpage .ab-book{display:none}
 .ab-grid.alk{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
 .ab-n{min-height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:17px;font-weight:700;padding:4px 2px;line-height:1.1}
 .ab-n small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
-.ab-lvl{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:14px;margin:12px 0 6px}.ab-lvl:first-of-type{margin-top:4px}.ab-lvl small{font-weight:500;font-size:12px;color:var(--mut)}
+.ab-lvl{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;margin:18px 0 8px}.ab-lvl:first-of-type{margin-top:4px}.ab-lvl small{font-weight:500;font-size:12px;color:var(--mut)}
 .ab-advt{font-size:12px;font-weight:700;color:var(--mut);margin:8px 0 4px}.ab-advg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .ab-advg .ab-n{min-height:48px;font-size:16px}.ab-jleg{font-size:12px;color:var(--mut);margin:0 0 2px;line-height:1.35}
 .ab-n.ok{border:2px solid var(--tuOk)} .ab-n.am{border:2px solid var(--tuNear)}
@@ -643,6 +643,8 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .dl.up::after,.dl.dn::after{content:"";position:absolute;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
 .dl.up::after{top:-1px} .dl.dn::after{bottom:-2px}
 .ab-sep{color:var(--mut);font-weight:400;font-family:var(--font,inherit)}
+.ab-gap{display:inline-block;width:.7em}
+.ab-bar{align-self:center;display:inline-flex;align-items:center;color:var(--mut);font-weight:600;line-height:1;padding:0 1px;white-space:nowrap}.ab-kr.gp{margin-left:6px}
 /* geethams and swarajathis */
 .ab-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ab-n.ab-pn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:6px 10px;font-size:15px;line-height:1.2}
@@ -654,7 +656,8 @@ button.ab-lhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .ab-notes.setv .ab-sec{font-family:Georgia,"Noto Serif","Times New Roman",serif;font-size:19px;color:var(--tx);font-weight:700;margin:14px 2px 4px;letter-spacing:0}
 .ab-notes.setv.kn .ab-sec{font-family:"Noto Sans Kannada","Tunga",var(--font,inherit)}
 #paneAbhyasa[data-size="1"] .ab-notes.setv .ab-sec{font-size:23px} #paneAbhyasa[data-size="2"] .ab-notes.setv .ab-sec{font-size:28px}
-.ab-notes.setv.boxes .ab-sec{font-size:16px} #paneAbhyasa[data-size="1"] .ab-notes.setv.boxes .ab-sec{font-size:19px} #paneAbhyasa[data-size="2"] .ab-notes.setv.boxes .ab-sec{font-size:23px}
+.ab-notes.boxes .ab-sec{font-size:19px;color:var(--tx);margin:16px 2px 4px;letter-spacing:0} #paneAbhyasa[data-size="1"] .ab-notes.boxes .ab-sec{font-size:22px} #paneAbhyasa[data-size="2"] .ab-notes.boxes .ab-sec{font-size:26px}
+.ab-notes.setv.boxes .ab-sec{font-size:20px} #paneAbhyasa[data-size="1"] .ab-notes.setv.boxes .ab-sec{font-size:23px} #paneAbhyasa[data-size="2"] .ab-notes.setv.boxes .ab-sec{font-size:28px}
 .ab-comp{font-size:14px;font-weight:600;color:var(--mut);margin:0 2px 4px}
 .ab-bxs.cy .ab-brk{display:block;flex-basis:100%;height:0}
 .ab-bxs.pcx{gap:6px 10px} .ab-bxs.pcx .ab-anga{flex:1 1 auto} .ab-bxs.pcx .ab-kr{flex:1 1 auto} .ab-bxs.pcx .ab-bt{flex:1 1 auto}
@@ -3284,7 +3287,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30g';
+const BUILD = '2026-12-30h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11424,7 +11427,8 @@ const AB_TYPES = [
   {id:'varnam', title:'Varnams', piece:true, varnam:true, ic:'<path d="M4 18c3-9 5-9 8 0s5 9 8 0"/><circle cx="12" cy="6" r="1.6"/>'}
 ];
 const AB_MODES = [
-  {id:'along', label:'Listen and Play along', desc:'The app plays the lesson twice with the tala beat. First you listen and follow the svaras on screen; then you play or sing along while the lesson is a little softer and the tala clearer. Nothing is marked.'},
+  {id:'listen', label:'Listen', desc:'The app plays the lesson with the tala beat. You listen and follow the svaras on screen. Nothing is marked.'},
+  {id:'along', label:'Play along', desc:'The app plays the lesson with the tala beat while you play or sing along: the lesson is a little softer and the tala clearer. Nothing is marked.'},
   {id:'echo', label:'Echo', desc:'The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'},
   {id:'turn', label:'Your turn', desc:'The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'},
   {id:'steps', label:'Step by step', desc:'Listen, then play along (the lesson softer, the tala clearer), then Your turn on your own. The tala carries on between the three; Your turn is marked.'},
@@ -11437,7 +11441,7 @@ const AB_FINGERS = ['little','ring','middle','index','thumb','little','ring','mi
 const AB_DEG = {sa:0, ri:1, ga:2, ma:3, pa:4, da:5, ni:6};
 const AB_LETTER = 'SRGMPDN';
 
-function abPrefs(){ S.abhyasa = S.abhyasa || {}; const a = S.abhyasa; a.raga ||= {}; a.last ||= {}; if(!a.speed) a.speed = 1; if(!a.bpm) a.bpm = 60; if(!a.mode || a.mode==='listen') a.mode = 'along'; return a; }
+function abPrefs(){ S.abhyasa = S.abhyasa || {}; const a = S.abhyasa; a.raga ||= {}; a.last ||= {}; if(!a.speed) a.speed = 1; if(!a.bpm) a.bpm = 60; if(!a.mode) a.mode = 'listen'; return a; }
 function abOnTab(){ const p = $('#paneAbhyasa'); return !!(p && p.classList.contains('on')); }
 function abCount(type){ return type==='alkadv' ? AB_ADV.length : type==='alankara' ? AB_ALK.length : AB_PIECES[type] ? AB_PIECES[type].length : AB_TEXT[type].length; }
 function abTalaOf(type, n){ return AB_PIECES[type] ? AB_PIECES[type][n-1].tala : type==='alkadv' ? AB_ADV[n-1].t+AB_ADV[n-1].j : type==='alankara' ? AB_ALK[n-1].tala : type==='jhanti' ? 'adi2' : 'adi'; }   // Jhanti varisai is sung in Adi tala, 2 kalai
@@ -11638,9 +11642,9 @@ document.addEventListener('click', e=>{ if(document.body.classList.contains('ab-
   document.addEventListener('touchend', e=>{ if(y0===null) return; const t = e.changedTouches[0]; if(t.clientY - y0 > 60 && Math.abs(t.clientX - x0) < 70) document.body.classList.add('ab-showbars'); y0 = null; }, {passive:true}); }
 function abHeadBack(){ if(abRoutine){ abRtAbort(); return; } if(abRtPage){ abRtLeavePage(); return; } if(abView==='result'){ abResBack(); return; } if(abView==='practice'){ abExitPractice(); abRenderLesson(); window.scrollTo(0, 0); } else abLeaveLesson(); }
 function abChips(box, items, cur){ box.innerHTML = items.map(x=>'<button type="button" data-v="'+esc(x.v)+'" aria-pressed="'+(String(x.v)===String(cur))+'">'+(x.pic?'<img class="pic pic-'+x.pic+'" src="img/ic-'+x.pic+'-v1.webp" alt="">':'')+esc(x.label)+'</button>').join(''); }
-function abModesFor(speed, tri){ return (speed===4 || (speed===3 && abIsVarnam())) && !tri ? AB_MODES.filter(m=>m.id==='along') : tri ? AB_MODES.filter(m=>m.id!=='echo') : AB_MODES; }
+function abModesFor(speed, tri){ return (speed===4 || (speed===3 && abIsVarnam())) && !tri ? AB_MODES.filter(m=>m.id==='listen' || m.id==='along') : tri ? AB_MODES.filter(m=>m.id!=='echo') : AB_MODES; }
 function abSpd(){ const p = abPrefs(); return abIsVarnam() ? ({'1':2, '2':4, '3':3, tri:2})[abVsp()] : abIsPiece() ? 1 : p.tisra ? 3 : p.speed; }   // pieces are always sung in 1st speed: only the tempo changes
-function abMode(){ const p = abPrefs(); return abModesFor(abSpd(), !!abTriKind()).some(m=>m.id===p.mode) ? p.mode : 'along'; }
+function abMode(){ const p = abPrefs(); return abModesFor(abSpd(), !!abTriKind()).some(m=>m.id===p.mode) ? p.mode : 'listen'; }
 // Trikalam, short: lessons of 10 lines (sa ri | ga ma pa Sa | ni da pa ma): lines 1-2 in 1st speed, 3-6 in 2nd, 7-10 in 3rd = 5 whole tala cycles
 function abAlkType(type){ return type==='alankara' || type==='alkadv'; }
 function abTriReps(type, lines){ return abAlkType(type) && lines%4!==0 ? 2 : 1; }   // "Every line": 3rd speed once, or twice when once would stop part-way through a tala cycle
@@ -11650,7 +11654,7 @@ function abTriSplits(type, n){ return type==='dhatu' ? [[0,4,1],[4,12,2],[12,20,
 function abTriKind(){ const p = abPrefs(); if(abIsVarnam()) return abVsp()==='tri' ? 'every' : ''; return abIsPiece() || !p.tri || p.tisra ? '' : (p.tri==='short' && abTriShortOk(abType, abN)) ? 'short' : 'every'; }
 const AB_LOOPS = [{v:'1', label:'Off'}, {v:'2', label:'2'}, {v:'3', label:'3'}, {v:'5', label:'5'}, {v:'10', label:'10'}, {v:'0', label:'Keep going'}];
 function abLoopPref(){ const v = abPrefs().loop; return AB_LOOPS.some(x=>+x.v===v) ? v : 1; }   // 1 = off, 0 = keep going
-function abLoopOk(){ const p = abPrefs(); return !p.faster && (abSess ? abSess.mode : p.mode)==='along'; }   // Repeat is for Listen and Play along; Get faster already sets the rounds
+function abLoopOk(){ const p = abPrefs(); return !p.faster && ['listen','along'].includes(abSess ? abSess.mode : p.mode); }   // Repeat is for Listen and Play along; Get faster already sets the rounds
 function abLoops(){ const v = abLoopPref(); return abLoopOk() ? (v===0 ? 50 : v) : 1; }
 function abFasterTo(){ const p = abPrefs(); return p.faster ? Math.max(p.bpm, Math.min(500, p.fastTo || p.bpm + 30)) : p.bpm; }
 function abNums(type){ return [...document.querySelectorAll('.ab-n[data-t="'+type+'"]')].map(b=>+b.dataset.n); }
@@ -11775,18 +11779,18 @@ function abRenderNotes(marks){
     const pl = boxes && abSess && abSess.only===l;
     h += '<div class="ab-nl'+(boxes ? ' bx' : '')+(pl ? ' pl' : '')+'" data-line="'+l+'">'+(boxes ? '<button type="button" class="ab-lno ab-lnb" data-l="'+l+'" aria-expanded="false">Line '+(l+1)+(pl ? ' · practising' : '')+' <span aria-hidden="true">&#9662;</span></button><div class="ab-lact" hidden><button type="button" class="tu-btn" data-act="line" data-l="'+l+'">&#10227; Practise this line</button><button type="button" class="tu-btn" data-act="from" data-l="'+l+'">Start from here</button></div>' : '');
     if(bx){
-      let prevA = -1, prevK = -1, prevC = 0; const nbt = Math.round(B.per/B.sp), cpr = B.pc && B.beats.length<=4 && B.per>B.beats.length ? 2 : 1, cyc = !!(B.pc && B.beats.length>4 && B.beats.length<=6); h += '<div class="ab-bxs'+(B.pc ? ' pcx' : '')+(cyc ? ' cy' : '')+(cpr===2 ? ' cp2' : '')+'">';   // Rupaka (2+4): a whole cycle on one row   // short talas in a piece: two avartanas to a row   // a piece's line can hold several tala cycles
+      let prevA = -1, prevK = -1, prevC = 0; const adiT = /^adi/.test(B.tala), adiQ = b=>{ const n = B.beats.length; return (b % n) * 8 / n; }; const nbt = Math.round(B.per/B.sp), cpr = B.pc && B.beats.length<=4 && B.per>B.beats.length ? 2 : 1, cyc = !!(B.pc && B.beats.length>4 && B.beats.length<=6); h += '<div class="ab-bxs'+(B.pc ? ' pcx' : '')+(cyc ? ' cy' : '')+(cpr===2 ? ' cp2' : '')+'">';   // Rupaka (2+4): a whole cycle on one row   // short talas in a piece: two avartanas to a row   // a piece's line can hold several tala cycles
       for(let b=0;b<nbt;b++){
         const bt = B.beats[b % B.beats.length], cy = Math.floor(b / B.beats.length), i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
         if(bt.a!==prevA || cy!==prevC){
-          if(prevA>=0){ h += '</span></span>'; const A = AB_TALAS[B.tala].angas; if(Math.floor(cy/cpr)!==Math.floor(prevC/cpr) || (cpr===1 && !cyc && (A[prevA][0]==='L' || A[bt.a][0]==='L'))) h += '<span class="ab-brk"></span>'; }
-          h += '<span class="ab-anga"><span class="ab-kr">'; prevA = bt.a; prevK = bt.k; prevC = cy; }
-        else if(bt.k!==prevK){ h += '</span><span class="ab-kr">'; prevK = bt.k; }
+          if(prevA>=0){ h += (adiT ? '<span class="ab-bar">'+(cy!==prevC ? '||' : '|')+'</span>' : '')+'</span></span>'; const A = AB_TALAS[B.tala].angas; if(Math.floor(cy/cpr)!==Math.floor(prevC/cpr) || (cpr===1 && !cyc && (A[prevA][0]==='L' || A[bt.a][0]==='L'))) h += '<span class="ab-brk"></span>'; }
+          h += '<span class="ab-anga"><span class="ab-kr">'+(adiT && b===0 ? '<span class="ab-bar">||</span>' : ''); prevA = bt.a; prevK = bt.k; prevC = cy; }
+        else if(bt.k!==prevK){ const q = adiT ? adiQ(b) : 0; h += '</span><span class="ab-kr'+(q===2 || q===5 || q===7 ? ' gp' : '')+'">'; prevK = bt.k; }
         h += '<span class="ab-bt sp'+B.sp+(bt.g==='clap' && bt.rep===0 ? ' clap' : '')+'" data-b="'+b+'">';
         for(let k=0;k<B.sp && i0+k<B.seq.length;k++) h += sv(i0+k);
         h += '</span>';
       }
-      h += '</span></span></div></div>';
+      h += (adiT ? '<span class="ab-bar">||</span>' : '')+'</span></span></div></div>';
       return h;
     }
     h += '<div class="ab-nt">';
@@ -11795,12 +11799,13 @@ function abRenderNotes(marks){
     const flush = ()=>{ if(word){ ag.push('<span class="ab-w">'+word+'</span>'); word = ''; } };
     const close = sep=>{ parts.push('<span class="ab-pt">'+ag.join(' ')+'\u00a0<span class="ab-sep">'+sep+'</span></span>'); ag = []; };
     ag.push('<span class="ab-sep">||</span>');
+    const adiT = /^adi/.test(B.tala), adiGap = b=>{ const n = B.beats.length, q = (b % n) * 8 / n; return q===2 || q===5 || q===7; };   // Adi tala: a plain gap (no bar) after the 2nd, 5th and 7th of 8 (the 4th, 10th and 14th of 16)
     const nbt = Math.round(B.per/B.sp), rupRows = !!(B.pc && B.beats.length>4 && B.beats.length<=6), rowB = rupRows ? B.beats.length : B.pc && abIsVarnam() ? 8 : B.pc && nbt>=4 ? Math.ceil(nbt/2) : 0;   // a piece: Rupaka, one avartana a row; a varnam (2 kalai), 4 rows of 8 to an avartana
     const rowEnd = (b, bt)=>{ flush(); close(rupRows ? '||' : '|'); parts.push('<br>'); if(rupRows) ag.push('<span class="ab-sep">||</span>'); prevK = bt.k; prevA = bt.a; prevC = Math.floor(b / B.beats.length); };
     for(let b=0;b<nbt;b++){
       const bt = B.beats[b % B.beats.length], cy = Math.floor(b / B.beats.length), i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
       if(rowB && b>0 && b%rowB===0) rowEnd(b, bt);
-      else if(bt.k!==prevK || cy!==prevC){ flush(); if(prevA>=0 && (bt.a!==prevA || cy!==prevC)) close('|'); prevK = bt.k; prevA = bt.a; prevC = cy; }
+      else if(bt.k!==prevK || cy!==prevC){ flush(); if(prevA>=0 && (bt.a!==prevA || cy!==prevC)) close(adiT && cy!==prevC ? '||' : '|'); else if(adiT && adiGap(b)) ag.push('<span class="ab-gap"></span>'); prevK = bt.k; prevA = bt.a; prevC = cy; }
       for(let k=0;k<B.sp && i0+k<B.seq.length;k++) word += sv(i0+k);
     }
     flush(); close('||');
@@ -11908,6 +11913,25 @@ function abSpName(sp){ return abIsVarnam() ? ({2:'1st speed', 4:'2nd speed', 3:'
 /* The run, as a list of every akshara with its own time (seconds from the start), and the tala beats. Parts of a run can be
    at different speeds (Trikalam) and rounds at different tempos (Get faster); the tala never stops between them.
    e: {i (svara in the lesson), at (its place in the run), ts, td (start, length incl. held aksharas), play, score, line, time, part, round, bpm, sp} */
+/* The Uttaranga of a varnam (Charanam, Chittai swaram 1, Charanam, Chittai swaram 2 ... Charanam) in 2nd speed and in Tishra: every Charanam
+   starts at the beginning of a tala cycle (the laghu). When a Chittai swaram does not bring the next Charanam back to the laghu, the whole Chittai
+   is sung again, or, when that cannot work, only its last line; the last Charanam is sung enough times to end on the last beat of the cycle.
+   units: [{i0, i1, name}] in the order above; sp: svaras a beat; returns [{i0, i1, un}] to play in order. */
+function abVAlign(units, sp, nb, A){
+  const tw = 12/sp, cyc = 12*nb, out = []; let pos = 0, off = false;
+  const len = (a, b)=>(b - a)*tw, put = (u, a, b)=>{ out.push({i0:a, i1:b, un:u.un}); pos += len(a, b); };
+  units.forEach((u, k)=>{
+    const last = k===units.length-1;
+    if(k%2===0 && !last){ put(u, u.i0, u.i1); return; }   // a Charanam in the middle: once
+    if(last){ let m = 0; for(let r=1; r<=12; r++) if((pos + r*len(u.i0, u.i1)) % cyc===0){ m = r; break; }
+      if(!m){ m = 1; off = true; } for(let r=0; r<m; r++) put(u, u.i0, u.i1); return; }
+    const chL = len(units[k+1].i0, units[k+1].i1), L = len(u.i0, u.i1); let done = false;
+    for(let r=1; r<=12 && !done; r++) if((pos + r*L) % cyc===0){ for(let q=0; q<r; q++) put(u, u.i0, u.i1); done = true; }
+    for(let j=1; j<=12 && !done; j++){ const tot = L + j*len(u.i1 - A, u.i1); if(u.i1-u.i0 > A && (pos + tot) % cyc===0){ put(u, u.i0, u.i1); for(let q=0; q<j; q++) put(u, u.i1 - A, u.i1); done = true; } }
+    if(!done){ put(u, u.i0, u.i1); off = true; }
+  });
+  out.off = off; return out;
+}
 function abPlan(B, mode, o){
   o = o || {}; const N = B.seq.length, A = B.per, nb = B.beats.length, ev = [], beats = [], you = [], PS = B.ps || B.sp;
   const chunks = [];   // one pass of the lesson: [{i0, i1, sp, time, part, echo}]
@@ -11918,11 +11942,13 @@ function abPlan(B, mode, o){
       const tish = (u, part)=>{ const tp = abVTishra(u.i1 - u.i0, u.mk ? u.mk.i1 - u.mk.i0 : 0, o.vtri && !pt.units, nb), L = [];
         for(let w=0; w<tp.w; w++) L.push({i0:u.i0, i1:u.i1, mk:''}); for(let k=0; k<tp.k; k++) L.push({i0:u.mk.i0, i1:u.mk.i1, mk:u.mk.n});
         L.forEach((c, k)=>local.push({...c, sp:3, time:k, part, pt:pi, rnd:rd, un:u.un, tr:tp.w>1 ? L.length : 0, off:!!tp.off})); };
-      if(o.vtri){ [2,4].forEach((sp, k)=>units.forEach(u=>local.push({i0:u.i0, i1:u.i1, sp, time:0, part:k, pt:pi, rnd:rd, un:u.un}))); units.forEach(u=>tish(u, 2)); }
+      const aligned = (sp, part)=>{ const seq = abVAlign(units, sp, nb, A); seq.forEach((c, k)=>local.push({i0:c.i0, i1:c.i1, sp, time:k, part, pt:pi, rnd:rd, un:c.un, tr:0, off:!!seq.off})); };   // the Uttaranga: each Charanam on the laghu
+      if(o.vtri){ [2,4].forEach((sp, k)=>{ if(pt.units && sp===4) aligned(4, k); else units.forEach(u=>local.push({i0:u.i0, i1:u.i1, sp, time:0, part:k, pt:pi, rnd:rd, un:u.un})); }); if(pt.units) aligned(3, 2); else units.forEach(u=>tish(u, 2)); }
       else if(mode==='echo') units.forEach(u=>{ for(let l=Math.floor(u.i0/A); l<Math.ceil(u.i1/A); l++){ local.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, time:0, part:null, echo:'app', pt:pi, rnd:rd, un:u.un}); local.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, time:0, part:null, echo:'you', pt:pi, rnd:rd, un:u.un}); } });
-      else if(PS===3) units.forEach(u=>tish(u, null));
+      else if(PS===3) { if(pt.units) aligned(3, null); else units.forEach(u=>tish(u, null)); }
+      else if(PS===4 && pt.units) aligned(4, null);
       else units.forEach(u=>local.push({i0:u.i0, i1:u.i1, sp:PS, time:0, part:null, pt:pi, rnd:rd, tr:0, un:u.un}));
-      if(mode==='along') chunks.push(...local.map(c=>({...c, stage:'listen'})), ...local.map(c=>({...c, stage:'along'}))); else chunks.push(...local);
+      if(mode==='listen' || mode==='along') chunks.push(...local.map(c=>({...c, stage:mode}))); else chunks.push(...local);
     } });
   }
   else if(o.tri==='short') abTriSplits(abType, abN).forEach(([l0,l1,sp],k)=>chunks.push({i0:l0*A, i1:Math.min(N, l1*A), sp, time:0, part:k}));
@@ -11933,7 +11959,7 @@ function abPlan(B, mode, o){
   else if(o.range) chunks.push({i0:o.range[0]*A, i1:Math.min(N,(o.range[1]+1)*A), sp:PS, time:0, part:null});   // a stretch of lines once (the pallavi again)
   else if(mode==='echo') for(let l=0;l<B.lines;l++){ chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, time:0, part:null, echo:'app'}); chunks.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:B.sp, time:0, part:null, echo:'you'}); }
   else for(let r=0;r<B.sp;r++) chunks.push({i0:0, i1:N, sp:B.sp, time:r, part:null});   // as before: at 2nd speed the lesson goes round twice
-  if((mode==='steps' || (mode==='along' && !o.parts && !o.range)) && o.line==null){ const base = chunks.splice(0); for(const st of (mode==='along' ? ['listen','along'] : ['listen','along','turn'])) for(const c of base) chunks.push({...c, stage:st}); }
+  if((mode==='steps' || ((mode==='listen' || mode==='along') && !o.parts && !o.range)) && o.line==null){ const base = chunks.splice(0); for(const st of (mode==='steps' ? ['listen','along','turn'] : [mode])) for(const c of base) chunks.push({...c, stage:st}); }
   const tempos = []; for(let bpm=o.bpm; bpm<=(o.to||o.bpm); bpm+=5) tempos.push(bpm);
   if(o.loops>1 && tempos.length===1 && !o.parts) for(let k=1;k<o.loops;k++) tempos.push(o.bpm);   // Repeat: the same tempo, round after round
   let t = 0, at = 0, nbeat = 0;
@@ -12319,7 +12345,7 @@ function abPaint(){
   const e = P.ev[R.pe] || null;
   if(!e) return;
   const st = e.stage || R.mode, you = st==='turn' || (R.mode==='echo' && e.echo==='you');
-  const what = (R.mode==='steps' && e.stage ? 'Step '+(['listen','along','turn'].indexOf(e.stage)+1)+' of 3: ' : '') + (R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : st==='turn' ? 'Your turn: play or sing' : st==='along' ? (R.mode==='steps' ? 'Play along' : 'Your turn to join') : 'Listen');
+  const what = (R.mode==='steps' && e.stage ? 'Step '+(['listen','along','turn'].indexOf(e.stage)+1)+' of 3: ' : '') + (R.mode==='echo' ? (you ? 'Your turn: play this line back' : 'Listen to this line') : st==='turn' ? 'Your turn: play or sing' : st==='along' ? 'Play along' : 'Listen');
   const quiet = you && tuOn && now - R.lastHeard > 2.5*60/e.bpm;
   const vpt = P.parts && P.parts[e.pt], where = (P.line!=null ? 'Practising line '+(e.line+1) : vpt ? vpt.name+' \u00b7 '+(e.un ? e.un : 'line '+(e.line-vpt.l0+1)+' of '+(vpt.l1-vpt.l0+1)) : 'Line '+(e.line+1)+' of '+R.B.lines) + (e.part!=null ? ' · '+abSpName(e.sp) : '') + (e.mk ? ' \u00b7 '+e.mk+' again' : e.tr>1 ? ' \u00b7 time '+(e.time+1)+' of '+e.tr : '') + (P.times>1 && (P.line==null || st==='turn' || !e.stage) ? ' · time '+(e.time+1)+' of '+P.times : '') + (P.rounds>1 ? ' · round '+(e.round+1)+(P.loops ? (abLoopPref()===0 ? '' : ' of '+P.rounds) : ' of '+P.rounds+' · '+e.bpm+' a min') : '');
   const whereS = document.body.classList.contains('ab-vbon') && P.line==null ? where.replace(/^Line \d+ of \d+( \u00b7 )?/, '') : where;   // with the violin board showing, the plain line count is left out: the notes strip already says it
@@ -12459,7 +12485,7 @@ function abTapSvara(i){   // start (or continue) from this svara
 /* ---------- Daily routine: the lessons practised every day, played one after another (kept on this phone) ---------- */
 const AB_RT_SPEEDS = [{v:'1', label:'1st speed'}, {v:'2', label:'2nd speed'}, {v:'4', label:'3rd speed'}, {v:'tri', label:'Trikalam'}];
 let abRoutine = null, abRtEdit = null;
-function abRtItems(){ return (abPrefs().routine || []).filter(x=>AB_TYPES.some(y=>y.id===x.t)).map(x=>x.mode==='listen' ? {...x, mode:'along'} : x); }
+function abRtItems(){ return (abPrefs().routine || []).filter(x=>AB_TYPES.some(y=>y.id===x.t)).map(x=>x); }
 function abRtCount(it){ return it.reduce((s, x)=>s + x.b - x.a + 1, 0); }
 function abRtLabel(x){ const ty = AB_TYPES.find(y=>y.id===x.t), nm = x.t==='alankara' ? 'Fundamental alankara' : x.t==='alkadv' ? 'Advanced alankara' : ty.title;
   return {name: nm+' '+(x.a===x.b ? x.a : x.a+' to '+x.b), how: AB_RT_SPEEDS.find(s=>s.v===String(x.sp)).label+' · '+AB_MODES.find(m=>m.id===x.mode).label}; }
@@ -12716,7 +12742,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,950,"v25"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,479,"v23"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,268,"v21"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,950,"v25"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,479,"v23"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,250,"v22"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -12786,7 +12812,7 @@ const GUIDE = [
   {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras (7 Fundamental and 35 Advanced, the seven talas in five Jāthis), Geethams, Swarajathis, Nottuswarams and Varnams. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Start routine plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
   {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note. Previous and Next, under the lesson name, open the other lessons of the same kind with the same settings.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.'],['Repeat.','In its own card. In Listen and Play along, plays the lesson (both passes) again and again with no pause: 2, 3, 5 or 10 times, or Keep going (up to 50 rounds). The same button is in the play bar, before you press Play.']]},
    {t:'How you practise', img:'abhyasa-settings2', alt:'The lower settings cards', legend:[['How you practise.','Choose what the app does while the lesson plays (below).'],['Sound.','What you play or sing (Violin or Voice), and the instrument the app plays the lesson on. Songs with a repeat also have a "When the song repeats" card above.'],['Advanced.','Tisra nadai, "At the repeat" and other extras.']]},
-   {t:'Four ways to practise', img:'abhyasa-modes', alt:'The practice modes', p:'Pick one in the "How you practise" card. Listen and Play along is the first, then Echo and Your turn. Step by step comes last: it does Listen, Play along and Your turn for you in a row.', legend:[['Listen and Play along.','The app plays the lesson twice. In the first pass you listen and follow the svaras. In the second the page says Your turn to join: the lesson is a little softer and the tala clearer, and you play or sing along. Nothing is marked.'],['Echo.','The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'],['Your turn.','The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'],['Step by step.','Listen, play along, then Your turn on your own, with the tala carrying on between the three. Only Your turn is marked.']]},
+   {t:'Five ways to practise', img:'abhyasa-modes', alt:'The practice modes', p:'Pick one in the "How you practise" card. Listen and Play along come first, then Echo and Your turn. Step by step comes last: it does Listen, Play along and Your turn for you in a row.', legend:[['Listen.','The app plays the lesson with the tala beat. You listen and follow the svaras on screen. Nothing is marked.'],['Play along.','The app plays the lesson while you play or sing along: the lesson is a little softer and the tala clearer. Nothing is marked.'],['Echo.','The app plays one line, then you play or sing the same line back while the tala goes on. Your lines are marked.'],['Your turn.','The app gives only the tala beat. You play or sing the whole lesson, and every svara is marked green, amber or red.'],['Step by step.','Listen, play along, then Your turn on your own, with the tala carrying on between the three. Only Your turn is marked.']]},
    {t:'The practice page', img:'abhyasa-practice', alt:'The practice page with the violin board', legend:[['Hand gesture.','At the top, with the lesson name. In full screen the app bars are hidden: tap the hand, or swipe down from the top, to show them again.'],['The violin board.','Shows where your fingers go (Violin mode only).'],['The running line.','The lesson as one line of svaras. It follows the note being played, which stays at the gold marker. Slide it with your finger or the mouse, or tap a svara or a "Line" tag, to choose where to start. While it plays, sliding jumps the lesson to that point.'],['Violin button.','Shows or hides the violin board. It appears only on the practice page, not on the settings page.'],['Bottom bar.','Tanpura, Violin, Play and Stop. It is the same short bar everywhere, and it never shrinks the lesson.']],
    more:'<p><b>Full screen.</b> On the practice page the app heading and the tab bar go away, so the hand and the violin board get more room. Tap the hand, or swipe down from the top edge, to bring them back. Stop also brings them back.</p><p><b>Lines.</b> Open the list of lines to start from a line (Start from here) or to repeat one line up to 12 times (Practise this line).</p><p><b>Up and down.</b> The Play up and down button plays the upper Sa twice, once at the top of the way up and again as the way down begins.</p><p><b>Notation:</b> choose how svaras are written, sa ri ga, S R G, or Kannada, and the size.</p>'},
   {t:'Your result: the score', img:'abhyasa-res-score', alt:'The top of a lesson result', p:'Your turn, Echo and Step by step end on a result page. Every svara you played or sang is marked. Sound reaches the app a little late, and Bluetooth earphones make it later still. The app measures this delay from your playing, up to one second, and does not count it against you.', legend:[['The score.','How many svaras were right in both pitch and timing. Beside it, Last time shows your previous turn of this lesson.'],['Shruti (pitch).','How many svaras were the right note, and close enough in pitch.'],['Laya (timing).','How many svaras were on time.'],['The tip.','The one thing to work on first.'],['Hear yourself.','Plays back what the microphone heard. It stays on this page only and is not saved.']]},
@@ -13094,6 +13120,11 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30b', date:'30 Dec 2026', items:[
+    {t:'Listen and Play along are separate again', p:'Listen and Play along are two buttons again. Play along has everything Listen has: Repeat, the tempo features and the varnam part chips.'},
+    {t:'Tala dividers in Adi tala', p:'In Adi tala (1 and 2 kalai), a double bar sits only at the start and the end of the avartana, and a single bar after the laghu and after the first dhrutam. Between them there is a small gap. The bars are on the practice pages too.'},
+    {t:'Varnams: the Charanam on the laghu', p:'In 2nd speed and Tishra, each Charanam of the Uttaranga now starts on the laghu of the tala. When a Chittai swaram does not bring you back there, it is sung again (or only its last line), and the last Charanam is sung enough times to end on the last beat.'}],
+   fixes:['Headings such as Pallavi and Charanam are bigger on the practice pages, and Fundamentals, Advanced, Pillari Geethams and Sanchari Geethams are bigger in their cards.']},
   {id:'2026-12-30a', date:'30 Dec 2026', items:[
     {t:'Tempo plan card', p:'The Tempo plan is one tappable card under Play, with a speed-graph icon. Tap it to open and set the plan (it says On, with the rounds and the BPM range); tap it again to close it (Off). Practice helpers is a card that opens to show the Count-in and Accent each anga switches.'},
     {t:'Upper octave notes', p:'Upper-octave svaras are now written as the same small letter with a dot above (sa, ri, ga and S, R, G as well as Kannada), instead of a capital letter.'},
