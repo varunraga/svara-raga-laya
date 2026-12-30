@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30h -->
+<!-- Build: 2026-12-30i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2381,6 +2381,15 @@ body.tf-full #paneRaga{padding-bottom:0}
 .ab-s.ab-pc .ab-sy{font-weight:700;color:#8A4B00}
 :root[data-theme=dark] .ab-s.ab-pc .ab-sy{color:#F2B35A}
 .ab-notes.setv .ab-s.ab-pc .ab-sy{font-size:.95em;font-style:italic}
+.ab-notes .ab-nt.ab-gt{display:block;font-size:15px;line-height:1.2;word-spacing:0}
+#paneAbhyasa[data-size="1"] .ab-notes .ab-nt.ab-gt{font-size:18px} #paneAbhyasa[data-size="2"] .ab-notes .ab-nt.ab-gt{font-size:21px}
+.ab-gr{display:flex;align-items:flex-start;margin:0 0 10px}
+.ab-gc{flex:1 1 0;min-width:0;text-align:center}
+.ab-gc .ab-s.ab-pc{display:flex;width:100%;align-items:center;padding:2px 0}
+.ab-gc .ab-s.ab-pc .ab-sy{font-size:.68em;font-style:italic;line-height:1.5;overflow:visible}
+.ab-gc .ab-s.ab-pc .ab-sv{padding-bottom:.55em}
+.ab-gr .ab-bar{flex:0 0 11px;text-align:center;color:var(--mut);line-height:1.5;white-space:nowrap;display:block;align-self:flex-start;padding:0;font-size:.95em}
+.ab-gp{flex:0 0 9px}
 .ab-notes.boxes .ab-s.ab-pc .ab-sy{font-size:.82em}
 .tpl-card .tp-tile.on b,.tpl-card .tp-tile.on span{color:#1A1200}
 </style>
@@ -3287,7 +3296,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30h';
+const BUILD = '2026-12-30i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11779,7 +11788,7 @@ function abRenderNotes(marks){
     const pl = boxes && abSess && abSess.only===l;
     h += '<div class="ab-nl'+(boxes ? ' bx' : '')+(pl ? ' pl' : '')+'" data-line="'+l+'">'+(boxes ? '<button type="button" class="ab-lno ab-lnb" data-l="'+l+'" aria-expanded="false">Line '+(l+1)+(pl ? ' · practising' : '')+' <span aria-hidden="true">&#9662;</span></button><div class="ab-lact" hidden><button type="button" class="tu-btn" data-act="line" data-l="'+l+'">&#10227; Practise this line</button><button type="button" class="tu-btn" data-act="from" data-l="'+l+'">Start from here</button></div>' : '');
     if(bx){
-      let prevA = -1, prevK = -1, prevC = 0; const adiT = /^adi/.test(B.tala), adiQ = b=>{ const n = B.beats.length; return (b % n) * 8 / n; }; const nbt = Math.round(B.per/B.sp), cpr = B.pc && B.beats.length<=4 && B.per>B.beats.length ? 2 : 1, cyc = !!(B.pc && B.beats.length>4 && B.beats.length<=6); h += '<div class="ab-bxs'+(B.pc ? ' pcx' : '')+(cyc ? ' cy' : '')+(cpr===2 ? ' cp2' : '')+'">';   // Rupaka (2+4): a whole cycle on one row   // short talas in a piece: two avartanas to a row   // a piece's line can hold several tala cycles
+      let prevA = -1, prevK = -1, prevC = 0; const adiT = false, adiQ = b=>0; const nbt = Math.round(B.per/B.sp), cpr = B.pc && B.beats.length<=4 && B.per>B.beats.length ? 2 : 1, cyc = !!(B.pc && B.beats.length>4 && B.beats.length<=6); h += '<div class="ab-bxs'+(B.pc ? ' pcx' : '')+(cyc ? ' cy' : '')+(cpr===2 ? ' cp2' : '')+'">';   // Rupaka (2+4): a whole cycle on one row   // short talas in a piece: two avartanas to a row   // a piece's line can hold several tala cycles
       for(let b=0;b<nbt;b++){
         const bt = B.beats[b % B.beats.length], cy = Math.floor(b / B.beats.length), i0 = l*B.per + b*B.sp; if(i0 >= B.seq.length) break;
         if(bt.a!==prevA || cy!==prevC){
@@ -11792,6 +11801,21 @@ function abRenderNotes(marks){
       }
       h += (adiT ? '<span class="ab-bar">||</span>' : '')+'</span></span></div></div>';
       return h;
+    }
+    if(B.pc){   // a piece or varnam: every svara in its own column with its sahitya under it, the columns the same on every row
+      const nb = B.beats.length, per = B.per, adiT = /^adi/.test(B.tala), C = per<=8 ? per : ([8,7,6,5,4,3,2].find(c=>per%c===0) || 8);
+      const bnd = j=>{ if(j===per) return '||'; if(adiT){ const f = j*8/per; return f===4 || f===6 ? '|' : f===2 || f===5 || f===7 ? 'gap' : ''; }   // Adi: bars after the laghu and the first dhrutam, a small gap between the rest
+        return B.beats[Math.floor((j-1)*nb/per)].a !== B.beats[Math.floor(j*nb/per)].a ? '|' : ''; };
+      let rows = '';
+      for(let j0=0; j0<per; j0+=C){
+        let r = '<div class="ab-gr"><span class="ab-bar">'+(j0===0 ? '||' : '')+'</span>';
+        for(let j=j0; j<j0+C; j++){
+          const i = l*per + j; r += i < B.seq.length ? '<div class="ab-gc">'+sv(i)+'</div>' : '<div class="ab-gc"></div>';
+          if(j<j0+C-1 || bnd(j+1)==='||' || bnd(j+1)==='|'){ const t = bnd(j+1); r += t==='gap' ? '<span class="ab-gp"></span>' : t ? '<span class="ab-bar">'+t+'</span>' : ''; }
+        }
+        rows += r+'</div>';
+      }
+      return h + '<div class="ab-nt ab-gt">'+rows+'</div></div>';
     }
     h += '<div class="ab-nt">';
     // each part of the tala (between the | marks) stays on one row, so a long line breaks only at a |
@@ -13122,7 +13146,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
 const WHATSNEW = [
   {id:'2026-12-30b', date:'30 Dec 2026', items:[
     {t:'Listen and Play along are separate again', p:'Listen and Play along are two buttons again. Play along has everything Listen has: Repeat, the tempo features and the varnam part chips.'},
-    {t:'Tala dividers in Adi tala', p:'In Adi tala (1 and 2 kalai), a double bar sits only at the start and the end of the avartana, and a single bar after the laghu and after the first dhrutam. Between them there is a small gap. The bars are on the practice pages too.'},
+    {t:'Notation in columns', p:'In Geethams, Swarajathis, Nottuswarams and Varnams, every svara now sits in its own column with its sahitya under it, and the columns line up row after row. The \u2013 and , take a column of their own. In Adi tala a double bar marks the start and end of the avartana, a single bar comes after the laghu and after the first dhrutam, and a small gap sits between the other beats.'},
     {t:'Varnams: the Charanam on the laghu', p:'In 2nd speed and Tishra, each Charanam of the Uttaranga now starts on the laghu of the tala. When a Chittai swaram does not bring you back there, it is sung again (or only its last line), and the last Charanam is sung enough times to end on the last beat.'}],
    fixes:['Headings such as Pallavi and Charanam are bigger on the practice pages, and Fundamentals, Advanced, Pillari Geethams and Sanchari Geethams are bigger in their cards.']},
   {id:'2026-12-30a', date:'30 Dec 2026', items:[
