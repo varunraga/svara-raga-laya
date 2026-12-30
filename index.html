@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30d -->
+<!-- Build: 2026-12-30e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -433,6 +433,27 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .pr-pvh{position:relative;display:block;height:20px;margin-top:6px;border-radius:5px;background:color-mix(in srgb,var(--tuNear) 26%,var(--prCard))}
 .pr-pvh i{position:absolute;left:0;right:0;top:6px;height:8px;background:color-mix(in srgb,var(--tuOk) 38%,var(--prCard))}
 .pr-pvh b{position:absolute;left:0;width:62%;top:9px;height:2px;border-radius:1px;background:var(--tuNeedle)}
+
+/* Sadhana cards: one layout, one picture or preview line each */
+.pr-modes{gap:12px}
+.pr-mode{flex-wrap:wrap;align-items:center;min-height:0;padding:12px 12px 12px 14px}
+.pr-mode .pr-mt{flex:1 1 0}
+.pr-mode .pr-pvq,.pr-mode .pr-pvw,.pr-mode .pr-pvh{display:none}
+.pr-pv{flex:0 0 100%;order:9;margin-top:8px;min-width:0;display:flex;justify-content:center}
+.pr-pv .mk{display:block;height:var(--h,50px);aspect-ratio:var(--ar);max-width:100%;background:var(--on);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.pr-pv .hb,.pr-pv .mt{display:block;position:relative;width:100%;height:26px;border-radius:7px;background:color-mix(in srgb,var(--tuNear) 26%,var(--prCard))}
+.pr-pv .hb i{position:absolute;left:0;right:0;top:9px;height:8px;background:color-mix(in srgb,var(--tuOk) 38%,var(--prCard))}
+.pr-pv .hb b{position:absolute;left:0;width:62%;top:12px;height:2px;background:var(--tuNeedle)}
+.pr-pv .mt i{position:absolute;left:34%;right:34%;top:0;bottom:0;background:color-mix(in srgb,var(--tuOk) 38%,var(--prCard))}
+.pr-pv .mt b{position:absolute;left:52%;top:0;bottom:0;width:2px;background:var(--tuNeedle)}
+.pr-pv .dr{display:flex;gap:6px;height:26px;align-items:center}
+.pr-pv .dr span{width:32px;height:26px;border-radius:7px;border:1.5px dashed var(--mut);box-sizing:border-box}
+.pr-pv .dr span.f{border:1.5px solid var(--prIcBg);background:var(--prIcBg);color:var(--prIcFg);font-size:12px;font-weight:700;display:grid;place-items:center}
+.pr-ic .ic-mk,.pr-ic .ic-mk.wd{width:30px;height:30px}.pr-ic .ic-mk.wd{width:36px}
+/* Tuner / Sadhana switch: smaller icons, a little more room before the word */
+.tu-tabs .vt{gap:12px;font-size:18px;font-weight:800}
+.tu-tabs svg{width:20px;height:20px;stroke-width:1.9}
+.tu-tabs svg.g{width:28px;height:20px}
 .pr-head{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px 8px 6px;border-radius:14px;background:var(--bar);color:var(--acc)}
 .pr-head b{font-size:17px}
 .pr-head .pr-ic.sm{background:color-mix(in srgb,var(--acc) 20%,var(--bar))}
@@ -2520,14 +2541,14 @@ body.tf-full #paneRaga{padding-bottom:0}
             <div id="prPick">
             <div class="pr-modes" aria-label="Sadhana types">
               <p class="pr-grp">Practise by singing or playing</p>
-              <button type="button" class="pr-mode" data-pmode="call"><span class="pr-ic"><i class="ic-mk" style="--m:url(img/ic-call-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Svara call</b><em class="pr-pvq" id="prPvCall" aria-hidden="true"></em></span><span class="pr-md">The app calls a svara, you play or sing it</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
-              <button type="button" class="pr-mode" data-pmode="sing"><span class="pr-ic"><i class="ic-mk wd" style="--m:url(img/ic-sing-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Sing the phrase</b></span><span class="pr-md">Read a short phrase and sing or play it svara by svara</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
-              <button type="button" class="pr-mode" data-pmode="walk"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Scale walk</b></span><span class="pr-md">The raga's arohanam and avarohanam, note by note</span><span class="pr-pvw" id="prPvWalk" aria-hidden="true"></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
-              <button type="button" class="pr-mode" data-pmode="hold"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-5.5 4.6-5.5 6.8 0s4.6 5.5 6.8 0 3.8-4.5 6.4-2"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Hold a note</b></span><span class="pr-md">Hold one svara steady and see how well</span><span class="pr-pvh" aria-hidden="true"><i></i><b></b></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
+              <button type="button" class="pr-mode" data-pmode="call"><span class="pr-ic"><i class="ic-mk" style="--m:url(img/ic-call-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Svara call</b><em class="pr-pvq" id="prPvCall" aria-hidden="true"></em></span><span class="pr-md">The app calls a svara, you play or sing it</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-call-v1.webp);--ar:2.91;--h:50px"></i></span></button>
+              <button type="button" class="pr-mode" data-pmode="sing"><span class="pr-ic"><i class="ic-mk wd" style="--m:url(img/ic-sing-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Sing the phrase</b></span><span class="pr-md">Read a short phrase and sing or play it svara by svara</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-sing-v1.webp);--ar:4.51;--h:52px"></i></span></button>
+              <button type="button" class="pr-mode" data-pmode="walk"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Scale walk</b></span><span class="pr-md">The raga's arohanam and avarohanam, note by note</span><span class="pr-pvw" id="prPvWalk" aria-hidden="true"></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-walk-v1.webp);--ar:3.83;--h:64px"></i></span></button>
+              <button type="button" class="pr-mode" data-pmode="hold"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-5.5 4.6-5.5 6.8 0s4.6 5.5 6.8 0 3.8-4.5 6.4-2"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Hold a note</b></span><span class="pr-md">Hold one svara steady and see how well</span><span class="pr-pvh" aria-hidden="true"><i></i><b></b></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><span class="hb"><i></i><b></b></span></span></button>
               <p class="pr-grp">Ear training · listen and tap</p>
-              <button type="button" class="pr-mode" data-pmode="name"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 2.4-1.4 3.2-2.4 4.2-.8.8-1.1 1.4-1.1 2.3a2.5 2.5 0 0 1-5 0"/><path d="M10 9a2 2 0 0 1 4 0"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Name the svara</b></span><span class="pr-md">Hear a note and tap which svara it is</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
-              <button type="button" class="pr-mode" data-pmode="tune"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7a4 4 0 0 0 8 0V3"/><path d="M12 14v7"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>In or off tune</b></span><span class="pr-md">Hear a note and decide if it is in tune</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
-              <button type="button" class="pr-mode" data-pmode="dict"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Swara dictation</b></span><span class="pr-md">Hear a short phrase and tap its svaras in order</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span></button>
+              <button type="button" class="pr-mode" data-pmode="name"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 2.4-1.4 3.2-2.4 4.2-.8.8-1.1 1.4-1.1 2.3a2.5 2.5 0 0 1-5 0"/><path d="M10 9a2 2 0 0 1 4 0"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Name the svara</b></span><span class="pr-md">Hear a note and tap which svara it is</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-name-v1.webp);--ar:4.74;--h:54px"></i></span></button>
+              <button type="button" class="pr-mode" data-pmode="tune"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7a4 4 0 0 0 8 0V3"/><path d="M12 14v7"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>In or off tune</b></span><span class="pr-md">Hear a note and decide if it is in tune</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><span class="mt"><i></i><b></b></span></span></button>
+              <button type="button" class="pr-mode" data-pmode="dict"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Swara dictation</b></span><span class="pr-md">Hear a short phrase and tap its svaras in order</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><span class="dr"><span class="f">Sa</span><span class="f">Ri2</span><span></span><span></span><span></span></span></span></button>
             </div>
             </div>
             <div id="prSetup" hidden>
@@ -3263,7 +3284,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30d';
+const BUILD = '2026-12-30e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -12695,7 +12716,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,803,"v23"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,479,"v23"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,268,"v21"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,1046,"v24"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,479,"v23"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,268,"v21"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
