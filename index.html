@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30m -->
+<!-- Build: 2026-12-30n -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -262,11 +262,11 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-raga span{overflow:hidden;white-space:normal;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tu-raga small{color:var(--mut);font-size:12px}
 /* the Ready card: a round or the Tuner is set up, silent, until Start */
-.pr-ready,.tu-ready{position:absolute;left:12px;right:12px;z-index:40;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.pr-ready,.tu-ready{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);width:calc(100% - 24px);max-width:440px;margin:0 auto;z-index:40;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .pr-ready[hidden],.tu-ready[hidden]{display:none}
 .pr-ready h3,.tu-ready h3{margin:0 0 4px;font-size:19px}.pr-ready p,.tu-ready p{margin:0 0 12px;font-size:14px;color:var(--mut)}
 .pr-ready-go,.tu-ready-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--on);color:var(--onTx,#ffb81c);font:inherit;font-weight:800;font-size:20px;cursor:pointer}
-.pr-ready-go img,.tu-ready-go img{width:30px;height:30px}.pr-ready-s{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.pr-ready-go img,.tu-ready-go img{width:auto;height:34px;object-fit:contain}.pr-ready-s{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
 #prRun{position:relative}
 .tu-note{text-align:center;margin-top:10px;min-height:118px}
 .tu-dots{font-size:20px;line-height:12px;height:12px;letter-spacing:2px;color:var(--tx)}
@@ -313,9 +313,6 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-start{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:inherit;font-weight:700;font-size:16px}
 .tu-start.on{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 .tu-strings{margin-top:12px}
-.tu-tourbtn{display:block;margin:0 auto 12px;min-height:44px;padding:0 16px;border:2px solid var(--on);border-radius:999px;background:var(--card);color:var(--tx);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
-.tu-tourbtn span{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:4px;border-radius:50%;background:var(--on);color:var(--onTx,#ffb81c);font-size:13px;font-weight:800}
-#tuHost.tf .tu-tourbtn,#tuHost.prf .tu-tourbtn{display:none!important}
 /* the Tuner tour: a lit part of the screen and a card that says what it is */
 .tut{position:fixed;inset:0;z-index:950}.tut[hidden]{display:none}
 .tut-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.66),0 0 0 3px #f5a623 inset;pointer-events:none;transition:all .2s}
@@ -326,7 +323,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tut-f button.go{background:var(--on);color:var(--onTx,#ffb81c);padding:0 20px;font-weight:700}
 .ts-guide{margin:0 0 10px}
 .ts-foot{display:flex;gap:8px}.ts-foot .tu-start{flex:1 1 0;min-width:0;font-size:15px}
-.ts-gstart{flex:1 1 0;min-width:0;min-height:48px;box-sizing:border-box;border:2px solid var(--on);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}.ts-gstart[hidden]{display:none}
+.ts-gstart{flex:1 1 0;min-width:0;min-height:48px;box-sizing:border-box;border:2px solid #2F9E6C;border-radius:12px;background:#DDF3E6;color:var(--tx);font:inherit;font-weight:800;font-size:15px;cursor:pointer}.ts-gstart[hidden]{display:none}
 .ts-gbar{padding:10px 12px;border-radius:14px;background:#e6f2ea;color:#0e3a2a;text-align:center}
 .ts-gbar.fin{background:#d8f0e0}
 .ts-gt{font-weight:800;font-size:16.5px}.ts-gbar.fin .ts-gt{font-size:18px}
@@ -335,7 +332,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .ts-gbtns{display:flex;gap:8px;justify-content:center;margin-top:8px}.ts-gbtns:not(:has(button:not([hidden]))){display:none}
 .ts-gbtns button{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid #0e3a2a;background:none;color:#0e3a2a;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}
 .ts-gbtns button#tsGuideAgain{background:#0e3a2a;color:#ffb81c}
-:root[data-theme="dark"] .ts-gbar{background:#1f3b2d;color:#e8f5ec}:root[data-theme="dark"] .ts-gbar.fin{background:#1d4a30}
+:root[data-theme="dark"] .ts-gstart{background:#1f3b2d;color:#e8f5ec;border-color:#3fbf86}:root[data-theme="dark"] .ts-gbar{background:#1f3b2d;color:#e8f5ec}:root[data-theme="dark"] .ts-gbar.fin{background:#1d4a30}
 :root[data-theme="dark"] .ts-gbtns button{border-color:#7fe0a8;color:#e8f5ec}:root[data-theme="dark"] .ts-gbtns button#tsGuideAgain{background:#7fe0a8;color:#0e2a1a}
 :root[data-theme="dark"] .ts-dots i{background:#3b4a40}
 .tu-strings .hd{display:flex;justify-content:space-between;align-items:baseline}
@@ -2315,9 +2312,11 @@ body.tf-full #paneRaga{padding-bottom:0}
 @media (max-width:370px){#paneLaya #talaPracticeFold .tala-chip{font-size:13px} #talaPracticeHint{font-size:12px}}
 #paneLaya .tala-layout>.tp-controls{padding-left:14px;padding-right:14px}   /* Tempo and Click volume line up with the cards above and below */
 /* Listening to (Violin, Voice) and Play the notes on (Piano, Synth, Violin) are the same size as in the lesson settings */
-#tuModeSeg button,#prSndChips button{height:58px;min-height:58px;font-size:14px;gap:2px;padding:3px 2px}
-#tuModeSeg button img,#prSndChips button img.snd-ic{height:21px;width:auto;max-width:78px}
-#tuModeSeg button img.pic-voice{height:18px} #prSndChips button[data-snd="pianosyn"] img{height:14px;margin:3px 0}
+#prSndChips button{height:58px;min-height:58px;font-size:14px;gap:2px;padding:3px 2px}
+#tuModeSeg button{height:76px;min-height:76px;font-size:14.5px;gap:4px;padding:4px 2px}
+#prSndChips button img.snd-ic{height:21px;width:auto;max-width:78px}
+#tuModeSeg button img.pic-violin,#tuModeSeg button img{height:42px;width:auto;max-width:90px}
+#tuModeSeg button img.pic-voice{height:40px} #prSndChips button[data-snd="pianosyn"] img{height:14px;margin:3px 0}
 /* ---------- Tempo plan card (under Play) and Practice helpers ---------- */
 .tpl-card{margin:18px 14px;border:2px solid #FFB020;border-radius:16px;background:var(--paper);padding:12px 12px 14px;box-shadow:0 2px 10px rgba(255,176,32,.25)}
 .tpc-h{display:flex;align-items:center;gap:10px}
@@ -2544,7 +2543,6 @@ body.tf-full #paneRaga{padding-bottom:0}
           <button type="button" data-view="practice" aria-pressed="false"><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/></svg>Sadhana</span><small>Guided svara practice</small></button>
         </div>
         <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><b>Start here: tune your strings</b><small>Do this before each practice</small></span><span class="go">Tune now</span></button>
-        <button type="button" class="tu-tourbtn" id="tuTourBtn"><span aria-hidden="true">?</span> Show me how the Tuner works</button>
         <div id="tuPick">
         <div class="tu-seg" id="tuModeSeg" role="group" aria-label="Instrument">
           <span class="tu-seglab" aria-hidden="true">Listening to</span><span class="tu-seglab-d">The app listens to what you play or sing. Pick one.</span>
@@ -3351,7 +3349,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30m';
+const BUILD = '2026-12-30n';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -8958,7 +8956,6 @@ function stCardSync(){
   let show = tuMode==='violin';
   try{ if(show && tuView==='practice' && !($('#prHome').hidden === false && prStage==='pick')) show = false; }catch(e){ dbgCatch('stCardSync', e); }
   c.style.display = show ? '' : 'none';
-  try{ const r = $('#tuTourBtn'); if(r) r.style.display = (tuView==='tuner') ? '' : 'none'; }catch(e){ dbgCatch('stCardSync', e); }
 }
 function stStartPaint(){
   const b = $('#stStart'); if(!b) return;
@@ -9178,7 +9175,6 @@ $('#ttNext').addEventListener('click', tuTourNext);
 $('#ttSkip').addEventListener('click', ()=>tuTourEnd(true));
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && tuTourSt){ e.preventDefault(); tuTourEnd(true); } });
 window.addEventListener('resize', ()=>{ if(tuTourSt) setTimeout(tuTourRender, 80); });
-$('#tuTourBtn').addEventListener('click', ()=>tuTourOpen('gauge', true));
 function tuTourMaybe(){   // the first time each screen opens, the tour for it begins (not under an automated test, unless ?tutour=1)
   if(tuTourSt || !tuFull) return; if(navigator.webdriver && !/[?&]tutour=1/.test(location.search)) return;
   const part = tuFull==='board' ? 'board' : 'gauge', t = tuPrefs(); if(t[part==='board' ? 'tourB' : 'tourG']) return;
@@ -9188,7 +9184,6 @@ function tfGo(v){ tfOpen(v); }   // the screen opens quiet: the microphone start
 function tuReadySync(){
   const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt;
   if(show){
-    const sw = $('#tfSw'), h = $('#tuHost'); if(sw && h) c.style.top = Math.max(120, sw.getBoundingClientRect().bottom - h.getBoundingClientRect().top + 24)+'px';
     $('#tuReadyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+$('#tuRagaName').textContent.replace(/^All 12 notes$/, 'all 12 notes');
   }
   c.hidden = !show;
@@ -9587,8 +9582,7 @@ function prRdyGate(go){
   const r = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes';
   $('#prRdyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+r;
   $('#prRdyGo').firstElementChild.style.display = mic ? '' : 'none';
-  const sw = $('#prSw').getBoundingClientRect(), rr = $('#prRun').getBoundingClientRect();
-  c.style.top = Math.max(120, sw.bottom - rr.top + 44)+'px'; c.hidden = false; prRdyFn = go;
+  c.hidden = false; prRdyFn = go;
   setTimeout(()=>{ try{ $('#prRdyGo').focus({preventScroll:true}); }catch(_){ } }, 50);
 }
 $('#prRdyGo').addEventListener('click', ()=>{ const g = prRdyFn; prRdyHide(); if(g) g(); });
@@ -13171,11 +13165,11 @@ pgSwipe($('#gdScroll'), {
 });
 function gdOpen(sec){
   pgEnd(); gdSec = sec || null; gdRender();
-  const g = $('#guide'); g.classList.add('show'); g._prev = document.activeElement; $('#gdClose').focus();
+  const g = $('#guide'); g._direct = !!sec; g.classList.add('show'); g._prev = document.activeElement; $('#gdClose').focus();
   gdPrefetch();
 }
 function gdClose(){ pgEnd(); const g = $('#guide'); if(!g.classList.contains('show')) return; g.classList.remove('show'); if(g._prev && g._prev.focus) try{ g._prev.focus(); }catch(_){} }
-function gdBack(){ pgEnd(); if(gdSec){ gdSec = null; gdRender(); } else gdClose(); }
+function gdBack(){ pgEnd(); if(gdSec && !$('#guide')._direct){ gdSec = null; gdRender(); } else gdClose(); }   // opened straight onto a page (from a tab's ? or from search): Back returns to that tab
 function gdTry(c){   // "Try it": go to the tab (and the part) the card talks about, and close the Guide
   gdClose(); closeModal('mdSettings');
   if(c.tab){ try{ go(c.tab); }catch(_){ dbgCatch('gdTry', _); } }
@@ -13330,8 +13324,14 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30n', date:'30 Dec 2026', items:[
+    {t:'Back goes to your tab', p:'When you open a Guide page from a tab, Back now returns to that tab, not to the Guide list.'},
+    {t:'Start card in the middle', p:'The Ready card now sits in the middle of the screen, and the microphone picture on its button is no longer stretched.'},
+    {t:'Bigger Violin and Voice icons', p:'The Listening to icons are larger in the Tuner and in Sadhana.'},
+    {t:'Tune all strings is green', p:'The Tune all strings button has a light green shade so it stands out. The replay button for the Tuner tour is gone: the tour shows once.'}],
+   fixes:[]},
   {id:'2026-12-30m', date:'30 Dec 2026', items:[
-    {t:'Tuner tour', p:'The first time you open the Gauge, and the first time you open the Violin board, a short tour shows what each part is for. Show me how the Tuner works, on the Tuner page, plays it again whenever you like: the Gauge first, then the Violin board.'},
+    {t:'Tuner tour', p:'The first time you open the Gauge, and the first time you open the Violin board, a short tour shows what each part is for. It shows once for each, and never turns the microphone on.'},
     {t:'Tune all strings, one by one', p:'In Tune your strings, one button now takes you through the four strings in order. It asks for each string, ticks it when it holds in tune, moves on to the next, and ends with a card that lets you check all four again.'}],
    fixes:[]},
   {id:'2026-12-30l', date:'30 Dec 2026', items:[

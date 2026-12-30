@@ -36,7 +36,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await p.click('#tfMore'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => vbTu.playing === false), w + ': the chip stops the scale while it plays');
     const hd = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(); const a = q('#tfBack'), m = q('#tfMore'), r = q('#tfRaga'); return {w:[a.width, m.width, r.width].map(Math.round), h:[a.height, m.height, r.height].map(Math.round), order:a.left < m.left && m.left < r.left, rightEdge: Math.round(innerWidth - r.right)}; });
-    ok(hd.order && Math.abs(hd.w[0]-hd.w[1]) <= 1 && Math.abs(hd.w[1]-hd.w[2]) <= 1 && Math.abs(hd.h[0]-hd.h[2]) <= 1, w + ': Tuner, drop-down and raga buttons are the same size, raga on the right', hd);
+    ok(hd.order && hd.w[2] >= hd.w[1] && hd.w[1] >= hd.w[0] && Math.abs(hd.h[0]-hd.h[2]) <= 1, w + ': Tuner, drop-down and raga buttons are the same height, raga on the right and widest (it carries the raga name)', hd);
     await p.evaluate(() => { const r = tuAllRagas().find(r => /^mohanam$/i.test(r.name)); tuPrefs().raga = r.id; tuLoadRaga(); });
     await p.click('#tfRaga'); await p.waitForTimeout(400);
     const order = await p.evaluate(() => [...document.querySelectorAll('#tuRagaList .tu-rname')].slice(0, 2).map(x => x.textContent));
@@ -49,8 +49,8 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     // spare Back steps are stored on taps, never more than 6, and a run of Backs goes level by level
     await p.click('.tab[data-tab="laya"]'); await p.waitForTimeout(200); await p.click('.pane.on .gq'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => NAV.n === NAV_MAX), w + ': taps store spare Back steps', await p.evaluate(() => NAV.n));
-    const seq = []; for (let k = 0; k < 4; k++) { await p.goBack().catch(() => {}); await p.waitForTimeout(300); seq.push(await p.evaluate(() => (gdIsOpen() ? (gdSec ? 'section' : 'list') : document.querySelector('.pane.on').dataset.pane) + (NAV.n ? '' : '*'))); }
-    ok(seq.map(x => x.replace('*', '')).join() === 'list,laya,raga,svara', w + ': Back goes Guide page, Guide list, Laya, Raga, Svara', seq);
+    const seq = []; for (let k = 0; k < 3; k++) { await p.goBack().catch(() => {}); await p.waitForTimeout(300); seq.push(await p.evaluate(() => (gdIsOpen() ? (gdSec ? 'section' : 'list') : document.querySelector('.pane.on').dataset.pane) + (NAV.n ? '' : '*'))); }
+    ok(seq.map(x => x.replace('*', '')).join() === 'laya,raga,svara', w + ': Back from a Guide page opened by the ? goes to that tab, then Raga, Svara', seq);
     ok(errs.length === 0, w + ': no page errors', errs);
     await c.close();
   }

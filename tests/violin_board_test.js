@@ -122,6 +122,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   await page.evaluate(() => document.querySelector('#vbTuHost .vb-svg').scrollIntoView({ block: 'center' })); await wait(200);
   { const r = await page.evaluate(() => { const b = document.querySelector('#vbTuHost .vb-svg').getBoundingClientRect(); return { x: b.left + b.width * 0.62, y: b.top + b.height * 0.55 }; });
     await page.evaluate(() => { window.__tap = 0; const o = vbTap; });
+    await page.evaluate(() => { const c = document.getElementById('tuReady'); if (c) c.style.pointerEvents = 'none'; });   // the Ready card sits in the middle until Start: let the drag through
     await page.mouse.move(r.x, r.y); await page.mouse.down(); for (let k = 1; k <= 10; k++) await page.mouse.move(r.x, r.y - k * 14); await page.mouse.up(); await wait(200);
     const d1 = await page.evaluate(() => vbTu.st); ok(d1 > 15, 'dragging the close-up up shows further down the neck', d1);
     await page.mouse.move(r.x, r.y - 100); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(r.x, r.y - 100 + k * 10); await page.mouse.up(); await wait(200);
