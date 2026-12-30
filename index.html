@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30s -->
+<!-- Build: 2026-12-30t -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2125,6 +2125,13 @@ body.tf-full #paneRaga{padding-bottom:0}
 #prSw button img{width:auto;height:44px;max-width:24px;object-fit:contain}
 #prSw .mi{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #prRun .pr-line{display:grid;gap:4px;margin:2px 0 8px}
+/* audit fixes: stronger text colours in the light theme; Build your own arrow off the edge; one rule for reduced motion */
+:root[data-theme="light"] #paneLaya .tala-clear,:root[data-theme="light"] #talaClearAll{color:#9A2F20}
+:root[data-theme="light"] #appOfflineStatus.ok,:root[data-theme="light"] #offlineStatus.ok{color:#276B2B}
+#paneLaya .tala-fold>summary{padding:0 12px 0 10px}
+#paneLaya .tala-layout .tala-fold>summary>span:first-child{font-size:13.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 #prRun .pr-line.phr{display:block}
 .phr-win{overflow:hidden;position:relative}
 .phr-in{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;transition:transform .25s}
@@ -3369,12 +3376,14 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30s';
+const BUILD = '2026-12-30t';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 function debugLog(...a){ try{ if(localStorage.getItem('srl_debug')==='1') console.log('[SRL]', ...a); }catch(e){} }
+window.addEventListener('error', ev=>{ try{ debugLog('uncaught', ev.message, (ev.filename||'').split('/').pop()+':'+ev.lineno); }catch(_){ } });
+window.addEventListener('unhandledrejection', ev=>{ try{ debugLog('unhandled promise', ev.reason && (ev.reason.message || ev.reason)); }catch(_){ } });
 function dbgCatch(tag, e){   // a caught error, written to the console when srl_debug=1 (the same error at most once in 10 seconds)
   try{ const seen = dbgCatch.seen || (dbgCatch.seen = {}), k = tag+'|'+(e && e.message || e), now = Date.now();
     if(seen[k] && now - seen[k] < 10000) return; seen[k] = now; debugLog('caught in '+tag+':', e); }catch(_){}
@@ -13398,6 +13407,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30t', date:'30 Dec 2026', items:[
+    {t:'Easier to read', p:'Clear all and the Ready offline note are darker in the light theme, and the arrow on Build your own sits clear of the edge.'},
+    {t:'Reduce motion', p:'If your phone has Reduce Motion turned on, the app now skips its animations everywhere.'}],
+   fixes:[]},
   {id:'2026-12-30s', date:'30 Dec 2026', items:[
     {t:'Cleaner previews', p:'The Gauge and Violin board previews on the Tuner page are now plain cards with a soft shadow, in the light and the dark theme.'}],
    fixes:[]},

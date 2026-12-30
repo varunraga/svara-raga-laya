@@ -30,10 +30,10 @@ const src = fs.readFileSync(__dirname + '/guide_shots.js', 'utf8'), MIC = eval('
   // hold several svaras: Random, 5 of them
   await p.click('#tuModeSeg [data-mode="voice"]'); await raga('^mohanam'); await p.click('#prBack'); await p.click('.pr-mode[data-pmode="hold"]');
   const pick = (id, v) => p.click(`.pr-chipset[data-chipfor="${id}"] [data-v="${v}"]`);
-  for (let i = 0; i < 2; i++) await p.click('.pr-chipset[data-chipfor="prHoldN"] [data-step="-1"]'); await pick('prHoldLen', '5'); await pick('prCall', 'play'); await p.evaluate(() => { prPrefs().hoct = 'm'; prRenderHome(); });
+  for (let i = 0; i < 2; i++) await p.click('.pr-chipset[data-chipfor="prHoldN"] [data-step="-1"]'); await pick('prHoldLen', '5'); await pick('prCall', 'both'); await p.evaluate(() => { prPrefs().hoct = 'm'; prRenderHome(); });
   ok(await p.evaluate(() => !$('#prHoldOct').closest('.pr-row').hidden && /^5 svaras, 5 seconds each/.test($('#prNoteLine').textContent)), 'All svaras, 5 of them, in the middle octave', await p.evaluate(() => $('#prNoteLine').textContent));
-  await p.click('#prStart'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => /^First svara in 5$/.test($('#prAsk').textContent) && $('#prBig').textContent === '?' && !$('#prSkip').hidden && $('#prProg').textContent === '1 of 5'), 'a 5 second countdown; Play only keeps the svara hidden', await p.evaluate(() => $('#prAsk').textContent));
+  await p.click('#prStart'); await p.click('#prRdyGo').catch(() => {}); await p.waitForFunction(() => /svara in/.test($('#prAsk').textContent), null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => /^First svara in 5$/.test($('#prAsk').textContent) && $('#prBig').textContent !== '?' && !$('#prSkip').hidden && $('#prProg').textContent === '1 of 5'), 'a 5 second countdown; the svara is shown (Play only is for Svara call)', await p.evaluate(() => $('#prAsk').textContent));
   const t0 = Date.now(), order = []; await p.waitForFunction(() => pr.phase === 'wait'); const cd = (Date.now() - t0) / 1000; ok(cd > 4 && cd < 5.6, 'it lasts 5 seconds', cd);
   for (let i = 0; i < 5; i++) {
     await p.waitForFunction(i => pr.i === i && pr.phase === 'wait', i, { timeout: 9000 }); order.push(await p.evaluate(() => pr.target.idx));

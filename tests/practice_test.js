@@ -201,7 +201,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   // ----- Scale walk: run (Show only, so the test doesn't wait for the flute) -----
   await chip('prCall', 'show');
   await page.evaluate(SETUP); await wait(300);
-  await page.click('#prStart'); await wait(700);
+  await page.click('#prStart'); await wait(700); await page.click('#prRdyGo').catch(() => {}); await wait(900);
   ok(await page.evaluate(() => $('#prTrace').getBoundingClientRect().height === 0), name + ': no empty pitch line space in the walk card');
   ok(await page.evaluate(() => pr && pr.kind === 'walk' && pr.n === 16 && !$('#prLine').hidden && $$('#prLine .pr-step').length === 16 && $('#prLine .pr-step').classList.contains('now') && $('#prProg').textContent === '1 of 16' && $('#prAsk').textContent === 'Going up'), name + ': the walk shows the whole line, the first note marked, "Going up · note 1 of 16"');
   const seq = await page.evaluate(() => pr.list.map(c => ({ tok: c.tok, oct: c.oct, idx: c.idx })));
@@ -229,7 +229,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   await quiet();
   await page.click('#prDone');
   // a student playing straight through at a steady pace (0.8 s a note) without waiting for the app
-  await page.click('#prStart'); await wait(150);
+  await page.click('#prStart'); await page.click('#prRdyGo').catch(() => {}); await wait(150);
   for (let i = 0; i < 16; i++) { if (i > 0 && seq[i].idx === seq[i - 1].idx) { await page.evaluate(() => T.off()); await wait(250); } await play(await cents(seq[i])); await wait(1300); }
   await page.waitForFunction(() => !$('#prSum').hidden, null, { timeout: 5000 }).catch(() => {});
   const pace = await page.evaluate(() => $('#prSumBig').textContent);
@@ -242,7 +242,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   await chip('prDir', 'both');
   // Show and play gives each note first
   await chip('prCall', 'both'); await page.evaluate(() => { tuToneUntil = 0; });
-  await page.click('#prStart'); await wait(150);
+  await page.click('#prStart'); await page.click('#prRdyGo').catch(() => {}); await wait(150);
   ok(await page.evaluate(() => tuToneUntil > performance.now()), name + ': with Show and play, each note of the walk is played first');
   await page.click('#prStop'); await wait(150);
   ok(await page.isVisible('#prHome'), name + ': Stop before any answer goes back home');
