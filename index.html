@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30o -->
+<!-- Build: 2026-12-30p -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -265,7 +265,8 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .pr-ready,.tu-ready{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);width:calc(100% - 24px);max-width:440px;margin:0 auto;z-index:96;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .pr-ready[hidden],.tu-ready[hidden]{display:none}
 /* the card is a modal: the screen behind it is dimmed and takes no taps, so Start (or Cancel / Back) is the only way on */
-.pr-ready::before,.tu-ready::before{content:"";position:absolute;inset:-300vh -300vw;z-index:-1;background:rgba(10,25,18,.58)}
+.pr-ready::before,.tu-ready::before{content:"";position:absolute;inset:-300vh -300vw;z-index:-1;background:transparent}
+.pr-ready,.tu-ready{box-shadow:0 0 0 300vmax rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.3)}
 .rd-cancel{display:block;margin:10px auto -4px;min-height:44px;padding:0 22px;border:0;background:none;color:var(--tx);font:inherit;font-weight:700;font-size:15.5px;text-decoration:underline;cursor:pointer}
 .pr-ready h3,.tu-ready h3{margin:0 0 4px;font-size:19px}.pr-ready p,.tu-ready p{margin:0 0 12px;font-size:14px;color:var(--mut)}
 .pr-ready-go,.tu-ready-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--on);color:var(--onTx,#ffb81c);font:inherit;font-weight:800;font-size:20px;cursor:pointer}
@@ -3356,7 +3357,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30o';
+const BUILD = '2026-12-30p';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11209,41 +11210,6 @@ M P D P M G | R G S S , , ||
 san nu ta shrI rA ma | chan dra pra bhO , , ||`}
   ],
   varnam:[
-    {id:'sami-ninne-kori', name:"Sami Ninne Kori", raga:'Shankarabharanam', rid:'mela29', tala:'adi2', cells:32, text:`[pallavi]
-Ṡ , , , N Ṡ D N P , M P M G M , | P , D N P , D N Ṡ Ṙ Ṡ N D P D N ||
-sa , , , , , , , mi , , , ni , , , | nne , , , , , ko , , , , , ri , , , ||
-Ṡ , Ṡ D P M P , P M G R S R G S | Ṇ P̣ Ḍ Ṇ S , P M G R G M P , D N ||
-cha , la , , , ma , ru , , , lu , , ko | , , , , , , nna , , di , , ra , , , ||
-[anupallavi]
-S , D D P M D P , M G M P G M R | G M P D D P M P D N Ṡ N Ṡ , Ṙ Ġ ||
-tha , , , , , , ma , , sa , , mu , , | se , , , , , ya , , , , , ka , , , ||
-Ṁ Ġ Ṙ Ṡ Ṡ Ṙ Ṡ N D P D N Ṡ Ṙ Ṡ , | Ṡ D P P , M G R S M G M P , D N ||
-da , , ya , , ju , , , da , , , ra , | , , , ku , , , , ma , , , ra , , , ||
-[Mukthayi swaram]
-Ṡ Ṙ N Ṡ D N Ṡ P D N Ṡ D P M P D | M P G M P R G M S R G M P D N Ṡ ||
-~
-Ṙ Ġ Ṁ Ġ Ṙ Ġ Ṙ Ṡ N P D N Ṡ , P , | Ṡ N D P , M G R S R , G M P D N ||
-~
-(Sami ninne)
-[charanam]
-P , D N Ṡ Ṡ N D P M G R G , M , | P , M D , P Ṡ N D P M G M R G M ||
-nee , , , , ra , , ja , , , , , , , | kshi , , nee , , pai , , , , , , , , , ||
-[Chittai swaram 1]
-P , , M , , P , , G , M , R , G | S , , R , , Ṇ , , S , R , G , M ||
-~
-[Chittai swaram 2]
-P D , P M G M P , M G M R G , R | S Ṇ Ḍ Ṇ , P̣ Ḍ Ṇ S R , Ṇ S R G M ||
-~
-[Chittai swaram 3]
-M , D P M G M , P G M R G S , Ṇ | S M G R S Ṇ Ḍ Ṇ S R G M P , G M ||
-~
-P D N P D N Ṡ Ṙ Ṡ Ġ Ṙ , Ṡ N D N | Ṡ , Ṙ N D P , D M G R S , R G M ||
-~
-[Chittai swaram 4]
-P , M P G M R G S , M G R S Ṇ P̣ | Ḍ , Ṇ S R S Ṇ , S R G M P , D P ||
-~
-Ṡ , N Ṙ , Ṡ Ṁ Ġ Ṙ Ġ Ṡ , N P D N | Ṡ , Ṡ , N D P , M G R S , R G M ||
-~`},
     {id:'ninnu-kori', name:"Ninnu Kori", raga:'Mohanam', rid:'janya-mohanam', tala:'adi2', cells:32, text:`[pallavi]
 G , G , R , R , S S R R G G R R | S R G R S R S Ḍ S R G P G R S R ||
 ni , nnu , ko , , , ri , , , , , , , | yu , , , nna , , , nu , , , ra , , , ||
@@ -11276,78 +11242,6 @@ P , D D P , G R S , R G R , S Ḍ | S , R G P , D , Ṡ Ṡ , D P , G R ||
 Ṡ , Ṙ Ġ Ṙ Ṡ Ṙ Ṡ D Ṡ D P G R S R | S , , , , , S S R R G G P P D D ||
 ~
 Ṡ Ṙ Ġ Ṙ Ġ Ṙ D Ṡ Ṙ Ṡ Ṙ Ṡ P D Ṡ D | Ṡ D G P D P D P Ṙ Ṡ D P G R S R ||
-~`},
-    {id:'evari-bodhana', name:"Evari Bodhana", raga:'Abhogi', rid:'janya-abhogi', tala:'adi2', cells:32, text:`[pallavi]
-R , G , G R S , S R S S Ḍ Ṃ Ḍ , | Ṃ Ḍ S Ḍ , S Ḍ S R G , M G G R S ||
-e , vva , ri , , , bho , , , da , , , | na , , , , , vi , , , , ni , , , , ||
-R G M G , M R G S R , Ḍ S R G M | D M D Ṡ , Ṡ D Ṡ D M , G M G R S ||
-ee , , , , , la , , , , gu , , , , | je , , , , , se , , , , vu , ra , , ||
-[anupallavi]
-Ṡ , D Ṡ D M D D M G , R G M R G | S R G M , M D M G R G M D D Ṡ , ||
-ja , , va , , mu , , ga , , nan , , , | ne , , la , , ra , , , she , , , sha , ||
-D Ṡ Ṙ Ṡ , Ṙ Ġ Ṁ Ṙ Ġ , Ṁ Ġ Ġ Ṙ Ṡ | Ġ Ġ Ṙ Ṡ Ṙ D Ṙ Ṡ Ṡ D M D M G R S ||
-cha , , len , , dra , , , , sri , , , , | ven , , ka , te , , shwa , ra , , , , , ||
-[Mukthayi swaram]
-R G M R , G S R G S , R S Ḍ Ṃ Ḍ | S Ḍ S R , G S R G M , D M G R S ||
-~
-R G M G , M D M D Ṡ , Ṙ Ġ Ṡ Ṙ Ġ | Ṁ Ġ Ṙ Ġ , Ṙ Ṡ D Ṙ Ṡ , D M G R S ||
-~
-(Evari bodhana)
-[charanam]
-M , D M D , , , D Ṡ D M D D Ṡ , | D Ṡ D D M , G M G R S R G S R G ||
-ma , ru , ba , , , , , , , ri , , , | ko , , , rva , ja , la , , nu , ra , , ||
-[Chittai swaram 1]
-M , , , , , D , M , D , , , Ṡ , | D , M , , , G , R , S , , R , G ||
-~
-[Chittai swaram 2]
-M D Ṡ D , M D M G R , G M G R S | Ḍ S , R G M D Ṡ , D M G R S R G ||
-~
-[Chittai swaram 3]
-D Ṡ D M G R G M D M G R G S R S | R G M D Ṡ Ṙ Ġ Ṙ Ṡ D M G R S R G ||
-~
-[Chittai swaram 4]
-S , , Ṡ , Ṡ Ṙ Ġ Ṡ Ṙ , Ṙ Ṡ D M D | Ṡ , , Ṡ D Ṙ Ṡ D , Ṡ D M , G R S ||
-~
-R G M D , Ṡ Ṙ Ġ Ṁ Ṙ , Ġ Ṙ Ṡ D Ṡ | Ṙ Ṡ , D M D Ṡ D , M G R S , R G ||
-~`},
-    {id:'vanajakshiro', name:"Vanajakshiro", raga:'Kalyani', rid:'mela65', tala:'adi2', cells:32, text:`[pallavi]
-Ṡ Ṡ , Ṡ N D Ṙ Ṡ N N D D P M G M | P D N D , Ṙ Ṡ N D P M G M P D N ||
-va na , ja , , kshi , , ro , , , , ee , | vi , , ra , ha , , mo , , rva , ne , , ||
-Ṡ Ṙ Ġ Ṙ Ṡ N Ġ Ṙ Ṡ N Ṙ Ṡ N D N P | N , , , , , Ṡ N D P M G M P D N ||
-va , , , , , su , , , de , , vu , , | ni , , , , , tho , di , , de , ve , , ||
-[anupallavi]
-P , M G N D , G D P , M G R S Ṇ | S R G M , , G M P G , M N D N P ||
-vi , , , , na , , , ve , , na , ga , | pu , , ra , , mu , , na , , , , , , ||
-D N Ṡ Ṙ , Ṡ Ṙ Ġ Ṡ Ṙ Ġ Ṙ Ṡ N D N | D Ġ Ṙ Ṡ N D P N D P M G M P D N ||
-ve , , la , yu , , sou , , , nda , , , | Ra , , , , , ra , , , , ju , ni , , ||
-[Mukthayi swaram]
-Ṡ Ṙ , N Ṡ N D N , Ṡ N D P M G R | S R S P , M D , P N D Ṙ Ṡ N D N ||
-~
-D Ġ Ṙ N , Ṙ N , Ṡ D , N P D N Ṡ | Ġ Ṙ Ṡ , N D P , M G R G M P D N ||
-~
-(Vanajakshiro)
-[charanam]
-N , , , , , Ṡ D Ṡ N D P M G M , | P , , , , , M P D N P D N D Ṙ Ṡ ||
-ni , , , , , lu , , , pa , , ra , , | ni , , , , , mo , ha , , ma , , , ye ||
-[Chittai swaram 1]
-P , , , M , G , R , D , M , G , | R , Ṇ , S , R , G , M , , P , D ||
-~
-[Chittai swaram 2]
-P , D P , M G M P , M G , R S Ṇ | S , R Ṇ , S Ḍ Ṇ S , R G , M P D ||
-~
-[Chittai swaram 3]
-N , , , , , Ṡ Ṙ N Ṡ N D N D P M | P , , D N D P D P M P M G M P D ||
-~
-N Ṡ N Ġ Ṙ Ġ Ṡ Ṙ N Ṡ , Ṙ Ṡ Ṙ N Ṡ | D N , Ṡ N D P M G M P D , N Ġ Ṙ ||
-~
-[Chittai swaram 4]
-Ṙ , , , , , D Ġ Ṙ Ṡ N P D N Ṡ Ṙ | Ṡ , , , , , Ṡ N D P M G , M P D ||
-~
-M , P D N P , D N Ṡ Ṙ , Ṡ N D N | Ṡ N , D P M G M P D P N D , , , ||
-~
-P D N D , P D N Ṡ N , D N Ṙ Ṡ N | D N Ṙ N , D P M P D N N Ṡ , , , ||
-~
-D N Ṡ Ṙ Ṙ Ġ Ġ Ṁ Ġ Ṙ Ṡ N Ṡ Ṙ Ṡ N | D Ṡ N D P N D P M G , M , P , D ||
 ~`},
     {id:'jalajaksha', name:"Jalajaksha", raga:'Hamsadhwani', rid:'janya-hamsadhwani', tala:'adi2', cells:32, text:`[pallavi]
 G , R , S , , , Ṇ S R G R R S Ṇ | S R S S Ṇ P̣ Ṇ S R P̣ , Ṇ , S , R ||
@@ -11391,6 +11285,113 @@ P N Ṡ Ṙ Ġ G P N Ṡ Ṙ R G P N Ṡ N | Ġ Ṙ Ṡ N P Ṙ Ṡ N P G R Ṇ 
 N P G P , R G P N , G P N Ṡ Ṙ , | P N Ṡ Ṙ , Ġ N Ṡ N Ġ Ṙ , N , P N ||
 ~
 Ġ Ṙ , N Ṡ Ṙ Ṗ Ġ , Ṙ Ṡ N P N Ṡ Ṙ | Ṡ , , P , , N P G R S Ṇ S R G P ||
+~`},
+    {id:'evari-bodhana', name:"Evari Bodhana", raga:'Abhogi', rid:'janya-abhogi', tala:'adi2', cells:32, text:`[pallavi]
+R , G , G R S , S R S S Ḍ Ṃ Ḍ , | Ṃ Ḍ S Ḍ , S Ḍ S R G , M G G R S ||
+e , vva , ri , , , bho , , , da , , , | na , , , , , vi , , , , ni , , , , ||
+R G M G , M R G S R , Ḍ S R G M | D M D Ṡ , Ṡ D Ṡ D M , G M G R S ||
+ee , , , , , la , , , , gu , , , , | je , , , , , se , , , , vu , ra , , ||
+[anupallavi]
+Ṡ , D Ṡ D M D D M G , R G M R G | S R G M , M D M G R G M D D Ṡ , ||
+ja , , va , , mu , , ga , , nan , , , | ne , , la , , ra , , , she , , , sha , ||
+D Ṡ Ṙ Ṡ , Ṙ Ġ Ṁ Ṙ Ġ , Ṁ Ġ Ġ Ṙ Ṡ | Ġ Ġ Ṙ Ṡ Ṙ D Ṙ Ṡ Ṡ D M D M G R S ||
+cha , , len , , dra , , , , sri , , , , | ven , , ka , te , , shwa , ra , , , , , ||
+[Mukthayi swaram]
+R G M R , G S R G S , R S Ḍ Ṃ Ḍ | S Ḍ S R , G S R G M , D M G R S ||
+~
+R G M G , M D M D Ṡ , Ṙ Ġ Ṡ Ṙ Ġ | Ṁ Ġ Ṙ Ġ , Ṙ Ṡ D Ṙ Ṡ , D M G R S ||
+~
+(Evari bodhana)
+[charanam]
+M , D M D , , , D Ṡ D M D D Ṡ , | D Ṡ D D M , G M G R S R G S R G ||
+ma , ru , ba , , , , , , , ri , , , | ko , , , rva , ja , la , , nu , ra , , ||
+[Chittai swaram 1]
+M , , , , , D , M , D , , , Ṡ , | D , M , , , G , R , S , , R , G ||
+~
+[Chittai swaram 2]
+M D Ṡ D , M D M G R , G M G R S | Ḍ S , R G M D Ṡ , D M G R S R G ||
+~
+[Chittai swaram 3]
+D Ṡ D M G R G M D M G R G S R S | R G M D Ṡ Ṙ Ġ Ṙ Ṡ D M G R S R G ||
+~
+[Chittai swaram 4]
+S , , Ṡ , Ṡ Ṙ Ġ Ṡ Ṙ , Ṙ Ṡ D M D | Ṡ , , Ṡ D Ṙ Ṡ D , Ṡ D M , G R S ||
+~
+R G M D , Ṡ Ṙ Ġ Ṁ Ṙ , Ġ Ṙ Ṡ D Ṡ | Ṙ Ṡ , D M D Ṡ D , M G R S , R G ||
+~`},
+    {id:'sami-ninne-kori', name:"Sami Ninne Kori", raga:'Shankarabharanam', rid:'mela29', tala:'adi2', cells:32, text:`[pallavi]
+Ṡ , , , N Ṡ D N P , M P M G M , | P , D N P , D N Ṡ Ṙ Ṡ N D P D N ||
+sa , , , , , , , mi , , , ni , , , | nne , , , , , ko , , , , , ri , , , ||
+Ṡ , Ṡ D P M P , P M G R S R G S | Ṇ P̣ Ḍ Ṇ S , P M G R G M P , D N ||
+cha , la , , , ma , ru , , , lu , , ko | , , , , , , nna , , di , , ra , , , ||
+[anupallavi]
+S , D D P M D P , M G M P G M R | G M P D D P M P D N Ṡ N Ṡ , Ṙ Ġ ||
+tha , , , , , , ma , , sa , , mu , , | se , , , , , ya , , , , , ka , , , ||
+Ṁ Ġ Ṙ Ṡ Ṡ Ṙ Ṡ N D P D N Ṡ Ṙ Ṡ , | Ṡ D P P , M G R S M G M P , D N ||
+da , , ya , , ju , , , da , , , ra , | , , , ku , , , , ma , , , ra , , , ||
+[Mukthayi swaram]
+Ṡ Ṙ N Ṡ D N Ṡ P D N Ṡ D P M P D | M P G M P R G M S R G M P D N Ṡ ||
+~
+Ṙ Ġ Ṁ Ġ Ṙ Ġ Ṙ Ṡ N P D N Ṡ , P , | Ṡ N D P , M G R S R , G M P D N ||
+~
+(Sami ninne)
+[charanam]
+P , D N Ṡ Ṡ N D P M G R G , M , | P , M D , P Ṡ N D P M G M R G M ||
+nee , , , , ra , , ja , , , , , , , | kshi , , nee , , pai , , , , , , , , , ||
+[Chittai swaram 1]
+P , , M , , P , , G , M , R , G | S , , R , , Ṇ , , S , R , G , M ||
+~
+[Chittai swaram 2]
+P D , P M G M P , M G M R G , R | S Ṇ Ḍ Ṇ , P̣ Ḍ Ṇ S R , Ṇ S R G M ||
+~
+[Chittai swaram 3]
+M , D P M G M , P G M R G S , Ṇ | S M G R S Ṇ Ḍ Ṇ S R G M P , G M ||
+~
+P D N P D N Ṡ Ṙ Ṡ Ġ Ṙ , Ṡ N D N | Ṡ , Ṙ N D P , D M G R S , R G M ||
+~
+[Chittai swaram 4]
+P , M P G M R G S , M G R S Ṇ P̣ | Ḍ , Ṇ S R S Ṇ , S R G M P , D P ||
+~
+Ṡ , N Ṙ , Ṡ Ṁ Ġ Ṙ Ġ Ṡ , N P D N | Ṡ , Ṡ , N D P , M G R S , R G M ||
+~`},
+    {id:'vanajakshiro', name:"Vanajakshiro", raga:'Kalyani', rid:'mela65', tala:'adi2', cells:32, text:`[pallavi]
+Ṡ Ṡ , Ṡ N D Ṙ Ṡ N N D D P M G M | P D N D , Ṙ Ṡ N D P M G M P D N ||
+va na , ja , , kshi , , ro , , , , ee , | vi , , ra , ha , , mo , , rva , ne , , ||
+Ṡ Ṙ Ġ Ṙ Ṡ N Ġ Ṙ Ṡ N Ṙ Ṡ N D N P | N , , , , , Ṡ N D P M G M P D N ||
+va , , , , , su , , , de , , vu , , | ni , , , , , tho , di , , de , ve , , ||
+[anupallavi]
+P , M G N D , G D P , M G R S Ṇ | S R G M , , G M P G , M N D N P ||
+vi , , , , na , , , ve , , na , ga , | pu , , ra , , mu , , na , , , , , , ||
+D N Ṡ Ṙ , Ṡ Ṙ Ġ Ṡ Ṙ Ġ Ṙ Ṡ N D N | D Ġ Ṙ Ṡ N D P N D P M G M P D N ||
+ve , , la , yu , , sou , , , nda , , , | Ra , , , , , ra , , , , ju , ni , , ||
+[Mukthayi swaram]
+Ṡ Ṙ , N Ṡ N D N , Ṡ N D P M G R | S R S P , M D , P N D Ṙ Ṡ N D N ||
+~
+D Ġ Ṙ N , Ṙ N , Ṡ D , N P D N Ṡ | Ġ Ṙ Ṡ , N D P , M G R G M P D N ||
+~
+(Vanajakshiro)
+[charanam]
+N , , , , , Ṡ D Ṡ N D P M G M , | P , , , , , M P D N P D N D Ṙ Ṡ ||
+ni , , , , , lu , , , pa , , ra , , | ni , , , , , mo , ha , , ma , , , ye ||
+[Chittai swaram 1]
+P , , , M , G , R , D , M , G , | R , Ṇ , S , R , G , M , , P , D ||
+~
+[Chittai swaram 2]
+P , D P , M G M P , M G , R S Ṇ | S , R Ṇ , S Ḍ Ṇ S , R G , M P D ||
+~
+[Chittai swaram 3]
+N , , , , , Ṡ Ṙ N Ṡ N D N D P M | P , , D N D P D P M P M G M P D ||
+~
+N Ṡ N Ġ Ṙ Ġ Ṡ Ṙ N Ṡ , Ṙ Ṡ Ṙ N Ṡ | D N , Ṡ N D P M G M P D , N Ġ Ṙ ||
+~
+[Chittai swaram 4]
+Ṙ , , , , , D Ġ Ṙ Ṡ N P D N Ṡ Ṙ | Ṡ , , , , , Ṡ N D P M G , M P D ||
+~
+M , P D N P , D N Ṡ Ṙ , Ṡ N D N | Ṡ N , D P M G M P D P N D , , , ||
+~
+P D N D , P D N Ṡ N , D N Ṙ Ṡ N | D N Ṙ N , D P M P D N N Ṡ , , , ||
+~
+D N Ṡ Ṙ Ṙ Ġ Ġ Ṁ Ġ Ṙ Ṡ N Ṡ Ṙ Ṡ N | D Ṡ N D P N D P M G , M , P , D ||
 ~`}
   ],
   swarajathi:[
@@ -12824,7 +12825,7 @@ $('#abFast').addEventListener('click', e=>{ const b = e.target.closest('button')
 [['#abToDown',-5],['#abToUp',5]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.fastTo = Math.max(p.bpm, Math.min(500, abFasterTo() + d)); persistLazy(); abRenderLesson(); }));
 $('#abPrev').addEventListener('click', ()=>abStepTo(abPrevN())); $('#abNext').addEventListener('click', ()=>abStepTo(abNextN()));
 $('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
-$('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); $('#paneAbhyasa').dataset.size = abPrefs().size; abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], b.dataset.v); });
+$('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); $('#paneAbhyasa').dataset.size = abPrefs().size; abFitLines(); requestAnimationFrame(abFitLines); abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], b.dataset.v); });
 $('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
 $('#abRep').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs()[abIsVarnam() ? 'vrep' : 'rep'] = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abInst').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){ dbgCatch('abRtAbort', _); } abRenderLesson(); });
@@ -13349,7 +13350,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
-  {id:'2026-12-30o', date:'30 Dec 2026', items:[
+  {id:'2026-12-30p', date:'30 Dec 2026', items:[
     {t:'Start card must be answered', p:'The screen behind the Start card is dimmed and takes no taps. Press Start, or Cancel (the phone Back button works too) to return.'},
     {t:'Raga names on two lines', p:'In the Tuner and Sadhana the raga chip at the top right is dark green and the name wraps to two lines at full size. The Violin or Voice icon shows on every screen except ear rounds.'},
     {t:'Voice mode is simpler', p:'When you choose Voice, the Violin board switch is hidden in Sadhana. Violin mode is unchanged.'},
@@ -13403,7 +13404,7 @@ const WHATSNEW = [
     {t:'Nottuswarams play faster', p:'Nottuswarams now play twice as fast as the tempo shows, as they are sung. The notation and the tempo number stay as they are.'}],
    fixes:['Jāthi is spelt correctly in the Advanced alankaras.', 'Rupaka (2+4) sits on one row in Geethams, Nottuswarams and Swarajathis.', 'The sahitya is bigger, and the boxes grow to fill each row.', 'Repeat has its own card and a replay icon.', 'Section names (Pallavi, Anupallavi ...) are bold in the written lesson, and the composer is named on top.', 'In Rupaka lessons each avartana is one row between ||, and a varnam avartana is written in 4 rows.', 'The You play or sing and Lesson played on buttons are smaller.']},
   {id:'2026-12-29g', date:'29 Dec 2026', items:[
-    {t:'Varnams', p:'The last lesson type in the Abhyasa tab: five varnams (Sami Ninne Kori, Ninnu Kori, Evari Bodhana, Vanajakshiro and Jalajaksha), all in Adi tala, 2 kalai. Choose Poorvanga (Pallavi, Anupallavi, Mukthayi swaram), Uttaranga (Charanam and the Chittai swarams) or Both, which plays Poorvanga and then Uttaranga. Speeds are 1st, 2nd and Tishra. Trikalam plays the part in 1st speed, 2nd speed and then Tishra, repeated as many times as it takes to end exactly on the last beat of the tala. The written svaras and words stay the same in every speed; only the playing speeds up. Repeat in Listen works for each part.'}],
+    {t:'Varnams', p:'The last lesson type in the Abhyasa tab: five varnams (Ninnu Kori, Jalajaksha, Evari Bodhana, Sami Ninne Kori and Vanajakshiro), all in Adi tala, 2 kalai. Choose Poorvanga (Pallavi, Anupallavi, Mukthayi swaram), Uttaranga (Charanam and the Chittai swarams) or Both, which plays Poorvanga and then Uttaranga. Speeds are 1st, 2nd and Tishra. Trikalam plays the part in 1st speed, 2nd speed and then Tishra, repeated as many times as it takes to end exactly on the last beat of the tala. The written svaras and words stay the same in every speed; only the playing speeds up. Repeat in Listen works for each part.'}],
    fixes:[]},
   {id:'2026-12-29f', date:'29 Dec 2026', items:[
     {t:'Repeat a lesson without a pause', p:'In Listen, a lesson can now play again and again with no gap. Choose Repeat in the lesson\u2019s settings (Off, 2, 3, 5, 10 or Keep going), or tap the Repeat button in the play bar before you press Play. The top of the page shows which round you are on. Keep going plays up to 50 rounds. Repeat is for Listen; when Get faster each time is on, that sets the rounds.'}],
