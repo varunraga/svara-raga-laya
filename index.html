@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30n -->
+<!-- Build: 2026-12-30o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -262,8 +262,11 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-raga span{overflow:hidden;white-space:normal;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tu-raga small{color:var(--mut);font-size:12px}
 /* the Ready card: a round or the Tuner is set up, silent, until Start */
-.pr-ready,.tu-ready{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);width:calc(100% - 24px);max-width:440px;margin:0 auto;z-index:40;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.pr-ready,.tu-ready{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);width:calc(100% - 24px);max-width:440px;margin:0 auto;z-index:96;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 14px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .pr-ready[hidden],.tu-ready[hidden]{display:none}
+/* the card is a modal: the screen behind it is dimmed and takes no taps, so Start (or Cancel / Back) is the only way on */
+.pr-ready::before,.tu-ready::before{content:"";position:absolute;inset:-300vh -300vw;z-index:-1;background:rgba(10,25,18,.58)}
+.rd-cancel{display:block;margin:10px auto -4px;min-height:44px;padding:0 22px;border:0;background:none;color:var(--tx);font:inherit;font-weight:700;font-size:15.5px;text-decoration:underline;cursor:pointer}
 .pr-ready h3,.tu-ready h3{margin:0 0 4px;font-size:19px}.pr-ready p,.tu-ready p{margin:0 0 12px;font-size:14px;color:var(--mut)}
 .pr-ready-go,.tu-ready-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--on);color:var(--onTx,#ffb81c);font:inherit;font-weight:800;font-size:20px;cursor:pointer}
 .pr-ready-go img,.tu-ready-go img{width:auto;height:34px;object-fit:contain}.pr-ready-s{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
@@ -311,6 +314,9 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .tu-chip.hit{background:var(--on);color:var(--onTx);border-color:var(--on);opacity:1}
 .tu-chip.hit.out{background:var(--card);color:var(--tuOff);border:2px solid var(--tuOff)}
 .tu-start{display:block;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:inherit;font-weight:700;font-size:16px}
+ /* the previews on the Tuner page (Gauge, Violin board) are a soft cream-amber so they read as things to open */
+#tuHost:not(.tf):not(.prf) .tu-gauge,#tuHost:not(.tf):not(.prf) #vbTuHost .vb-tuner{background:#FFF3D6!important;border:2px solid #E8A317!important}
+:root[data-theme="dark"] #tuHost:not(.tf):not(.prf) .tu-gauge,:root[data-theme="dark"] #tuHost:not(.tf):not(.prf) #vbTuHost .vb-tuner{background:#3a3014!important;border-color:#B9861A!important}
 .tu-start.on{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 .tu-strings{margin-top:12px}
 /* the Tuner tour: a lit part of the screen and a card that says what it is */
@@ -2183,7 +2189,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 }
 /* ---------- Ear training: the round screen without a meter; the answers sit under the circle ---------- */
 .pr-grp{margin:12px 2px -4px;font-size:18px;font-weight:800;color:var(--tx)} .pr-modes .pr-grp:first-child{margin-top:0}
-#prRun.r-ear #prSw,#prRun.r-ear #prGauge,#prRun.r-ear .pr-trace,#prRun.r-ear #vbPrHost,#prRun.r-ear .pr-bar,#prRun.r-ear #prLine{display:none!important}
+#prRun.r-voice #prSw,#prRun.r-voice #vbPrHost,#prRun.r-ear #prSw,#prRun.r-ear #prGauge,#prRun.r-ear .pr-trace,#prRun.r-ear #vbPrHost,#prRun.r-ear .pr-bar,#prRun.r-ear #prLine{display:none!important}
 .et-ans{display:grid;gap:10px;margin:8px 0 4px}
 .et-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .et-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2403,16 +2409,17 @@ body.tf-full #paneRaga{padding-bottom:0}
 .pr-chipl .pm-inst img{display:block}.tf-chip .pm-inst img{width:20px;height:20px;display:block}
 .pr-chipl .pm-inst span,.tf-chip .pm-inst span{display:none}
 .pr-chipl .pm-inst[hidden],.tf-chip .pm-inst[hidden]{display:none}
-#prRagaLab,#tfRagaName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#prRagaLab{white-space:normal;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}
-@media (max-width:400px){#prRun .pr-hd .pr-chipl .pm-inst{display:none}#prRagaLab{font-size:13px}#prRagaLab.long{font-size:10.5px;font-weight:800;letter-spacing:-.1px}}
-@media (max-width:340px){#prRun .pr-hd{gap:5px}#prRun .pr-hd .tf-back{padding:0 5px;font-size:13px;gap:3px}#prRun .pr-hd .pr-chipl .pm-inst{display:none}#prRagaLab{font-size:11px}}
+#prRagaLab,#tfRagaName{min-width:0;overflow:hidden;white-space:normal;line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center}
+.tf-chip{white-space:normal}
+#prRun .pr-hd .pr-chipl:has(#prRagaLab){background:var(--on);border-color:var(--on);color:var(--onTx,#FFB81C)}
+#prRun.r-ear .pr-hd .pr-chipl .pm-inst{display:none}
+@media (max-width:340px){#prRun .pr-hd{gap:5px}#prRun .pr-hd .tf-back{padding:0 5px;font-size:13px;gap:3px}}
 #prProg{white-space:nowrap}
 .pr-hd{grid-template-columns:auto auto minmax(0,1fr)}
 #prRun .pr-hd .tf-back{font-size:14px;padding:0 8px;gap:5px}#prRun .pr-hd .tf-back span{font-size:18px}
 #prRun .pr-hd .pr-chipl{font-size:14px;gap:4px;padding:0 5px}#prRun .pr-hd .pr-ic.xs{width:24px;height:24px}
 .pr-chipl .pm-inst img{width:22px;height:22px}
-@media (max-width:400px){#prRun .pr-hd .pr-ic.xs{display:none}#prRagaLab{font-size:13px}#prRagaLab.long{font-size:10.5px;font-weight:800;letter-spacing:-.1px}}
+@media (max-width:400px){#prRun .pr-hd .pr-ic.xs{display:none}}
 .ab-nt .dl.up::after{top:calc(50% - .74em)} .ab-nt .dl.dn::after{bottom:calc(50% - .78em)}
 .ab-notes.boxes .dl.up::after{top:-3px} .ab-notes.boxes .dl.dn::after{bottom:-3px}
 /* 29m: the sahitya is its own colour and weight, and bigger on the settings page */
@@ -2526,7 +2533,7 @@ body.tf-full #paneRaga{padding-bottom:0}
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
       <div class="card tu" id="tuHost">
-        <div class="tu-ready" id="tuReady" role="group" aria-labelledby="tuReadyT" hidden><h3 id="tuReadyT">Ready to tune?</h3><p>The microphone is off. Play or sing when you press Start.</p><button type="button" class="tu-ready-go" id="tuReadyGo"><img src="img/ic-mic-v1.webp" alt="">Start tuner</button><span class="pr-ready-s" id="tuReadyS"></span></div>
+        <div class="tu-ready" id="tuReady" role="group" aria-labelledby="tuReadyT" hidden><h3 id="tuReadyT">Ready to tune?</h3><p>The microphone is off. Play or sing when you press Start.</p><button type="button" class="tu-ready-go" id="tuReadyGo"><img src="img/ic-mic-v1.webp" alt="">Start tuner</button><span class="pr-ready-s" id="tuReadyS"></span><button type="button" class="rd-cancel" id="tuReadyCancel">Cancel</button></div>
         <div class="tf-head" id="tfHead" hidden>
           <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner</button>
           <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span class="pm-inst" aria-hidden="true"></span><span id="tfRagaName">12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
@@ -2632,7 +2639,7 @@ body.tf-full #paneRaga{padding-bottom:0}
             </div>
           </div>
           <div id="prRun" hidden>
-            <div class="pr-ready" id="prRdy" role="group" aria-labelledby="prRdyT" hidden><h3 id="prRdyT"></h3><p id="prRdyD"></p><button type="button" class="pr-ready-go" id="prRdyGo"><img src="img/ic-mic-v1.webp" alt="">Start</button><span class="pr-ready-s" id="prRdyS"></span></div>
+            <div class="pr-ready" id="prRdy" role="group" aria-labelledby="prRdyT" hidden><h3 id="prRdyT"></h3><p id="prRdyD"></p><button type="button" class="pr-ready-go" id="prRdyGo"><img src="img/ic-mic-v1.webp" alt="">Start</button><span class="pr-ready-s" id="prRdyS"></span><button type="button" class="rd-cancel" id="prRdyCancel">Cancel</button></div>
             <div class="pr-hd">
               <button type="button" class="tf-back" id="prRunBack" aria-label="Back to the settings of this practice"><span aria-hidden="true">&#8592;</span> Sadhana</button>
               <span class="pr-chipl"><span class="pr-ic xs" id="prRunIc"></span><span id="prProg">1 of 10</span><span class="pm-inst" aria-hidden="true"></span></span>
@@ -3349,7 +3356,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30n';
+const BUILD = '2026-12-30o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9189,6 +9196,7 @@ function tuReadySync(){
   c.hidden = !show;
 }
 $('#tuReadyGo').addEventListener('click', ()=>{ tuRefStop(); tuStart(); });
+$('#tuReadyCancel').addEventListener('click', ()=>tfClose());   // the same as Back: return to the Tuner page, microphone still off
 $('#tuOnG').addEventListener('click', ()=>tfGo('gauge'));
 $('#tuOnB').addEventListener('click', ()=>tfGo('board'));
 { const g = $('.tu-gauge'); g.addEventListener('click', ()=>{ if(!tuFull) tfOpen('gauge'); }); g.addEventListener('keydown', e=>{ if(!tuFull && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); tfOpen('gauge'); } }); }
@@ -9585,6 +9593,7 @@ function prRdyGate(go){
   c.hidden = false; prRdyFn = go;
   setTimeout(()=>{ try{ $('#prRdyGo').focus({preventScroll:true}); }catch(_){ } }, 50);
 }
+$('#prRdyCancel').addEventListener('click', ()=>prLeaveRound());   // the same as Back: return to this practice's settings
 $('#prRdyGo').addEventListener('click', ()=>{ const g = prRdyFn; prRdyHide(); if(g) g(); });
 let prTpWas = null;   // was the Tanpura already playing when the round began? If not, it stops when the round ends
 function prTpEnd(){ if(prTpWas===null) return; const was = prTpWas; prTpWas = null; try{ if(!was && tpPlaying && !etTp) tpStop(); }catch(e){ dbgCatch('prTpEnd', e); } }
@@ -9912,19 +9921,20 @@ function prShow(which){
 function prRunning(){ const r = $('#prRun'); return !!r && !r.hidden && tuView==='practice'; }
 let prWasRun = false;
 function prRunSync(fresh){
-  const on = prRunning(), p = prPrefs(), run = $('#prRun'), view = pr && pr.ear ? 'note' : p.view;
+  const on = prRunning(), p = prPrefs(), run = $('#prRun'), view = (pr && pr.ear) || tuMode==='voice' ? 'note' : p.view;
   $('#tuHost').classList.toggle('prf', on); document.body.classList.toggle('tf-full', on || !!tuFull);
+  run.classList.toggle('r-voice', tuMode==='voice');
   run.classList.toggle('v-note', view==='note'); run.classList.toggle('v-board', view==='board');
   $$('#prSw button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pv===view ? 'true' : 'false'));
   if(vbPr){ vbPr.el.classList.toggle('shut', !vbPr.full()); vbPr.key = ''; vbDraw(vbPr); }
   if(on){
-    { const rl = $('#prRagaLab'); rl.textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : '12 notes'; rl.classList.toggle('long', rl.textContent.length > 9); }
+    { const rl = $('#prRagaLab'); rl.textContent = tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : '12 notes'; }
     if(fresh){ if(vbPr) vbPr.fk = ''; $('#prProg').textContent = pr && pr.n ? '1 of '+pr.n : pr && pr.len ? (pr.len/1000)+' sec' : ''; window.scrollTo({top:0}); }
     prGaugeStatic(); if(view==='board'){ prFit(); requestAnimationFrame(prFit); setTimeout(prFit, 250); }
   } else if(prWasRun) window.scrollTo({top:0});
   prWasRun = on;
 }
-function prFit(){ if(prRunning() && prPrefs().view==='board' && !(pr && pr.ear)) vbFit(vbPr, $('#prDock')); }
+function prFit(){ if(prRunning() && prPrefs().view==='board' && !(pr && pr.ear) && tuMode!=='voice') vbFit(vbPr, $('#prDock')); }
 function prSetRunView(v){ if(pr && pr.ear) return; prPrefs().view = v==='board' ? 'board' : 'note'; persistLazy(); prRunSync(); if(pr && pr.cur){ if(pr.kind==='hold') prRenderHold(); else prRenderLive(); } }
 function prLeaveRound(){   // Back: leave the round (or its result) for this practice's own settings page
   if(pr) clearTimeout(pr.timer); pr = null; prStage = 'setup'; prShow('home'); prRenderHome();
@@ -12030,9 +12040,24 @@ function abRenderNotes(marks){
   $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn'); $('#abNotes').classList.toggle('boxes', bx); $('#abNotes').classList.toggle('setv', !boxes);
   $$('#abNotes .ab-bxs.pcx .ab-anga').forEach(a=>{ a.style.flexGrow = a.querySelectorAll('.ab-bt').length; });
   if(bx) abSplitRows(); else abFitRows();
+  abFitLines(); requestAnimationFrame(abFitLines);
   abRunBuild(); abMarkStart();
 }
 
+// a lesson line (one Adi tala avartana is 8 beats) at size A stays on one row when a slightly smaller type is enough; A+ and A++ keep their size
+function abFitLines(){
+  const box = $('#abNotes'); if(!box || !box.offsetWidth) return;
+  const lines = [...box.querySelectorAll('.ab-nl:not(.bx) .ab-nt')]; lines.forEach(n=>n.style.removeProperty('font-size'));
+  if(+(abPrefs().size||0) !== 0) return;
+  const wrapped = n=>{ const fs = parseFloat(getComputedStyle(n).fontSize), lh = parseFloat(getComputedStyle(n).lineHeight) || fs*1.9; return n.getBoundingClientRect().height > lh*1.5; };
+  lines.forEach(n=>{
+    if(!wrapped(n)) return;
+    const base = parseFloat(getComputedStyle(n).fontSize);
+    for(let f = base-.5; f >= 13; f -= .5){ n.style.fontSize = f+'px'; if(!wrapped(n)) return; }
+    n.style.removeProperty('font-size');   // too long for one row even then: it wraps as before
+  });
+}
+let abFitT = 0; window.addEventListener('resize', ()=>{ clearTimeout(abFitT); abFitT = setTimeout(()=>{ try{ abFitLines(); }catch(_){ } }, 150); });
 // the written rows of a piece or varnam: all shrunk by the same amount until the widest one fits
 function abFitRows(){
   const box = $('#abNotes'); if(!box) return; box.style.removeProperty('--fit');
@@ -13324,6 +13349,13 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30o', date:'30 Dec 2026', items:[
+    {t:'Start card must be answered', p:'The screen behind the Start card is dimmed and takes no taps. Press Start, or Cancel (the phone Back button works too) to return.'},
+    {t:'Raga names on two lines', p:'In the Tuner and Sadhana the raga chip at the top right is dark green and the name wraps to two lines at full size. The Violin or Voice icon shows on every screen except ear rounds.'},
+    {t:'Voice mode is simpler', p:'When you choose Voice, the Violin board switch is hidden in Sadhana. Violin mode is unchanged.'},
+    {t:'Lessons fit on one row', p:'In the sa ri ga lessons at size A, each line (one Adi tala cycle) now stays on one row.'},
+    {t:'Amber previews', p:'The Gauge and Violin board previews on the Tuner page have a soft amber fill.'}],
+   fixes:[]},
   {id:'2026-12-30n', date:'30 Dec 2026', items:[
     {t:'Back goes to your tab', p:'When you open a Guide page from a tab, Back now returns to that tab, not to the Guide list.'},
     {t:'Start card in the middle', p:'The Ready card now sits in the middle of the screen, and the microphone picture on its button is no longer stretched.'},

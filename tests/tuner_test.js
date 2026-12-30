@@ -38,6 +38,7 @@ async function run(name, ctxOpts) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript(require('./noblock'));
   await page.goto(URL); await page.waitForLoadState('networkidle'); await page.evaluate(() => { tuPrefs().strings = 'psps'; tuApplyStrings(); });
   await page.click('.tab[data-tab="raga"]'); await wait(300);
 

@@ -8,7 +8,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
   for (const [mode, strs] of [['spsp', [-1200, -498, 0, 702]], ['psps', null]]) {
     const T = mode + ': ', c = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true }), p = await c.newPage(), errs = [], wait = ms => p.waitForTimeout(ms);
     p.on('pageerror', e => errs.push(String(e)));
-    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30n'); });
+    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30o'); });
     await p.goto('http://localhost:' + port + '/index.html'); await wait(500);
     await p.evaluate(() => go('raga')); await wait(300);
     if (mode === 'psps') await p.evaluate(() => { tuPrefs().strings = 'psps'; tuApplyStrings(); });

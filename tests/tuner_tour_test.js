@@ -8,7 +8,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
   for (const [w, h] of [[360, 740], [412, 915]]) {
     const T = w + 'x' + h + ': ', c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await c.newPage(), errs = [], wait = ms => p.waitForTimeout(ms);
     p.on('pageerror', e => errs.push(String(e)));
-    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30n'); });
+    await p.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30o'); });
     // under a test the tour does not start by itself
     await p.goto('http://localhost:' + port + '/index.html'); await wait(500); await p.evaluate(() => go('raga')); await wait(300);
     await p.click('#tuOnG'); await wait(900);
@@ -36,7 +36,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(await p.evaluate(() => !tuOn), T + 'the tour never turns the microphone on');
     // first-time automatic tour with ?tutour=1
     const c2 = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }), q = await c2.newPage(); const e2 = []; q.on('pageerror', e => e2.push(String(e)));
-    await q.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30n'); });
+    await q.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_whats_seen', '2026-12-30o'); });
     await q.goto('http://localhost:' + port + '/index.html?tutour=1'); await q.waitForTimeout(600); await q.evaluate(() => go('raga')); await q.waitForTimeout(300);
     await q.click('#tuOnB'); await q.waitForTimeout(1500);
     ok(await q.isVisible('#tuTour') && /violin board/i.test(await q.textContent('#ttH')), T + 'the first time the Violin board opens, its tour begins by itself', await q.textContent('#ttH'));

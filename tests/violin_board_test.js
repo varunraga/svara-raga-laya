@@ -17,7 +17,7 @@ const MICSETUP = () => {   // a test violin: harmonic tone, pitch set from the p
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.addInitScript(require('./autoready')); await page.goto(URL); await page.waitForLoadState('networkidle');
+  await page.addInitScript(require('./autoready')); await page.addInitScript(require('./noblock')); await page.goto(URL); await page.waitForLoadState('networkidle');
   const shot = async n => page.screenshot({ path: `${out}/${n}.png` });
   await page.click('.tab[data-tab="raga"]'); await wait(300);
   await page.evaluate(() => { tuPrefs().raga = 'mela15'; tuLoadRaga(); tuRender(); tfOpen('board'); }); await wait(300);   // the board card starts closed: open it

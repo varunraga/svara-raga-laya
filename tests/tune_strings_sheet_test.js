@@ -9,6 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   for (const dark of [false, true]) {
     const T = dark ? 'dark: ' : 'light: ';
     const c = await b.newContext({ ...devices['Pixel 7'], permissions: ['microphone'], colorScheme: dark ? 'dark' : 'light' }); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(require('./noblock'));
     await p.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_inst_no', '1'); } catch (e) {} });
     await p.goto(URL); await wait(1200);
     await p.evaluate(() => document.querySelector('.tab[data-tab="raga"]').click()); await wait(500);

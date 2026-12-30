@@ -51,7 +51,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(await p.evaluate(() => $('#prGauge').getBoundingClientRect().height > 60 && prPrefs().view === 'note' && $('#prSw [data-pv="note"]').getAttribute('aria-pressed') === 'true'), T + 'Note / Violin board switches during a round and is remembered');
     // Voice
     await p.evaluate(() => prLeaveRound()); await p.click('#tuModeSeg [data-mode="voice"]'); await begin('call', 'show', 'board');
-    ok(await p.evaluate(() => $('#prAsk').textContent === 'Sing this' && $('#vbPrHost .vb-svg').getBoundingClientRect().height > 0), T + 'Voice: says Sing this, and the board shows too');
+    ok(await p.evaluate(() => $('#prAsk').textContent === 'Sing this' && getComputedStyle($('#prSw')).display === 'none' && $('#vbPrHost').getBoundingClientRect().height === 0 && $('#prGauge').getBoundingClientRect().height > 60), T + 'Voice: says Sing this, with no Violin board switch and no board (the note and gauge show)');
     await p.evaluate(() => prLeaveRound()); await p.click('#tuModeSeg [data-mode="violin"]');
     // Back, level by level
     await begin('call', 'show', 'note'); const seq = [];

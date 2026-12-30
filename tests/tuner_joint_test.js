@@ -7,6 +7,7 @@ let fails = 0; const ok = (n, c, x)=>{ console.log((c ? 'PASS ' : 'FAIL ')+n+(c 
   for(const [nm, o] of [['Pixel 7', {...devices['Pixel 7']}], ['360x640', {viewport:{width:360,height:640}, hasTouch:true, deviceScaleFactor:2}], ['PC', {viewport:{width:1280,height:800}}]]){
     const c = await b.newContext(o), p = await c.newPage(), errs = [];
     p.on('pageerror', e=>errs.push(e.message));
+    await p.addInitScript(require('./noblock'));
     await p.addInitScript(()=>{ try{ localStorage.setItem('srl_tour_seen','1'); localStorage.setItem('srl_offline_told','1'); localStorage.setItem('srl_inst_no','1'); }catch(e){} window.__voices = []; });
     await p.goto(URL); await p.waitForTimeout(1200);
     await p.evaluate(()=>{ const f = window.tuNoteTo; });

@@ -10,6 +10,7 @@ const vis = (page, sel) => page.evaluate(s => { const e = document.querySelector
   for (const vp of [{ width: 393, height: 852 }, { width: 360, height: 740 }]) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true }); const page = await ctx.newPage(); const errors = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.addInitScript(require('./noblock'));
     await page.addInitScript(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_whats_seen', '2026-12-23a'); });
     await page.goto(`http://localhost:${port}/index.html`); await page.waitForLoadState('networkidle');
     await page.click('.tab[data-tab="raga"]'); await wait(400);

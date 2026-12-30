@@ -12,6 +12,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
   const ctx = await browser.newContext({ ...devices['Pixel 7'], permissions: ['microphone'] });
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(require('./noblock'));
   await page.goto('http://localhost:8765/index.html'); await page.waitForLoadState('networkidle');
   await page.click('.tab[data-tab="raga"]'); await page.waitForTimeout(300); await page.evaluate(() => tfOpen('gauge')); await page.waitForTimeout(300);
   await page.click('#tuStart');

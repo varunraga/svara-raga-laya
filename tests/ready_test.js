@@ -34,8 +34,20 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     ok(await p.evaluate(() => tuOn && pr && pr.phase !== 'idle') && !(await p.isVisible('#prRdy')), T + 'Start begins the round', await p.evaluate(() => ({ tuOn, ph: pr && pr.phase })));
     await p.evaluate(() => prStopRound()); await wait(300);
     // Back from the card leaves nothing running
-    await p.evaluate(() => { prShow('home'); pr = null; tuStop(); }); await wait(300); await p.evaluate(() => prStartRound()); await wait(500); await p.click('#prRunBack'); await wait(500);
-    ok(!(await p.isVisible('#prRdy')) && await p.evaluate(() => !tuOn), T + 'Back from the card leaves nothing running');
+    await p.evaluate(() => { prShow('home'); pr = null; tuStop(); }); await wait(300); await p.evaluate(() => prStartRound()); await wait(500); await wait(200);
+    // the screen behind the card is dimmed and takes no taps; Cancel (like the phone's Back) returns to the settings
+    const cov = await p.evaluate(() => { const e = document.elementFromPoint(40, 60); return !!(e && e.closest('#prRdy')); });
+    await p.mouse.click(40, 60); await wait(300);
+    ok(cov && await p.isVisible('#prRdy') && await p.evaluate(() => !!pr), T + 'a tap on the screen behind the card does nothing', cov);
+    await p.click('#prRdyCancel'); await wait(500);
+    ok(!(await p.isVisible('#prRdy')) && await p.evaluate(() => !tuOn && prStage === 'setup' && !pr), T + 'Cancel leaves nothing running and returns to the practice settings');
+    await p.evaluate(() => { prStartRound(); }); await wait(400); await p.evaluate(() => navBackStep()); await wait(300);
+    ok(!(await p.isVisible('#prRdy')) && await p.evaluate(() => !tuOn && !pr), T + 'the phone Back button does the same');
+    await p.evaluate(() => tfOpen('gauge')); await wait(300);
+    const cov2 = await p.evaluate(() => { const e = document.elementFromPoint(40, 60); return !!(e && e.closest('#tuReady')); });
+    ok(cov2 && await p.isVisible('#tuReady'), T + 'the Tuner card also dims and covers the screen', cov2);
+    await p.click('#tuReadyCancel'); await wait(300);
+    ok(await p.evaluate(() => !tuFull && !tuOn), T + 'Tuner Cancel returns to the Tuner page, microphone off');
     ok(errs.length === 0, T + 'no page errors', errs);
     await c.close();
   }
