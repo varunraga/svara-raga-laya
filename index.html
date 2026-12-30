@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30i -->
+<!-- Build: 2026-12-30j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -572,6 +572,7 @@ body.ab-rtpage .ab-book{display:none}
 .ab-grid.alk{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
 .ab-n{min-height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:17px;font-weight:700;padding:4px 2px;line-height:1.1}
 .ab-n small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+.ab-td{margin:2px 2px 10px;font-size:13px;line-height:1.4;color:var(--mut);font-weight:500}
 .ab-lvl{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;margin:18px 0 8px}.ab-lvl:first-of-type{margin-top:4px}.ab-lvl small{font-weight:500;font-size:12px;color:var(--mut)}
 .ab-advt{font-size:12px;font-weight:700;color:var(--mut);margin:8px 0 4px}.ab-advg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .ab-advg .ab-n{min-height:48px;font-size:16px}.ab-jleg{font-size:12px;color:var(--mut);margin:0 0 2px;line-height:1.35}
@@ -3296,7 +3297,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30i';
+const BUILD = '2026-12-30j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -11464,6 +11465,18 @@ function abTalaBeats(t){   // [{g:'clap'|'wave'|finger, a:anga, k:action number,
   }); return out;
 }
 function abTalaText(t){ const T = AB_TALAS[t], L = T.angas.find(x=>x[0]==='L'); return T.name + ' tala' + (T.kalai===2 ? ', 2 kalai' : '') + (!t.startsWith('adi') && L ? ' ('+AB_JATI[L[1]]+' Jāthi)' : '') + ' · ' + abTalaBeats(t).length + ' beats'; }
+const AB_DESC = {
+  sarali:'The first exercises, in straight ascending and descending order, for pitch and steady rhythm.',
+  jhanti:'Every note sung twice, with a stress (sphurita gamaka) on the second, to build clarity.',
+  tara:'Exercises in the upper octave, from the upper Sa upward.',
+  mandra:'Exercises in the lower octave, below the middle Sa, for depth and steadiness.',
+  dhatu:'Zig-zag and jumping patterns that train you to leap between notes that are not neighbours.',
+  alankara:'Note patterns set to the seven Suladi Sapta talas, teaching you to fit phrases into each beat cycle.',
+  geetham:'The simplest songs: melody and words at one even speed, with no variations.',
+  nottu:'Dikshitar\u2019s Sanskrit songs on Western-style tunes, sung plain, with no gamakas.',
+  swarajathi:'A stepping-stone song with Pallavi, Anupallavi and Charanams, linking exercises to concert pieces.',
+  varnam:'The main practice piece of a raga, sung with gamakas in more than one speed.'};
+const abDesc = id=>AB_DESC[id] ? '<p class="ab-td">'+esc(AB_DESC[id])+'</p>' : '';
 function abLessonName(type, n){ const t = AB_TYPES.find(x=>x.id===type); return AB_PIECES[type] ? AB_PIECES[type][n-1].name : type==='alkadv' ? 'Advanced alankara '+n : type==='alankara' ? 'Fundamental alankara '+n : t.title+' '+n; }
 
 /* ---------- ragas: which ragas each lesson can use ---------- */
@@ -11583,18 +11596,18 @@ function abRenderHome(){
     if(t.id==='geetham'){   // two levels in one card, like the Alankaras: the Pillari Geethams (all in Malahari) and the Sanchari Geethams (the rest)
       const all = AB_PIECES.geetham, np = all.filter(x=>x.raga==='Malahari').length;
       const btn = k=>'<button type="button" class="ab-n ab-pn" data-t="geetham" data-n="'+(k+1)+'" aria-label="Open '+esc(all[k].name)+'">'+esc(all[k].name)+'<small>'+esc(all[k].raga)+'</small></button>';
-      h += '<div class="ab-tcard" id="abGeeCard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+all.length+' pieces</small></div>'
+      h += '<div class="ab-tcard" id="abGeeCard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+all.length+' pieces</small></div>'+abDesc('geetham')
         + '<div class="ab-lvl">Pillari Geethams<small>All in Malahari</small></div><div class="ab-pgrid">';
       for(let k=0;k<np;k++) h += btn(k);
       h += '</div><div class="ab-lvl">Sanchari Geethams<small>In other ragas</small></div><div class="ab-pgrid">';
       for(let k=np;k<all.length;k++) h += btn(k);
       h += '</div></div>'; continue; }
     if(t.piece){
-      h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+abCount(t.id)+' pieces</small></div><div class="ab-pgrid">';
+      h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+abCount(t.id)+' pieces</small></div>'+abDesc(t.id)+'<div class="ab-pgrid">';
       AB_PIECES[t.id].forEach((pc, k)=>{ h += '<button type="button" class="ab-n ab-pn" data-t="'+t.id+'" data-n="'+(k+1)+'" aria-label="Open '+esc(pc.name)+'">'+esc(pc.name)+'<small>'+esc(pc.raga)+'</small></button>'; });
       h += '</div></div>'; continue; }
     if(t.id==='alankara'){   // two levels in one card: the seven Fundamentals, and the 35 Advanced (7 talas in 5 Jāthis)
-      h += '<div class="ab-tcard" id="abAlkCard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>Alankaras</b><small>'+abCount('alankara')+' + '+abCount('alkadv')+'</small></div>'
+      h += '<div class="ab-tcard" id="abAlkCard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>Alankaras</b><small>'+abCount('alankara')+' + '+abCount('alkadv')+'</small></div>'+abDesc('alankara')
         + '<div class="ab-lvl">Fundamentals<small>One in each tala</small></div><div class="ab-grid alk">';
       for(let n=1;n<=abCount('alankara');n++)
         h += '<button type="button" class="ab-n" data-t="alankara" data-n="'+n+'" aria-label="Open '+esc(abLessonName('alankara', n))+'">'+n+'<small>'+esc(AB_TALAS[AB_ALK[n-1].tala].name)+'</small></button>';
@@ -11607,7 +11620,7 @@ function abRenderHome(){
         h += '</div>'; });
       h += '</div>'; continue; }
     const tl = abTalaText(abTalaOf(t.id, 1)).split(' · ')[0];
-    h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+esc(tl)+'</small></div><div class="ab-grid">';
+    h += '<div class="ab-tcard"><div class="ab-th"><span class="pr-ic sm">'+AB_IC(t.id)+'</span><b>'+esc(t.title)+'</b><small>'+esc(tl)+'</small></div>'+abDesc(t.id)+'<div class="ab-grid">';
     for(let n=1;n<=abCount(t.id);n++)
       h += '<button type="button" class="ab-n" data-t="'+t.id+'" data-n="'+n+'" aria-label="Open '+esc(abLessonName(t.id, n))+'">'+n+'</button>';
     h += '</div></div>';
@@ -13144,6 +13157,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-30c', date:'30 Dec 2026', items:[
+    {t:'A line about each lesson type', p:'Every card on the Abhyasa tab now has a short line under its title, saying what that kind of lesson is for.'}],
+   fixes:[]},
   {id:'2026-12-30b', date:'30 Dec 2026', items:[
     {t:'Listen and Play along are separate again', p:'Listen and Play along are two buttons again. Play along has everything Listen has: Repeat, the tempo features and the varnam part chips.'},
     {t:'Notation in columns', p:'In Geethams, Swarajathis, Nottuswarams and Varnams, every svara now sits in its own column with its sahitya under it, and the columns line up row after row. The \u2013 and , take a column of their own. In Adi tala a double bar marks the start and end of the avartana, a single bar comes after the laghu and after the first dhrutam, and a small gap sits between the other beats.'},
