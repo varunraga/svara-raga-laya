@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30c -->
+<!-- Build: 2026-12-30d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -848,6 +848,13 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tp-more>summary .h{font-size:12px;color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tp-more>summary .c{transition:transform .15s}
 .tp-more[open]>summary .c{transform:rotate(180deg)}
+.tp-more{margin:18px 0;border:1px solid var(--bd);border-radius:14px;background:var(--paper)}
+.tp-more>summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:"t c" "h c";align-items:center;column-gap:12px;padding:12px 14px;min-height:60px}
+.tp-more>summary .t{grid-area:t;font-size:18px;font-weight:800;color:var(--tx)}
+.tp-more>summary .h{grid-area:h;font-size:13px;color:var(--mut)}
+.tp-more>summary .c{grid-area:c;font-size:0;width:24px;height:24px;position:relative;transition:none}
+.tp-more>summary .c::after{content:"";position:absolute;left:6px;top:5px;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg)}
+.tp-more[open]>summary .c{transform:none}.tp-more[open]>summary .c::after{transform:rotate(225deg);top:9px}
 .tp-set-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px;border-top:1px solid var(--bd)}
 .tp-set-text{flex:1 1 180px;min-width:0}
 .tp-set-title{font-weight:600;font-size:14px}
@@ -3256,7 +3263,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30c';
+const BUILD = '2026-12-30d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
