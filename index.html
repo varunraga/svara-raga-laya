@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31c -->
+<!-- Build: 2026-12-31d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -616,7 +616,10 @@ body.ab-rtpage .ab-book{display:none}
 .pr-first-tag{justify-self:start;align-self:start;width:fit-content;display:block;background:#0D3B2B;color:#FFB020;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px;margin:0 0 6px}
 .pr-first-note{margin:-6px 2px -2px;font-size:14.5px;line-height:1.4;color:var(--tx)}
 .pr-mode.pr-first{border:2.5px solid #FFB020;background:#FFF4D8}
+.pr-first-done .pr-first-tag,.pr-first-done .pr-first-note{display:none}
+.pr-first-done .pr-mode.pr-first{border:1px solid var(--bd);background:var(--prCard)}
 :root[data-theme="dark"] .pr-mode.pr-first{background:rgba(255,176,32,.14)}
+:root[data-theme="dark"].pr-first-done .pr-mode.pr-first{background:var(--prCard)}
 :root[data-theme="dark"] .pr-first-tag{background:#FFB020;color:#2A1E00}
 .ab-cont{border:2px solid #FFB020;background:#FFF4D8}
 :root[data-theme="dark"] .ab-cont{background:rgba(255,176,32,.14);border-color:rgba(255,176,32,.7)}
@@ -3417,7 +3420,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31c';
+const BUILD = '2026-12-31d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9769,11 +9772,11 @@ function prPatternize(list, pat){
 }
 function prFullWalk(up, down){   // Sa up to the highest svara, down to the lowest, and back to Sa, in the raga's own order
   const R = prRange('walk'), at = (a, o)=>a.map(c=>({tok:c.tok, oct:c.oct + o, idx:c.idx + 12*o})), last = a=>a[a.length-1];
-  const tail = (a, ok, far)=>{ const o = []; let gap = false; a.forEach(c=>{ if(!ok(c)){ gap = true; return; } if(gap && o.length && last(o).idx===c.idx){ gap = false; return; } gap = false; o.push(c); }); a = o; const m = far(...a.map(c=>c.idx)); while(a.length && last(a).idx !== m) a.pop(); return a; };   // leave out any svara outside the range (a zig-zag raga can jump out and come back), and stop on the furthest svara
+  const tail = (a, ok, far)=>{ let k = a.findIndex(c=>!ok(c)); a = k<0 ? a : a.slice(0, k); const m = far(...a.map(c=>c.idx)); while(a.length && last(a).idx !== m) a.pop(); return a; };   // stop at the edge of the range, on the furthest svara
   const from = (a, idx)=>{ const k = a.findIndex(c=>c.idx <= idx); return k<0 ? [] : a.slice(a[k].idx===idx ? k+1 : k); };
   const join = (a, b)=>a.concat(a.length && b.length && last(a).idx===b[0].idx ? b.slice(1) : b);
-  const u = tail(join(up, at(up, 1)), c=>c.idx >= R.lo && c.idx <= R.hi, Math.max), hi = last(u).idx;
-  const d0 = tail(from(join(join(at(down, 1), down), at(down, -1)), hi), c=>c.idx >= R.lo && c.idx <= R.hi, Math.min), d = d0.length && d0[0].idx===hi ? d0.slice(1) : d0, lo = d.length ? last(d).idx : hi;
+  const u = tail(join(up, at(up, 1)), c=>c.idx <= R.hi, Math.max), hi = last(u).idx;
+  const d = tail(from(join(join(at(down, 1), down), at(down, -1)), hi), c=>c.idx >= R.lo, Math.min), lo = d.length ? last(d).idx : hi;
   const lowUp = at(up, -1), b = lo < 0 ? lowUp.slice(lowUp.map(c=>c.idx <= lo).lastIndexOf(true) + 1) : [];   // a zig-zag raga may dip below the lowest svara: start after the dip
   return u.map(c=>Object.assign({way:'up'}, c)).concat(d.map(c=>Object.assign({way:'down'}, c)), b.map(c=>Object.assign({way:'up'}, c)));
 }
@@ -10264,8 +10267,11 @@ function prHearSvara(c){ try{ const ctx = getSharedAudioCtx(); ctx.resume(); con
 function prCtx(extra){ return (tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 Sa = '+$('#tpPitch').value+' \u00b7 '+(tuRaga ? tuRaga.name.replace(/ \(.*\)$/,'') : 'All 12 notes')+(extra ? ' \u00b7 '+extra : ''); }
 function prLastLine(key, cur, txt){ const prev = lastGet(key), L = $('#prLast'); L.hidden = !prev; if(prev) L.textContent = txt(prev); lastSet(key, cur); }
 function prIdxName(i){ const o = Math.floor(i/12), pos = ((i%12)+12)%12, t = tuRagaTokenAt(pos) || TU_DEFAULT_TOKEN[pos]; return prShort({tok:t, oct:o}); }
+function prFirstDone(){ lsSet('first_done','1'); document.documentElement.classList.add('pr-first-done'); }   // the "Good first step" tag goes once his first Svara call round is finished
+if(lsGet('first_done')) document.documentElement.classList.add('pr-first-done');
 function prFinish(){
   if(!pr) return;
+  if(pr.kind==='call') prFirstDone();
   clearTimeout(pr.timer);
   const res = pr.results, walk = pr.kind==='walk', M = Object.assign({}, TU_MODES[tuMode], tuMark()), avg = a=>a.reduce((x,y)=>x+y,0)/a.length;
   const first = res.filter(r=>r.result==='first').length, retry = res.filter(r=>r.result==='retry').length, missed = res.filter(r=>r.result==='missed').length, skipped = res.filter(r=>r.result==='skipped').length;
@@ -13517,6 +13523,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31d', date:'31 Dec 2026', items:[
+    {t:'Good first step', p:'The tag and the line on Svara call go away once you have finished your first Svara call round.'},
+    {t:'Scale walk, Full range', p:'The last update changed how Full range walks in a few ragas and could play a phrase the raga does not allow (an N to P in Asaveri). That is undone: the walk follows only the raga\'s own steps again.'}],
+    fixes:[]},
   {id:'2026-12-31c', date:'31 Dec 2026', items:[
     {t:'Back up and restore', p:'Settings has a new card. Save a backup file keeps everything the app holds on this phone in one file, and Restore from a file puts it back.'},
     {t:'Scale walk, Full range', p:'In a few ragas (Asaveri, Bageshri, Gowlipantu, Ramakriya, Ritigowla) the walk skipped part of the lower octave or went above the top note. It now covers the whole range.'},
