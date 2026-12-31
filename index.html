@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31j -->
+<!-- Build: 2026-12-31k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2523,6 +2523,56 @@ body.tf-full #paneRaga{padding-bottom:0}
 .ab-gp{flex:0 0 9px}
 .ab-notes.boxes .ab-s.ab-pc .ab-sy{font-size:.82em}
 .tpl-card .tp-tile.on b,.tpl-card .tp-tile.on span{color:#1A1200}
+
+/* small minus and plus beside the sliders of the fixed cards */
+.sl-pm{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.sl-pm input[type=range]{flex:1 1 0;min-width:0;width:0!important}
+.tala-vol-row>.sl-pm{flex:1 1 0}
+@media (max-width:340px){ .mt-title img.pic-mt{display:none!important} }
+.sl-st{position:relative;flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:700 20px/1 var(--font);font-size:20px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sl-st::after{content:"";position:absolute;inset:-5px}
+.sl-st:active{background:var(--acc,var(--gold));color:#1b1410}
+.mt-head{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--bd);font-size:18px;font-weight:800;line-height:1.25;color:var(--on,var(--tx))}
+.mt-head small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+:root[data-theme="dark"] .mt-head{color:var(--acc)}
+/* Tala tab: the two boxes at the top are twins; the beat card and the Hand / Circle switch have one height */
+.tala-layout .tsel-btn .c,.tala-layout .tala-fold>summary>.c{margin-left:auto;flex:none;font-size:14px;line-height:1}
+@media (max-width:760px){
+  .tala-layout .tala-builder{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tala-layout .tala-builder>.tala-fold{border-radius:10px;margin:0;box-sizing:border-box}
+  #paneLaya .tala-layout .tsel-btn,#paneLaya .tala-layout .tala-fold:not([open])>summary{box-sizing:border-box;padding:0 10px;gap:4px;font-size:15px;font-weight:700}
+  #paneLaya .tala-layout .tsel-btn{height:48px;min-height:48px}
+  #paneLaya .tala-layout .tala-fold:not([open])>summary{height:46px;min-height:46px}
+  #paneLaya .tala-layout .tala-fold>summary>span:first-child{font-size:15px;font-weight:700;letter-spacing:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #paneLaya .tala-layout .tala-stage{padding-left:14px;padding-right:14px}
+  #paneLaya .tala-layout .tala-stage>.tala-status,#paneLaya .tala-layout .tala-stage>.tala-viewsw{align-self:stretch;height:auto;min-height:0;box-sizing:border-box;margin:0}
+  .tala-layout .tala-stage>.tala-viewsw button{height:auto;align-self:stretch}
+}
+@media (max-width:340px){ #paneLaya .tala-layout .tsel-btn,#paneLaya .tala-layout .tsel-btn>span:first-child,#paneLaya .tala-layout .tala-fold>summary>span:first-child{font-size:12.5px} }
+/* lesson notation: the tala lines stand out */
+.ab-pt .ab-sep,.ab-bar,.ab-gr .ab-bar{color:var(--tx);-webkit-text-stroke:1.2px currentColor}   /* thicker by its outline, so it takes no more width and the svaras keep their size */
+/* the Tanpura button of the lesson bar: pale gold, black letters; filled gold while it plays */
+.ab-tp:not([aria-pressed="true"]){background:#FBE3A4;border:2px solid #FFB81C;color:#1b1410;box-shadow:none} .ab-tp:not([aria-pressed="true"]) small{opacity:1}
+/* Tune your strings: ivory and gold */
+#mdStrings .modal{--tsL:#C79A45;--tsH:#DCCFB2;--tsP:#FBF7EE;--tsO:var(--on);--card:var(--tsP);background:var(--tsP)}
+:root[data-theme="dark"] #mdStrings .modal{--tsL:#B08A45;--tsH:#4A4334;--tsP:#1C1F1B;--tsO:#FFC24D}
+#mdStrings h2{font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-weight:600;font-size:22px;letter-spacing:.2px;color:var(--tsO)}
+#mdStrings .modal-hd .icon-btn{border-color:transparent;background:none}
+#mdStrings .ts-box{margin:12px 6px 0;border-radius:18px;box-shadow:0 0 0 1px var(--tsL),0 0 0 5px var(--tsP),0 0 0 6px var(--tsL),0 8px 22px rgba(60,40,10,.18)}
+#mdStrings .ts-tab{top:12px;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;border:1px solid #D8B46A;background:rgba(27,20,16,.75);color:#FBF7EE}
+#mdStrings .ts-tab[data-view="pegs"]{left:12px} #mdStrings .ts-tab[data-view="fine"]{right:12px}
+#mdStrings .ts-tab[aria-pressed="true"]{background:#FFC24D;border-color:#FFC24D;color:#1b1410}
+#mdStrings .tu-strrow{gap:0;padding:0;background:var(--bar);border-top:1px solid #D9A441}
+#mdStrings .tu-str{min-height:60px;border:0;border-radius:0;border-right:1px solid color-mix(in srgb,var(--barTx) 28%,transparent);background:none;color:#F4EFE0}
+#mdStrings .tu-str:last-child{border-right:0} #mdStrings .tu-str span{opacity:1}
+#mdStrings .tu-str b{font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-weight:600;font-size:20px;color:#FFC24D}
+#mdStrings .tu-str.done{box-shadow:inset 0 -4px 0 #5BD08A} #mdStrings .tu-str.on{background:var(--tsC,#FFC24D);color:#1b1410} #mdStrings .tu-str.on b{color:#1b1410}
+#mdStrings .ts-adv{margin-top:10px;padding:10px 4px 6px;border:0;background:none}
+#mdStrings .ts-bar{height:4px;margin:16px 0 10px} #mdStrings .ts-bar i{left:46%;width:8%;top:-4px;bottom:-4px;border-radius:6px}
+#mdStrings .tu-tp{margin-top:4px;border:0;border-top:1px solid var(--tsH);border-radius:0;background:none;box-shadow:none}
+#mdStrings #tuTpDown,#mdStrings #tuTpUp{border:1px solid var(--tsL);border-radius:50%;background:none}
+@media (max-height:640px){ #mdStrings .ts-box{margin-top:8px} #mdStrings .tu-str{min-height:52px} #mdStrings .ts-adv{margin-top:6px;padding-top:4px;min-height:112px} #mdStrings .ts-bar{margin:10px 0 8px} }
+#mdStrings .ts-gstart{border:1.5px solid var(--tsO);border-radius:26px;background:none;color:var(--tsO)} #mdStrings .ts-foot .tu-start{border-radius:26px}
 </style>
 </head>
 <body>
@@ -2563,21 +2613,22 @@ body.tf-full #paneRaga{padding-bottom:0}
           <div><div class="tp-sl">Sound</div><div class="tp-seg" id="tpSourceSeg" role="group" aria-label="Sound"><button type="button" data-v="studio">Studio</button><button type="button" data-v="synth">Synth</button></div></div>
         </div>
         <div class="tp-note" id="tpSrcNote"></div>
-        <div id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"></div>
+        <div id="tpTempoField"><div class="tp-sl"><label for="tpTempo">Tempo</label><b id="tpTempoVal">Medium</b></div><div class="sl-pm"><button type="button" class="sl-st" data-for="tpTempo" data-d="-1" aria-label="Tanpura tempo down">&minus;</button><input type="range" id="tpTempo" min="1" max="10" value="5" step="1"><button type="button" class="sl-st" data-for="tpTempo" data-d="1" aria-label="Tanpura tempo up">+</button></div></div>
         <div class="tp-sl"><label for="tpVol">Volume</label><b id="tpVolVal">70%</b></div>
-        <input type="range" id="tpVol" min="0" max="100" value="70" step="1">
+        <div class="sl-pm"><button type="button" class="sl-st" data-for="tpVol" data-d="-5" aria-label="Tanpura volume down">&minus;</button><input type="range" id="tpVol" min="0" max="100" value="70" step="1"><button type="button" class="sl-st" data-for="tpVol" data-d="5" aria-label="Tanpura volume up">+</button></div>
         <button type="button" class="tp-mic" id="tpMicMatch"><img class="pic pic-mic" src="img/ic-mic-v1.webp" alt=""><span>Match scale from mic</span></button>
         <div class="mt-box" id="mtSec" role="group" aria-label="Metronome">
-          <div class="mt-row">
+          <div class="mt-head">Metronome<small>Even beat, no tala</small></div>
+            <div class="mt-row">
             <button type="button" class="mt-play" id="mtPlay" aria-pressed="false" aria-label="Play metronome"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
-            <div class="mt-title"><img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""><span class="mtt">Metronome<small>Even beat, no tala</small></span></div>
+            <div class="mt-title"><img class="pic pic-mt" src="img/snd-classic-v1.webp" alt=""></div>
             <button type="button" class="mt-step" id="mtDown" aria-label="Decrease metronome BPM">&minus;</button>
             <label class="mt-bpm"><input type="number" id="mtBpm" min="1" max="500" value="80" inputmode="numeric" aria-label="Metronome tempo in BPM"><span>BPM</span></label>
             <button type="button" class="mt-step" id="mtUp" aria-label="Increase metronome BPM">+</button>
           </div>
           <button type="button" class="mt-tap" id="mtTap">Tap to the beat to set the tempo</button>
           <div class="tp-sl"><label for="mtVol">Metronome volume</label><b id="mtVolVal">60%</b></div>
-          <input type="range" id="mtVol" min="0" max="100" value="60" step="1">
+          <div class="sl-pm"><button type="button" class="sl-st" data-for="mtVol" data-d="-5" aria-label="Metronome volume down">&minus;</button><input type="range" id="mtVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="mtVol" data-d="5" aria-label="Metronome volume up">+</button></div>
         </div>
         <details class="tp-more" id="tpMore">
           <summary><span class="t">More settings</span><span class="h">Fine tune · Tone · Pause</span><span class="c" aria-hidden="true">▾</span></summary>
@@ -3000,7 +3051,7 @@ body.tf-full #paneRaga{padding-bottom:0}
               </div>
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
-              <div class="tala-vol-row"><input type="range" id="talaVol" min="0" max="100" value="60" step="1">
+              <div class="tala-vol-row"><div class="sl-pm"><button type="button" class="sl-st" data-for="talaVol" data-d="-5" aria-label="Click volume down">&minus;</button><input type="range" id="talaVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="talaVol" data-d="5" aria-label="Click volume up">+</button></div>
                 <button type="button" class="tala-chip tala-tick" id="talaTickToggleBtn" aria-label="Click sound" aria-haspopup="dialog">
                   <img id="talaTickIconClassic" class="snd-ic" src="img/snd-classic-v1.webp" alt="">
                   <img id="talaTickIconManjira" class="snd-ic" src="img/snd-manjira-v2.webp" alt="" style="display:none">
@@ -3459,7 +3510,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31j';
+const BUILD = '2026-12-31k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7054,11 +7105,14 @@ function talaStop(){
 }
 const talaDockMQ = window.matchMedia('(max-width:760px)');
 function talaPaneVisible(){ const b = $('#talaPlay'); return !!(b && b.offsetParent!==null); }
-function talaPlayInView(){ const r = $('#talaPlay').getBoundingClientRect(); return r.bottom>0 && r.top < window.innerHeight-90; }
+/* the small minus and plus beside a slider: they move it like a finger would, so everything that follows the slider follows them */
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('.sl-st'); if(!b) return; const r = document.getElementById(b.dataset.for), d = +b.dataset.d, st = Math.abs(d);
+  const v = d>0 ? (Math.floor(+r.value/st + 1e-6) + 1)*st : (Math.ceil(+r.value/st - 1e-6) - 1)*st, n = Math.max(+r.min, Math.min(+r.max, v)); if(n===+r.value) return;
+  r.value = n; r.dispatchEvent(new Event('input', {bubbles:true})); r.dispatchEvent(new Event('change', {bubbles:true})); });
 // while you're on the Tala tab and the Play button has scrolled away, a small Play/Stop + tempo bar stays at the bottom
 function talaDockUpdate(){
   const dock = $('#talaDock'); if(!dock) return false;
-  const show = talaPaneVisible() && !talaPlayInView();
+  const show = talaPaneVisible() && $('#talaPlay').getBoundingClientRect().top >= window.innerHeight - 90;   // only until the fixed Play button comes up; below it the bar stays away
   dock.style.display = show ? 'flex' : 'none';
   if(show){ $('#talaDockPlay').innerHTML = talaPlayHTML(talaPlaying); talaUpdateBpmLabel(); }
   return show;
@@ -12351,7 +12405,7 @@ function abRenderLesson(){
   const vz = abIsVarnam(); $('#abSecSpeed').hidden = pz && !vz; $('#abSecAdv').hidden = pz; $('#abRagaBtn').classList.toggle('fixed', pz);   // a piece has its own raga and is sung in 1st speed
   abChips($('#abTisra'), [{v:'off', label:'Off'}, {v:'on', label:'On'}], p.tisra ? 'on' : 'off'); $('#abAdvSum').textContent = p.tisra ? 'On' : 'Off'; if(p.tisra) $('#abAdv').open = true;
   $('#abSpeed').classList.toggle('dim', !!p.tisra);
-  $('#abSpeedNote').textContent = vz ? (abVsp()==='3' ? 'Tishra is 3 svaras a beat. ' + abVTxt(false).replace(/\u00b7/g, '.') + '.' : '1st speed is 2 svaras a beat, 2nd speed 4 a beat and Tishra 3 a beat. Trikalam plays a part in 1st speed, then 2nd speed, then Tishra. When Tishra does not end on the last beat of the tala, only the last section is sung again.') : 'How many svaras go to each beat. Trikalam plays 1st, 2nd and 3rd speed one after the other.';
+  $('#abSpeedNote').textContent = vz ? (abVsp()==='3' ? 'Tishra is 3 svaras a beat. ' + abVTxt(false).replace(/\u00b7/g, '.') + '.' : '1st speed is 2 svaras a beat, 2nd speed 4 a beat and Tishra 3 a beat. Trikalam plays a part in 1st speed, then 2nd speed, then Tishra. In 2nd speed and Tishra the Charanam is sung as many times as needed, so that each Chittai swaram ends on the last beat of the tala.') : 'How many svaras go to each beat. Trikalam plays 1st, 2nd and 3rd speed one after the other.';
   if(vz){
     abChips($('#abSpeed'), [{v:'1', label:'1st'}, {v:'2', label:'2nd'}, {v:'3', label:'Tishra'}, {v:'tri', label:'Trikalam'}], abVsp());
     $$('#abSpeed button').forEach((b,i)=>{ b.innerHTML = ['1st<small> speed</small>', '2nd<small> speed</small>', 'Tishra', 'Trikalam<small> 1st, 2nd, Tishra</small>'][i]; });
@@ -12621,23 +12675,19 @@ function abSpName(sp){ return abIsVarnam() ? ({2:'1st speed', 4:'2nd speed', 3:'
 /* The run, as a list of every akshara with its own time (seconds from the start), and the tala beats. Parts of a run can be
    at different speeds (Trikalam) and rounds at different tempos (Get faster); the tala never stops between them.
    e: {i (svara in the lesson), at (its place in the run), ts, td (start, length incl. held aksharas), play, score, line, time, part, round, bpm, sp} */
-/* The Uttaranga of a varnam (Charanam, Chittai swaram 1, Charanam, Chittai swaram 2 ... Charanam) in 2nd speed and in Tishra: every Charanam
-   starts at the beginning of a tala cycle (the laghu). When a Chittai swaram does not bring the next Charanam back to the laghu, the whole Chittai
-   is sung again, or, when that cannot work, only its last line; the last Charanam is sung enough times to end on the last beat of the cycle.
-   units: [{i0, i1, name}] in the order above; sp: svaras a beat; returns [{i0, i1, un}] to play in order. */
-function abVAlign(units, sp, nb, A){
-  const tw = 12/sp, cyc = 12*nb, out = []; let pos = 0, off = false;
-  const len = (a, b)=>(b - a)*tw, put = (u, a, b)=>{ out.push({i0:a, i1:b, un:u.un}); pos += len(a, b); };
-  units.forEach((u, k)=>{
-    const last = k===units.length-1;
-    if(k%2===0 && !last){ put(u, u.i0, u.i1); return; }   // a Charanam in the middle: once
-    if(last){ let m = 0; for(let r=1; r<=12; r++) if((pos + r*len(u.i0, u.i1)) % cyc===0){ m = r; break; }
-      if(!m){ m = 1; off = true; } for(let r=0; r<m; r++) put(u, u.i0, u.i1); return; }
-    const chL = len(units[k+1].i0, units[k+1].i1), L = len(u.i0, u.i1); let done = false;
-    for(let r=1; r<=12 && !done; r++) if((pos + r*L) % cyc===0){ for(let q=0; q<r; q++) put(u, u.i0, u.i1); done = true; }
-    for(let j=1; j<=12 && !done; j++){ const tot = L + j*len(u.i1 - A, u.i1); if(u.i1-u.i0 > A && (pos + tot) % cyc===0){ put(u, u.i0, u.i1); for(let q=0; q<j; q++) put(u, u.i1 - A, u.i1); done = true; } }
-    if(!done){ put(u, u.i0, u.i1); off = true; }
-  });
+/* The Uttaranga of a varnam (Charanam, Chittai swaram 1, Charanam, Chittai swaram 2 ... Charanam) in 2nd speed and in Tishra: every Chittai swaram
+   is sung once and ends on the last beat of the tala. For that the Charanam before it is sung as many times as needed: in 2nd speed once before a
+   Chittai of 1, 3 or 5 avartanas, twice before one of 2 or 4; in Tishra twice before 1 or 4, once before 2, three times before 3. The closing
+   Charanam, too, is sung until it ends on the last beat.
+   units: [{i0, i1, un}] in the order above; sp: svaras a beat; returns [{i0, i1, un}] to play in order. */
+function abVAlign(units, sp, nb){
+  const tw = 12/sp, cyc = 12*nb, out = [], len = u=>u ? (u.i1 - u.i0)*tw : 0, put = u=>out.push({i0:u.i0, i1:u.i1, un:u.un}); let off = false;
+  for(let k=0; k<units.length; k+=2){
+    const ch = units[k], cs = units[k+1]; let m = 0;
+    for(let r=1; r<=12 && !m; r++) if((r*len(ch) + len(cs)) % cyc===0) m = r;
+    if(!m){ m = 1; off = true; }
+    for(let r=0; r<m; r++) put(ch); if(cs) put(cs);
+  }
   out.off = off; return out;
 }
 function abPlan(B, mode, o){
@@ -12650,7 +12700,7 @@ function abPlan(B, mode, o){
       const tish = (u, part)=>{ const tp = abVTishra(u.i1 - u.i0, u.mk ? u.mk.i1 - u.mk.i0 : 0, o.vtri && !pt.units, nb), L = [];
         for(let w=0; w<tp.w; w++) L.push({i0:u.i0, i1:u.i1, mk:''}); for(let k=0; k<tp.k; k++) L.push({i0:u.mk.i0, i1:u.mk.i1, mk:u.mk.n});
         L.forEach((c, k)=>local.push({...c, sp:3, time:k, part, pt:pi, rnd:rd, un:u.un, tr:tp.w>1 ? L.length : 0, off:!!tp.off})); };
-      const aligned = (sp, part)=>{ const seq = abVAlign(units, sp, nb, A); seq.forEach((c, k)=>local.push({i0:c.i0, i1:c.i1, sp, time:k, part, pt:pi, rnd:rd, un:c.un, tr:0, off:!!seq.off})); };   // the Uttaranga: each Charanam on the laghu
+      const aligned = (sp, part)=>{ const seq = abVAlign(units, sp, nb); seq.forEach((c, k)=>local.push({i0:c.i0, i1:c.i1, sp, time:k, part, pt:pi, rnd:rd, un:c.un, tr:0, off:!!seq.off})); };   // the Uttaranga: each Charanam on the laghu
       if(o.vtri){ [2,4].forEach((sp, k)=>{ if(pt.units && sp===4) aligned(4, k); else units.forEach(u=>local.push({i0:u.i0, i1:u.i1, sp, time:0, part:k, pt:pi, rnd:rd, un:u.un})); }); if(pt.units) aligned(3, 2); else units.forEach(u=>tish(u, 2)); }
       else if(mode==='echo') units.forEach(u=>{ for(let l=Math.floor(u.i0/A); l<Math.ceil(u.i1/A); l++){ local.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, time:0, part:null, echo:'app', pt:pi, rnd:rd, un:u.un}); local.push({i0:l*A, i1:Math.min(N,(l+1)*A), sp:PS, time:0, part:null, echo:'you', pt:pi, rnd:rd, un:u.un}); } });
       else if(PS===3) { if(pt.units) aligned(3, null); else units.forEach(u=>tish(u, null)); }
@@ -12708,8 +12758,10 @@ function abOpenPractice(){   // the practice view, ready: nothing plays until Pl
 function abVTxt(withOthers){   // the Settings note on how the Tishra ends, for both parts
   const r = abRaga(abType), B = {pc:abPieceBuild(abType, abN, r)}, nb = abTalaBeats(abTalaOf(abType, abN)).length, per = abBuild().per, pre = withOthers ? '1st speed, then 2nd, then ' : '';
   return abVParts(B, 'both').map(x=>{
-    if(x.units){ const seen = {}, tx = []; x.units.forEach(u=>{ if(seen[u.name]) return; seen[u.name] = 1; const w = abVTishra((u.l1-u.l0+1)*per, 0, false, nb).w; tx.push(u.name+(w>1 ? ' '+w+' times' : '')); });
-      return x.name+': Charanam between every Chittai swaram, and at the end. '+pre+'Tishra: '+tx.join(', ')+' (each ends on the last beat)'; }
+    if(x.units){ const q = abVAlign(x.units.map(u=>({i0:u.l0*per, i1:(u.l1+1)*per, un:u.name})), 3, nb), by = {}; let n = 0;
+      q.forEach(u=>{ if(u.un==='Charanam'){ n++; return; } (by[n] = by[n] || []).push(u.un.replace('Chittai swaram ', '')); n = 0; });
+      const w = k=>+k===1 ? 'once' : k+' times', and = a=>a.length>1 ? a.slice(0, -1).join(', ')+' and '+a[a.length-1] : a[0];
+      return x.name+': '+pre+'Tishra. The Charanam is sung '+Object.keys(by).map(k=>w(k)+' before Chittai swaram '+and(by[k])).join(', ')+', and '+w(n)+' at the end, so that each Chittai swaram, sung once, ends on the last beat'; }
     const sv = (x.l1-x.l0+1)*per, svm = x.m ? (x.m.l1-x.m.l0+1)*per : 0, tp = abVTishra(sv, svm, withOthers, nb), cyc = Math.round((withOthers ? sv/2 + sv/4 : 0) + sv/3*(tp.w) + (tp.k*svm/3)), cy = Math.round(cyc/nb*100)/100;
     return x.name+': '+pre+'Tishra '+(tp.k ? 'once, then the '+x.m.name+' '+(tp.k===1 ? 'once' : 'twice')+' more' : tp.w>1 ? tp.w+' times' : 'once')+' \u00b7 '+cy+' tala cycles'+(tp.off ? ' (does not end on the last beat)' : ''); }).join(withOthers ? '<br>' : ' \u00b7 ');
 }
@@ -13851,6 +13903,12 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31k', date:'31 Dec 2026', items:[
+    {t:'Varnams: the Charanam before each Chittai swaram', p:'In 2nd speed and Tishra, the Charanam is now sung as many times as needed, so that each Chittai swaram is sung only once and ends on the last beat. In 2nd speed that is once before a Chittai swaram of 1 or 3 avartanas, and twice before one of 2 or 4.'},
+    {t:'Tune your strings has a new look', p:'Ivory and gold, with the four strings right under the picture.'},
+    {t:'Minus and plus beside the sliders', p:'Tanpura tempo and volume, Metronome volume and Click volume can be changed in small steps.'},
+    {t:'Metronome', p:'The Metronome card in the Svara tab now has its own heading.'}],
+    fixes:['Laya tab: the small Play bar goes away once the Play button is on the screen, and stays away below it.','Laya tab: the two boxes at the top match, and so do the beat card and the Hand and Circle switch.','Lessons: the | and || lines are bolder, and the Tanpura button is easier to see.']},
   {id:'2026-12-31j', date:'31 Dec 2026', items:[
     {t:'Listening with earphones', p:'The app now listens with the phone\u2019s own microphone when any Bluetooth earphones are connected, so the Tanpura stays clear and the Tuner reads steadily. Keep the phone near you. Settings has a new Microphone card to choose, and to see which one is in use.'},
     {t:'It waits for you', p:'In Sadhana the app no longer takes the svara it has just played for yours.'},
@@ -14293,13 +14351,13 @@ const SR_PLACES = [
   ['tool','Choose your Sa (scale, kattai)','Svara tab','shruti pitch key tonic mane',()=>srGo.svara('#tpScaleChips')],
   ['tool','First string: Pa, Ma or Sa','Svara tab, Tanpura','panchama madhyama shadja tuning pancham',()=>srGo.svara('#paneSvara~First string')],
   ['tool','Tanpura sound: Studio or Synth','Svara tab','synthesized recording recorded real',()=>srGo.svara('#paneSvara~Sound')],
-  ['tool','Tanpura tempo','Svara tab, with the Synth sound','speed pluck slower faster',()=>srGo.svara('#paneSvara~Tempo')],
-  ['tool','Tanpura volume','Svara tab','loud soft',()=>srGo.svara('#paneSvara~Volume')],
+  ['tool','Tanpura tempo','Svara tab, with the Synth sound','speed pluck slower faster up down minus plus',()=>srGo.svara('#paneSvara~Tempo')],
+  ['tool','Tanpura volume','Svara tab','loud soft up down minus plus',()=>srGo.svara('#paneSvara~Volume')],
   ['tool','Match scale from mic','Svara tab','find my sa detect pitch sing which kattai',()=>srGo.svara('#tpMicMatch')],
   ['tool','Metronome','Svara tab','click beat tick',()=>srGo.svara('#mtPlay'),{t:()=>mtPlaying ? 'Stop' : 'Play', f:()=>$('#mtPlay').click()}],
   ['tool','Metronome tempo (BPM)','Svara tab','speed beats minute increase decrease faster slower',()=>srGo.svara('#mtBpm')],
   ['tool','Tap tempo, metronome','Svara tab','tap to the beat',()=>srGo.svara('#mtTap')],
-  ['tool','Metronome volume','Svara tab','loud soft',()=>srGo.svara('#paneSvara~Metronome volume')],
+  ['tool','Metronome volume','Svara tab','loud soft up down minus plus',()=>srGo.svara('#paneSvara~Metronome volume')],
   ['tool','More settings of the Tanpura','Svara tab','options advanced',()=>srGo.svara('#tpMore')],
   ['tool','Fine tune the Tanpura','Svara tab, More settings','5 cents hz hertz 440 432 pitch raise lower reset zero',()=>srGo.svara('#tpFineUp')],
   ['tool','Tanpura tone: Classic, Bright or Mellow','Svara tab, More settings, with the Synth sound','character',()=>srGo.svara('#tpMore~Tone')],
@@ -14367,7 +14425,7 @@ const SR_PLACES = [
   ['tal','Play the tala','Laya tab','start stop beat',()=>srGo.laya('#talaPlay'),{t:()=>talaPlaying ? 'Stop' : 'Play', f:()=>$('#talaPlay').click()}],
   ['tal','Tala tempo (BPM)','Laya tab','speed kalapramana faster slower increase decrease',()=>srGo.laya('#talaBpmInput')],
   ['tal','Tap tempo, tala','Laya tab','tap to the beat',()=>srGo.laya('#talaTap')],
-  ['tal','Click volume','Laya tab','loud soft tick',()=>srGo.laya('#talaVol')],
+  ['tal','Click volume','Laya tab','loud soft tick up down minus plus',()=>srGo.laya('#talaVol')],
   ['tal','Click sound: Classic, Manjira or Mridangam','Laya tab','cymbals talam wood drum tick',()=>srGo.snd()],
   ['tal','Sub-beats','Laya tab, Click sound, with Mridangam','between beats aksharas',()=>srGo.snd('#sndSub')],
   ['tal','Also play Manjira','Laya tab, Click sound, with Mridangam','layer together cymbals level',()=>srGo.snd('#sndLayer')],

@@ -17,7 +17,7 @@ const app = process.argv[2]; const url = app==='raga' ? 'http://localhost:8765/i
   const pos=Object.fromEntries(order.map(x=>[x.id,x.pos]));
   const seq=['talaPresetSel','talaTotal','talaBuildFold','talaViewSw','talaStatus','talaHandPhoto','talaTpStrip','talaTempo','talaVol','talaPlay',app==='raga'?'talaPracticeFold':'talaPlanCard','talaSaveBtn','talaSavedRow'];
   ok(T+'order: preset, summary, build fold, hand, Tanpura, tempo, click volume, Play, Practice, Save, saved', seq.every((id,k)=>k===0||pos[id]>pos[seq[k-1]]), pos);
-  ok(T+'tick sound button sits beside the click volume', await p.evaluate(()=>document.getElementById('talaVol').parentElement===document.getElementById('talaTickToggleBtn').parentElement));
+  ok(T+'tick sound button sits beside the click volume', await p.evaluate(()=>document.getElementById('talaVol').closest('.tala-vol-row')===document.getElementById('talaTickToggleBtn').closest('.tala-vol-row')));
   ok(T+'no With Tanpura chip, no number badge', await p.evaluate(()=>!document.getElementById('talaWithTpBtn') && !document.getElementById('talaBadge') && !document.querySelector('.hand-canvas .badge')));
   ok(T+'Build fold is closed for a ready-made tala; Practice fold closed', await p.evaluate(()=>!document.getElementById('talaBuildFold').open && (!document.getElementById('talaPracticeFold') || !document.getElementById('talaPracticeFold').open)));
   ok(T+'Save this pattern hidden for a ready-made tala', !(await p.isVisible('#talaSaveBtn')));
