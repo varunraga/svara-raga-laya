@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31g -->
+<!-- Build: 2026-12-31h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3423,7 +3423,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31g';
+const BUILD = '2026-12-31h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7847,7 +7847,7 @@ const TU_JANYA = [
   ['Sriranjani',22,'S R2 G2 M1 D2 N2 S','S N2 D2 M1 G2 R2 S'],
   ['Suruti',28,'S R2 M1 P N2 S','S N2 D2 P M1 G3 P M1 R2 S'],
   ['Valaji',28,'S G3 P D2 N2 S','S N2 D2 P G3 S'],
-  ['Vasanta',17,'S M1 G3 M1 D1 N3 S','S N3 D1 M1 G3 R1 S'],
+  ['Vasantha',17,'S M1 G3 M1 D1 N3 S','S N3 D1 M1 G3 R1 S'],
   ['Yadukulakambhoji',28,'S R2 M1 P D2 S','S N2 D2 P M1 G3 R2 S'],
   ['Mukhari',22,'S R2 M1 P N2 D2 S','S N2 D1 P M1 G2 R2 S'],
   ['Nadanamakriya',15,'S R1 G3 M1 P D1 N3 S','S N3 D1 P M1 G3 R1 S'],
@@ -11397,6 +11397,26 @@ G G S G G S | M M R M M R ||
 shyA ma La vi gra ha | shAn ta gu ru gu ha ||
 M P D P M G | R G S S , , ||
 san nu ta shrI rA ma | chan dra pra bhO , , ||`}
+    ,{id:'santatam', name:"Santatam Pahimam", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', cells:12, text:`S , S , R , | Ṇ , , S R , ||
+san , ta , tam , | pA , , hi mAm , ||
+G , G , M , | G , , R S , ||
+san , gI , ta , | shyA , , ma LE , ||
+R , S , Ṇ , | S , , P̣ Ḍ Ṇ ||
+sar , vA , dhA , | rE , , ja na ni ||
+S , S , R , | Ṇ , , S R , ||
+san , ta , tam , | pA , , hi mAm , ||
+G , G , M , | G , , R S , ||
+san , gI , ta , | shyA , , ma LE , ||
+R , S , Ṇ , | S , , R G M ||
+sar , vA , dhA , | rE , , ja na ni ||
+P , P , P , | P , , M G , ||
+chin , ti , tAr , | tha , , pra dE , ||
+M , M , M , | M , , G R , ||
+chid , rU , pi , | Ni , , shi vE , ||
+G , M G R S | G , , M P , ||
+shrI , gu ru gu ha | sE , , vi tE , ||
+D P M , G , | R , S , , , ||
+shi va mO , hA , | kA , rE , , , ||`}
   ],
   varnam:[
     {id:'ninnu-kori', name:"Ninnu Kori", raga:'Mohanam', rid:'janya-mohanam', tala:'adi2', cells:32, text:`[pallavi]
@@ -11507,6 +11527,45 @@ D Ṡ D M G R G M D M G R G S R S | R G M D Ṡ Ṙ Ġ Ṙ Ṡ D M G R S R G ||
 S , , Ṡ , Ṡ Ṙ Ġ Ṡ Ṙ , Ṙ Ṡ D M D | Ṡ , , Ṡ D Ṙ Ṡ D , Ṡ D M , G R S ||
 ~
 R G M D , Ṡ Ṙ Ġ Ṁ Ṙ , Ġ Ṙ Ṡ D Ṡ | Ṙ Ṡ , D M D Ṡ D , M G R S , R G ||
+~`},
+    {id:'ninnu-kori-vasantha', name:"Ninnu Kori (Vasantha)", raga:'Vasantha', rid:'janya-vasantha', tala:'adi2', cells:32, text:`[pallavi]
+G , M , D , , , N N D N Ṡ , , , | D N Ṡ N , D D N D D M G M G R S ||
+ni , nne , ko , , , , , , , ri , , , | yun , , , , , na , , , , ra , , , , ||
+R S Ṇ Ḍ , Ṇ S , S M G M M D D N | Ṡ Ġ Ṙ Ṡ N D Ṡ N D M G D M G R S ||
+ne , na , , , run , chi , , , nan , , , | ne , , lu , , ko , , , , ra , , , , ||
+[anupallavi]
+D , , D M D N N D D M G M G R S | M G M S , R S M G M D N Ṡ , , , ||
+pan , , na , , ga , , , , sha , , , , | ya , , nu , , dou , , , , , sri , , , ||
+Ṡ Ġ Ṁ Ġ Ṙ Ṡ N Ṡ Ġ Ṙ Ṡ N D M D N | Ṡ N Ṙ Ṡ , N D M N D , G M G R S ||
+pa , , , , , rtha , , , , , sa , , , | ra , , thi , , , , , de , va , , , , ||
+[Mukthayi swaram]
+R S Ṇ Ḍ Ṇ S Ṃ Ḍ Ṇ S R Ṇ S G G M | S R S M G M D M G N D Ṡ N D M G ||
+~
+M G R S , D M G R N D M G Ṡ N Ṙ | Ṡ , N D M N D , M G D M , G R S ||
+~
+(Ninnu kori)
+[charanam]
+Ṡ , , Ṙ Ṡ N D N D D M G M G R R | S , , , , , Ṡ N N D M G M D D N ||
+soo , , na , , cha , ru , , ni , , , , | ba , , , , , ri , ko , , rva , le , na ||
+[Chittai swaram 1]
+Ṡ , , N , , D , M , , G , , R , | S , , Ṇ , , Ḍ , Ṇ S , G M D D N ||
+~
+[Chittai swaram 2]
+Ṡ , N D M G D , M G R S , Ṇ Ḍ Ṇ | S R S G , M D , M G N D , M D N ||
+~
+[Chittai swaram 3]
+D , , N , Ṡ D N Ṡ D N D M G M N | D , , M , G M D M G M G R R S Ṇ ||
+~
+Ḍ , , Ṇ , S Ḍ Ṇ S R S Ṇ S G G M | D , , M , G N D M Ṡ N D M D D N ||
+~
+[Chittai swaram 4]
+Ṡ , , , , , N Ṡ Ṙ N , D M G , R | S , , , , , Ġ Ṙ Ṡ N D M G M D N ||
+~
+Ṡ N , D M G , M D M , G R S , Ṇ | Ḍ Ṇ , S R Ṇ , S M G , M D , , , ||
+~
+S R S M G M D M G N D G M D D N | M G M D , M G M D D N N D M G R ||
+~
+M G R S G M D M G M D N Ṡ Ġ Ṁ Ġ | Ṙ Ṡ , N D N D D M G R S G M D N ||
 ~`},
     {id:'sami-ninne-kori', name:"Sami Ninne Kori", raga:'Shankarabharanam', rid:'mela29', tala:'adi2', cells:32, text:`[pallavi]
 Ṡ , , , N Ṡ D N P , M P M G M , | P , D N P , D N Ṡ Ṙ Ṡ N D P D N ||
@@ -11935,7 +11994,7 @@ function abPieceBuild(type, n, r){   // the piece as one run of lines: {seq, sah
   return {seq, sah, items, pal:pal.length ? [pal[0], pal[pal.length-1]] : null, nOwn, hasRep:items.some(x=>x.k==='rep'), parts};
 }
 const AB_REPEAT_SVG = '<svg class="ab-rsign" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="9" r="1.7" fill="currentColor"/><circle cx="6" cy="15" r="1.7" fill="currentColor"/><rect x="11" y="4" width="1.6" height="16" fill="currentColor"/><rect x="15" y="4" width="4.4" height="16" rx=".6" fill="currentColor"/></svg>';
-const AB_COMP_ID = {'sami-ninne-kori':'Veena Kuppaiyer', 'ninnu-kori':'Ramnad Sreenivasa Iyengar', 'vanajakshiro':'Ramnad Sreenivasa Iyengar', 'evari-bodhana':'Patnam Subramania Iyer', 'jalajaksha':'Maanambuchaavadi Venkatasubbaiyer'}, AB_COMP_TYPE = {nottu:'Sri Muttuswami Dikshitar'};
+const AB_COMP_ID = {'sami-ninne-kori':'Veena Kuppaiyer', 'ninnu-kori':'Ramnad Sreenivasa Iyengar', 'ninnu-kori-vasantha':'Tachur Singaracharyulu', 'vanajakshiro':'Ramnad Sreenivasa Iyengar', 'evari-bodhana':'Patnam Subramania Iyer', 'jalajaksha':'Maanambuchaavadi Venkatasubbaiyer'}, AB_COMP_TYPE = {nottu:'Sri Muttuswami Dikshitar'};
 function abCompOf(type, n){ const pc = AB_PIECES[type] && AB_PIECES[type][n-1]; return pc ? (AB_COMP_ID[pc.id] || AB_COMP_TYPE[type] || '') : ''; }   // the composer (vaggeyakara), where the sheet gives one
 const AB_SEC_NAME = s=>{ const m = s.match(/^(pallavi|anupallavi|charanam)\s*(\d*)$/i); return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + (m[2] ? ' '+m[2] : '') : s; };
 function abShow(tok){ const o = tuOct(tok); return tuBase(tok)[0] + (o>0 ? '̇'.repeat(o) : o<0 ? '̣'.repeat(-o) : ''); }
@@ -13545,6 +13604,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31h', date:'31 Dec 2026', items:[
+    {t:'Two new lessons', p:'Santatam Pahimam, a Nottuswaram in Shankarabharanam and Rupaka tala, is the last of the Nottuswarams. Ninnu Kori in Vasantha, a Varnam in Adi tala, comes after Evari Bodhana.'}],
+    fixes:[]},
   {id:'2026-12-31g', date:'31 Dec 2026', items:[
     {t:'Swipe between Tuner and Sadhana', p:'On the Raga tab, swipe sideways to move between the Tuner and Sadhana. Swipe on past either end to reach the next tab.'},
     {t:'Repeat button in lessons', p:'With the violin board open, the Repeat button no longer covers the beat dots and the status line.'}],
