@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-30t -->
+<!-- Build: 2026-12-31a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -196,6 +196,17 @@ body.ab-lesson .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-i
 .tp-card{padding:14px 14px 16px}
 /* PC: the Svara tab opens wider, with the Tanpura on the left and the Metronome on the right */
 .appbar-in,main,.nav-in{transition:max-width .18s ease}
+.tp-kq{border:1.5px solid var(--ink,#0D3B2B);background:var(--card,#fff);color:var(--ink,#0D3B2B);border-radius:999px;padding:0 12px;min-height:34px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+.tp-kcard{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#FFF3D6;border:1px solid #E8A317;font-size:14px;line-height:1.45;color:#222}
+:root[data-theme="dark"] .tp-kcard{background:rgba(232,163,23,.16);border-color:rgba(232,163,23,.5);color:#f1efe9}
+:root[data-theme="light"] .tu-gauge text.zl.ok.on{fill:#1F6A35;font-weight:700}
+#micCard{position:fixed;left:12px;right:12px;top:18vh;z-index:97;max-width:440px;margin:0 auto;background:#fff;color:#1b1b1b;border:2px solid #B3412F;border-radius:14px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+:root[data-theme="dark"] #micCard{background:#1c2823;color:#f1efe9;border-color:#F2766B}
+#micCard h3{margin:0 0 6px;font-size:18px}
+#micCard ol{margin:8px 0 8px 20px;padding:0;line-height:1.45}
+#micCard .mc-b{display:flex;gap:10px;margin-top:10px}
+#micCard button{flex:1;min-height:46px;border-radius:12px;font:700 16px inherit;font-family:inherit;cursor:pointer;border:1.5px solid #0D3B2B;background:#fff;color:#0D3B2B}
+#micCard button.go{background:#0D3B2B;color:#FFB020}
 .tp-sl{font-size:12px;color:var(--mut);margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .tp-card>.tp-sl:first-child{margin-top:0}
 .tp-sl b{color:var(--tx);font-weight:600;font-size:13px}
@@ -2488,7 +2499,8 @@ body.tf-full #paneRaga{padding-bottom:0}
             <span class="tp-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
         </div>
-        <div class="tp-sl">Scale (kattai)</div>
+        <div class="tp-sl">Scale (kattai)<button type="button" class="tp-kq" id="tpKq" aria-expanded="false" aria-controls="tpKcard">? What is kattai</button></div>
+        <div class="tp-kcard" id="tpKcard" hidden>Kattai is the number label for your chosen starting pitch (Sa). It maps to the keys of a Western keyboard. The white keys C to B are numbered 1 to 7, and the black key just after a white key adds ½. For example, Sa on C# is 1½ kattai.</div>
         <div class="tp-chips" id="tpScaleChips" role="group" aria-label="Scale"></div>
         <div class="tp-two">
           <div><div class="tp-sl">First string</div><div class="tp-seg" id="tpStringSeg" role="group" aria-label="First string"><button type="button" data-v="pa">Pa</button><button type="button" data-v="ma">Ma</button><button type="button" data-v="sa">Sa</button></div></div>
@@ -3376,7 +3388,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-30t';
+const BUILD = '2026-12-31a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3478,6 +3490,14 @@ const S = (()=>{
   return r.s;
 })();
 // What went wrong with the microphone, in words: not found, not allowed, or busy
+$('#tpKq').addEventListener('click', ()=>{ const c = $('#tpKcard'), o = c.hidden; c.hidden = !o; $('#tpKq').setAttribute('aria-expanded', String(o)); });
+// the microphone was refused: a card that stays until he acts (a toast is gone before it can be read)
+function micCardShow(retry){
+  micCardHide(); const c = document.createElement('div'); c.id = 'micCard'; c.setAttribute('role', 'alertdialog'); c.setAttribute('aria-label', 'The microphone is off for this app');
+  c.innerHTML = '<h3>The microphone is off for this app</h3><div>The tuner needs the microphone to hear you.<ol><li>Open your phone\u2019s <b>Settings</b>.</li><li>Find this app (or Safari) and turn <b>Microphone</b> on.</li><li>Come back here and tap <b>Try again</b>.</li></ol></div><div class="mc-b"><button type="button" class="go" id="micCardGo">Try again</button><button type="button" id="micCardX">Close</button></div>';
+  document.body.append(c); $('#micCardGo').addEventListener('click', ()=>{ micCardHide(); retry(); }); $('#micCardX').addEventListener('click', micCardHide); $('#micCardGo').focus();
+}
+function micCardHide(){ const c = $('#micCard'); if(c) c.remove(); }
 function micErrorText(e, forWhat){
   const n = e && e.name || '';
   if(n==='NotFoundError' || n==='DevicesNotFoundError') return 'No microphone was found on this device';
@@ -4820,7 +4840,7 @@ function tpRenderControls(){
       : tpStudioFailed[tpStudioLoopKey(pitch,tuning)] ? 'The studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+' could not be loaded, so the synthesized tanpura plays.'
       : 'There is no studio recording for '+pitch+' · '+TP_STR_LABEL[tuning]+', so the synthesized tanpura plays.';
   }
-  if(!note && pref==='studio' && studioManifest && avail) note = 'The Sa string needs the Synth sound. Studio recordings are for Pa and Ma.';
+  if(!note && pref==='studio' && studioManifest && avail) note = 'Studio: a recorded tanpura, for the Pa and Ma strings. Synth: a generated sound that also has the Sa string.';
   $('#tpSrcNote').textContent = note;
   $('#tpTempoField').style.display = studio ? 'none' : '';
   [['#tpToneSeg','#tpCharacterSel'],['#tpPauseSeg','#tpPause']].forEach(([seg,sel])=>{ const v = $(sel).value; $$(seg+' button').forEach(b=>{ const on = b.dataset.v===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); });
@@ -8043,7 +8063,7 @@ async function tuStart(streamOverride){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
     tuSetStatus('Allow the microphone…');
     try{ stream = await getMicStream(); }
-    catch(e){ tuSetStatus(''); toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
+    catch(e){ tuSetStatus(''); const nm = e && e.name || ''; if(nm==='NotAllowedError' || nm==='PermissionDeniedError' || nm==='SecurityError') micCardShow(()=>tuStart()); else toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
     tuOwnStream = true;
   }else tuOwnStream = false;
   if(!tuOnRagaTab() && !abOnTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
@@ -8863,16 +8883,17 @@ function vbDraw(I){
   }
   [['one octave lower', lowAx], ['one octave higher', highAx]].forEach(([w, xs])=>{   // one label with a bracket over the strings that are an octave away from their name
     if(!xs.length) return; const l = Math.min(...xs) - lf*1.2, r = Math.max(...xs) + lf*1.2, y = pillY - ph/2 - 1;
-    E('text', {x:(l+r)/2, y:y, 'text-anchor':'middle', 'font-size':Math.max(10, lf - 1), fill:'#ffd9a0', 'font-weight':800, stroke:'#000', 'stroke-width':2.5, 'paint-order':'stroke'}, w==='one octave lower' ? 'octave lower' : 'octave higher');
+    E('text', {x:(l+r)/2, y:y, 'text-anchor':'middle', 'font-size':Math.max(12.5, lf - 1), fill:'#ffd9a0', 'font-weight':800, stroke:'#000', 'stroke-width':2.5, 'paint-order':'stroke'}, w==='one octave lower' ? 'octave lower' : 'octave higher');
   });
   const bx = x0 + WR - 14, by = H*0.4, arrow = (id, y, dir)=>{   // the arrow points the way the board travels: up toward the nut, down toward the bridge (higher notes)
     const a = E('g', {style:'cursor:pointer', role:'button', 'aria-label':dir > 0 ? 'Slide the board down the neck, to higher notes' : 'Slide the board up toward the nut'});
+    E('circle', {cx:bx, cy:y, r:22, fill:'rgba(0,0,0,.001)'}, undefined, a);   // a 44 px tap area; the look is unchanged
     if(vbHintOn()) E('circle', {class:'vb-hp', cx:bx, cy:y, r:13, fill:'none', stroke:'#ffd271', 'stroke-width':2.5, 'pointer-events':'none'}, undefined, a);
     E('circle', {cx:bx, cy:y, r:13, fill:'#0e3a2a', 'fill-opacity':.85, stroke:'#fff', 'stroke-opacity':.7}, undefined, a);
     E('path', {d:dir > 0 ? 'M'+(bx-5)+' '+(y-2.5)+'l5 6 5-6' : 'M'+(bx-5)+' '+(y+2.5)+'l5-6 5 6', fill:'none', stroke:'#fff', 'stroke-width':2.4, 'stroke-linecap':'round'}, undefined, a);
     a.addEventListener('click', ()=>{ vbHintHide(); clearTimeout(I.backT); I.hold = Date.now() + 2500; const c = I.tgt || 0; vbSlideTo(I, dir > 0 ? Math.min(I.maxS, c + I.winMM*.45) : Math.max(0, c - I.winMM*.45)); });
   };
-  arrow('up', by, -1); arrow('dn', by + 36, 1);
+  arrow('up', by - 5, -1); arrow('dn', by + 41, 1);
   I.geo = {x0, WR, W, SC};
   const tg = E('g', {opacity:0, 'pointer-events':'none'}); const ty = pillY + ph/2 + 6;
   I.tagNarrow = WR < 166; const tw = I.tagNarrow ? 110 : 150;   // a narrow close-up gets the short label
@@ -13407,6 +13428,11 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31a', date:'31 Dec 2026', items:[
+    {t:'What is kattai', p:'A small help button beside Scale (kattai) opens a short explanation of the kattai numbers.'},
+    {t:'Microphone off', p:'If the microphone is refused, the Tuner now shows a card with the steps and a Try again button instead of a message that disappears.'},
+    {t:'Easier to read and tap', p:'IN TUNE is a deeper green in the light theme. On the Violin board the octave label is larger, and the two slide arrows have bigger tap areas. The Studio and Synth line says what each sound is.'}],
+   fixes:[]},
   {id:'2026-12-30t', date:'30 Dec 2026', items:[
     {t:'Easier to read', p:'Clear all and the Ready offline note are darker in the light theme, and the arrow on Build your own sits clear of the edge.'},
     {t:'Reduce motion', p:'If your phone has Reduce Motion turned on, the app now skips its animations everywhere.'}],
