@@ -110,7 +110,7 @@ async function run(name, ctxOpts, shots) {
   if (shots) await page.screenshot({ path: `${out}/${name}_missed.png` });
   await quiet();
   // octave: wrong octave says so; with Any octave counts it is right
-  await nextCall(3);
+  await nextCall(3); await wait(350);   // a moment of quiet first: straight after the app's own note, the same svara is taken for the app's
   await play((await targetCents()) + 1200); await wait(1600);
   ok((await P()).phase === 'wrong' && /an octave higher/.test(await page.evaluate(() => $('#prMsg').textContent)), name + ': the right svara an octave up says "an octave higher"');
   await quiet();
@@ -143,7 +143,7 @@ async function run(name, ctxOpts, shots) {
   await chip('prCall', 'play');
   await page.click('#prStart'); await wait(150);
   ok(await page.evaluate(() => $('#prBig').textContent === '?' && $('#prFull').textContent === '' && tuToneUntil > performance.now()), name + ': Play only: the flute plays and the name is hidden');
-  await afterCall(); await play(await targetCents()); await wait(1600);
+  await afterCall(); await wait(350); await play(await targetCents()); await wait(1600);
   ok(await page.evaluate(() => pr.phase === 'right' && $('#prBig').textContent === TU_SHORT[pr.cur.c.tok]), name + ': the name is shown once answered');
   await quiet();
   // Show only: no sound

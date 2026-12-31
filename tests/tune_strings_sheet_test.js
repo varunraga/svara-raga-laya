@@ -13,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await p.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_inst_no', '1'); } catch (e) {} });
     await p.goto(URL); await wait(1200);
     await p.evaluate(() => document.querySelector('.tab[data-tab="raga"]').click()); await wait(500);
-    ok(await p.isVisible('#tuTuneBtn') && /Start here: tune your strings/.test(await p.textContent('#tuTuneBtn')) && /Tune now/.test(await p.textContent('#tuTuneBtn')), T + 'Violin: the Start here card shows at the top');
+    ok(await p.isVisible('#tuTuneBtn') && /Start here\s*Tune your strings/.test(await p.textContent("#tuTuneBtn")) && /Tune now/.test(await p.textContent('#tuTuneBtn')), T + 'Violin: the Start here card shows at the top');
     ok(await p.evaluate(() => { const c = document.getElementById('tuTuneBtn').getBoundingClientRect(), s = document.getElementById('tuViewSeg').getBoundingClientRect(); return c.top >= s.bottom - 1 && c.height >= 44; }), T + 'it sits below the Tuner / Sadhana switch and is 44 px or more');
     ok(!(await p.isVisible('#tuStrings')), T + 'the strings are not in the Tuner any more');
     await p.screenshot({ path: out + '/' + (dark ? 'd' : 'l') + '1-card.png' });
@@ -33,6 +33,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(/Bow one open string|Bow the|string/.test(await p.textContent('#tuStrAdvice')), T + 'the advice line talks about open strings', await p.textContent('#tuStrAdvice'));
     await p.click('#mdStrings [data-close]'); await wait(400);
     ok(await p.evaluate(() => !tuOn && !document.getElementById('mdStrings').classList.contains('show') && document.getElementById('tuTp').parentNode.id !== 'stTpSlot'), T + 'closing the sheet turns the microphone off and puts the Tanpura back');
+    ok(await p.evaluate(() => !tpPlaying), T + 'a Tanpura started in the sheet stops with it');
     ok(await p.evaluate(() => document.getElementById('tuTp').parentNode.id === 'tuDock'), T + 'the Tanpura strip is back in the Tuner dock');
     // Tuner already listening: leaving the Gauge turns it off
     await p.evaluate(()=>tfOpen('gauge')); await wait(300); await p.click('#tuStart'); await wait(1200); await p.evaluate(()=>tfClose()); await wait(200);

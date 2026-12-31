@@ -284,13 +284,13 @@ async function run(name, ctxOpts) {
   // ----- Tanpura behind (heard through the "speaker") -----
   await page.evaluate(() => { T.off(); T.roomTanpura(0.35); });
   await page.click('#tuTpPlay'); await wait(300);
-  ok(await page.evaluate(() => tpPlaying && $('#tuEarHint').style.display !== 'none'), name + ': Tanpura plays from the Raga tab and the earphone tip shows');
+  ok(await page.evaluate(() => tpPlaying && !$('#tuEarHint')), name + ': Tanpura plays from the Raga tab, with no note under the Tuner');
   await wait(900); s = await st(page);
   ok(s.state === 'calibrating', name + ': the tuner measures the Tanpura first', s.state);
   await wait(1700); s = await st(page);
   ok(s.state === 'listening-tp' && s.gate > 0.002, name + ': Tanpura alone is not read as a note', [s.state, s.gate]);
   await wait(1500); s = await st(page);
-  ok(s.state === 'listening-tp' && /Tanpura is left out/.test(await page.evaluate(() => $('#tuFull').textContent)), name + ': still Listening with only the Tanpura, and it says the Tanpura is left out', s.state);
+  ok(s.state === 'listening-tp' && /Tanpura is left out/.test(await page.evaluate(() => $('#tuOct').textContent)), name + ': still Listening with only the Tanpura, and it says the Tanpura is left out', s.state);
   const lvl = await page.evaluate(() => tuState.gate);
   await page.evaluate(([g]) => T.tone(T.at(386), g * 4), [lvl]); s = await settle(page, 700);
   ok(s.state === 'note' && s.note === 4 && Math.abs(s.dev) < 3, name + ': a violin note over the Tanpura reads right', [s.state, s.note, +s.dev.toFixed(2)]);
