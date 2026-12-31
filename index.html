@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31k -->
+<!-- Build: 2026-12-31l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2098,7 +2098,6 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 .wn-view{overflow:hidden;touch-action:pan-y;border-radius:14px}.wn-track{display:flex}.wn-pg{flex:none;box-sizing:border-box;padding:0 1px}
 .wn-also{font-size:13px;color:var(--mut);margin:2px 0 0}
 .wn-ok{margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:700 16px inherit;cursor:pointer}
-.wn-date{font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--mut);text-transform:uppercase;margin:6px 0 6px}.wn-it{margin:0 0 7px;font-size:15px}.wn-fx{margin:0 0 6px;font-size:13px;color:var(--mut);line-height:1.4}
 
 /* Tuner: the main page shows a Gauge and a Violin board preview, each with its own Tuner on; the full screens have no tab bar */
 .tu-sech{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:18px 2px 8px}
@@ -3280,7 +3279,6 @@ body.tf-full #paneRaga{padding-bottom:0}
     <p class="set-credit">Mridangam strokes: recordings by akshaylaya on Freesound, from the Mridangam Stroke Dataset (IIT Madras), licence CC BY-NC 3.0. Manjira: finger cymbals by johnnyguitar01 and misstickle on Freesound (CC0).</p>
     <p class="set-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Violin: VS Chamber Orchestra Community Edition by Versilian Studios (CC0), with the vibrato taken out.</p>
     </details>
-    <div class="set-card" id="wnCard"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span><h3>What's new</h3></div><div id="wnList"></div></div>
     <div class="set-card set-about"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg></span><h3>About</h3></div><p class="set-nt" style="color:var(--tx);font-size:14px"><b>Svara Raga Laya.</b> Made by Varun M Kaginagolli.</p>
     <div class="row"><span>Version</span><span id="buildId"></span></div>
     <div class="set-btns"><button type="button" class="go" id="btnAbout">Open the Guide</button><button type="button" id="btnTourAgain">Show the welcome tour again</button></div>
@@ -3510,7 +3508,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31k';
+const BUILD = '2026-12-31l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13515,7 +13513,7 @@ $('#syncAuto').addEventListener('click', ()=>{ talaSyncSet('auto'); syncUi(); })
 $('#syncReset').addEventListener('click', ()=>{ talaSyncSet('auto'); syncUi(); });
 function markSegSync(){ const m = tuPrefs().mark || 'normal'; $$('#markSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mark===m))); }
 $('#markSeg').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuPrefs().mark = b.dataset.mark; persist(); markSegSync(); });
-function strSegSync(){ markSegSync(); try{ wnList(); }catch(_){} $$('#strSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.str===tuStringsMode()))); }
+function strSegSync(){ markSegSync(); $$('#strSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.str===tuStringsMode()))); }
 $('#strSeg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   tuPrefs().strings = b.dataset.str; persist(); tuApplyStrings(); tuLockString = -1; strSegSync();
@@ -13898,11 +13896,12 @@ $('#btnTourAgain').addEventListener('click', ()=>{ closeModal('mdSettings'); tou
 // once, the first time the app is opened (not in automatic test browsers, unless asked for with ?tour=1)
 if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.search))) setTimeout(tourOpen, 150);
 
-/* ---------- What's new: a note once after an update, and the full list in Settings ----------
+/* ---------- What's new: a note once after an update ----------
    Newest release first. items = things the player would notice (shown in the note; img = a Guide picture name, pos = where to look in it);
-   fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
-   Add the new release at the top with every push. */
+   fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
+   Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2026-12-31l', date:'31 Dec 2026', items:[], fixes:['The list of old updates is no longer in Settings and Search.']},
   {id:'2026-12-31k', date:'31 Dec 2026', items:[
     {t:'Varnams: the Charanam before each Chittai swaram', p:'In 2nd speed and Tishra, the Charanam is now sung as many times as needed, so that each Chittai swaram is sung only once and ends on the last beat. In 2nd speed that is once before a Chittai swaram of 1 or 3 avartanas, and twice before one of 2 or 4.'},
     {t:'Tune your strings has a new look', p:'Ivory and gold, with the four strings right under the picture.'},
@@ -13942,229 +13941,12 @@ const WHATSNEW = [
     {t:'Back up and restore', p:'Settings has a new card. Save a backup file keeps everything the app holds on this phone in one file, and Restore from a file puts it back.'},
     {t:'Scale walk, Full range', p:'In a few ragas (Asaveri, Bageshri, Gowlipantu, Ramakriya, Ritigowla) the walk skipped part of the lower octave or went above the top note. It now covers the whole range.'},
     {t:'Size of the svaras', p:'The Abhyasa guide now says what A, A+ and A++ do.'}],
-    fixes:[]},
-  {id:'2026-12-31b', date:'31 Dec 2026', items:[
-    {t:'Continue where you left off', p:'The Abhyasa tab shows a card at the top that opens the lesson you opened last.'},
-    {t:'A good first step', p:'In Sadhana, Svara call is marked as a good first step for a beginner.'},
-    {t:'Tidier Laya page', p:'Background and the beat line now sit above the hand picture, so the Play bar no longer hides them. The cycle label reads Cycle 12 and is no longer cut off.'},
-    {t:'First download', p:'On the very first open, a bar says how many files are saved so far and that the app is about 20.6 MB.'},
-    {t:'What is kattai in the dark theme', p:'The button was hard to see in the dark theme. It is now clear.'}],
-    fixes:[]},
-  {id:'2026-12-31a', date:'31 Dec 2026', items:[
-    {t:'What is kattai', p:'A small help button beside Scale (kattai) opens a short explanation of the kattai numbers.'},
-    {t:'Microphone off', p:'If the microphone is refused, the Tuner now shows a card with the steps and a Try again button instead of a message that disappears.'},
-    {t:'Easier to read and tap', p:'IN TUNE is a deeper green in the light theme. On the Violin board the octave label is larger, and the two slide arrows have bigger tap areas. The Studio and Synth line says what each sound is.'}],
-   fixes:[]},
-  {id:'2026-12-30t', date:'30 Dec 2026', items:[
-    {t:'Easier to read', p:'Clear all and the Ready offline note are darker in the light theme, and the arrow on Build your own sits clear of the edge.'},
-    {t:'Reduce motion', p:'If your phone has Reduce Motion turned on, the app now skips its animations everywhere.'}],
-   fixes:[]},
-  {id:'2026-12-30s', date:'30 Dec 2026', items:[
-    {t:'Cleaner previews', p:'The Gauge and Violin board previews on the Tuner page are now plain cards with a soft shadow, in the light and the dark theme.'}],
-   fixes:[]},
-  {id:'2026-12-30r', date:'30 Dec 2026', items:[
-    {t:'Patterns in Scale walk', p:'Choose Pairs, Triplets, Fours, Skips or Zig-zag to walk the raga in short phrases, such as S R, R G, G M. It works with Up and down, Going up only, Coming down only and Full range.'},
-    {t:'Phrases, two rows at a time', p:'In a patterned walk the phrases show two rows at a time. Finished rows slide away and a small note shows how many rows are done and how many are still to come.'},
-    {t:'Play only is for Svara call', p:'Scale walk and Hold a note now always show the svara. Play only (ear training) stays in Svara call.'}],
-   fixes:[]},
-  {id:'2026-12-30q', date:'30 Dec 2026', items:[
-    {t:'Start card only once', p:'In the Tuner full screen, the Start card appears when you arrive from the Tuner page. Stopping the tuner, or switching between the Gauge and the Violin board, no longer brings it back.'}],
-   fixes:[]},
-  {id:'2026-12-30p', date:'30 Dec 2026', items:[
-    {t:'Start card must be answered', p:'The screen behind the Start card is dimmed and takes no taps. Press Start, or Cancel (the phone Back button works too) to return.'},
-    {t:'Raga names on two lines', p:'In the Tuner and Sadhana the raga chip at the top right is dark green and the name wraps to two lines at full size. The Violin or Voice icon shows on every screen except ear rounds.'},
-    {t:'Voice mode is simpler', p:'When you choose Voice, the Violin board switch is hidden in Sadhana. Violin mode is unchanged.'},
-    {t:'Lessons fit on one row', p:'In the sa ri ga lessons at size A, each line (one Adi tala cycle) now stays on one row.'},
-    {t:'Amber previews', p:'The Gauge and Violin board previews on the Tuner page have a soft amber fill.'}],
-   fixes:[]},
-  {id:'2026-12-30n', date:'30 Dec 2026', items:[
-    {t:'Back goes to your tab', p:'When you open a Guide page from a tab, Back now returns to that tab, not to the Guide list.'},
-    {t:'Start card in the middle', p:'The Ready card now sits in the middle of the screen, and the microphone picture on its button is no longer stretched.'},
-    {t:'Bigger Violin and Voice icons', p:'The Listening to icons are larger in the Tuner and in Sadhana.'},
-    {t:'Tune all strings is green', p:'The Tune all strings button has a light green shade so it stands out. The replay button for the Tuner tour is gone: the tour shows once.'}],
-   fixes:[]},
-  {id:'2026-12-30m', date:'30 Dec 2026', items:[
-    {t:'Tuner tour', p:'The first time you open the Gauge, and the first time you open the Violin board, a short tour shows what each part is for. It shows once for each, and never turns the microphone on.'},
-    {t:'Tune all strings, one by one', p:'In Tune your strings, one button now takes you through the four strings in order. It asks for each string, ticks it when it holds in tune, moves on to the next, and ends with a card that lets you check all four again.'}],
-   fixes:[]},
-  {id:'2026-12-30l', date:'30 Dec 2026', items:[
-    {t:'Start before anything sounds', p:'The Tuner and the Sadhana practices now open quietly. A Start button (Start tuner, or Start) begins the microphone, the Tanpura and the first note only when you press it.'},
-    {t:'Tuner polish', p:'The raga name is no longer cut off, the needle shows two letters (Da, Ga, Ri), the Tuning note is easier to read in dark theme, and the violin board has one clear label for strings an octave lower.'}],
-   fixes:['The Tuner button now says Start tuner and Stop tuner. The floating Tanpura bar stays away on pages that have their own Tanpura card. Long raga names wrap in the Sadhana header and the lesson Raga chip.']},
-  {id:'2026-12-30c', date:'30 Dec 2026', items:[
-    {t:'A line about each lesson type', p:'Every card on the Abhyasa tab now has a short line under its title, saying what that kind of lesson is for.'}],
-   fixes:[]},
-  {id:'2026-12-30b', date:'30 Dec 2026', items:[
-    {t:'Listen and Play along are separate again', p:'Listen and Play along are two buttons again. Play along has everything Listen has: Repeat, the tempo features and the varnam part chips.'},
-    {t:'Notation in columns', p:'In Geethams, Swarajathis, Nottuswarams and Varnams, every svara now sits in its own column with its sahitya under it, and the columns line up row after row. The \u2013 and , take a column of their own. In Adi tala a double bar marks the start and end of the avartana, a single bar comes after the laghu and after the first dhrutam, and a small gap sits between the other beats.'},
-    {t:'Varnams: the Charanam on the laghu', p:'In 2nd speed and Tishra, each Charanam of the Uttaranga now starts on the laghu of the tala. When a Chittai swaram does not bring you back there, it is sung again (or only its last line), and the last Charanam is sung enough times to end on the last beat.'}],
-   fixes:['Headings such as Pallavi and Charanam are bigger on the practice pages, and Fundamentals, Advanced, Pillari Geethams and Sanchari Geethams are bigger in their cards.']},
-  {id:'2026-12-30a', date:'30 Dec 2026', items:[
-    {t:'Tempo plan card', p:'The Tempo plan is one tappable card under Play, with a speed-graph icon. Tap it to open and set the plan (it says On, with the rounds and the BPM range); tap it again to close it (Off). Practice helpers is a card that opens to show the Count-in and Accent each anga switches.'},
-    {t:'Upper octave notes', p:'Upper-octave svaras are now written as the same small letter with a dot above (sa, ri, ga and S, R, G as well as Kannada), instead of a capital letter.'},
-    {t:'Sahitya stands out', p:'In pieces and varnams the sahitya has its own colour and weight, and is bigger on the settings page.'}],
-   fixes:['The Violin / Voice badge no longer overlaps the raga name in the Tuner and Sadhana pages.', 'Tap and Match scale from mic have a clear amber fill and outline.', 'The Repeat button sits at the bottom right of the hand card, clear of everything else.', 'The Alankara icon is the new one.']},
-  {id:'2026-12-29l', date:'29 Dec 2026', items:[
-    {t:'Tempo plan has its own card', p:'In the Laya tab, the Tempo plan now sits in its own card under Play, with an Off / On switch, a speed graph, plain steps to set the start and end BPM, rounds and step, and a live line showing which step you are on. Count-in and Accent each anga moved to a card called Practice helpers.'},
-    {t:'Talas in two cards', p:'The talas below are now two cards that open and close: Fundamental Alankara talas (7) and Suladi talas in all J\u0101this (35, two to a row, grouped by J\u0101ti).'},
-    {t:'Pillari and Sanchari Geethams', p:'The Geethams in the Abhyasa tab are split: Pillari Geethams (all in Malahari) and Sanchari Geethams (the rest).'},
-    {t:'Violin or Voice on every Sadhana page', p:'A small Violin or Voice icon shows which one you chose, inside the tuner and the Sadhana pages. The Listening to and Play the notes on icons are bigger, Tap and Match scale from mic have an amber outline, and the Sadhana headings are clearer.'}],
-   fixes:['The Repeat button is back in the top right corner of Listen and Play along.', 'In piece and varnam notation, each row stays on its own row; the svaras and sahitya no longer run onto the next.', 'The hand picture and its background are asked for again if they were slow or failed to load.', 'The back arrow in the Sadhana pages sits in the middle of its circle.']},
-  {id:'2026-12-29k', date:'29 Dec 2026', items:[],
-   fixes:['Search finds the Cream \u00b7 Amber colour.', 'The Guide pictures for a lesson\u2019s settings and practice modes match their notes again.']},
-  {id:'2026-12-29j', date:'29 Dec 2026', items:[
-    {t:'New lesson and practice icons', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Geethams, Swarajathis, Nottuswarams and Varnams, and the Sadhana pages Svara call and Sing the phrase, now have their own pictures. They follow your theme colours, light or dark. The Alankaras keep their picture for now.'}],
-   fixes:[]},
-  {id:'2026-12-29i', date:'29 Dec 2026', items:[
-    {t:'Varnam Uttaranga', p:'The play page no longer has Poorvanga and Uttaranga buttons: the whole varnam plays, Poorvanga first. The Uttaranga now plays the Charanam, Chittai swaram 1, the Charanam again, Chittai swaram 2, and so on, ending with the Charanam. Repeat applies to the whole Uttaranga, and in Tishra each piece repeats only as often as it needs to end on the last beat.'}],
-   fixes:['Practice modes now go: Listen and Play along, Echo, Your turn, Step by step.']},
-  {id:'2026-12-29h', date:'29 Dec 2026', items:[
-    {t:'Listen and Play along', p:'Listen and Play along are now one mode, and the first choice. The lesson plays twice: first you listen and follow the svaras; then the page says Your turn to join, the lesson is a little softer and the tala clearer, and you play or sing along. Repeat plays the pair again. The modes now go in this order: Listen and Play along, Echo, Your turn, Step by step.'},
-    {t:'Varnam speeds and parts', p:'In a varnam, 1st speed is now 2 svaras a beat, 2nd speed 4 a beat and Tishra 3 a beat. When Tishra does not end on the last beat of the tala, only the Mukthayi swaram is sung again (in the Uttaranga, the last Chittai swaram). Poorvanga, Uttaranga and Both are chips on the play page. The settings page always shows the whole varnam, written like the play page, with the composer on top.'},
-    {t:'Nottuswarams play faster', p:'Nottuswarams now play twice as fast as the tempo shows, as they are sung. The notation and the tempo number stay as they are.'}],
-   fixes:['Jāthi is spelt correctly in the Advanced alankaras.', 'Rupaka (2+4) sits on one row in Geethams, Nottuswarams and Swarajathis.', 'The sahitya is bigger, and the boxes grow to fill each row.', 'Repeat has its own card and a replay icon.', 'Section names (Pallavi, Anupallavi ...) are bold in the written lesson, and the composer is named on top.', 'In Rupaka lessons each avartana is one row between ||, and a varnam avartana is written in 4 rows.', 'The You play or sing and Lesson played on buttons are smaller.']},
-  {id:'2026-12-29g', date:'29 Dec 2026', items:[
-    {t:'Varnams', p:'The last lesson type in the Abhyasa tab: five varnams (Ninnu Kori, Jalajaksha, Evari Bodhana, Sami Ninne Kori and Vanajakshiro), all in Adi tala, 2 kalai. Choose Poorvanga (Pallavi, Anupallavi, Mukthayi swaram), Uttaranga (Charanam and the Chittai swarams) or Both, which plays Poorvanga and then Uttaranga. Speeds are 1st, 2nd and Tishra. Trikalam plays the part in 1st speed, 2nd speed and then Tishra, repeated as many times as it takes to end exactly on the last beat of the tala. The written svaras and words stay the same in every speed; only the playing speeds up. Repeat in Listen works for each part.'}],
-   fixes:[]},
-  {id:'2026-12-29f', date:'29 Dec 2026', items:[
-    {t:'Repeat a lesson without a pause', p:'In Listen, a lesson can now play again and again with no gap. Choose Repeat in the lesson\u2019s settings (Off, 2, 3, 5, 10 or Keep going), or tap the Repeat button in the play bar before you press Play. The top of the page shows which round you are on. Keep going plays up to 50 rounds. Repeat is for Listen; when Get faster each time is on, that sets the rounds.'}],
-   fixes:['In Nottuswarams with a 4-beat tala, two avartanas sit on each row.']},
-  {id:'2026-12-29e', date:'29 Dec 2026', items:[
-    {t:'Nottuswarams', p:'A new section next to Swarajathis in the Abhyasa tab: five Nottuswarams by Sri Muttuswami Dikshitar (Shakti Sahita Ganapatim, Guruguha Pada Pankaja, Shyamale Meenakshi, Vande Meenakshi and Rama Janardhana), all in Shankarabharanam. The svaras sit above the words, like Swarajathis. They are sung in one speed, and you can change the tempo.'}],
-   fixes:[]},
-  {id:'2026-12-29d', date:'29 Dec 2026', items:[
-    {t:'35 Advanced alankaras', p:'Under Alankaras in the Abhyasa tab there are now two levels. Fundamentals are the seven you already know. Advanced are 35 more: the seven talas in five Jāthis (Tishra, Chatushra, Khanda, Mishra and Sankeerna), in any of the 72 melakartas. The 35 talas are also on the Tala tab, in a folded list.'},
-    {t:'Trikalam, ending on the last beat', p:'In every Alankara, Trikalam with every line now ends exactly on the last beat of the tala. Where 1st, 2nd and 3rd speed once would stop part-way through a cycle, the 3rd speed plays twice. Short Trikalam stays only where it fits.'}],
-   fixes:['Tishra is now spelled the same everywhere.']},
-  {id:'2026-12-29c', date:'29 Dec 2026', items:[
-    {t:'Cleaner tabs', p:'The Tanpura, Tala and Lessons tabs no longer start with a heading and a note, so they look like the Raga tab. Each tab\u2019s description is at its end. The four colour themes in Settings now sit evenly across the row.'}],
-   fixes:[]},
-  {id:'2026-12-29b', date:'29 Dec 2026', items:[
-    {t:'Cream colour', p:'A new Cream \u00b7 Amber colour, with warm cream pages and dark brown bars in light mode and a bright lemon yellow in dark mode. Pick it in Settings, under the light colours.'}],
-   fixes:[]},
-  {id:'2026-12-29a', date:'29 Dec 2026', items:[
-    {t:'Wireless earphones', p:'With Bluetooth earphones, the app now listens through the phone\u2019s own microphone, so the earphones stay in music mode. The Tanpura no longer goes silent when the microphone opens, and its button matches what you hear. Listening should need less loud and long singing.'}],
-   fixes:[]},
-  {id:'2026-12-28h', date:'28 Dec 2026', items:[
-    {t:'Dictation: keep writing from a fixed box', p:'Tap a box to change it, then tap svaras. After each one the next box is selected, so you can rewrite the rest of the phrase from there. Tap the selected box again to let go of it.'}],
-   fixes:[]},
-  {id:'2026-12-28g', date:'28 Dec 2026', items:[
-    {t:'Sing the phrase: tap Start when ready', p:'The microphone now listens only after you tap Start singing (or Start playing). A short count of 3 follows, so you can get ready, and the app notes how loud the Tanpura is so it is not taken for your voice. A row of dots under the svaras shows where you are: filled for done, a pulsing one for the svara to sing now.'},
-    {t:'Whole phrase: slower to judge', p:'A svara now counts only after you hold it a little longer, and its pitch is judged from the middle of the note, so the start of a slide does not count against you.'},
-    {t:'Tanpura stops by itself', p:'If a Sadhana round, a lesson or a routine started the Tanpura, it stops when that round, lesson or routine ends or you leave it. If you had started it yourself, it keeps playing.'},
-    {t:'Dictation: upper Sa and box pulse', p:'Upper Sa (with a dot above) is now a separate button. The box you are editing pulses so you can tell it is selected. The extra gap above Skip and Stop is gone, and Sing the phrase fits on one screen.'}],
-   fixes:[]},
-  {id:'2026-12-28f', date:'28 Dec 2026', items:[
-    {t:'Sing the whole phrase at once', p:'In Sing the phrase, you can now sing the whole phrase in one go, with slides or jumps between the svaras. The app follows your pitch, finds each svara you held and checks them all at the end. It tells you about a missed or extra svara and the size of a wrong jump, and Hear what I sang plays back what it heard. One svara at a time is still there as a choice called Sing it.'}],
-   fixes:[]},
-  {id:'2026-12-28e', date:'28 Dec 2026', items:[
-    {t:'Dictation: change any box', p:'Tap a box on top to pick it, then tap a svara to put it there. You can fix one svara in the middle without starting over. Undo is now Reset and empties all the boxes. On a tall phone the circle and buttons are bigger, so the screen is used fully.'}],
-   fixes:[]},
-  {id:'2026-12-28d', date:'28 Dec 2026', items:[
-    {t:'Levels, prayogas and dhatu phrases', p:'Sing the phrase and Swara dictation have a Level. Easy gives straight runs, Medium adds prayogas (zig-zags and returns, and the twists of a vakra raga), and Hard adds dhatu prayogas that jump about, such as S R P G M.'},
-    {t:'Dictation: answers on top', p:'The svaras you tap now turn green with a yellow outline in the boxes on top. The svara buttons stay plain. The whole round fits one screen again, with the Tanpura bar at the bottom.'}],
-   fixes:['The note about sliding into a svara now shows only when the svara came out off tune.']},
-  {id:'2026-12-28c', date:'28 Dec 2026', items:[
-    {t:'Fairer pitch judging', p:'A svara now counts as in tune near its pure position or near its keyboard (harmonium) position, whichever is closer. The slide into a note is no longer judged, and each svara is judged over a longer steady stretch.'}],
-   fixes:[]},
-  {id:'2026-12-28b', date:'28 Dec 2026', items:[
-    {t:'Sing the phrase', p:'A new Sadhana practice. A short phrase of your raga is shown as written svaras, and you sing or play it svara by svara. Each svara is checked as you go, and afterwards you can hear the phrase.'},
-   ],
-   fixes:[]},
-  {id:'2026-12-28a', date:'28 Dec 2026', items:[
-    {t:'Swara dictation, improved', p:'Choose a fixed phrase length (2 to 5 svaras) or Mixed. Tapped svaras turn green with a yellow outline, and you can play the phrase and what you tapped to compare them before you check.'}],
-   fixes:[]},
-  {id:'2026-12-26m', date:'26 Dec 2026', items:[
-    {t:'Swara dictation', p:'A new ear-training practice in Sadhana. The app plays a short phrase of your raga and you tap its svaras in order. You can listen to the phrase and to what you tapped, and compare them before you check.'},
-    {t:'41 more ragas', p:'Mukhari, Nattakurinji, Yamunakalyani, Bageshri and many more janya ragas are now in the raga list.'}],
-   fixes:[]},
-  {id:'2026-12-26k', date:'26 Dec 2026', items:[
-    {t:'Ear training in Sadhana', p:'Two new ways to practise with no microphone: Name the svara, where you hear a note and tap which svara it is, and In or off tune, where you decide whether a note is exact. In or off tune adapts: the off notes get closer as you find them.'}],
-   fixes:[]},
-  {id:'2026-12-24w', date:'24 Dec 2026', items:[
-    {t:'Search everything', p:'Tap the magnifying glass at the top to find any lesson, raga, tala, scale, setting or Guide page. You can speak instead of typing.', img:'search', pos:'50% 0%'}],
-   fixes:[]},
-  {id:'2026-12-24v', date:'24 Dec 2026', items:[],
-   fixes:['A new picture at the top of the Guide.']},
-  {id:'2026-12-24r', date:'24 Dec 2026', items:[],
-   fixes:['Tuner and Sadhana now have their own green bar at the top of the Raga tab, with icons, so it is easy to see that the tab has two pages.']},
-  {id:'2026-12-24p', date:'24 Dec 2026', items:[
-    {t:'See which peg or screw to turn', p:'Tune your strings now has real pictures of the pegs and the fine tuners. Bow a string and it lights up, with an arrow for what to turn and a dot that moves to the green as you tune. Each string gets a tick when it is in tune.', img:'raga-strings', pos:'50% 35%'}],
-   fixes:[]},
-  {id:'2026-12-24o', date:'24 Dec 2026', items:[],
-   fixes:['Clearer text on the Tala page: headings, control names and notes are bolder and easier to read. The Tanpura page matches.']},
-  {id:'2026-12-24n', date:'24 Dec 2026', items:[],
-   fixes:['A new Tanpura picture that looks like a real Carnatic tanpura, and the Manjira picture without the white patch.']},
-  {id:'2026-12-24m', date:'24 Dec 2026', items:[
-    {t:'A new welcome and tour', p:'A light travels through the app and shows the main things in each tab, three at a time. To see it, open Settings, About, and tap Show the welcome tour again.'}],
-   fixes:['The pictures on the Svara and Raga tabs now show all the svaras, with Ga and Pa in their places.']},
-  {id:'2026-12-24k', date:'24 Dec 2026', items:[
-    {t:'Swipe through the Guide', p:'Inside a Guide page, swipe left or right to move to the next one, the same way as the tabs. The welcome tour can be swiped too.'}],
-   fixes:['Moving between tabs is smooth: both pages slide together and the bars stay still. A swipe on the full-screen Tuner no longer leaves for another tab.']},
-  {id:'2026-12-24i', date:'24 Dec 2026', items:[
-    {t:'Hold the svaras you choose', p:'In Hold a note, tap one svara, several, or All svaras, and set how many come in the round, up to 20.', img:'sadhana-hold', pos:'50% 40%'},
-    {t:'Choose your octaves', p:'In Svara call and Hold a note, tap Lower, Middle or Upper, any of them together, or All octaves.', img:'sadhana-call', pos:'50% 72%'}],
-   fixes:[]},
-  {id:'2026-12-24f', date:'24 Dec 2026', items:[
-    {t:'Previous and Next lesson', p:'Two buttons under the lesson name open the lesson before or after it, of the same kind. Your speed, tempo and sound stay as they are.'}],
-   fixes:['Tala: the hand moves smoothly in every kalai and nadai, without the flicker in the fingers or skipping when you press Play.', 'Back closes every pop-up and menu first, and asks before discarding a new raga, tala name or routine. From a main page it goes one tab to the left, down to Svara.']},
-  {id:'2026-12-23g', date:'23 Dec 2026', items:[
-    {t:'Results in plain words', p:'Sadhana and lesson results now say what happened and what to work on. Tap a svara for the cents and what the app noticed, such as a shaky voice or running out of breath.', img:'sadhana-res-call', pos:'50% 40%'},
-    {t:'Fairer lesson marks', p:'With Bluetooth earphones, or a phone with a long delay, svaras sung on time could be marked late. The app now allows for up to one second.', img:'abhyasa-res-score', pos:'50% 30%'},
-    {t:'Hold every svara', p:'Hold a note can take you through every svara of the raga in up to three octaves, with a 5 second countdown before each.'},
-    {t:'Every svara gets its turn', p:'In Svara call each svara comes once before any repeats. Rounds go from 5 to 30, and Voice goes down to lower Ma.'},
-    {t:'Full range in Scale walk', p:'From Sa up to upper Pa, down to the lowest svara, and back to Sa.'}],
-   fixes:['The Tanpura card shows only during a Sadhana round, not on its settings or results.','The Violin Tuner now hears a low Sa string tuned to A sharp, B or C.','The Violin, Voice and Piano buttons are the same size everywhere.']},
-  {id:'2026-12-23d', date:'23 Dec 2026', items:[
-    {t:'Sadhana in full screen', p:'Svara call, Scale walk and Hold a note now fit one screen while you practise, with Hear again, Skip, Stop and the Tanpura always at the bottom.', img:'sadhana-round', pos:'50% 30%'},
-    {t:'The svara and the board together', p:'Switch between Note and Violin board. On the board the svara asked stays in a big circle, beside a flat and sharp bar that says which way to go.', img:'sadhana-round', pos:'50% 62%'},
-    {t:'See how long you have held', p:'In Hold a note, a green ring fills around the svara as you hold it.'}],
-   fixes:['Back during a Sadhana round goes to its settings, then to the list, then to the Svara tab.','On the full-screen boards the lit svara always stays in view, on short phones too.','The Guide matches the new Sadhana and Violin board screens.']},
-  {id:'2026-12-23c', date:'23 Dec 2026', items:[
-    {t:'Play scale in one tap', p:'On the Violin board, open Play scale and tap Middle octave or Upper octave. It plays straight away, and the same button stops it.'},
-    {t:'A cleaner violin board', p:'The lines across the neck are gone. When nothing is playing you see the plain violin, and the dotted window appears with the first note.'},
-    {t:'Your raga comes first', p:'The raga list opens at the search bar, with the raga you chose at the top.'}],
-   fixes:['Pressing Back several times in a row no longer closes the app too early. From the Guide it returns to the tab you were on.','The three buttons at the top of the Gauge and the Violin board are the same size, with the raga on the right.']},
-  {id:'2026-12-23b', date:'23 Dec 2026', items:[
-    {t:'Everything fits on one screen', p:'The Gauge and the Violin board full screens no longer scroll. Steady / Live and Play scale now sit in a drop-down beside the raga button.'},
-    {t:'A zoomed window on the violin', p:'On the Violin board, the dotted window on the whole violin is magnified and moves up and down with the note.'},
-    {t:'Pick the Tuning note on the board', p:'Tap a dot on the Violin board and it becomes the Tuning note, ringed in amber. The Tuning note button turns amber while it sounds.'},
-    {t:'New switch pictures and green header', p:'The Gauge and Violin board switch have new pictures, and the top row is green. Back now returns to the Tuner page.'}],
-   fixes:['The board slides a little earlier so the note you tap is fully in view.']},
-  {id:'2026-12-23a', date:'23 Dec 2026', items:[
-    {t:'A new Tuner page', p:'Gauge and Violin board each have a heading, a preview and their own Tuner on button. Tap a preview to open it full screen.'},
-    {t:'Bigger full screens', p:'The tab bar goes away, so the Gauge and the Violin board are bigger. The raga, the Tuning note and the Tanpura are at hand.'},
-    {t:'A better violin board photo', p:'The close-up now shows the whole neck, with the nut and the strings. The svara dots sit where they did.'}],
-   fixes:['On the board the flat and sharp strip shows the note name, with a line below it saying whether to play higher or lower.']},
-  {id:'2026-12-22f', date:'22 Dec 2026', items:[
-    {t:'Violin board in Voice mode', p:'Sing in your own octave and the board shows where a violin would play it.', img:'raga-board', pos:'50% 62%'},
-    {t:'Clearer result pages', p:'Chips say flat or sharp, and a note appears if you lean one way. Tap a chip to hear that svara.', img:'sadhana-res-call', pos:'50% 48%'},
-    {t:'New Marking setting', p:'Relaxed, Normal or Strict, in Settings.', img:'settings', pos:'50% 96%'},
-    {t:'What\'s new after each update', p:'A short note like this appears once after an update. The latest ones are also in Settings.'}],
-   fixes:['The Start listening button is now called Tuner on and Tuner off.','Install help: an Install on your phone page in the Guide and a last slide in the welcome tour, both hidden once the app is installed.','Tuner on now opens a full screen with the Gauge or the Violin board and a switch at the top, so the svara buttons stay in view. Swipe sideways to switch, Back returns to the Tuner page.']},
-  {id:'2026-12-20i', date:'20 Dec 2026', items:[
-    {t:'Start here: tune your strings', p:'A card at the top of the Tuner opens the string helper, with advice for the peg and the fine tuner.'},
-    {t:'Install the app', p:'A hint and an Install button help you add the app to your home screen.'}], fixes:[]},
-  {id:'2026-12-19u', date:'19 Dec 2026', items:[], fixes:['Better on iPhone: sound with the silent switch on, the microphone, and the notch area.']}
+    fixes:[]}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
   if(!seen){ if(!lsGet('tour_seen')){ lsSet('whats_seen', top.id); return []; } return [top]; }   // a new install is told nothing; an older install is told about the latest
-  const i = WHATSNEW.findIndex(r=>r.id===seen); return i<0 ? [top] : WHATSNEW.slice(0, i);
-}
-const WN_LIST = 10;
-function wnList(){   // Settings: the latest 10 new things, one heading a day, the small fixes of a day in one line
-  const box = $('#wnList'); if(!box) return;
-  const days = []; let n = 0;
-  for(const r of WHATSNEW){
-    let d = days[days.length-1];
-    if(!d || d.date !== r.date){ if(n >= WN_LIST) break; days.push(d = {date:r.date, items:[], fix:0}); }
-    for(const i of r.items) if(n < WN_LIST){ d.items.push(i); n++; }
-    d.fix += r.fixes.length;
-  }
-  box.innerHTML = days.map(d=>'<div class="wn-rel"><div class="wn-date">'+esc(d.date)+'</div>'+
-    d.items.map(i=>'<div class="wn-it"><b>'+esc(i.t)+'</b></div>').join('')+
-    (d.fix ? '<div class="wn-fx">'+(d.items.length ? 'Also ' : '')+d.fix+(d.fix===1 ? ' small fix' : ' small fixes')+'</div>' : '')+'</div>').join('');
+  const i = WHATSNEW.findIndex(r=>r.id===seen); return WHATSNEW.slice(0, i<0 ? undefined : i);   // an id no longer kept: a phone that was away for long gets the newest things
 }
 let wnI = 0, wnShow = null;
 function wnDraw(){
@@ -14287,11 +14069,11 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
    The list is made again each time the search opens, so your own ragas and saved talas are always in it. Works offline.
    Spelling is loose: mohana, mohanam and mohanam raga are the same; so are tala, thala and taal. Every word typed must be found somewhere.
    Voice: on Android the browser listens (it needs internet). An iPhone app opened from the Home Screen can't, so the keyboard's own mic is used there. */
-const SR_G = {nav:'Tabs and pages', les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tan:'Tanpura', met:'Metronome', tun:'Tuner', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide', neu:'What\'s new'};
+const SR_G = {nav:'Tabs and pages', les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tan:'Tanpura', met:'Metronome', tun:'Tuner', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide'};
 const SR_IC = {tan:'<ellipse cx="12" cy="16" rx="5" ry="4.5"/><path d="M12 11.5V2M10 2h4"/>', met:'<path d="M8 21h8l-2.5-16h-3z"/><path d="M12 14l4-7"/>', tun:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>', nav:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 4v5"/>', les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
   sa:'<path d="M12 3v11"/><circle cx="8.5" cy="17" r="3.5"/><path d="M12 3c1 3 5 3 5 7"/>', pra:'<path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/>', tool:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   set:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', svr:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-  gui:'<path d="M4 5.5c3-1 6-.5 8 1.5 2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>', neu:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
+  gui:'<path d="M4 5.5c3-1 6-.5 8 1.5 2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>'};
 const SR_NUM = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, first:1, second:2, third:3, to:0, too:2, for:0};
 const SR_FILL = new Set('open show go to the a an me my please can you i want need find search look for start take in of on with and is it how do does what where which when at from by your this that let see get set up use change turn make'.split(' '));
 const SR_SOFT = {raga:'rag', ragam:'rag', ragas:'rag', raag:'rag', tala:'tal', talam:'tal', taal:'tal', thala:'tal', talas:'tal', lesson:'les', lessons:'les', scale:'', page:'', tab:'', tabs:'', setting:'set', settings:'set', guide:'gui', help:'gui', button:'', play:''};
@@ -14474,7 +14256,6 @@ const SR_PLACES = [
   ['set','Back up: save a backup file','Settings','backup export copy keep move new phone data lost',()=>srGo.set('#bkCard')],
   ['set','Restore from a backup file','Settings','import bring back backup new phone data',()=>srGo.set('#bkCard')],
   ['set','Sounds and credits','Settings','where recordings come from thanks license',()=>srGo.set('#mdSettings~Sounds and credits')],
-  ['set','What\'s new','Settings','updates latest changes',()=>srGo.set('#wnCard')],
   ['set','About and version','Settings','made by varun kaginagolli build',()=>srGo.set('#btnAbout')],
   ['set','Show the welcome tour again','Starts the tour','intro walkthrough introduction',()=>{ srLeave(); tourOpen(); }],
   ['gui','Guide','All of it, tab by tab','help manual how to use instructions',()=>{ srLeave(); gdOpen(); }]
@@ -14512,7 +14293,6 @@ function srBuild(){
   Object.keys(TU_FULL).forEach(k=>add('v'+k, 'svr', TU_FULL[k]+' ('+TU_SHORT[k]+')', 'Svara '+k, 'swara note '+TU_SHORT[k]+' '+k, ()=>srGo.click('raga', '#tuWhatBtn'), {t:()=>'Hear', f:()=>srHear([k], 'v'+k)}));
   GUIDE.forEach(s=>s.cards.forEach((c, k)=>{ if(s.id==='install' && !instNeeded()) return;
     const leg = (c.legend||[]).map(l=>srPlain(l[0])+' '+srPlain(l[1])).join(' '), it = add('g'+s.id+k, 'gui', srPlain(c.t), 'Guide, '+s.t, (c.legend||[]).map(l=>srPlain(l[0])).join(' '), ()=>srGo.guide(s.id, k), null, srPlain(c.p)+' '+leg+' '+srPlain(c.list)+' '+srPlain(c.more)); it.w = -3; }));
-  const seen = new Set(); let nn = 0; WHATSNEW.forEach(r=>r.items.forEach(i=>{ if(seen.has(i.t) || nn >= WN_LIST) return; nn++; seen.add(i.t); add('n'+i.t, 'neu', i.t, r.date+' · '+i.p, 'new update', ()=>srGo.set('#wnCard')).w = -5; }));
   const nav = (id, t, s, al, run, w)=>{ const it = add('nv'+id, 'nav', t, s, al, run); it.w = w||0; it.nav = al; return it; };
   nav('svara', 'Svara tab', 'Tanpura and Metronome', 'swara tanpura metronome drone home', ()=>{ srLeave(); go('svara'); });
   nav('raga', 'Raga tab', 'Tuner and Sadhana', 'tuner sadhana practice', ()=>{ srLeave(); go('raga'); });

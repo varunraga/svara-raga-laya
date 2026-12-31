@@ -1,5 +1,5 @@
 // What's new: a note once after an update (list for 3+ items, one picture at a time for 1-2), nothing for a new install or for fixes only,
-// and the full list in Settings. Run: python3 -m http.server 8765 &  then  NODE_PATH=$(npm root -g) node tests/whatsnew_test.js 8765 [screenshotDir]
+// and no list anywhere else. Run: python3 -m http.server 8765 &  then  NODE_PATH=$(npm root -g) node tests/whatsnew_test.js 8765 [screenshotDir]
 const { chromium } = require('playwright');
 const port = process.argv[2] || '8765', out = process.argv[3] || '/tmp/srl_wn';
 require('fs').mkdirSync(out, { recursive: true });
@@ -50,13 +50,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { WHATSNEW.unshift({ id: 'fixonly', date: 'x', items: [], fixes: ['A thing was fixed.'] }); });
   await p.evaluate(() => { const r = wnPending(); window._p = r.length; if (r.length) wnOpen(r); }); await wait(300);
   ok(await p.$('#wnOv') === null && await p.evaluate(() => lsGet('whats_seen') === 'fixonly'), 'fixes only: no note, but marked as told');
-  // 5. Settings
-  await p.click('#btnSettings'); await wait(400);
-  await p.evaluate(() => { document.querySelector('#wnCard').scrollIntoView({ block: 'center' }); }); await wait(300);
-  const list = await p.$eval('#wnList', e => e.innerText);
-const L = await p.evaluate(() => { const r = [...document.querySelectorAll('#wnList .wn-rel')], d = r.map(e => e.querySelector('.wn-date').textContent), it = [...document.querySelectorAll('#wnList .wn-it b')].map(e => e.textContent), all = WHATSNEW.flatMap(w => w.items.map(i => i.t));
-    return { days: d.length, once: new Set(d).size === d.length, n: it.length, latest: it.join('|') === all.slice(0, 10).join('|'), fx: [...document.querySelectorAll('#wnList .wn-fx')].every(e => /^(Also )?\d+ small fix(es)?$/.test(e.textContent)), h: document.querySelector('#wnList').offsetHeight }; });
-  ok(L.once && L.n === 10 && L.latest && L.fx && L.h < 700, 'Settings lists the latest 10 new things, one heading a day, small fixes counted in one line', [L, list.slice(0, 200)]);
+  // 5. no list in Settings or Search; ten releases are kept
+  ok(await p.evaluate(() => { srBuild(); const q = srMatch("what's new"); return !document.querySelector('#wnCard, #wnList') && !SR.items.some(x => x.g === 'neu' || /what.s new/i.test(x.t)) && !q.list.some(x => x.g === 'neu'); }), 'no What\u2019s new list in Settings, and none in Search');
+  ok(await p.evaluate(() => WHATSNEW.filter(w => w.id !== 'fixonly').length <= 10), 'ten releases at most are kept');
+  await p.click('#btnSettings'); await wait(400); ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#mdSettings .set-card h3')].map(e => e.textContent); return c.includes('About') && !c.includes("What's new"); }), 'Settings opens, with About and without What\u2019s new'); await p.evaluate(() => document.querySelector('.set-about').scrollIntoView({ block: 'center' })); await wait(200);
   await p.screenshot({ path: out + '/settings.png' });
   ok(p.errs.length === 0, 'no page errors', p.errs);
   await browser.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
