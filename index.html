@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31a -->
+<!-- Build: 2026-12-31b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -197,6 +197,7 @@ body.ab-lesson .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-i
 /* PC: the Svara tab opens wider, with the Tanpura on the left and the Metronome on the right */
 .appbar-in,main,.nav-in{transition:max-width .18s ease}
 .tp-kq{border:1.5px solid var(--ink,#0D3B2B);background:var(--card,#fff);color:var(--ink,#0D3B2B);border-radius:999px;padding:0 12px;min-height:34px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+:root[data-theme="dark"] .tp-kq{color:#F2F0EB;border-color:#FFB020;background:#2A2C2F}
 .tp-kcard{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#FFF3D6;border:1px solid #E8A317;font-size:14px;line-height:1.45;color:#222}
 :root[data-theme="dark"] .tp-kcard{background:rgba(232,163,23,.16);border-color:rgba(232,163,23,.5);color:#f1efe9}
 :root[data-theme="light"] .tu-gauge text.zl.ok.on{fill:#1F6A35;font-weight:700}
@@ -612,6 +613,13 @@ body.ab-rtpage .ab-book{display:none}
 .ab-rtres li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--trk);font-size:14px}
 .ab-rtres li span:last-child{color:var(--mut);text-align:right}
 .ab-tcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:0 0 12px}
+.pr-first-tag{justify-self:start;align-self:start;width:fit-content;display:block;background:#0D3B2B;color:#FFB020;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px;margin:0 0 6px}
+.pr-first-note{margin:-6px 2px -2px;font-size:14.5px;line-height:1.4;color:var(--tx)}
+.pr-mode.pr-first{border:2.5px solid #FFB020;background:#FFF4D8}
+:root[data-theme="dark"] .pr-mode.pr-first{background:rgba(255,176,32,.14)}
+:root[data-theme="dark"] .pr-first-tag{background:#FFB020;color:#2A1E00}
+.ab-cont{border:2px solid #FFB020;background:#FFF4D8}
+:root[data-theme="dark"] .ab-cont{background:rgba(255,176,32,.14);border-color:rgba(255,176,32,.7)}
 .ab-th{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .ab-th b{font-size:17px;flex:1;min-width:0}
 .ab-th small{font-size:12px;color:var(--mut);font-weight:600;text-align:right}
@@ -1742,10 +1750,15 @@ img.pic{display:block;width:auto;object-fit:contain;flex:none}
   .tala-layout .tala-stage .tala-status .st-cyc,#talaPv .tala-status .st-cyc{grid-column:2;grid-row:2;margin:0;padding-left:7px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{grid-column:3;grid-row:2;white-space:nowrap;text-align:right;align-self:center}
   .tala-layout .tala-stage .tala-status .st-bpm b,#talaPv .tala-status .st-bpm b{display:inline;margin-left:5px;font-size:17px}
+  #paneLaya .tala-status .st-cyc,#talaPv .tala-status .st-cyc{text-transform:none;letter-spacing:0;font-size:11px;font-weight:700;padding-left:0}
 }
 @media (max-width:430px){
   .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{font-size:0}
   .tala-layout .tala-stage .tala-status .st-bpm b,#talaPv .tala-status .st-bpm b{margin-left:0;font-size:17px}
+}
+@media (max-width:340px){   /* the status card is only about 125 px wide: the cycle label gets its own line */
+  #paneLaya .tala-status{grid-template-rows:auto auto auto}
+  #paneLaya .tala-status .st-cyc{grid-column:1/3;grid-row:3;padding-left:2px}
 }
 @media (max-width:380px){
   .tala-layout .tala-stage .tala-status .st-anga,#talaPv .tala-status .st-anga{font-size:12px;padding:2px 3px}
@@ -1880,6 +1893,11 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) +
 /* ---- Hand picture: a choice of soft backgrounds, a slimmer charcoal ring, a slightly larger circle ---- */
 .hand-med{width:min(340px,96%);border:5px solid #2C2C2F;background:var(--hand-bg,#F5DDA6)}
 :root[data-theme="dark"] .hand-med{border-color:#2C2C2F}
+.tala-subrow{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:0 8px;margin:2px 0 6px}
+.tala-subrow .tala-hbg{margin:0;justify-content:flex-start;flex:0 0 auto}
+.tala-subrow:has(#talaHbgOpts:not([hidden])){flex-wrap:wrap}
+.tala-subrow .tala-hbg .hbg-tog{padding:0 6px 0 2px}
+.tala-subrow .tala-beat-label{flex:1 1 0;text-align:right;min-width:0;font-size:.82rem}
 .tala-hbg{display:flex;justify-content:center;margin-top:2px}
 .hbg-opts{display:flex;gap:4px}.hbg-opts[hidden]{display:none}
 .tala-hbg .hbg-tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
@@ -2630,7 +2648,9 @@ body.tf-full #paneRaga{padding-bottom:0}
             <div id="prPick">
             <div class="pr-modes" aria-label="Sadhana types">
               <p class="pr-grp">Practise by singing or playing</p>
-              <button type="button" class="pr-mode" data-pmode="call"><span class="pr-ic"><i class="ic-mk" style="--m:url(img/ic-call-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Svara call</b><em class="pr-pvq" id="prPvCall" aria-hidden="true"></em></span><span class="pr-md">The app calls a svara, you play or sing it</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-call-v1.webp);--ar:2.91"></i></span></button>
+              <span class="pr-first-tag">Good first step</span>
+              <p class="pr-first-note">New to Sadhana? Begin with Svara call. The app calls a svara and you play or sing it, so you learn how holding a steady note works.</p>
+              <button type="button" class="pr-mode pr-first" data-pmode="call"><span class="pr-ic"><i class="ic-mk" style="--m:url(img/ic-call-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Svara call</b><em class="pr-pvq" id="prPvCall" aria-hidden="true"></em></span><span class="pr-md">The app calls a svara, you play or sing it</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-call-v1.webp);--ar:2.91"></i></span></button>
               <button type="button" class="pr-mode" data-pmode="sing"><span class="pr-ic"><i class="ic-mk wd" style="--m:url(img/ic-sing-v1.webp)" aria-hidden="true"></i></span><span class="pr-mt"><span class="pr-mh"><b>Sing the phrase</b></span><span class="pr-md">Read a short phrase and sing or play it svara by svara</span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-sing-v1.webp);--ar:4.51"></i></span></button>
               <button type="button" class="pr-mode" data-pmode="walk"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Scale walk</b></span><span class="pr-md">The raga's arohanam and avarohanam, note by note</span><span class="pr-pvw" id="prPvWalk" aria-hidden="true"></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-walk-v2.webp);--ar:5.8"></i></span></button>
               <button type="button" class="pr-mode" data-pmode="hold"><span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-5.5 4.6-5.5 6.8 0s4.6 5.5 6.8 0 3.8-4.5 6.4-2"/></svg></span><span class="pr-mt"><span class="pr-mh"><b>Hold a note</b></span><span class="pr-md">Hold one svara steady and see how well</span><span class="pr-pvh" aria-hidden="true"><i></i><b></b></span></span><span class="pr-chev" aria-hidden="true">&rsaquo;</span><span class="pr-pv"><i class="mk" style="--m:url(img/pv-hold-v1.webp);--ar:8.65;--w:230px"></i></span></button>
@@ -2911,14 +2931,16 @@ body.tf-full #paneRaga{padding-bottom:0}
           <div class="tala-stage">
             <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v2.webp" alt=""><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""><span class="lbl">Circle</span></button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
-            <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">CYCLE &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
+            <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span><div class="st-cyc" id="stCyc">Cycle &ndash;</div></div><div class="st-bpm">Tempo<b id="stBpm">80</b></div></div>
+            <div class="tala-subrow" id="talaSubrow">
+            <div class="tala-hbg" id="talaHbg"><button type="button" class="hbg-tog" id="talaHbgTog" aria-expanded="false" aria-label="Change the background of the hand picture"><span class="hbg-cur"></span>Background</button><div class="hbg-opts" id="talaHbgOpts" role="group" aria-label="Background of the hand picture" hidden><button type="button" data-bg="saffron" aria-label="Light saffron background"></button><button type="button" data-bg="sage" aria-label="Soft sage background"></button><button type="button" data-bg="sky" aria-label="Pale sky background"></button><button type="button" data-bg="grey" aria-label="Original grey background"></button></div></div>
+            <div class="tala-beat-label" id="talaBeatLabel">Tap Play to begin</div>
+            </div>
             <div class="tala-circle-wrap" id="talaCircleWrap" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="tc-name" id="tcName"></div><svg id="talaCircle" viewBox="0 0 400 400" role="img" aria-label="The tala cycle as a circle"></svg></div>
             <div id="talaHandPhoto" class="tala-hand-photo" role="button" tabindex="0" title="Tap for full screen" aria-label="Open the full-screen view"><div class="hand-med" aria-hidden="true"><div class="hand-canvas" id="talaHandCanvas"></div></div></div>
-            <div class="tala-hbg" id="talaHbg"><button type="button" class="hbg-tog" id="talaHbgTog" aria-expanded="false" aria-label="Change the background of the hand picture"><span class="hbg-cur"></span>Background</button><div class="hbg-opts" id="talaHbgOpts" role="group" aria-label="Background of the hand picture" hidden><button type="button" data-bg="saffron" aria-label="Light saffron background"></button><button type="button" data-bg="sage" aria-label="Soft sage background"></button><button type="button" data-bg="sky" aria-label="Pale sky background"></button><button type="button" data-bg="grey" aria-label="Original grey background"></button></div></div>
             <div class="tala-quick" id="talaQuick" style="display:none" role="group" aria-label="Quick start">
               <button type="button" data-q="adi1">Adi</button><button type="button" data-q="rupakam">Rupakam</button><button type="button" data-q="khandaChapu">Khanda Chapu</button><button type="button" data-q="mishraChapu">Mishra Chapu</button>
             </div>
-            <div class="tala-beat-label" id="talaBeatLabel">Tap Play to begin</div>
             <div class="tala-planlive" id="talaPlanLive" style="display:none"></div>
           </div>
 
@@ -3388,7 +3410,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31a';
+const BUILD = '2026-12-31b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3905,24 +3927,30 @@ function offStart(){
 }
 
 // the bar: 'ready' once, then the install suggestion once
-let nbMode = '', nbTimer = 0;
+let nbMode = '', nbTimer = 0, nbSaveHid = false;
 function nbBlocked(){
   return !!document.querySelector('.modal-bg.show, #guide.show, #tour.show') || (typeof talaPvIsOpen!=='undefined' && talaPvIsOpen)
     || ['#guide','#tour'].some(s=>{ const e=$(s); return e && getComputedStyle(e).display!=='none'; });
 }
 function barWanted(){
   if(nbBlocked()) return '';
+  if(!offReady() && offState.total>0 && !lsGet('offline_told') && !nbSaveHid) return 'saving';   // the very first open: the app is still being saved
   if(offReady() && !lsGet('offline_told')) return 'ready';
   if(offReady() && IS_TOUCH && !lsGet('inst_no')){ const k = instKind(); if(k==='prompt' || k==='ios') return 'install'; }
   return '';
 }
+function nbSavingText(){ return 'Saving the app to your phone: '+offState.ready+' of '+offState.total+'. It is about 20.6 MB, so use Wi-Fi if you can and keep this open. When it says Ready offline, it works without internet.'; }
 function barUpdate(){
-  const want = barWanted(); if(want===nbMode) return;
+  const want = barWanted();
+  if(want==='saving' && nbMode==='saving'){ $('#nbTxt').textContent = nbSavingText(); return; }
+  if(want===nbMode) return;
   nbMode = want; clearTimeout(nbTimer);
   const bar = $('#netBar'), go = $('#nbGo'), no = $('#nbNo');
   if(!want){ bar.classList.remove('show'); return; }
   const k = instKind();
-  if(want==='ready'){
+  if(want==='saving'){
+    $('#nbTxt').textContent = nbSavingText(); go.hidden = true; no.textContent = 'OK';
+  } else if(want==='ready'){
     $('#nbTxt').textContent = (k==='ios')
       ? 'Ready offline. To keep it saved, tap Share, then Add to Home Screen.'
       : 'Ready offline. The app now works without internet.';
@@ -3934,7 +3962,7 @@ function barUpdate(){
   }
   bar.classList.add('show');
 }
-$('#nbNo').addEventListener('click', ()=>{ lsSet(nbMode==='ready' ? 'offline_told' : 'inst_no', '1'); barUpdate(); });
+$('#nbNo').addEventListener('click', ()=>{ if(nbMode==='saving'){ nbSaveHid = true; barUpdate(); return; } lsSet(nbMode==='ready' ? 'offline_told' : 'inst_no', '1'); barUpdate(); });
 $('#nbGo').addEventListener('click', ()=>{ instRun(); });
 setInterval(barUpdate, 1500);
 if('serviceWorker' in navigator){
@@ -6399,7 +6427,7 @@ function talaStatusSet(num, total, angaText, hot, cycleText){
 function talaStatusIdle(){
   let beats = []; try{ beats = talaCurrentBeats(); }catch(e){ dbgCatch('talaStatusIdle', e); }
   try{ talaHandEnsure(beats).then(()=>{ if(!talaPlaying) talaHandRest(); }); }catch(e){ dbgCatch('talaStatusIdle', e); }
-  talaStatusSet('–', talaBeatCount(beats), beats.length ? talaAngaWord(beats[0]) : '–', false, 'CYCLE –');
+  talaStatusSet('–', talaBeatCount(beats), beats.length ? talaAngaWord(beats[0]) : '–', false, 'Cycle –');
   talaUpdateBpmLabel();
 }
 function talaApplyGesture(beat, count, info){
@@ -6640,7 +6668,7 @@ function talaScheduler(){
     const beatIdxForTimeline = talaBeatIdx;
     const countIn = false;   // the count-in is now 3 clicks before the first beat (talaCountInRoll), not a cycle
     const beatMs = beatSec*1000*(beat.durationFrac||1);
-    const stInfo = { total, first: (talaBeatIdx===0 || beats[talaBeatIdx-1].angaIdx!==beat.angaIdx), cycle: 'CYCLE '+(talaSchedCycle+1), beatMs, handEarly:true };
+    const stInfo = { total, first: (talaBeatIdx===0 || beats[talaBeatIdx-1].angaIdx!==beat.angaIdx), cycle: 'Cycle '+(talaSchedCycle+1), beatMs, handEarly:true };
     const nextB = beats[(beatIdxForTimeline+1)%beats.length];
     const strikeInfo = {
       start: talaType==='chapu' ? beat.beatNo===0 : (beat.beatIdxInAnga===0 && !(beat.kalaiRep>0)),
@@ -11845,8 +11873,13 @@ function abSvara(tok, style){
 const AB_PIC = new Set(['sarali','jhanti','dhatu','mandra','tara','geetham','swarajathi','nottu','varnam','alankara','alkadv']);
 const AB_IC = t=>AB_PIC.has(t) ? IC_MK(t==='alkadv' ? 'alankara' : t) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+AB_TYPES.find(x=>x.id===t).ic+'</svg>';
 let abStage = 'home', abType = 'sarali', abN = 1, abView = 'settings', abSess = null, abRun = null, abResult = null;
+function abContHtml(){   // "Continue where you left off": the lesson he opened last
+  const o = abPrefs().open; if(!o) return '';
+  const t = AB_TYPES.find(x=>x.id===o.t); if(!t || !(o.n>=1 && o.n<=abCount(o.t))) return '';
+  return '<div class="ab-tcard ab-cont"><div class="ab-th"><b>Continue where you left off</b></div><p class="ab-td" style="margin:4px 0 10px">'+esc(abLessonName(o.t, o.n))+' \u00b7 '+esc(abTalaText(abTalaOf(o.t, o.n)).split(' \u00b7 ')[0])+'</p><button type="button" class="tu-btn gold" id="abContGo" data-t="'+esc(o.t)+'" data-n="'+o.n+'" style="width:100%">Continue</button></div>';
+}
 function abRenderHome(){
-  let h = abFindHtml()+abRtCard();
+  let h = abContHtml()+abFindHtml()+abRtCard();
   for(const t of AB_TYPES){
     if(t.id==='alkadv') continue;
     if(t.id==='geetham'){   // two levels in one card, like the Alankaras: the Pillari Geethams (all in Malahari) and the Sanchari Geethams (the rest)
@@ -11905,7 +11938,7 @@ function abShowStage(st){
   if(st==='home'){ abExitPractice(); abRenderHome(); } else abRenderLesson();
   abBarSync();
 }
-function abOpenLesson(type, n){ abType = type; abN = n; { const p = abPrefs(); if(abIsVarnam() && !p.vtempo){ p.vtempo = 1; if(p.bpm===60) p.bpm = 100; } } abResult = null; abView = 'settings'; abSess = null; abShowStage('lesson'); window.scrollTo(0, 0); }
+function abOpenLesson(type, n){ abType = type; abN = n; abPrefs().open = {t:type, n:n}; persistLazy(); { const p = abPrefs(); if(abIsVarnam() && !p.vtempo){ p.vtempo = 1; if(p.bpm===60) p.bpm = 100; } } abResult = null; abView = 'settings'; abSess = null; abShowStage('lesson'); window.scrollTo(0, 0); }
 function abLeaveLesson(){ abScaleStop(); abExitPractice(); abShowStage('home'); abScrollToType(); }
 function abScrollToType(){   // back on the lesson numbers: land on the type you were practising
   const b = $('.ab-n[data-t="'+abType+'"][data-n="'+abN+'"]'); if(!b) return;
@@ -12879,6 +12912,7 @@ function abRtLeavePage(){ abRtPage = false; document.body.classList.remove('ab-r
 function abRtAbort(){ const mic = abRoutine && abRoutine.mic; abRtRestore(); if(mic && abSess) abSess.mic = true; abRtLeavePage(); }
 $('#abHome').addEventListener('click', e=>{ const b = e.target.closest('.ab-n'); if(b){ abOpenLesson(b.dataset.t, +b.dataset.n); return; }
   const r = e.target.closest('button'); if(!r) return; if(r.id==='abRtSet' || r.id==='abRtChange') abRtOpenEditor(); else if(r.id==='abRtStart') abRtStart();
+  else if(r.id==='abContGo') abOpenLesson(r.dataset.t, +r.dataset.n);
   else if(r.id==='abRtMore'){ const cut = r.previousElementSibling.classList.toggle('cut'); r.textContent = cut ? r.dataset.t : 'Show less'; } });
 $('#abHead').addEventListener('click', abHeadBack);
 $('#abSpeed').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const p = abPrefs();
@@ -13428,6 +13462,13 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31b', date:'31 Dec 2026', items:[
+    {t:'Continue where you left off', p:'The Abhyasa tab shows a card at the top that opens the lesson you opened last.'},
+    {t:'A good first step', p:'In Sadhana, Svara call is marked as a good first step for a beginner.'},
+    {t:'Tidier Laya page', p:'Background and the beat line now sit above the hand picture, so the Play bar no longer hides them. The cycle label reads Cycle 12 and is no longer cut off.'},
+    {t:'First download', p:'On the very first open, a bar says how many files are saved so far and that the app is about 20.6 MB.'},
+    {t:'What is kattai in the dark theme', p:'The button was hard to see in the dark theme. It is now clear.'}],
+    fixes:[]},
   {id:'2026-12-31a', date:'31 Dec 2026', items:[
     {t:'What is kattai', p:'A small help button beside Scale (kattai) opens a short explanation of the kattai numbers.'},
     {t:'Microphone off', p:'If the microphone is refused, the Tuner now shows a card with the steps and a Try again button instead of a message that disappears.'},
