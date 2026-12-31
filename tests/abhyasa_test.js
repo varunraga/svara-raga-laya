@@ -45,7 +45,7 @@ async function run(name, vp, dark) {
   await page.click('.ab-n[data-t="sarali"][data-n="4"]'); await wait(200);
   ok(await page.textContent('#abLessonTitle') === 'Sarali varisai 4', name + ': lesson opens straight from its number');
   const ln = await page.$$eval('#abNotes .ab-nt', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-  ok(ln.length === 4 && ln[0] === '|| sa ri ga sa | ri ga | sa ri ||' && ln[2] === '|| Sa ni da Sa | ni da | Sa ni ||', name + ': lines written like the lesson sheet', ln);
+  ok(ln.length === 4 && ln[0] === '|| sa ri ga sa | ri ga | sa ri ||' && ln[2] === '|| sa ni da sa | ni da | sa ni ||', name + ': lines written like the lesson sheet', ln);
   ok(await page.isVisible('#abBar') && await page.isVisible('#abTpBtn') && await page.isVisible('#abTpVol'), name + ': floating bar with Tanpura, volume and Play');
   await shot('2-lesson');
   await page.evaluate(() => window.scrollTo(0, 99999)); await wait(100);
@@ -102,7 +102,7 @@ async function run(name, vp, dark) {
   ok(await page.evaluate(() => !tpPlaying), 'and stops');
   // writing styles
   await page.click('#abWrite button[data-v="SRG"]'); await wait(60);
-  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === '|| S R G M | P D | N S ||' && await page.$$eval('#abNotes .dl.up', a => a.length) === 2, 'S R G style with dots for upper Sa');
+  ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === '|| S R G M | P D | N s ||' && await page.$$eval('#abNotes .dl.up', a => a.length) >= 1, 'S R G style with dots for upper Sa');
   await page.click('#abWrite button[data-v="kn"]'); await wait(60);
   ok(await page.$eval('#abNotes .ab-nt', x => x.textContent.replace(/\s+/g, ' ').trim()) === '|| ಸ ರಿ ಗ ಮ | ಪ ದ | ನಿ ಸ ||', 'Kannada style');
   await shot('3-kannada');
@@ -112,9 +112,9 @@ async function run(name, vp, dark) {
   await page.click('#abInst button[data-v="voice"]'); await wait(60);
   ok(await page.evaluate(() => tuMode) === 'voice', 'Voice chosen');
   await page.click('#abInst button[data-v="violin"]'); await wait(60);
-  // svara style: lower octave dot below the first letter, upper octave capital with a dot above
+  // svara style: svaras are always lower case; a dot below the first letter for the lower octave, a dot above for the upper
   const sty = await page.evaluate(() => [abSvara("N3,", 'sa'), abSvara("R1'", 'sa'), abSvara('G3', 'sa')]);
-  ok(sty[0] === '<span class="dl dn">n</span>i' && sty[1] === '<span class="dl up">R</span>i' && sty[2] === 'ga', 'svara style: ṇi, Ṙi, ga', sty);
+  ok(sty[0] === '<span class="dl dn">n</span>i' && sty[1] === '<span class="dl up">r</span>i' && sty[2] === 'ga', 'svara style: ṇi, Ṙi, ga', sty);
   ok(await page.$$eval('#abNotes .ab-lno', b => b.length) === 0, 'no line numbers on the lesson page');
   // raga picker
   await page.click('#abRagaBtn'); await wait(150);

@@ -287,7 +287,7 @@ async function runWalkHold(name, ctxOpts, shots) {
   r = await holdRound(async () => { await play(pa); await wait(2000); await page.evaluate(() => T.off()); await wait(1400); await play(pa); });
   ok(/broke off or left the svara once/.test(r.tip) && pct(r) < 85, name + ': stopping for part of the hold counts as not in tune, and says so', r);
   // stop during the hold goes home
-  await page.click('#prStart'); await play(pa); await wait(1200); await page.click('#prStop'); await wait(150);
+  await page.click('#prStart'); await page.click('#prRdyGo'); await play(pa); await wait(1200); await page.click('#prStop'); await wait(150);
   ok(await page.isVisible('#prHome') && await page.evaluate(() => pr === null), name + ': Stop during a hold goes back home');
   await quiet();
   // remembered
