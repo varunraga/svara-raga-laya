@@ -13,14 +13,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.addInitScript(() => { try { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_inst_no', '1'); } catch (e) {} });
     await page.goto('http://localhost:8765/index.html'); await wait(1200);
     await page.evaluate(() => document.querySelector('.nav [data-tab="raga"]').click()); await wait(500);
+    await page.evaluate(() => { tuSetView('tuner', true); }); await wait(500);
     const inView = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height > 0; }, sel);
-    // 1. pinned bar
-    ok(await inView('#tuStart') && await inView('#tuRefBtn'), T + 'Tuner on and Tuning note are on screen without scrolling');
-    const nav = await page.evaluate(() => document.querySelector('.nav').getBoundingClientRect().top);
-    const sb = await page.evaluate(() => document.querySelector('#tuStart').getBoundingClientRect());
-    ok(sb.bottom <= nav + 1 && sb.height >= 48, T + 'the pinned bar sits just above the tabs and is 48 px or more tall', { b: sb.bottom, nav, h: sb.height });
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await wait(200);
-    ok(await inView('#tuStart'), T + 'and at the bottom of the page');
+    // 1. The Tuner page shows the Gauge card with its own Tuner on button in the first screen (the old pinned bar was replaced by the preview cards)
+    ok(await inView('#tuOnG'), T + 'the Gauge card and its Tuner on button are on screen without scrolling');
+    ok((await page.evaluate(() => document.querySelector('#tuOnG').getBoundingClientRect().height)) >= 44, T + 'Tuner on is 44 px or more tall');
     await page.evaluate(() => window.scrollTo(0, 0));
     // 2. board card
     ok(await page.evaluate(() => document.querySelector('#vbTuHost .vb').classList.contains('shut')), T + 'the board card starts closed');

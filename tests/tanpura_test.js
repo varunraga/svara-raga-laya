@@ -88,8 +88,8 @@ async function run(name, ctxOpts, full) {
   await page.click('#tpSourceSeg [data-v="studio"]');
   await page.waitForFunction(() => tpVoice && tpVoice.key === 'studio|D#_pa', null, { timeout: 20000 });
 
-  // Floating bar on another tab
-  await page.click('.tab[data-tab="laya"]');
+  // Floating bar on another tab (Raga and Laya have their own Tanpura strip, so it shows on Abhyasa)
+  await page.click('.tab[data-tab="abhyasa"]');
   ok(await page.isVisible('#tpFloatBar'), name + ': floating bar on another tab');
   await page.screenshot({ path: `${out}/${name}_floatbar.png` });
   await page.click('#tpFloatStop');

@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31d -->
+<!-- Build: 2026-12-31e -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3420,7 +3420,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31d';
+const BUILD = '2026-12-31e';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13523,6 +13523,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31e', date:'31 Dec 2026', items:[
+    {t:'Search finds more', p:'Search now finds the Scale walk patterns (Pairs, Triplets, Fours, Skips, Zig-zag), Tune all strings, and the Start card of the Tuner.'}],
+    fixes:[]},
   {id:'2026-12-31d', date:'31 Dec 2026', items:[
     {t:'Good first step', p:'The tag and the line on Svara call go away once you have finished your first Svara call round.'},
     {t:'Scale walk, Full range', p:'The last update changed how Full range walks in a few ragas and could play a phrase the raga does not allow (an N to P in Asaveri). That is undone: the walk follows only the raga\'s own steps again.'}],
@@ -13967,6 +13970,8 @@ const SR_PLACES = [
   ['tool','Edit a raga\'s scale','Raga tab, Choose a raga','change restore original delete arohanam avarohanam',()=>srGo.click('raga', '#tuRagaBtn')],
   ['tool','Measure the Tanpura again','Raga tab, Tuner, while the Tanpura plays','drowning wrong reading learn mic',()=>srGo.tuner('#tuOnG')],
   ['tool','Tune your strings','Raga tab, for the violin','tuning violin open string now flat sharp tighten loosen start here before practice',()=>srGo.strings()],
+  ['tool','Tune all strings, one by one','Raga tab, for the violin','tune all strings check all again guide four strings in order violin',()=>srGo.strings()],
+  ['tool','Start the Tuner (Ready to tune?)','Raga tab, Tuner','ready to tune microphone is off start press listen play or sing',()=>srGo.tuner('#stStart')],
   ['tool','Pegs','Tune your strings','peg turn tighten loosen violin string',()=>srGo.strings('pegs')],
   ['tool','Fine tuners','Tune your strings','screw clockwise anticlockwise tailpiece violin string',()=>srGo.strings('fine')],
   ['pra','Sadhana','Raga tab','practice practise guided exercise svaras',()=>srGo.sad()],
@@ -13988,6 +13993,7 @@ const SR_PLACES = [
   ['pra','Octaves in Svara call','Sadhana','lower middle upper all octaves mandra madhya tara sthayi',()=>srGo.sad('call', '#prOct')],
   ['pra','Round: 5 to 30 svaras','Sadhana, Svara call','how many svaras number 5 10 15 20 25 30 calls',()=>srGo.sad('call', '#prSetup~Round')],
   ['pra','Any octave counts','Sadhana','right svara in any octave',()=>srGo.sad('call', '#prSetup~Any octave')],
+  ['pra','Pattern: straight, pairs, triplets, fours, skips or zig-zag','Sadhana, Scale walk','walk the raga in short phrases pairs triplets fours skips zig zag straight',()=>srGo.sad('walk', '#prSetup~Pattern')],
   ['pra','Direction: up, down or both','Sadhana, Scale walk','going up only coming down full range arohanam avarohanam',()=>srGo.sad('walk', '#prSetup~Direction')],
   ['pra','What to hold: choose the svaras','Sadhana, Hold a note','all svaras one several pick',()=>srGo.sad('hold', '#prHoldPick')],
   ['pra','How many svaras to hold','Sadhana, Hold a note','number round '+Array.from({length:20}, (_, i)=>i+1).join(' '),()=>srGo.sad('hold', '#prSetup~How many')],
