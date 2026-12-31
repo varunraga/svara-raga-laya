@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31e -->
+<!-- Build: 2026-12-31f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1556,6 +1556,8 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .sr-mic.on{background:#B3261E;color:#fff}
 .sr-tip{flex:none;margin:0;background:var(--acc);color:#1A1B1D;font-size:14.5px;font-weight:600;line-height:1.35;padding:10px 16px;text-align:center}
 .sr-y{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:var(--maxW);margin:0 auto;padding:4px 14px calc(28px + env(safe-area-inset-bottom) + var(--vvB,0px))}
+.sr-y h4.sr-first{margin-top:4px}
+.sr-pin .st small{-webkit-line-clamp:3}
 .sr-y h4{margin:16px 2px 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 .sr-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sr-back{border:0;background:none;min-height:44px;padding:0 6px;font:inherit;font-size:14.5px;font-weight:700;color:var(--hdT,var(--tx));text-decoration:underline;text-underline-offset:3px}
@@ -3420,7 +3422,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31e';
+const BUILD = '2026-12-31f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13523,6 +13525,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31f', date:'31 Dec 2026', items:[
+    {t:'Start here in Search', p:'Search now opens with six things worth trying first: the Tanpura, tuning your strings, the Tuner, Svara call, a tala and the lessons. They stay at the top.'}],
+    fixes:[]},
   {id:'2026-12-31e', date:'31 Dec 2026', items:[
     {t:'Search finds more', p:'Search now finds the Scale walk patterns (Pairs, Triplets, Fours, Skips, Zig-zag), Tune all strings, and the Start card of the Tuner.'}],
     fixes:[]},
@@ -14113,6 +14118,14 @@ function srBuild(){
   for(const x of L) if(x.nav) x.N = srToks(x.t+' '+x.nav+' tab page screen section');
   L.forEach(x=>{ const m = /^lt?(sarali|jhanti|dhatu|mandra|tara|geetham|swarajathi|nottu|varnam|alankara)(\d*)$/.exec(x.id); if(m) x.ic = m[1]; else if(x.g==='pra' && (x.t==='Sing the phrase' || x.t==='Svara call')) x.ic = x.t==='Svara call' ? 'call' : 'sing'; });
   SR.items = L; SR.by = {}; SR.voc = new Set(); L.forEach(x=>{ SR.by[x.id] = x; x.J = x.T.join(''); x.P = x.T.slice(1).map((w, i)=>x.T[i]+w).filter(w=>!/\d/.test(w)); for(const a of [x.T, x.K]) for(const w of a) SR.voc.add(w); });
+  // The fixed 'Start here' list at the top of an empty search: not part of the searchable items, never removed
+  SR.start = [['st1','tan','Play the Tanpura','The steady drone to sing along with.',()=>srGo.svara('#tpPlay')],
+    ['st2','tun','Tune your strings','Tune your violin before you practise.',()=>srGo.strings()],
+    ['st3','tun','Start the Tuner','See how close your note is, live.',()=>srGo.tuner('#tuOnG')],
+    ['st4','pra','Practise svaras (Svara call)','The app names a svara and you sing or play it. A good first step in Sadhana.',()=>srGo.sad('call')],
+    ['st5','tal','Practise a tala','Choose a tala and practise it with the hand illustration and the beat.',()=>srGo.laya()],
+    ['st6','les','Lessons','Learn your lessons step by step, with notation. Pick up where you left off.',()=>srGo.ab()]]
+    .map(x=>{ const it = {id:x[0], g:x[1], t:x[2], s:x[3], run:x[4], pin:true}; SR.by[it.id] = it; return it; });
 }
 /* --- matching --- */
 function srNear(a, b, max){   // at most max letters different
@@ -14161,13 +14174,13 @@ function srInRaga(r){
   return o;
 }
 /* --- the page --- */
-function srRow(it){ return '<div class="sr"><button type="button" class="sr-m" data-r="'+esc(it.id)+'"><span class="si">'+(it.ic ? IC_MK(it.ic) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[it.g]+'</svg>')+'</span><span class="st"><b>'+esc(it.t)+'</b>'+(it.s ? '<small>'+esc(it.s)+'</small>' : '')+'</span>'+(it.b ? '' : '<span class="sc" aria-hidden="true">&rsaquo;</span>')+'</button>'+(it.b ? '<button type="button" class="sr-b" data-b="'+esc(it.id)+'" aria-label="'+esc(it.b.t()+': '+it.t)+'">'+esc(it.b.t())+'</button>' : '')+'</div>'; }
+function srRow(it){ return '<div class="sr'+(it.pin ? ' sr-pin' : '')+'"><button type="button" class="sr-m" data-r="'+esc(it.id)+'"><span class="si">'+(it.ic ? IC_MK(it.ic) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[it.g]+'</svg>')+'</span><span class="st"><b>'+esc(it.t)+'</b>'+(it.s ? '<small>'+esc(it.s)+'</small>' : '')+'</span>'+(it.b ? '' : '<span class="sc" aria-hidden="true">&rsaquo;</span>')+'</button>'+(it.b ? '<button type="button" class="sr-b" data-b="'+esc(it.id)+'" aria-label="'+esc(it.b.t()+': '+it.t)+'">'+esc(it.b.t())+'</button>' : '')+'</div>'; }
 function srDraw(){
   const y = $('#srY'); $('#srX').hidden = !SR.q; let h = '';
   if(SR.all && !SR.q){ const L = SR.items.filter(x=>x.g===SR.all); h = '<div class="sr-t"><button type="button" class="sr-back" data-home="1">&#8249; All</button><h4>'+SR_G[SR.all]+' ('+L.length+')</h4></div>'+L.map(srRow).join(''); }
   else if(!SR.q){
     const rec = (S.meta.srch||[]).map(id=>SR.by[id]).filter(Boolean).slice(0, 5);
-    h = (rec.length ? '<div class="sr-t"><h4>Recent</h4><button type="button" class="sr-back" data-clear="1">Clear</button></div>'+rec.map(srRow).join('') : '')+'<h4>Everything you can find here</h4><div class="sr-g">'+Object.keys(SR_G).map(g=>{ const n = SR.items.filter(x=>x.g===g).length; return n ? '<button type="button" data-all="'+g+'"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[g]+'</svg></span><span><b>'+SR_G[g]+'</b><small>'+n+'</small></span></button>' : ''; }).join('')+'</div><p class="sr-n">Type any part of a name. Spelling need not be exact.</p>';
+    h = '<h4 class="sr-first">Start here</h4>'+SR.start.map(srRow).join('')+(rec.length ? '<div class="sr-t"><h4>Recent</h4><button type="button" class="sr-back" data-clear="1">Clear</button></div>'+rec.map(srRow).join('') : '')+'<h4>Everything you can find here</h4><div class="sr-g">'+Object.keys(SR_G).map(g=>{ const n = SR.items.filter(x=>x.g===g).length; return n ? '<button type="button" data-all="'+g+'"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[g]+'</svg></span><span><b>'+SR_G[g]+'</b><small>'+n+'</small></span></button>' : ''; }).join('')+'</div><p class="sr-n">Type any part of a name. Spelling need not be exact.</p>';
   }else{
     const m = srMatch(SR.q), by = {}, order = []; SR.res = m.list; m.list.forEach(it=>{ if(!by[it.g]){ by[it.g] = []; order.push(it.g); } by[it.g].push(it); });
     if(!m.list.length) h = '<div class="sr-0"><b>Nothing found for &ldquo;'+esc(SR.q)+'&rdquo;</b><span>Try one word, or look through the lists.</span><button type="button" class="tu-btn" data-home="1">Show the lists</button></div>';
@@ -14182,7 +14195,7 @@ function srClose(){ if(!SR.open) return; srVoiceStop(); srHush(); SR.open = fals
 function srBack(){ if(srVo.on){ srVoiceStop(); return; } if(SR.q || SR.all){ SR.q = ''; SR.all = ''; SR.more = ''; $('#srIn').value = ''; srDraw(); return; } srClose(); }
 function srPick(id){
   const it = SR.by[id]; if(!it) return;
-  const m = S.meta; m.srch = [id].concat((m.srch||[]).filter(x=>x!==id)).slice(0, 8); persistLazy(); srClose();
+  const m = S.meta; if(!it.pin){ m.srch = [id].concat((m.srch||[]).filter(x=>x!==id)).slice(0, 8); persistLazy(); } srClose();
   try{ it.run(); }catch(e){ dbgCatch('srPick', e); toast('Could not open that'); }
 }
 function srTip(t){ const e = $('#srTip'); e.hidden = !t; e.textContent = t; }
