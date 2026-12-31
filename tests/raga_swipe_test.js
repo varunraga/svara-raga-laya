@@ -11,6 +11,7 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { c ? pass++ : fail++; console.l
     await p.goto('http://localhost:' + PORT + '/index.html'); await p.waitForTimeout(2500); await p.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
     const cd = await c.newCDPSession(p), T = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     const swipe = async (x0, x1, y) => { await T('touchStart', x0, y); for (let i = 1; i <= 10; i++) { await T('touchMove', x0 + (x1 - x0) * i / 10, y); await p.waitForTimeout(16); } await T('touchEnd'); await p.waitForTimeout(550); };
+    const drag2 = async (x0, x1) => { for (let i = 1; i <= 10; i++) { await T('touchMove', x0 + (x1 - x0) * i / 10, 420); await p.waitForTimeout(16); } };
     const st = () => p.evaluate(() => $('.pane.on').dataset.pane + '/' + tuView);
     const R = W - 50, L = 50, Y = 420;
     await p.evaluate(() => { go('raga'); tuSetView('tuner', true); window.scrollTo(0, 0); }); await p.waitForTimeout(400);
@@ -33,6 +34,26 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { c ? pass++ : fail++; console.l
     await p.evaluate(() => { window.scrollTo(0, 0); tfOpen('gauge'); }); await p.waitForTimeout(600); await swipe(R, L, 300);
     ok(await p.evaluate(() => $('.pane.on').dataset.pane === 'raga' && tuFull === 'board' && tuView === 'tuner'), N + 'full-screen Tuner: the swipe changes Gauge/Violin board only');
     await p.evaluate(() => { tfClose(); });
+    // the page follows the finger
+    const clean = () => p.evaluate(() => !document.querySelector('.tu-snap') && !$('#tuHost').classList.contains('pg-on') && !$('#tuHost').style.minHeight && !raSwipeOn && [...$('#tuHost').children].every(e => !e.style.transform && !e.style.transition));
+    const pos = () => p.evaluate(() => { const s = document.querySelector('.tu-snap'), k = $('#prView').hidden ? $('#tuView') : $('#prView'); return { snap: s ? new DOMMatrix(getComputedStyle(s).transform).e : null, kid: new DOMMatrix(getComputedStyle(k).transform).e, w: $('#tuHost').clientWidth, sw: document.documentElement.scrollWidth }; });
+    const drag = async (x0, x1, y, hold) => { await T('touchStart', x0, y); for (let i = 1; i <= 10; i++) { await T('touchMove', x0 + (x1 - x0) * i / 10, y); await p.waitForTimeout(16); } if (hold) await p.waitForTimeout(150); };
+    await p.waitForTimeout(400); await p.evaluate(() => { go('raga'); tuSetView('tuner', true); window.scrollTo(0, 0); }); await p.waitForTimeout(400);
+    await drag(R, R - 120, Y); let g = await pos();
+    ok(Math.abs(g.snap + 110) < 2 && Math.abs(g.kid - (g.w - 110)) < 2 && g.sw <= W, N + 'half-way: the Tuner has moved with the finger and Sadhana is right beside it', g);
+    await p.screenshot({ path: `/tmp/srl_rs_${W}_half.png` });
+    await drag2(R - 120, R - 5); await T('touchEnd'); await p.waitForTimeout(450);
+    ok((await st()) === 'raga/tuner' && await clean(), N + 'dragged back and let go: still the Tuner, nothing left over', await st());
+    await swipe(R, L, Y); await p.waitForTimeout(450); ok((await st()) === 'raga/practice' && await clean(), N + 'after the slide nothing is left over', await st());
+    ok(await p.evaluate(() => tuPrefs().view === 'practice'), N + 'the choice is remembered');
+    // scrolled far down in Sadhana, the Tuner comes in at its top and does not jump when the slide ends
+    await p.evaluate(() => window.scrollTo(0, 600)); await p.waitForTimeout(200); const sy0 = await p.evaluate(() => scrollY);
+    const top = () => p.evaluate(() => Math.round([...$('#tuHost').children].find(e => e.id === 'tuPick').getBoundingClientRect().top));
+    await drag(L, L + 150, Y); const t1 = await top(), sy1 = await p.evaluate(() => scrollY); await T('touchEnd'); await p.waitForTimeout(500); const t2 = await top();
+    ok(sy0 > 200 && sy1 === sy0 && Math.abs(t1 - t2) <= 1 && t2 > 50 && (await st()) === 'raga/tuner' && await clean(), N + 'scrolled down: no jump, the Tuner is at its top', { sy0, sy1, t1, t2 });
+    // Reduce Motion: changes at once, without sliding
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => window.scrollTo(0, 0)); await drag(R, L, Y); ok(!(await p.evaluate(() => document.querySelector('.tu-snap'))), N + 'Reduce Motion: no sliding');
+    await T('touchEnd'); await p.waitForTimeout(300); ok((await st()) === 'raga/practice' && await clean(), N + 'Reduce Motion: it still changes', await st()); await p.emulateMedia({ reducedMotion: 'no-preference' });
     ok(!errs.length, N + 'no page errors', errs);
     await c.close();
   }

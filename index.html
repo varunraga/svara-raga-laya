@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31h -->
+<!-- Build: 2026-12-31i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3423,7 +3423,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31h';
+const BUILD = '2026-12-31i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3764,6 +3764,7 @@ const pgScrollsSideways = el=>{
   }
   return false;
 };
+let raSwipeOn = false;   // the Tuner <-> Sadhana swipe is moving: the tab swipe stays out of it
 function pgSwipe(host, o){
   const EDGE = 24, SLOP = 10;
   let sx = 0, sy = 0, dx = 0, on = false, live = false, m = null, w = 0, hist = [], own = null;
@@ -3776,7 +3777,7 @@ function pgSwipe(host, o){
       if(k){ const n = m = pgHold(k.box, k.out, k.inc, dir, k.inc, k.absTop); n.done = ()=>{ if(o.drop) o.drop(n); }; }
     }
     if(m){ if(own) rest(); pgAt(m, Math.max(-w, Math.min(w, v))); }
-    else { own = o.cur(); own.box.classList.add('pg-on'); own.out.style.transform = v ? 'translate3d('+v*0.22+'px,0,0)' : ''; }   // first or last page: it only gives a little
+    else { own = o.cur(dir); own.box.classList.add('pg-on'); own.out.style.transform = v ? 'translate3d('+v*0.22+'px,0,0)' : ''; }   // first or last page: it only gives a little
   };
   const rest = anim=>{ const k = own; own = null; if(!k) return; if(anim) k.out.style.transition = 'transform .2s ease-out'; k.out.style.transform = '';
     setTimeout(()=>{ k.out.style.transition = ''; if(!PG.now) k.box.classList.remove('pg-on'); }, anim ? 220 : 0); };
@@ -3825,8 +3826,8 @@ function pgSwipe(host, o){
       if(tuFull || prRunning()) return false;   // full-screen Tuner and a Sadhana round: a swipe there switches between their two views
       const b = document.body.classList; return !(b.contains('ab-prac') && !b.contains('ab-showbars'));   // full-screen lesson: no tab bar, so no tab change by accident
     },
-    has: d=>{ if(TABS[at()]==='raga' && ((tuView==='tuner' && d===1) || (tuView==='practice' && d===-1))) return false; return !!TABS[at()+d]; },   // on the Raga tab, Tuner and Sadhana come first
-    cur: ()=>({box:$('main'), out:$('.pane.on')}),
+    has: d=>{ if(raSwipeOn) return false; if(TABS[at()]==='raga' && ((tuView==='tuner' && d===1) || (tuView==='practice' && d===-1))) return false; return !!TABS[at()+d]; },   // on the Raga tab, Tuner and Sadhana come first
+    cur: d=>raSwipeOn || TABS[at()]==='raga' && ((tuView==='tuner' && d===1) || (tuView==='practice' && d===-1)) ? {box:document.createElement('div'), out:document.createElement('div')} : {box:$('main'), out:$('.pane.on')},   // Tuner <-> Sadhana is moved by its own swipe: the tab does not give a little
     make: d=>{
       const out = $('.pane.on'), box = out.parentNode, inc = $('.pane[data-pane="'+TABS[at()+d]+'"]'), bar = $('.appbar').getBoundingClientRect();
       document.body.classList.add('pg-tabs');
@@ -3839,23 +3840,64 @@ function pgSwipe(host, o){
   });
 })();
 
-(function(){   // on the Raga tab a sideways swipe moves between Tuner and Sadhana; from Sadhana (left) or the Tuner (right) it carries on to the next tab
-  const EDGE = 24; let x0 = null, y0 = 0;
+(function(){   // on the Raga tab a sideways swipe moves between Tuner and Sadhana, the page following the finger like the tabs do; from Sadhana (left) or the Tuner (right) it carries on to the next tab
+  const EDGE = 24, SLOP = 10, SKIP = ['tuViewSeg', 'tfHead', 'tuReady'];
+  let on = false, live = false, sx = 0, sy = 0, dx = 0, way = 1, hist = [], S = null, busy = null;
   const onRaga = ()=>{ const p = $('.pane.on'); return !!p && p.dataset.pane==='raga'; };
+  const allowed = d=>(tuView==='tuner' && d===1) || (tuView==='practice' && d===-1);
+  const movers = ()=>[...$('#tuHost').children].filter(e=>!e.hidden && !SKIP.includes(e.id) && !e.classList.contains('tu-snap') && getComputedStyle(e).display!=='none');   // everything under the Tuner / Sadhana switch
+  const place = (k, v)=>{ k.snap.style.transform = 'translate3d('+v+'px,0,0)'; k.kids.forEach(e=>{ e.style.transform = 'translate3d('+(k.dir*k.w + v)+'px,'+k.y+'px,0)'; }); };
+  const begin = dir=>{
+    const host = $('#tuHost'), box = host.getBoundingClientRect(), from = tuView, to = dir===1 ? 'practice' : 'tuner', old = movers(), cs = getComputedStyle(host);
+    const y = Math.max(0, Math.round($('.appbar').getBoundingClientRect().bottom - box.top));   // scrolled down: the page coming in still starts at its top, under the heading
+    const snap = document.createElement('div'); snap.setAttribute('aria-hidden', 'true'); snap.inert = true; snap.className = 'tu-snap';   // a still picture of the page you leave
+    snap.style.cssText = 'position:absolute;left:'+cs.paddingLeft+';right:'+cs.paddingRight+';top:'+(old.length ? Math.round(old[0].getBoundingClientRect().top - box.top - host.clientTop) : 0)+'px;pointer-events:none;will-change:transform';
+    old.forEach(e=>{ const c = e.cloneNode(true), a = [...e.querySelectorAll('canvas')], b = [...c.querySelectorAll('canvas')], p = [...e.querySelectorAll('select')], q = [...c.querySelectorAll('select')];
+      a.forEach((cv, i)=>{ try{ b[i].getContext('2d').drawImage(cv, 0, 0); }catch(_){} }); p.forEach((x, i)=>{ q[i].selectedIndex = x.selectedIndex; }); c.querySelectorAll('input[name]').forEach(x=>x.removeAttribute('name')); snap.append(c); });
+    host.style.minHeight = Math.ceil(box.height)+'px'; host.classList.add('pg-on'); raSwipeOn = true;
+    tuSetView(to, false);
+    const kids = movers(); kids.forEach(k=>{ k.style.willChange = 'transform'; }); host.append(snap);   // last, so that the real parts are always found first by their ids
+    S = {host, snap, kids, dir, from, to, y, w:host.clientWidth}; place(S, 0);
+  };
+  const settle = (k, go)=>{
+    k.snap.remove(); k.kids.forEach(e=>{ e.style.transform = e.style.transition = e.style.willChange = ''; });
+    if(go){ if(k.y) scrollBy({top:-k.y, behavior:'instant'}); tuPrefs().view = k.to; persistLazy(); } else tuSetView(k.from, false);
+    k.host.style.minHeight = ''; k.host.classList.remove('pg-on'); raSwipeOn = false;
+  };
   document.addEventListener('touchstart', e=>{
-    x0 = null; if(e.touches.length!==1 || !onRaga()) return; const t = e.touches[0], el = e.target;
+    if(live){ live = on = false; if(S) finish(false, 0); return; }   // a second finger: let go
+    on = false; if(e.touches.length!==1 || !onRaga()) return; const t = e.touches[0], el = e.target;
     if(t.clientX < EDGE || t.clientX > innerWidth-EDGE || pgZoomed() || !el.closest) return;
-    if(el.closest('input, select, textarea, [contenteditable], .no-swipe, .modal-bg, .float-bar, #talaDock, .toast, #guide, #tour, #talaPv, #wnOv, #srch') || $('.modal-bg.show') || pgScrollsSideways(el)) return;
-    if(tuFull || prRunning()) return;   // the full-screen Tuner and a Sadhana round use a sideways swipe for their own two views
-    x0 = t.clientX; y0 = t.clientY;
+    if(el.closest('input[type=range], select, textarea, [contenteditable], .no-swipe, .modal-bg, .float-bar, #talaDock, .toast, #guide, #tour, #talaPv, #wnOv, #srch, #tuReady:not([hidden])') || $('.modal-bg.show') || pgScrollsSideways(el)) return;
+    if(tuFull || prRunning() || !$('#tuReady').hidden) return;   // the full-screen Tuner and a Sadhana round use a sideways swipe for their own two views
+    if(busy){ busy(); }
+    sx = t.clientX; sy = t.clientY; dx = 0; hist = [[e.timeStamp, sx]]; on = true;
   }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!on) return; const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if(!live){
+      if(Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      if(Math.abs(dx) < Math.abs(dy)*1.4 || !allowed(dx<0 ? 1 : -1)){ on = false; return; }   // mostly vertical, or a swipe that belongs to the tabs
+      live = true; way = dx<0 ? 1 : -1; sx += Math.sign(dx)*SLOP; dx = t.clientX - sx; if(!PG.calm.matches) begin(way);
+    }
+    hist.push([e.timeStamp, t.clientX]); while(hist.length > 2 && e.timeStamp - hist[0][0] > 90) hist.shift();
+    if(S) place(S, way*dx > 0 ? 0 : Math.max(-S.w, Math.min(S.w, dx)));   // it only follows the finger in the direction it is going
+  }, {passive:true});
+  const finish = (go, v)=>{   // go: carry on to the other page, else go back
+    const k = S; if(!k) return; const ms = go ? Math.round(Math.max(130, Math.min(280, Math.max(0, k.w - Math.abs(dx)) / Math.max(Math.abs(v), .9)))) : 200, tr = 'transform '+ms+'ms cubic-bezier(.2,.75,.3,1)';
+    k.snap.style.transition = tr; k.kids.forEach(e=>{ e.style.transition = tr; });
+    place(k, go ? -k.dir*k.w : 0);
+    const done = ()=>{ clearTimeout(tm); busy = null; if(S!==k) return; S = null; settle(k, go); };
+    const tm = setTimeout(done, ms + 20); busy = done;
+  };
   document.addEventListener('touchend', e=>{
-    if(x0===null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
-    if(Math.abs(dx) < Math.max(60, innerWidth*.22) || Math.abs(dx) < Math.abs(dy)*1.5) return;
-    const to = dx < 0 && tuView==='tuner' ? 'practice' : dx > 0 && tuView==='practice' ? 'tuner' : null; if(!to) return;
-    tuSetView(to, true);
-    const el = $(to==='practice' ? '#prView' : '#tuView'); if(el && el.animate && !PG.calm.matches) el.animate([{opacity:0, transform:'translateX('+(to==='practice' ? 28 : -28)+'px)'}, {opacity:1, transform:'none'}], {duration:200, easing:'ease-out'});
+    if(!live){ on = false; return; } live = on = false;
+    const a = hist[0], b = hist[hist.length-1], v = b[0]>a[0] && e.timeStamp - b[0] < 80 ? (b[1]-a[1])/(b[0]-a[0]) : 0;
+    const flick = Math.abs(v) > .3 && Math.sign(v)===Math.sign(dx), backing = Math.abs(v) > .3 && !flick, right = way*dx < 0, w = $('#tuHost').clientWidth;
+    const go = right && !backing && (Math.abs(dx) > w*.22 || (flick && Math.abs(dx) > 14));
+    if(S) finish(go, v); else if(go) tuSetView(way===1 ? 'practice' : 'tuner', true);   // Reduce Motion: it changes without sliding
   }, {passive:true});
+  document.addEventListener('touchcancel', ()=>{ if(live && S) finish(false, 0); live = on = false; }, {passive:true});
 })();
 
 /* ---------- one shared AudioContext, unlocked on the first tap ---------- */
@@ -11317,38 +11359,70 @@ G  M  P  M  | G  R  | S  ,  ||
 vi du man - | da la | re  - ||`}
   ],
   nottu:[
-    {id:'shakti', name:"Shakti Sahita Ganapatim", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', cells:12, text:`G , G G M G | R S R S , , ||
-shak , ti sa hi ta | ga Na pa tim , , ||
-Ṇ , S R , Ṇ | S , R G , R ||
-shan , ka rA , di | sE , vi tam , vi ||
-G , G G M G | R S R S R G ||
-rak , ta sa ka la | mu ni va ra su ra ||
-M , G R G S | S S Ṇ S , , ||
-rA , ja vi nu ta | gu ru gu ham , , ||
-R , , Ṇ , P̣ | S , G R , , ||
-bhak , , tA , li | pO , sha kam , , ||
-R G R Ṇ , P̣ | S , G R , , ||
-bha va su tam , vi | nA , ya kam , , ||
-P D P M P M | G M G R , , ||
-bhuk ti muk ti pra dam | bhU shi tAn gam , , ||
-S R S Ṇ S Ṇ | Ḍ Ṇ Ḍ P̣ , , ||
-rak ta pa dAm bu jam | bhA va yA mi , , ||`},
-    {id:'guruguha', name:"Guruguha Pada Pankaja", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', cells:12, text:`S R G R S S | S , Ṇ Ḍ Ṇ S ||
-gu ru gu ha pa da | pan , ka ja ma ti ||
-R , R R G M | P , P P , , ||
-gup , ta ma ni sha | mA , shra yE , , ||
-S R G R S S | Ḍ , Ḍ S Ṇ S ||
-ni ra ti sha ya ni | ja , pra kA sha ka ||
-R , R R S R | S , S S , , ||
-nit , ya su kha pha | la , pra dam , , ||
-P G P P G P | M R M M R M ||
-nI ra ja nA bha pu | ran da ra mA rA ri ||
-G S G G S G | R , S Ḍ P̣ , ||
-vA ri ja sam bha va | vE , di tav yam , ||
-Ḍ , Ḍ S Ṇ S | Ḍ , Ḍ S R S ||
-at , ri shu ka va | sish , Tha vA ma dE ||
-S Ḍ P̣ P̣ Ḍ Ṇ | S , Ṇ S , , ||
-vA di ta pO dha na | van , di tam , , ||`},
+    {id:'shakti', name:"Shakti Sahita Ganapatim", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', text:`G , | G G M G ||
+shak , | ti sa hi ta ||
+R S | R S , , ||
+ga Na | pa tim , , ||
+Ṇ , | S R , Ṇ ||
+shan , | ka rA , di ||
+S , | R G , R ||
+sE , | vi tam , vi ||
+G , | G G M G ||
+rak , | ta sa ka la ||
+R S | R S R G ||
+mu ni | va ra su ra ||
+M , | G R G S ||
+rA , | ja vi nu ta ||
+S S | Ṇ S , , ||
+gu ru | gu ham , , ||
+R , | , Ṇ , P̣ ||
+bhak , | , tA , li ||
+S , | G R , , ||
+pO , | sha kam , , ||
+R G | R Ṇ , P̣ ||
+bha va | su tam , vi ||
+S , | G R , , ||
+nA , | ya kam , , ||
+P D | P M P M ||
+bhuk ti | muk ti pra dam ||
+G M | G R , , ||
+bhU shi | tAn gam , , ||
+S R | S Ṇ S Ṇ ||
+rak ta | pa dAm bu jam ||
+Ḍ Ṇ | Ḍ P̣ , , ||
+bhA va | yA mi , , ||`},
+    {id:'guruguha', name:"Guruguha Pada Pankaja", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', text:`S R | G R S S ||
+gu ru | gu ha pa da ||
+S , | Ṇ Ḍ Ṇ S ||
+pan , | ka ja ma ti ||
+R , | R R G M ||
+gup , | ta ma ni sha ||
+P , | P P , , ||
+mA , | shra yE , , ||
+S R | G R S S ||
+ni ra | ti sha ya ni ||
+Ḍ , | Ḍ S Ṇ S ||
+ja , | pra kA sha ka ||
+R , | R R S R ||
+nit , | ya su kha pha ||
+S , | S S , , ||
+la , | pra dam , , ||
+P G | P P G P ||
+nI ra | ja nA bha pu ||
+M R | M M R M ||
+ran da | ra mA rA ri ||
+G S | G G S G ||
+vA ri | ja sam bha va ||
+R , | S Ḍ P̣ , ||
+vE , | di tav yam , ||
+Ḍ , | Ḍ S Ṇ S ||
+at , | ri shu ka va ||
+Ḍ , | Ḍ S R S ||
+sish , | Tha vA ma dE ||
+S Ḍ | P̣ P̣ Ḍ Ṇ ||
+vA di | ta pO dha na ||
+S , | Ṇ S , , ||
+van , | di tam , , ||`},
     {id:'shyamale', name:"Shyamale Meenakshi", raga:'Shankarabharanam', rid:'mela29', tala:'eka4', cells:16, text:`S , , R G , M , | P , , , P , , , ||
 shyA , , ma LE , mI , | nA , , , kshi , , , ||
 D , , N Ṡ , N D | P , , , G , , , ||
@@ -11381,42 +11455,78 @@ sU , ri ja nA , dhA , | rE , , , rE , , , ||
 sun , da ra rA , ja sa | hO , da ri gau , ri , ||
 M G R S G R S Ṇ | S , , , S , , , ||
 shu bha ka ri sa ta ta ma | ham , , , ham , , , ||`},
-    {id:'rama', name:"Rama Janardhana", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', cells:12, text:`P P G P M R | M G M P D N ||
-rA ma ja nAr da na | rA va Na mar da na ||
-Ṡ P D P M G | R G R R , , ||
-rA mA nu jA gra ja | rA ja vi bhO , , ||
-P P G P M R | M G M P D N ||
-pA ma ra mO cha na | pan ka ja lO cha na ||
-Ṡ P D P M G | R G S S , , ||
-bhak ta ja na pri ya | pA la ya mAm , , ||
-G G S G G S | M M R M M R ||
-bhU mi jA nA ya ka | bhuk ti pra dA ya ka ||
-M P D P M G | R G R R , , ||
-bhU su ra pA la na | bhU mi pa tE , , ||
-G G S G G S | M M R M M R ||
-shyA ma La vi gra ha | shAn ta gu ru gu ha ||
-M P D P M G | R G S S , , ||
-san nu ta shrI rA ma | chan dra pra bhO , , ||`}
-    ,{id:'santatam', name:"Santatam Pahimam", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', cells:12, text:`S , S , R , | Ṇ , , S R , ||
-san , ta , tam , | pA , , hi mAm , ||
-G , G , M , | G , , R S , ||
-san , gI , ta , | shyA , , ma LE , ||
-R , S , Ṇ , | S , , P̣ Ḍ Ṇ ||
-sar , vA , dhA , | rE , , ja na ni ||
-S , S , R , | Ṇ , , S R , ||
-san , ta , tam , | pA , , hi mAm , ||
-G , G , M , | G , , R S , ||
-san , gI , ta , | shyA , , ma LE , ||
-R , S , Ṇ , | S , , R G M ||
-sar , vA , dhA , | rE , , ja na ni ||
-P , P , P , | P , , M G , ||
-chin , ti , tAr , | tha , , pra dE , ||
-M , M , M , | M , , G R , ||
-chid , rU , pi , | Ni , , shi vE , ||
-G , M G R S | G , , M P , ||
-shrI , gu ru gu ha | sE , , vi tE , ||
-D P M , G , | R , S , , , ||
-shi va mO , hA , | kA , rE , , , ||`}
+    {id:'rama', name:"Rama Janardhana", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', text:`P P | G P M R ||
+rA ma | ja nAr da na ||
+M G | M P D N ||
+rA va | Na mar da na ||
+Ṡ P | D P M G ||
+rA mA | nu jA gra ja ||
+R G | R R , , ||
+rA ja | vi bhO , , ||
+P P | G P M R ||
+pA ma | ra mO cha na ||
+M G | M P D N ||
+pan ka | ja lO cha na ||
+Ṡ P | D P M G ||
+bhak ta | ja na pri ya ||
+R G | S S , , ||
+pA la | ya mAm , , ||
+G G | S G G S ||
+bhU mi | jA nA ya ka ||
+M M | R M M R ||
+bhuk ti | pra dA ya ka ||
+M P | D P M G ||
+bhU su | ra pA la na ||
+R G | R R , , ||
+bhU mi | pa tE , , ||
+G G | S G G S ||
+shyA ma | La vi gra ha ||
+M M | R M M R ||
+shAn ta | gu ru gu ha ||
+M P | D P M G ||
+san nu | ta shrI rA ma ||
+R G | S S , , ||
+chan dra | pra bhO , , ||`}
+    ,{id:'santatam', name:"Santatam Pahimam", raga:'Shankarabharanam', rid:'mela29', tala:'rupaka', text:`S , | S , R , ||
+san , | ta , tam , ||
+Ṇ , | , S R , ||
+pA , | , hi mAm , ||
+G , | G , M , ||
+san , | gI , ta , ||
+G , | , R S , ||
+shyA , | , ma LE , ||
+R , | S , Ṇ , ||
+sar , | vA , dhA , ||
+S , | , P̣ Ḍ Ṇ ||
+rE , | , ja na ni ||
+S , | S , R , ||
+san , | ta , tam , ||
+Ṇ , | , S R , ||
+pA , | , hi mAm , ||
+G , | G , M , ||
+san , | gI , ta , ||
+G , | , R S , ||
+shyA , | , ma LE , ||
+R , | S , Ṇ , ||
+sar , | vA , dhA , ||
+S , | , R G M ||
+rE , | , ja na ni ||
+P , | P , P , ||
+chin , | ti , tAr , ||
+P , | , M G , ||
+tha , | , pra dE , ||
+M , | M , M , ||
+chid , | rU , pi , ||
+M , | , G R , ||
+Ni , | , shi vE , ||
+G , | M G R S ||
+shrI , | gu ru gu ha ||
+G , | , M P , ||
+sE , | , vi tE , ||
+D P | M , G , ||
+shi va | mO , hA , ||
+R , | S , , , ||
+kA , | rE , , , ||`}
   ],
   varnam:[
     {id:'ninnu-kori', name:"Ninnu Kori", raga:'Mohanam', rid:'janya-mohanam', tala:'adi2', cells:32, text:`[pallavi]
@@ -11528,7 +11638,7 @@ S , , Ṡ , Ṡ Ṙ Ġ Ṡ Ṙ , Ṙ Ṡ D M D | Ṡ , , Ṡ D Ṙ Ṡ D , Ṡ D
 ~
 R G M D , Ṡ Ṙ Ġ Ṁ Ṙ , Ġ Ṙ Ṡ D Ṡ | Ṙ Ṡ , D M D Ṡ D , M G R S , R G ||
 ~`},
-    {id:'ninnu-kori-vasantha', name:"Ninnu Kori (Vasantha)", raga:'Vasantha', rid:'janya-vasantha', tala:'adi2', cells:32, text:`[pallavi]
+    {id:'ninnu-kori-vasantha', name:"Ninne Kori", raga:'Vasantha', rid:'janya-vasantha', tala:'adi2', cells:32, text:`[pallavi]
 G , M , D , , , N N D N Ṡ , , , | D N Ṡ N , D D N D D M G M G R S ||
 ni , nne , ko , , , , , , , ri , , , | yun , , , , , na , , , , ra , , , , ||
 R S Ṇ Ḍ , Ṇ S , S M G M M D D N | Ṡ Ġ Ṙ Ṡ N D Ṡ N D M G D M G R S ||
@@ -11543,7 +11653,7 @@ R S Ṇ Ḍ Ṇ S Ṃ Ḍ Ṇ S R Ṇ S G G M | S R S M G M D M G N D Ṡ N D M 
 ~
 M G R S , D M G R N D M G Ṡ N Ṙ | Ṡ , N D M N D , M G D M , G R S ||
 ~
-(Ninnu kori)
+(Ninne kori)
 [charanam]
 Ṡ , , Ṙ Ṡ N D N D D M G M G R R | S , , , , , Ṡ N N D M G M D D N ||
 soo , , na , , cha , ru , , ni , , , , | ba , , , , , ri , ko , , rva , le , na ||
@@ -13604,8 +13714,13 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31i', date:'31 Dec 2026', items:[
+    {t:'Smoother swipe in the Raga tab', p:'Moving between the Tuner and Sadhana now follows your finger, just like moving between tabs.'},
+    {t:'Rupaka Nottuswarams', p:'Shakti Sahita Ganapatim, Guruguha Pada Pankaja, Rama Janardhana and Santatam Pahimam now show one avartana per line, 2 + 4, like Lambodara.'},
+    {t:'Ninne Kori', p:'The new Vasantha varnam is now called Ninne Kori.'}],
+    fixes:[]},
   {id:'2026-12-31h', date:'31 Dec 2026', items:[
-    {t:'Two new lessons', p:'Santatam Pahimam, a Nottuswaram in Shankarabharanam and Rupaka tala, is the last of the Nottuswarams. Ninnu Kori in Vasantha, a Varnam in Adi tala, comes after Evari Bodhana.'}],
+    {t:'Two new lessons', p:'Santatam Pahimam, a Nottuswaram in Shankarabharanam and Rupaka tala, is the last of the Nottuswarams. Ninne Kori in Vasantha, a Varnam in Adi tala, comes after Evari Bodhana.'}],
     fixes:[]},
   {id:'2026-12-31g', date:'31 Dec 2026', items:[
     {t:'Swipe between Tuner and Sadhana', p:'On the Raga tab, swipe sideways to move between the Tuner and Sadhana. Swipe on past either end to reach the next tab.'},
@@ -14153,6 +14268,8 @@ const SR_PLACES = [
   ['set','Tala sync','Settings','bluetooth delay late sound picture hand tick milliseconds auto reset lag',()=>srGo.set('#syncAuto')],
   ['set','Install the app','Settings','home screen add download iphone android',()=>srGo.set('#instCard')],
   ['set','Offline','Settings','without internet ready saved download',()=>srGo.set('#mdSettings~Offline')],
+  ['set','Back up: save a backup file','Settings','backup export copy keep move new phone data lost',()=>srGo.set('#bkCard')],
+  ['set','Restore from a backup file','Settings','import bring back backup new phone data',()=>srGo.set('#bkCard')],
   ['set','Sounds and credits','Settings','where recordings come from thanks license',()=>srGo.set('#mdSettings~Sounds and credits')],
   ['set','What\'s new','Settings','updates latest changes',()=>srGo.set('#wnCard')],
   ['set','About and version','Settings','made by varun kaginagolli build',()=>srGo.set('#btnAbout')],

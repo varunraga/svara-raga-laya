@@ -21,6 +21,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // 3. every control on every page and in every window, by the words written on it
   const ctl = await p.evaluate(() => { const SKIP = /^(help for this tab|close|cancel|save|delete|undo|back\b.*|got it|not now|got|next.*|.*previous.*|done|again|skip|stop|start|load|play|change.*|open .*|custom.*|on|off|yes|no|note|name|edit|reset|both|tap|clear|add|show less|show all.*|minus|plus|.?|.*tap to edit.*|remove.*|add to my patterns|shared tala|save this tala|decrease|lower|higher|slower|faster|hear again|\d.*%)$/i;
     const miss = [], seen = new Set(); let n = 0; const roots = [...document.querySelectorAll('.pane, .modal-bg')].filter(x => !['mdTalaImport'].includes(x.id));
+    const keep = SR.items; SR.items = keep.filter(x => x.g !== 'neu');   // What's new only lists the latest changes, so nothing may depend on it
     abOpenLesson('sarali', 1);
     // the first words on it, or (for a drop-down) each of its choices
     const words = e => { if (e.tagName === 'SELECT') return [...e.options].map(o => o.textContent); if (e.getAttribute('aria-label')) return [e.getAttribute('aria-label')]; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) if (x.textContent.trim()) return [x.textContent]; return []; };
@@ -28,7 +29,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (e.closest('svg, .ab-n, #tuRagaList, #abRagaList, #talaSequence, #abRtList, #abNotes, #abRun') || e.classList.contains('ab-n')) continue;
       for (const raw of words(e)) { const t = raw.replace(/[▾✓›＋+←→▶●•▸]/g, ' ').replace(/\s+/g, ' ').trim(); if (!t || t.length > 60 || !/[a-z]/i.test(t) || / · .* · /.test(t) || SKIP.test(t) || seen.has(t)) continue; seen.add(t); n++;
         const m = srMatch(t); if (!m.list.length || m.near) miss.push((root.id || root.dataset.pane) + ': ' + t); } }
-    abShowStage('home'); return { n, miss }; });
+    SR.items = keep; abShowStage('home'); return { n, miss }; });
   ok(!ctl.miss.length, 'all ' + ctl.n + ' buttons, labels and settings in the app are found by the words on them', ctl);
   // 4. what people type
   const T = [['sarali 5', 'Sarali varisai 5'], ['sarali varisai five', 'Sarali varisai 5'], ['serali 5', 'Sarali varisai 5'], ['janta 3', 'Jhanti varisai 3'], ['jantai varisai 3', 'Jhanti varisai 3'], ['alankar 4', 'Fundamental alankara 4'], ['mohana', 'Mohanam'], ['mohanam raga', 'Mohanam'], ['raag mohanam', 'Mohanam'], ['kalyani', /Kalyani/], ['mayamalavagowla', /Mayamalavagowla/], ['maya malava gaula', /Mayamalavagowla/], ['shankarabharanam', /ankarabharanam/i], ['mela 29', /ankarabharanam/i], ['bhairavi', /bhairavi/i],
