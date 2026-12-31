@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31i -->
+<!-- Build: 2026-12-31j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -29,6 +29,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Svara Raga Laya">
+<!-- the opening picture on an iPhone or iPad: iOS needs one of exactly the screen's size, read when the app is added to the Home Screen -->
+<link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1320x2868-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1290x2796-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1284x2778-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1260x2736-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1242x2688-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-828x1792-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1242x2208-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1206x2622-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1179x2556-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1170x2532-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash-1125x2436-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-750x1334-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-640x1136-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:1032px) and (device-height:1376px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-2064x2752-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-2048x2732-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:834px) and (device-height:1210px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1668x2420-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1668x2388-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:834px) and (device-height:1112px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1668x2224-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1640x2360-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:810px) and (device-height:1080px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1620x2160-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1536x2048-v1.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1488x2266-v1.png">
 <style>
 :root{
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
@@ -69,6 +92,8 @@ main{max-width:var(--maxW);margin:0 auto;padding:0 0 calc(var(--navH) + env(safe
    Anything past the sides is cut off, so the heading and the tab bar never move. Sideways drags belong to the app, up and down to the phone. */
 body{touch-action:pan-y pinch-zoom}
 body.pg-zoomed{touch-action:auto}
+#navSwipe{position:fixed;left:0;z-index:9999;width:44px;height:44px;border-radius:50%;background:var(--bar);color:var(--acc);border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate3d(-48px,-50%,0);pointer-events:none}
+#navSwipe svg{width:22px;height:22px} #navSwipe.go{background:var(--acc);color:var(--bar)} #navSwipe.out{transition:transform .18s ease-out,opacity .18s}
 .pg-on{position:relative;overflow-x:hidden;overflow-x:clip}
 .pg-on>.pg-mv{will-change:transform;backface-visibility:hidden}
 .pg-on>.pg-ab{display:block;position:absolute;left:0;right:0;pointer-events:none}
@@ -864,8 +889,8 @@ body.ab-lesson .ab-fbar{flex-wrap:wrap;row-gap:6px}
 .ab-rpt-btn{min-height:36px;margin-top:0;padding:2px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
 .ab-nr:nth-child(3){margin-top:8px}
 .ab-nr{white-space:nowrap;zoom:var(--fit,1)}.ab-nr .ab-pt{white-space:nowrap}
-.ab-pin>.ab-rpt-btn{position:absolute;bottom:10px;right:12px;min-height:34px;padding:2px 10px;font-size:13px;z-index:1}
-.ab-pin:has(#abRepBtn:not([hidden])){padding-bottom:54px}
+.ab-pint>.ab-rpt-btn{display:block;align-self:flex-start;min-height:34px;margin-top:8px;padding:2px 10px;font-size:13px}   /* right under the beat dots */
+.ab-pint>.ab-rpt-btn[hidden]{display:none}
 .ab-rpt-btn:disabled{opacity:.5}
 .ab-rpt-btn[aria-pressed="true"]{background:var(--on);color:var(--onTx)}
 .ab-ic{width:16px;height:16px;vertical-align:-2px}
@@ -1506,7 +1531,6 @@ body.ab-vbon .ab-pnm{display:flex;align-items:center;gap:6px;border:0;background
 .ab-pnm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.ab-vbon #paneAbhyasa .ab-pin .ab-hand{width:50px;border-width:2px}
 body.ab-vbon #paneAbhyasa .ab-pin{margin-left:0;margin-right:0;gap:10px}
-body.ab-vbon #paneAbhyasa .ab-pin:has(#abRepBtn:not([hidden])){padding-bottom:50px}   /* room under the status line for the Repeat button */
 body.ab-vbon.ab-running .ab-fbar .ab-vols{display:none}
 body.ab-vbon .ab-fbar{padding:4px 8px}
 body.ab-vbon:not(.ab-running) #abPinSub{display:none}
@@ -1514,6 +1538,8 @@ body.ab-vbon #paneAbhyasa .ab-pint{display:grid;grid-template-columns:auto 1fr;a
 body.ab-vbon #paneAbhyasa .ab-pint>.ab-pnm,body.ab-vbon #paneAbhyasa .ab-pint>b{grid-column:1/-1}
 body.ab-vbon #paneAbhyasa .ab-pint>.ab-dots{grid-column:1;grid-row:3}
 body.ab-vbon #paneAbhyasa .ab-pint>#abPinSub{grid-column:2;grid-row:3;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ab-vbon #paneAbhyasa .ab-pint>#abRepBtn{grid-column:1;grid-row:4;justify-self:start;margin-top:5px}
+body.ab-vbon #paneAbhyasa .ab-pint:has(#abRepBtn:not([hidden]))>.ab-dots{grid-column:1/-1} body.ab-vbon #paneAbhyasa .ab-pint:has(#abRepBtn:not([hidden]))>#abPinSub{grid-row:4;margin-top:5px}   /* what is playing stands beside Repeat, with room for its words */
 body.ab-vbon .ab-fbar .ab-tp,body.ab-vbon .ab-fbar .ab-vbbtn{min-height:38px}
 body.ab-vbon .ab-fbar .ab-play,body.ab-vbon .ab-fbar .ab-stop{min-height:40px}
 body.ab-vbon .ab-fbar{gap:5px}
@@ -1940,6 +1966,12 @@ body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) +
 .ab-grp .ab-chips{margin-bottom:6px}
 .ab-grp #abSpeed{width:100%}
 
+/* one row, whatever the phone's letters: Tanpura, Violin, Play, Stop each have their own column, and the volumes sit under them */
+body.ab-lesson .ab-fbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto}
+body.ab-lesson .ab-fbar .ab-tp{grid-column:1;margin:0} body.ab-lesson .ab-fbar .ab-vbbtn{grid-column:3} body.ab-lesson .ab-fbar .ab-play{grid-column:4} body.ab-lesson .ab-fbar .ab-stop{grid-column:5} body.ab-lesson .ab-fbar .ab-vols{grid-column:1/-1;grid-row:2;min-width:0}
+.ab-fbar button{white-space:nowrap} .ab-fbar button svg,.ab-fbar button img{flex:none}
+body.ab-lesson .ab-fbar.fit1 .ab-play,body.ab-lesson .ab-fbar.fit1 .ab-stop,body.ab-lesson .ab-fbar.fit1 .ab-vbbtn{padding:0 6px!important;font-size:14px!important;min-width:0!important}
+body.ab-lesson .ab-fbar.fit2 .ab-vbbtn .vbl{display:none}
 /* the bottom bar always uses the short style; Violin shows only on the practice page */
 body.ab-lesson .ab-fbar{padding:4px 8px}
 body.ab-lesson .ab-fbar .ab-tp,body.ab-lesson .ab-fbar .ab-vbbtn{min-height:38px}
@@ -2672,7 +2704,7 @@ body.tf-full #paneRaga{padding-bottom:0}
             <div class="pr-sndrow" id="prSndRow"><div class="pr-sndlab">Play the notes on</div><p class="pr-sd">The instrument the app plays the notes on.</p>
               <div class="pr-sndchips" id="prSndChips" role="group" aria-label="Play the notes on">
                 <button type="button" data-snd="piano" aria-pressed="true"><img class="snd-ic" src="img/ic-piano-v1.webp" alt="">Piano</button>
-                <button type="button" data-snd="pianosyn" aria-pressed="false"><img class="snd-ic" src="img/ic-synth-v1.webp" alt="">Piano (synth.)</button>
+                <button type="button" data-snd="pianosyn" aria-pressed="false"><img class="snd-ic" src="img/ic-synth-v1.webp" alt="">Synth</button>
                 <button type="button" data-snd="violin" aria-pressed="false"><img class="snd-ic" src="img/ic-violin-v1.webp" alt="">Violin</button>
               </div></div>
             <div class="pr-set">
@@ -3046,7 +3078,7 @@ body.tf-full #paneRaga{padding-bottom:0}
         <div class="ab-nav" id="abNav" role="group" aria-label="Other lessons of this kind"><button type="button" class="tu-btn" id="abPrev"><small>&#8592; Previous</small><span></span></button><button type="button" class="tu-btn" id="abNext"><small>Next &#8594;</small><span></span></button></div>
         <div class="ab-pin" id="abPin" hidden aria-live="polite">
           <div class="hand-med ab-hand" aria-hidden="true"><div class="hand-canvas" id="abHandCanvas"></div></div>
-          <div class="ab-pint"><button type="button" class="ab-pnm" id="abPinName" aria-label="Back"><i aria-hidden="true">&#8592;</i><span id="abPinNameTx"></span></button><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div></div><div class="ab-pctl"><div class="ab-pchips" id="abPinPart" role="group" aria-label="Part of the varnam" hidden></div></div><button type="button" class="ab-rpt-btn" id="abRepBtn" hidden></button>
+          <div class="ab-pint"><button type="button" class="ab-pnm" id="abPinName" aria-label="Back"><i aria-hidden="true">&#8592;</i><span id="abPinNameTx"></span></button><b id="abPinBeat"></b><span id="abPinSub"></span><div class="ab-dots" id="abDots" aria-hidden="true"></div><button type="button" class="ab-rpt-btn" id="abRepBtn" hidden></button></div><div class="ab-pctl"><div class="ab-pchips" id="abPinPart" role="group" aria-label="Part of the varnam" hidden></div></div>
         </div>
         <div class="vb-sheet" id="vbAbSheet" aria-label="Violin board"></div>
         <div class="ab-runw"><div class="ab-run" id="abRun" aria-label="The lesson as one running line. Slide it to choose where to play from."><div class="ab-rtrack" id="abRunTrk"></div></div></div>
@@ -3168,6 +3200,10 @@ body.tf-full #paneRaga{padding-bottom:0}
     </div>
     <div class="set-card" id="markCard"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><h3>Marking</h3></div><p class="set-nt">How strictly Sadhana and the lessons mark your pitch and timing. Relaxed allows about half as much again, Strict about a third less. The Tuner needle is not affected.</p>
     <div class="seg" id="markSeg" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-mark="easy">Relaxed</button><button type="button" data-mark="normal">Normal</button><button type="button" data-mark="strict">Strict</button></div>
+    </div>
+    <div class="set-card" id="micSet"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span><h3>Microphone</h3></div><p class="set-nt">Automatic uses the phone's own microphone when Bluetooth earphones are connected, because it hears notes better. Keep the phone near you.</p>
+    <div class="seg" id="micSeg" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-mic="auto">Automatic</button><button type="button" data-mic="phone">Phone</button><button type="button" data-mic="ear">Earphones</button></div>
+    <div class="row"><span id="micUseLbl">Used last</span><span id="micUse">Not used yet</span></div>
     </div>
     <div class="set-card"><div class="set-ch"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span><h3>Tala sync</h3></div><p class="set-nt">If the hand moves before you hear the tick, as with Bluetooth earphones, move the slider towards +. Auto uses the delay your phone reports.</p>
     <div class="row"><span>Hand compared with the tick</span><span id="syncOut">Auto</span></div>
@@ -3423,7 +3459,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31i';
+const BUILD = '2026-12-31j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3445,36 +3481,61 @@ function audioSessionSet(type){
   try{ const as = navigator.audioSession; if(as && as.type !== type) as.type = type; }catch(e){ dbgCatch('audioSessionSet', e); }
 }
 let micTracksOpen = 0;
-/* Bluetooth earphones switch to phone-call mode when their microphone is used: a dull, quiet mic, and the sound is interrupted.
-   So when the chosen microphone is a Bluetooth one, the phone's own microphone is used for listening instead; the earphones keep playing. */
-const MIC_BT_RE = /airpods|bluetooth|buds|headset|headphone|earphone|earbud|beats|bose|sony|wh-|wf-|jabra|hands-?free/i;
-let micIsBt = false;
-async function micPreferBuiltIn(stream){
-  micIsBt = false;
-  try{
-    const tr = stream.getAudioTracks()[0]; if(!tr || !navigator.mediaDevices.enumerateDevices) return stream;
-    const label = tr.label || ''; if(!MIC_BT_RE.test(label)) return stream;
-    micIsBt = true;
-    const ins = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput' && d.deviceId && !MIC_BT_RE.test(d.label || ''));
-    const own = ins.find(d=>/iphone|ipad|built-?in|internal|front|back|bottom/i.test(d.label || '')) || ins[0];
-    if(!own) return stream;
-    const s2 = await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:own.deviceId}, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
-    const t2 = s2.getAudioTracks()[0]; if(!t2 || MIC_BT_RE.test(t2.label || '')){ s2.getTracks().forEach(t=>t.stop()); return stream; }
-    stream.getTracks().forEach(t=>t.stop()); micIsBt = false; return s2;
-  }catch(e){ dbgCatch('micPreferBuiltIn', e); return stream; }
+/* Which microphone. Bluetooth earphones switch to phone-call mode when their own microphone is used: a dull, quiet sound, and a
+   microphone made for speech that cuts held notes in and out. So with earphones connected the phone's own microphone listens
+   (Automatic), and the earphones keep playing. The kind is told from the phone's own list, not from brand names: whatever is
+   neither the phone's, nor wired, nor "Default" is an earphone. Android names its own "Speakerphone", an iPhone "iPhone Microphone". */
+const MIC_PHONE_RE = /iphone|ipad|speakerphone|built-?in|internal|\b(front|back|bottom|top|rear|phone|handset) mic/i, MIC_OTHER_RE = /^default|^communications|wired|usb|headset earpiece|camera/i;
+const MIC_RAW = {echoCancellation:false, noiseSuppression:false, autoGainControl:false};
+const micNow = {label:'', ear:false, earHere:false, at:0};   // ear: an earphone's microphone is in use; earHere: Bluetooth earphones are connected
+function micKind(label, phoneListed){ const l = String(label||'').trim(); return !l ? '' : MIC_PHONE_RE.test(l) ? 'phone' : MIC_OTHER_RE.test(l) ? 'other' : /bluetooth|airpods|buds|hands-?free/i.test(l) || (phoneListed && (IS_IOS || /android/i.test(navigator.userAgent))) ? 'ear' : 'other'; }   // an unknown name is an earphone only when the phone's own microphone is in the list too
+function micChoice(){ const v = typeof tuPrefs==='function' ? tuPrefs().micPick : ''; return v==='phone' || v==='ear' ? v : 'auto'; }
+let micPhoneId = '';   // remembered while the app is open, so the phone's microphone is asked for straight away the next time
+async function micList(){
+  try{ const l = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'), ph = l.find(d=>micKind(d.label)==='phone' && d.deviceId), er = l.find(d=>micKind(d.label, !!ph)==='ear' && d.deviceId);
+    if(ph) micPhoneId = ph.deviceId;
+    return {n:l.length, named:l.some(d=>d.label), phone:ph, ear:er}; }
+  catch(e){ dbgCatch('micList', e); return {n:0, named:false}; }
+}
+function micOpenId(id){ return navigator.mediaDevices.getUserMedia({audio:Object.assign({deviceId:{exact:id}}, MIC_RAW)}); }
+const micRefused = e=>/NotAllowed|PermissionDenied|Security/.test(e && e.name || '');
+async function micOpen(){
+  const pick = micChoice(); let list = await micList(), stream = null;
+  const want = l=>pick==='phone' ? l.phone : pick==='ear' ? l.ear : l.ear ? l.phone : null;   // Automatic changes nothing when no earphones are connected
+  let w = want(list);
+  if(!list.named && pick!=='ear' && micPhoneId) w = {deviceId:micPhoneId};
+  if(w){ try{ stream = await micOpenId(w.deviceId); }catch(e){ if(micRefused(e)) throw e; dbgCatch('micOpen', e); } }
+  if(!stream) stream = await navigator.mediaDevices.getUserMedia({audio:Object.assign({}, MIC_RAW)});
+  const lab = ()=>{ const t = stream.getAudioTracks()[0]; return t ? t.label || '' : ''; };
+  list = await micList(); w = want(list);   // the names can be read only after the permission
+  if(w && w.label && lab() !== w.label){   // the first opening took another one
+    try{ const s2 = await micOpenId(w.deviceId), t2 = s2.getAudioTracks()[0];
+      if(t2){ stream.getTracks().forEach(t=>t.stop()); stream = s2; } }
+    catch(e){ dbgCatch('micOpen2', e); }
+  }
+  const k = micKind(lab(), !!list.phone);
+  Object.assign(micNow, {label:lab(), earHere:!!list.ear, ear: k==='ear' || (k!=='phone' && !!list.ear), at:performance.now()});   // "Default" with earphones connected is the earphones'
+  return stream;
 }
 async function getMicStream(){   // the microphone, with the session switched for it and back to "playback" once it is closed
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw new Error('no microphone support');
   audioSessionSet('play-and-record');
   let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
+  try{ stream = await micOpen(); }
   catch(e){ if(!micTracksOpen) audioSessionSet('playback'); throw e; }
-  stream = await micPreferBuiltIn(stream);
   stream.getAudioTracks().forEach(t=>{
-    micTracksOpen++; let done = false; const stop = t.stop.bind(t);
-    t.stop = function(){ stop(); if(!done){ done = true; micTracksOpen = Math.max(0, micTracksOpen - 1); if(!micTracksOpen) audioSessionSet('playback'); } };
+    micTracksOpen++; let done = false; const stop = t.stop.bind(t), gone = ()=>{ if(!done){ done = true; micTracksOpen = Math.max(0, micTracksOpen - 1); if(!micTracksOpen){ audioSessionSet('playback'); micBoost(); micSync(); } } };
+    t.stop = function(){ stop(); gone(); }; t.addEventListener('ended', gone);
   });
+  micBoost(); micSync();
   return stream;
+}
+function micBoost(){ if(!tpBoost) return; const on = micTracksOpen > 0 && micNow.ear, now = tpCtx.currentTime; tpBoost.gain.cancelScheduledValues(now); tpBoost.gain.setTargetAtTime(on ? 1.6 : 1, now, 0.2); }   // phone-call mode is quieter: the Tanpura is lifted while it lasts
+function micSync(){   // the Microphone card in Settings
+  const o = $('#micUse'); if(!o) return;
+  $$('#micSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mic===micChoice())));
+  o.textContent = !micNow.at ? 'Not used yet' : (micNow.ear ? 'Earphones' : 'Phone')+(micNow.label && !/^default/i.test(micNow.label) ? ' ('+micNow.label+')' : '');
+  $('#micUseLbl').textContent = micTracksOpen ? 'In use now' : 'Used last';
 }
 audioSessionSet('playback');
 /* safety net for any box created later: made 16 px at the moment it is touched, before it takes focus */
@@ -4511,7 +4572,8 @@ function tpEnsureGraph(){
   // the svaras sit; its low Sa and the jawari stay clear (tpDuck)
   tpDuckEq = ctx.createBiquadFilter(); tpDuckEq.type = 'peaking'; tpDuckEq.frequency.value = 700; tpDuckEq.Q.value = 0.7; tpDuckEq.gain.value = 0;
   tpDuckGain = ctx.createGain();
-  tpSynthBus.connect(lim); lim.connect(safety); tpStudioBus.connect(safety); safety.connect(tpDuckEq); tpDuckEq.connect(tpDuckGain); tpDuckGain.connect(ctx.destination);
+  tpSynthFade = ctx.createGain(); tpStudioFade = ctx.createGain(); tpBoost = ctx.createGain(); tpBoost.connect(safety);
+  tpSynthBus.connect(tpSynthFade); tpSynthFade.connect(lim); lim.connect(tpBoost); tpStudioBus.connect(tpStudioFade); tpStudioFade.connect(tpBoost); safety.connect(tpDuckEq); tpDuckEq.connect(tpDuckGain); tpDuckGain.connect(ctx.destination);
   ctx.addEventListener('statechange', tpCtxStateChanged);
   tpGraphReady = true;
   tpApplyVolume(true);
@@ -4523,16 +4585,26 @@ function tpDuck(on){
   tpDuckGain.gain.cancelScheduledValues(now); tpDuckGain.gain.setTargetAtTime(on ? 0.63 : 1, now, tc);   // about 4 dB
   tpDuckEq.gain.cancelScheduledValues(now); tpDuckEq.gain.setTargetAtTime(on ? -6 : 0, now, tc);       // and 6 dB more around the svaras
 }
-function tpApplyVolume(instant){
+function tpApplyVolume(instant){   // each sound keeps its own saved volume, so changing between Studio and Synth never moves the one still sounding
   if(!tpGraphReady) return;
-  const v = (+$('#tpVol').value)/100, g = v*v, now = tpCtx.currentTime;     // squared: even to the ear
-  [[tpSynthBus, g], [tpStudioBus, g*TP_STUDIO_LEVEL]].forEach(([node,val])=>{
+  const cur = tpVolLoaded || tpVolSrc(), sq = v=>(v/100)*(v/100), now = tpCtx.currentTime;     // squared: even to the ear
+  const vol = src=>etTp || src===cur ? +$('#tpVol').value : tpVolOf(src);
+  [[tpSynthBus, sq(vol('synth'))], [tpStudioBus, sq(vol('studio'))*TP_STUDIO_LEVEL]].forEach(([node,val])=>{
     const p = node.gain;
     p.cancelScheduledValues(now);
     if(instant) p.setValueAtTime(val, now);
     else { p.setValueAtTime(p.value, now); p.setTargetAtTime(val, now, 0.04); }
   });
 }
+/* Studio <-> Synth: the old sound fades right out, then the new one fades in */
+let tpSynthFade = null, tpStudioFade = null; let tpBoost = null;   // tpBoost: a little louder while earphones are in phone-call mode
+const TP_SWAP = {out:0.7, wait:0.55, rise:1.1};
+function tpKind(v){ return v && !v.dead && v.cfg ? v.cfg.kind : ''; }
+function tpSwapIn(kind){
+  const p = (kind==='studio' ? tpStudioFade : tpSynthFade).gain, now = tpCtx.currentTime;
+  try{ p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(0, now + 0.05); p.setValueAtTime(0, now + TP_SWAP.wait); p.linearRampToValueAtTime(1, now + TP_SWAP.wait + TP_SWAP.rise); }catch(e){ p.value = 1; }
+}
+function tpSwapReset(){ [tpSynthFade, tpStudioFade].forEach(g=>{ if(!g) return; const now = tpCtx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(1, now); }); }
 function tpEqCurve(from, to){
   const c = new Float32Array(48);
   for(let i=0;i<c.length;i++){ const x=i/(c.length-1); c[i] = to>=from ? from+(to-from)*Math.sin(x*Math.PI/2) : to+(from-to)*Math.cos(x*Math.PI/2); }
@@ -4773,7 +4845,10 @@ function tpPlayCurrent(isStart){
   if(old && !old.dead && old.key===cfg.key) return;
   const gen = ++tpGen;
   tpSetPreparing(false);
+  if(isStart) tpSwapReset();
+  const swap = !isStart && !!tpKind(old) && tpKind(old) !== cfg.kind;   // Studio <-> Synth
   if(cfg.kind==='synth'){
+    if(swap){ tpRetireVoice(old, TP_SWAP.out); tpSwapIn('synth'); tpStartSynthVoice(cfg, false, gen); return; }
     // a change while the synth plays (scale, Pa/Ma/Sa, speed, pause, tone): no restart. The old drone hands over exactly
     // where its next string was due, and the new one carries on from that string, in the same rhythm.
     const nx = !isStart ? tpNextPluck(old, tpCtx.currentTime + 0.15) : null;
@@ -4783,8 +4858,9 @@ function tpPlayCurrent(isStart){
   }
   const buf = tpStudioBufferFor(cfg.pitch, cfg.tuning);
   if(buf){
-    tpRetireVoice(old, isStart ? 0.05 : 0.8);
-    tpVoice = tpStartLoopVoice({buffer:buf}, cfg, tpStudioBus, 0, isStart ? 0.3 : 0.8);
+    if(swap) tpSwapIn('studio');
+    tpRetireVoice(old, isStart ? 0.05 : swap ? TP_SWAP.out : 0.8);
+    tpVoice = tpStartLoopVoice({buffer:buf}, cfg, tpStudioBus, 0, isStart ? 0.3 : swap ? 0.05 : 0.8);
     return;
   }
   // Studio loop not ready yet: keep the drone going (synthesized, same scale), then blend across.
@@ -4802,8 +4878,8 @@ function tpPlayCurrent(isStart){
       return;
     }
     ++tpGen;
-    tpRetireVoice(tpVoice, 0.8);
-    tpVoice = tpStartLoopVoice({buffer:b}, cfg, tpStudioBus, 0, 0.8);
+    tpRetireVoice(tpVoice, TP_SWAP.out); tpSwapIn('studio');
+    tpVoice = tpStartLoopVoice({buffer:b}, cfg, tpStudioBus, 0, 0.05);
   });
 }
 /* ---- coming back after the phone or another app paused the sound ---- */
@@ -4823,7 +4899,7 @@ function tpRevive(force){
     if(force){ tpStop(true); tpStart(); }   // running but possibly silent after the route changed: start it again
   }catch(e){ dbgCatch('tpRevive', e); }
 }
-function tpReviveSoon(){ tpReviveT.forEach(clearTimeout); tpReviveT = [[500, false], [1300, micIsBt], [2800, false]].map(([ms, f])=>setTimeout(()=>tpRevive(f), ms)); }
+function tpReviveSoon(){ tpReviveT.forEach(clearTimeout); tpReviveT = [[500, false], [1300, micNow.ear], [2800, false]].map(([ms, f])=>setTimeout(()=>tpRevive(f), ms)); }
 try{ if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', ()=>{ setTimeout(()=>tpRevive(true), 900); setTimeout(()=>tpRevive(false), 2500); }); }catch(e){}
 function tpResumeNow(){
   if(!tpCtx) return;
@@ -6636,7 +6712,7 @@ function talaPvOpenView(){
   talaPvMoved = [['#talaStatus','#pvStatusSlot'], ['#talaCircleWrap','#pvHandSlot'], ['#talaHandPhoto','#pvHandSlot'], ['#talaBeatLabel','#pvHandSlot']].map(p=>{ const el = $(p[0]); const r = {el, parent:el.parentNode, next:el.nextSibling}; $(p[1]).appendChild(el); return r; });
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false'); document.body.classList.add('tpv-lock');
   talaPvViewSync(); talaPvFit(); requestAnimationFrame(talaPvFit);
-  try{ history.pushState({t:'tpv'}, ''); }catch(e){ dbgCatch('talaPvOpenView', e); }
+  if(!NAV_OWN) try{ history.pushState({t:'tpv'}, ''); }catch(e){ dbgCatch('talaPvOpenView', e); }
   if(talaPlaying && talaBeatIdx>0) talaPvStripActive(talaBeatIdx-1);
 }
 function talaPvClose(fromPop){
@@ -8188,6 +8264,7 @@ let tuHist = [], tuCur = null, tuCand = null, tuCandN = 0, tuLastHeard = 0, tuQu
 const TU_BASE_GATE = 0.002;
 let tuMaskedSince = 0, tuLevels = [], tuTpWas = false, tuTpOffAt = 0, tuZeroSince = 0, tuLastRestart = 0;
 let tuVotes = [], tuSlideUntil = 0, tuGate = TU_BASE_GATE, tuCal = null, tuToneUntil = 0, tuLockString = -1;
+let tuTpInAir = true;   // false: the Tanpura plays in the earphones and the microphone does not hear it, so nothing is taken out
 const tuState = {listening:false, state:'off', f:0, cents:0, note:null, octave:0, dev:0, inRaga:true, string:-1, stringDev:0, gate:TU_BASE_GATE, level:0};
 window.tuState = tuState;
 
@@ -8205,23 +8282,31 @@ function tuIdx(c){   // cents above middle Sa -> nearest svara as octave*12 + po
   for(let i=0;i<=12;i++){ for(const tc of (i<12 ? [TU_POS_CENTS[i], i*100] : [1200])){ const dd = Math.abs(r - tc); if(dd < bd){ bd = dd; bi = i; } } }
   return (o + (bi===12 ? 1 : 0))*12 + (bi===12 ? 0 : bi);
 }
-async function tuStart(streamOverride){
-  if(tuOn) return;
+let tuStarting = null, tuStartGen = 0;   // one start at a time: two quick taps would open two microphones, and one would never be closed
+function tuStart(streamOverride){
+  if(tuOn) return Promise.resolve();
+  if(tuStarting) return tuStarting;
+  const gen = ++tuStartGen, p = tuStartNow(streamOverride, gen).finally(()=>{ if(tuStarting===p) tuStarting = null; });
+  return (tuStarting = p);
+}
+async function tuStartNow(streamOverride, gen){
   const ctx = getSharedAudioCtx(); try{ await ctx.resume(); }catch(e){}
   let stream = streamOverride || null;
   if(!stream){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
     tuSetStatus('Allow the microphone…');
     try{ stream = await getMicStream(); }
-    catch(e){ tuSetStatus(''); const nm = e && e.name || ''; if(nm==='NotAllowedError' || nm==='PermissionDeniedError' || nm==='SecurityError') micCardShow(()=>tuStart()); else toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
+    catch(e){ if(gen!==tuStartGen) return; tuSetStatus(''); const nm = e && e.name || ''; if(nm==='NotAllowedError' || nm==='PermissionDeniedError' || nm==='SecurityError') micCardShow(()=>tuStart()); else toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
     tuOwnStream = true;
   }else tuOwnStream = false;
+  if(gen!==tuStartGen){ if(!streamOverride) stream.getTracks().forEach(t=>t.stop()); return; }   // the page was left while the microphone was opening
   if(!tuOnRagaTab() && !abOnTab() && !streamOverride){ stream.getTracks().forEach(t=>t.stop()); return; }
   tuStream = stream; tuSrc = ctx.createMediaStreamSource(stream);
   tuAn = ctx.createAnalyser(); tuAn.fftSize = TU_N8; tuAn.smoothingTimeConstant = 0; tuSrc.connect(tuAn);
   tuBuf8 = new Float32Array(TU_N8); tuBuf = tuBuf8.subarray(TU_N8 - TU_N);
   tuOn = true; tuReadyDone = true; tuHist = []; tuVotes = []; tuCur = null; tuCand = null; tuCandN = 0; tuLastHeard = 0; tuQuietSince = 0;
   tuState.listening = true;
+  if(tuOwnStream && micNow.ear && micChoice()!=='ear') toast('Earphone microphone in use. For better tuning, use the phone\u2019s microphone.');
   acquireWakeLock();
   tuGate = TU_BASE_GATE; tuLevels = []; tuZeroSince = 0; tuTpWas = tpPlaying; tuTpOffAt = 0; if(tpPlaying) tuCalibrate();
   stream.getAudioTracks().forEach(tr=>{ tr.addEventListener('ended', ()=>{ if(tuOn && tuStream===stream && tuOwnStream) tuRestartMic('ended'); }); });
@@ -8234,8 +8319,14 @@ async function tuRestartMic(why){   // the phone took the microphone away: get i
   const own = tuOwnStream; tuStop(); if(own && (tuOnRagaTab() || abOnTab())) await tuStart();
   debugLog('tuner: microphone reconnected ('+why+')');
 }
+// earphones connected or taken away while listening: choose the microphone again
+try{ let t = 0; if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', ()=>{ clearTimeout(t); t = setTimeout(async ()=>{
+  if(!tuOn || !tuOwnStream || performance.now() - micNow.at < 4000) return; const l = await micList(); if(!tuOn) return;
+  if(!!l.ear !== micNow.earHere && micChoice()!=='phone') tuRestartMic('device'); else micNow.earHere = !!l.ear; }, 1200); }); }catch(e){ dbgCatch('micDevices', e); }
 audioUsers.add(()=>tuOn);   // the app's audio guard wakes the sound engine for the tuner too
+function tuMicOff(){ if(tuStarting || (tuOn && tuOwnStream)) tuStop(); }   // leaving a page that listens: the microphone goes off with it
 function tuStop(){
+  if(tuStarting){ tuStartGen++; tuStarting = null; if(!tuOn){ tuSetStatus(''); tuRender(); } }
   if(!tuOn) return;
   clearInterval(tuTimer); tuTimer = null;
   try{ tuSrc.disconnect(); }catch(e){}
@@ -8261,7 +8352,7 @@ function tuFrame(){
   let rms = 0, peak = 0; for(let i=TU_N-TU_W;i<TU_N;i++){ const v = tuBuf[i]; rms += v*v; if(v > peak) peak = v; else if(-v > peak) peak = -v; } rms = Math.sqrt(rms/TU_W);
   tuState.level = rms;
   // 2. A microphone that has been taken away delivers exact zeros: reconnect it (at most every 8 s).
-  if(peak === 0){ if(!tuZeroSince) tuZeroSince = now; if(now - tuZeroSince > 1500 && tuOwnStream && now - tuLastRestart > 8000){ tuRestartMic('silent'); return; } }
+  if(peak === 0){ if(!tuZeroSince) tuZeroSince = now; if(now - tuZeroSince > 1500 && tuOwnStream && !(micNow.ear && tuStream.getAudioTracks().some(t=>t.readyState==='live' && !t.muted)) && now - tuLastRestart > 8000){ tuRestartMic('silent'); return; } }
   else tuZeroSince = 0;
   // 3. The Tanpura level. It is only ever used while the Tanpura is actually playing: when it stops (from any tab, the
   //    floating bar or the lock screen) the level returns to normal 1.5 s later, after its last sound has faded.
@@ -8282,6 +8373,7 @@ function tuFrame(){
     tuCal.levels.push(rms); tuDrSpec(tuBuf8); tuDrLearn();
     if(now >= tuCal.until){
       const l = tuCal.levels.sort((a,b)=>a-b), p50 = l[Math.floor(l.length*0.5)] || 0;
+      tuTpInAir = !(micNow.earHere && tuOwnStream && (l[Math.floor(l.length*0.9)] || 0) < TU_BASE_GATE);
       tuGate = Math.max(TU_BASE_GATE, p50*2.0); tuCal = null; tuState.gate = tuGate; tuLevels = []; tuDrLevel = p50;
     }
     tuState.state = 'calibrating'; tuPaint(); return;
@@ -8289,7 +8381,7 @@ function tuFrame(){
   if(now < tuToneUntil){ tuState.state = 'tone'; tuPaint(); return; }
   const M = tsOpen() && tuMode==='violin' ? Object.assign({}, tuModeEff(), {minHz:Math.max(62, Math.min(115, tuSaHz()*Math.pow(2, (TU_STRINGS[0].c-700)/1200)))}) : tuModeEff();   // a loose string can sound far below its note
   let det = null, heardTp = false;
-  const sr = actx.sampleRate, drOn = tpPlaying && tuDr.prof && tuDr.n >= 20;
+  const sr = actx.sampleRate, drOn = tpPlaying && tuTpInAir && tuDr.prof && tuDr.n >= 20, earMic = tuOwnStream && micNow.ear, base = earMic ? TU_BASE_GATE*0.6 : TU_BASE_GATE;   // an earphone's microphone is quieter
   tuState.tpRemoved = !!drOn;
   if(drOn){
     // 4a. The Tanpura's learned sound is taken out of what the mic hears; what is left is you. A little Tanpura is always
@@ -8303,13 +8395,14 @@ function tuFrame(){
     else { heardTp = true; if(e < 0.35*tuDrLevel && rms < 1.15*tuDrLevel) tuDrLearn(); }   // clearly only the Tanpura: keep its sound up to date
     // (learning only then, so a soft held note is never taken for part of the Tanpura)
   }
-  else if(rms >= TU_BASE_GATE) det = tuDetect(tuBuf, sr, M.minHz, M.maxHz);
+  else if(rms >= base) det = tuDetect(tuBuf, sr, M.minHz, M.maxHz);
   // 4. Below the Tanpura level, a reading of the Tanpura's own notes (Sa, Ma, Pa in any octave) is the Tanpura, not you.
   //    Any other svara is you, however softly you play or sing it. (Not needed once the Tanpura is taken out.)
   if(det && !drOn && rms < tuGate){ const pos = ((tuIdx(1200*Math.log2(det.f/tuSaHz())) % 12) + 12) % 12; if(pos===0 || pos===5 || pos===7){ det = null; heardTp = true; } }
+  if(!det && earMic && tuState.state==='note' && now - tuLastHeard < 320){ tuPaint(); return; }   // earphone microphones cut out for a moment in a held note: hold the reading
   if(!det){
     if(rms >= 0.0008 && rms < TU_BASE_GATE){ if(!tuQuietSince) tuQuietSince = now; } else tuQuietSince = 0;
-    if(now - tuLastHeard > 250){ tuHist = []; tuVotes = []; tuCand = null; tuCandN = 0; }
+    if(now - tuLastHeard > (earMic ? 500 : 250)){ tuHist = []; tuVotes = []; tuCand = null; tuCandN = 0; }
     if(now - tuLastHeard > 1200) tuCur = null;
     // 5. Never silent without a reason: with the Tanpura playing, if the mic hears clearly more than the Tanpura alone
     //    but no note can be read, the Tanpura is drowning the player out, so say so.
@@ -9255,6 +9348,7 @@ $('#tuStart').addEventListener('click', ()=>{
   const card = $('#tuHost'), bar = $('.appbar'), top = card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8;
   if(Math.abs(top - window.scrollY) > 4) window.scrollTo({top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 });
+$('#micSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-mic]'); if(!b) return; tuPrefs().micPick = b.dataset.mic; persistLazy(); micSync(); if(tuOn && tuOwnStream) tuRestartMic('choice'); });
 $$('#tuModeSeg button').forEach(b=>b.addEventListener('click', ()=>{
   tuRefStop(); tuMode = b.dataset.mode; tuPrefs().mode = tuMode; persistLazy();
   tuHist = []; tuCur = null; tuLockString = -1; tuRender();
@@ -9312,8 +9406,9 @@ $('#tfMore').addEventListener('click', e=>{ e.stopPropagation(); const pl = $('#
 document.addEventListener('click', e=>{ if(!e.target.closest('#tfMenu') && !e.target.closest('#tfMore')) tfMenuClose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') tfMenuClose(); });
 let tuReadyDone = false;   // the Start card is for arriving from the preview: once the tuner has started, stopping it does not bring the card back
-function tfOpen(v){ if(!tuFull) tuReadyDone = false; tuFull = v==='board' ? 'board' : 'gauge'; tuPrefs().fview = tuFull; persistLazy(); tfSync(); try{ tuTourMaybe(); }catch(_){ } }
-function tfClose(){ tuFull = null; tuReadyDone = false; tfSync(true); const card = $('#tuHost'), bar = $('.appbar'); if(card) window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8)}); }
+let tuTourPend = false;   // the tour is about to begin: the Start card waits for it
+function tfOpen(v){ if(!tuFull) tuReadyDone = false; tuFull = v==='board' ? 'board' : 'gauge'; tuTourPend = tuTourDue(); tuPrefs().fview = tuFull; persistLazy(); tfSync(); try{ tuTourMaybe(); }catch(_){ } }
+function tfClose(){ tuMicOff(); tuTourPend = false; tuFull = null; tuReadyDone = false; tfSync(true); const card = $('#tuHost'), bar = $('.appbar'); if(card) window.scrollTo({top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8)}); }
 let tfBarMode = '';
 function tfStripPaint(deg, cls, showing, big, pill){
   const bar = $('#tfBar'); if(!bar) return;
@@ -9377,13 +9472,16 @@ $('#ttSkip').addEventListener('click', ()=>tuTourEnd(true));
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && tuTourSt){ e.preventDefault(); tuTourEnd(true); } });
 window.addEventListener('resize', ()=>{ if(tuTourSt) setTimeout(tuTourRender, 80); });
 function tuTourMaybe(){   // the first time each screen opens, the tour for it begins (not under an automated test, unless ?tutour=1)
-  if(tuTourSt || !tuFull) return; if(navigator.webdriver && !/[?&]tutour=1/.test(location.search)) return;
-  const part = tuFull==='board' ? 'board' : 'gauge', t = tuPrefs(); if(t[part==='board' ? 'tourB' : 'tourG']) return;
-  setTimeout(()=>{ if(!tuTourSt && tuFull && !tuOn) tuTourOpen(part, false); }, 350);
+  if(!tuTourDue()) return;
+  setTimeout(()=>{ tuTourPend = false; if(!tuTourSt && tuFull && !tuOn) tuTourOpen(tuFull==='board' ? 'board' : 'gauge', false); else tuReadySync(); }, 350);
+}
+function tuTourDue(){
+  if(tuTourSt || !tuFull || tuOn) return false; if(navigator.webdriver && !/[?&]tutour=1/.test(location.search)) return false;
+  return !tuPrefs()[tuFull==='board' ? 'tourB' : 'tourG'];
 }
 function tfGo(v){ tfOpen(v); }   // the screen opens quiet: the microphone starts only when Start is pressed
 function tuReadySync(){
-  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt && !tuReadyDone;
+  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt && !tuTourPend && !tuReadyDone;
   if(show){
     $('#tuReadyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+$('#tuRagaName').textContent.replace(/^All 12 notes$/, 'all 12 notes');
   }
@@ -9562,8 +9660,11 @@ function tuViolinNoteTo(tok, when, dur, dest){
   src.start(when); src.onended = ()=>{ try{ g.disconnect(); }catch(e){} };
   tuvVoices.set(dest, {ctx, when, hold, N, run, phi:phiA, f:fA, env:envA, src, g});
   window.tuLastNote = {voice:'violin', hz:f1};
-  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + hold + 0.25)*1000);
+  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + hold + 0.25 + tuOutLag(ctx))*1000);
 }
+/* how late the sound really leaves the speaker or the earphones, on top of the usual 0.25 s for a note to die away */
+function tuOutLag(ctx){ let l = Math.max(0, (+ctx.outputLatency||0) + (+ctx.baseLatency||0) - 0.12);   // an ordinary phone's delay is already inside the 0.25 s
+  if(micNow.earHere) l = Math.max(l, 0.3); else if(IS_IOS && !(ctx.outputLatency > 0)) l = Math.max(l, 0.08); return Math.min(0.6, l); }
 function tuNoteTo(tok, when, dur, dest, voice){
   const v = voice || tuEdVoice(), list = tuSndBuf[v];
   if(v==='violin') return tuViolinNoteTo(tok, when, dur, dest);
@@ -9575,7 +9676,7 @@ function tuNoteTo(tok, when, dur, dest, voice){
   g.gain.setValueAtTime(0.9, Math.max(when+S.attack+0.005, when+dur-0.09)); g.gain.setTargetAtTime(0.0001, when+dur-0.08, 0.03);
   src.connect(g); g.connect(dest); src.start(when, S.skip); src.stop(when+dur+0.15);
   window.tuLastNote = {voice:v, rate:src.playbackRate.value, hz:n.hz};
-  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25)*1000);
+  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25 + tuOutLag(ctx))*1000);
 }
 function tuEdSoundOn(){ return tuPrefs().edSound !== false; }
 function tuEdPlayStop(){ if(!tuEdPlay) return; tuEdPlay.timers.forEach(clearTimeout); const ctx = getSharedAudioCtx(); tuEdPlay.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02); tuEdPlay = null; tuEdRender(); }
@@ -9610,7 +9711,7 @@ function tuSoftNoteTo(tok, when, dur, dest){   // Piano (synthesized): a struck 
   for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1-i/d.length);   // the hammer
   const ns = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
   ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = Math.min(8000, f*6); ng.gain.value = 0.15; ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(when);
-  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25)*1000);
+  tuToneUntil = Math.max(tuToneUntil, performance.now() + (when - ctx.currentTime + dur + 0.25 + tuOutLag(ctx))*1000);
 }
 function tuEdRender(){
   for(const line of ['aro','avaro']){
@@ -9988,12 +10089,12 @@ function prRenderSingDone(){
   $('#prLine').hidden = false; $('#prRun').style.setProperty('--rows', Math.min(2, Math.ceil(n/11))); $('#prTrace').toggleAttribute('hidden', true);
   prRenderLine();
   $('#prTries').textContent = ''; $('#prYou').textContent = ''; $('#prMark').style.visibility = 'hidden'; prGaugePaint(null, ''); prDots(null);
-  $('#prAsk').textContent = ph.skipped ? 'Skipped. It was' : all ? 'All right' : 'Checked';
+  $('#prAsk').textContent = ph.skipped ? 'Skipped' : all ? 'All right' : 'Checked';
   $('#prBig').textContent = all ? '\u2713' : ph.skipped ? '\u2013' : ph.right+'/'+n;
   $('#prFull').textContent = prSingText(ph.notes);
   const bad = ph.marks.filter(m=>!m.ok && m.sang!==null);
   const ex = ph.extra ? 'You '+rsSang()+' '+ph.extra+' extra svara'+(ph.extra===1 ? '' : 's')+'.' : '';
-  $('#prMsg').textContent = ph.skipped ? 'Listen to it now.' : ph.nothing ? 'Nothing was heard.' : bad.length ? bad.map(m=>'Wanted '+prShort(m.c)+', you '+rsSang()+' '+prIdxName(m.sang)).join(' \u00b7 ')+'.'+(ex ? ' '+ex : '') : all ? ex : ex ? ex+' The rest were right.' : 'Some svaras were not heard.';
+  $('#prMsg').textContent = ph.skipped ? '' : ph.nothing ? 'Nothing was heard.' : bad.length ? bad.map(m=>'Wanted '+prShort(m.c)+', you '+rsSang()+' '+prIdxName(m.sang)).join(' \u00b7 ')+'.'+(ex ? ' '+ex : '') : all ? ex : ex ? ex+' The rest were right.' : 'Some svaras were not heard.';
   $('#prSingGo').hidden = true;
   $('#prHearMine').hidden = !(pr.whole && ph.sungIdx && ph.sungIdx.length && !ph.skipped);
   $('#prCard').className = 'pr-card'+(all ? ' right' : ' missed'); $('#prCard').dataset.say = 'msg';
@@ -10051,6 +10152,7 @@ function prPlayTarget(){
   if(pr.ear){ etPlay(); return; }
   const ctx = getSharedAudioCtx(); try{ ctx.resume(); }catch(e){}
   const v = prVoice(); if(v!=='pianosyn') tuLoadSound(v);
+  pr.echo = {pos:((pr.cur.c.idx%12)+12)%12, since:0};   // until it has died away, this svara may be the app's own
   tuNoteTo(prTokOct(pr.cur.c), ctx.currentTime + 0.05, 0.9, ctx.destination, v);   // the tuner ignores the app's own note while it plays
 }
 function prAnswer(idx, dev, raw, since){
@@ -10073,11 +10175,11 @@ function prAnswer(idx, dev, raw, since){
 }
 function prSkip(){
   if(pr && pr.ear){ etSkip(); return; }
-  if(pr && pr.kind==='sing'){ if(pr.phase==='phdone') prSingNext(); else if(pr.phase==='ask' || pr.phase==='right' || pr.phase==='missed' || pr.phase==='listen' || pr.phase==='ready' || pr.phase==='prep'){ clearTimeout(pr.timer); pr.ph.skipped = true; pr.ph.marks.length = 0; prSingDone(); } return; }
+  if(pr && pr.kind==='sing'){ if(pr.phase==='phdone') prSingNext(); else if(pr.phase==='ask' || pr.phase==='right' || pr.phase==='missed' || pr.phase==='listen' || pr.phase==='ready' || pr.phase==='prep'){ clearTimeout(pr.timer); pr.ph.skipped = true; pr.ph.marks.length = 0; prSingDone(); pr.timer = setTimeout(()=>{ if(pr && pr.kind==='sing' && pr.phase==='phdone') prSingNext(); }, 900); } return; }
   if(pr && pr.kind==='hold'){ if(pr.all && pr.phase!=='done'){ pr.holds.push({c:pr.target, skipped:true}); prHoldNext(); } return; }
   if(!pr || !pr.cur || pr.phase==='right' || pr.phase==='missed') return;
-  pr.cur.result = 'skipped'; pr.results.push(pr.cur); pr.phase = 'missed';
-  prRenderRun(); prPlayTarget(); clearTimeout(pr.timer); pr.timer = setTimeout(prNext, 2000);
+  pr.cur.result = 'skipped'; pr.results.push(pr.cur); pr.phase = 'missed'; pr.needFresh = true; pr.prevIdx = tuCur; pr.echo = null;
+  prRenderRun(); clearTimeout(pr.timer); pr.timer = setTimeout(prNext, prCallNow()==='play' ? 1300 : 700);   // no sound: just before the next call it would be taken for that call. Play only shows the name, as you have not seen it
 }
 function prStopRound(){ if(!pr) return; clearTimeout(pr.timer); if(pr.ear){ if(pr.results.length) etFinish(); else { pr = null; prShow('home'); prRenderHome(); } return; } if(pr.kind==='hold'){ if(pr.all && pr.holds.some(h=>!h.skipped)){ prFinishHoldAll(); return; } pr = null; prShow('home'); prRenderHome(); return; } if(pr.kind==='sing'){ if(pr.results.length) prFinishSing(); else { pr = null; prShow('home'); prRenderHome(); } return; } const had = pr.results.length; pr.phase = 'stopped'; if(had) prFinish(); else { pr = null; prShow('home'); } }
 
@@ -10086,6 +10188,16 @@ function prSample(t, idx){   // one reading as heard (not smoothed), against the
   return {t, dev, lv:tuState.level};
 }
 /* ---------- the shared checker: called on every tuner reading ---------- */
+/* The app has just played the svara it asks for. A room, or Bluetooth earphones that play late, can let the microphone hear that note
+   after the app has stopped waiting. So this svara counts only after a moment of quiet, or once it is held longer than any such tail. */
+function prOwnNote(now, steady, idx){
+  const e = pr.echo; if(!e) return false; const st = tuState.state;
+  if(now < tuToneUntil || st==='tone' || st==='calibrating'){ e.quiet = 0; e.since = 0; return true; }
+  if(!steady){ e.since = 0; if(st!=='sliding'){ if(!e.quiet) e.quiet = now; if(now - e.quiet >= 150) pr.echo = null; } return !!pr.echo; }
+  e.quiet = 0; if(((idx%12)+12)%12 !== e.pos){ e.since = 0; return false; }   // another svara: that is you
+  if(!e.since) e.since = now; if(now - e.since < 1000) return true;
+  pr.echo = null; return false;
+}
 function prTick(){
   if(pr && pr.ear) return;   // Ear training listens to nothing
   if(pr && pr.kind==='hold'){ prHoldTick(); return; }
@@ -10093,7 +10205,7 @@ function prTick(){
   if(pr && pr.kind==='sing' && pr.whole && pr.phase==='listen' && pr.w){ prWholeTick(); return; }
   if(!pr || !pr.cur) return;
   const now = performance.now(), s = tuState;
-  const steady = s.listening && s.state==='note' && tuCur!==null;
+  const steady = s.listening && s.state==='note' && tuCur!==null, own = prOwnNote(now, steady, tuCur);
   // A real pause (0.2 s, not a slide, not the app's own note) clears the way for the next answer.
   // Pauses count whatever is on screen (also while Right or the answer is showing).
   if(!steady){ if(s.state!=='sliding' && s.state!=='tone' && s.state!=='calibrating'){ if(!pr.gapSince) pr.gapSince = now; if(now - pr.gapSince >= 200) pr.needFresh = false; } }
@@ -10102,6 +10214,7 @@ function prTick(){
   if(!steady){ pr.candIdx = null; pr.devBuf = []; if(asking) prRenderLive(); return; }
   // The note being played is followed all the time (also while Right is showing), and timed from when it began,
   // so a scale played at a steady pace is not left behind by the app's own pauses.
+  if(own){ pr.candIdx = null; pr.devBuf = []; return; }
   const idx = tuCur;
   if(idx !== pr.candIdx){ pr.candIdx = idx; pr.candSince = now; pr.devBuf = []; pr.rawBuf = []; }
   if(now - pr.candSince >= PR_SETTLE) pr.devBuf.push(s.dev); (pr.rawBuf = pr.rawBuf || []).push(prSample(now, idx));
@@ -10124,6 +10237,7 @@ function prShow(which){
   if(which!=='run' && etTp) etTpEnd();
   if(which!=='run') prTpEnd();
   if(which!=='run') prRdyHide();
+  if(which!=='run') tuMicOff();
   $('#prHome').hidden = which!=='home'; $('#prRun').hidden = which!=='run'; $('#prSum').hidden = which!=='sum';
   $('#prRun').classList.toggle('r-ear', !!(pr && pr.ear)); $('#prRun').classList.toggle('r-dict', !!(pr && pr.kind==='dict')); $('#prRun').classList.toggle('r-sing', !!(pr && pr.kind==='sing')); $('#prRun').classList.toggle('r-pd', !!(pr && pr.kind==='sing' && pr.phase==='phdone')); $('#prHear').textContent = pr && pr.kind==='sing' ? 'Hear it' : 'Hear again'; $('#prRun').classList.toggle('r-whole', !!(pr && pr.kind==='sing' && pr.whole)); $('#prHearMine').hidden = true; if(!(pr && pr.ear)){ $('#prSkip').textContent = 'Skip'; $('#etAns').hidden = true; }
   if(pr && pr.kind) $('#prRunIc').innerHTML = PR_ICON[pr.kind] || '';
@@ -10189,7 +10303,7 @@ function prRenderRun(){
   if(strip) prRenderLine();
   $('#prTries').textContent = (pr.phase==='ask' || pr.phase==='wrong') && pr.cur.tries && pr.cur.tries < PR_TRIES ? 'Try '+(pr.cur.tries+1)+' of '+PR_TRIES : '';
   const hide = !sing && prCallNow()==='play' && pr.phase!=='right' && pr.phase!=='missed';
-  $('#prAsk').textContent = pr.phase==='right' ? 'Right' : pr.phase==='missed' ? (sing ? 'Not this one' : pr.cur.result==='skipped' ? 'Skipped. It was' : 'It was') : hide ? 'Listen, then '+(tuMode==='voice' ? 'sing' : 'play')+' it' : walk ? way : tuMode==='voice' ? 'Sing this' : 'Play this';
+  $('#prAsk').textContent = pr.phase==='right' ? 'Right' : pr.phase==='missed' ? (sing ? 'Not this one' : pr.cur.result==='skipped' ? (prCallNow()==='play' ? 'Skipped. It was' : 'Skipped') : 'It was') : hide ? 'Listen, then '+(tuMode==='voice' ? 'sing' : 'play')+' it' : walk ? way : tuMode==='voice' ? 'Sing this' : 'Play this';
   $('#prBig').textContent = hide ? '?' : prName(c);
   $('#prFull').textContent = hide ? '' : TU_FULL[c.tok] + (c.oct ? ' · '+TU_OCT_NAME[String(c.oct)] : '');
   if(hide) prDots(null); else prDots(c);
@@ -10197,7 +10311,7 @@ function prRenderRun(){
   const msg = $('#prMsg');
   if(pr.phase==='right'){ const r = Math.round(pr.cur.cents); msg.textContent = (r>0?'+':'')+r+' cents'+(pr.cur.result==='retry' ? ' · on try '+(pr.cur.tries+1) : ''); }
   else if(pr.phase==='wrong') msg.textContent = prRel(pr.lastWrong, c.idx)+(walk && !hide ? ' Go '+(pr.lastWrong < c.idx ? 'up' : 'down')+' to '+prShort(c)+'.' : ' Try again.');
-  else if(pr.phase==='missed') msg.textContent = sing ? prRel(pr.cur.wrongs[pr.cur.wrongs.length-1], c.idx) : pr.cur.result==='skipped' ? 'Listen to it now.' : 'Three tries used. Listen to it now.';
+  else if(pr.phase==='missed') msg.textContent = sing ? prRel(pr.cur.wrongs[pr.cur.wrongs.length-1], c.idx) : pr.cur.result==='skipped' ? '' : 'Three tries used. Listen to it now.';
   else msg.textContent = '';
   const M = TU_MODES[tuMode], X = v=> (50 + Math.max(-50, Math.min(50, v)))+'%';
   $('#prZoneNear').style.left = X(-M.bandNear); $('#prZoneNear').style.width = (2*M.bandNear)+'%';   // the bar is -50..+50 cents, 1 cent = 1%
@@ -10376,7 +10490,7 @@ function prFinish(){
    ===================================================== */
 const ET_DIFF = {beginner:70, easy:50, medium:30, hard:15}, ET_MIN = 5, ET_MAX = 70;
 /* a small Violin or Voice icon in the headers of the tool pages shows what the app is listening to */
-function instChipSync(){ const v = tuMode==='voice'; $$('.pm-inst').forEach(el=>{ el.innerHTML = '<img src="img/ic-'+(v?'voice':'violin')+'-v1.webp" alt=""><span>'+(v?'Voice':'Violin')+'</span>'; el.hidden = prEarMode(); }); }
+function instChipSync(){ const v = tuMode==='voice'; $$('.pm-inst').forEach(el=>{ el.innerHTML = '<img src="img/ic-'+(v?'voice':'violin')+'-v1.webp" alt=""><span>'+(v?'Voice':'Violin')+'</span>'; el.hidden = prEarMode() && !el.closest('#tfHead'); }); }   // the Tuner always listens, whatever Sadhana was last used for
 function prEarMode(){ const m = prPrefs().mode; return m==='name' || m==='tune' || m==='dict'; }
 function etNoteName(tok){ return tok==='S+' ? '\u1e60a' : TU_SHORT[tok]; }
 const etKey = c=>c.tok==='S' && c.oct>0 ? 'S+' : c.tok, etKeyPos = k=>k==='S+' ? 12 : TU_TOKEN_POS[k], etKeyFull = k=>k==='S+' ? 'Upper Sa' : TU_FULL[k];   // upper Sa is a button of its own in Dictation
@@ -10721,7 +10835,7 @@ function prOnTarget(){
 }
 function prHoldTick(){
   if(!pr || pr.phase==='done' || pr.phase==='gap') return;
-  const now = performance.now(), on = prOnTarget();
+  const now = performance.now(), st0 = tuState.listening && tuState.state==='note' && tuCur!==null, on = !(pr.phase==='wait' && prOwnNote(now, st0, tuCur)) && prOnTarget();
   if(pr.phase==='wait'){
     // the timer starts once the player has settled on the svara for 0.3 s (the app's own note never counts)
     if(on){ if(!pr.settleSince) pr.settleSince = now; if(now - pr.settleSince >= 300){ pr.phase = 'hold'; pr.t0 = now; } }
@@ -10911,6 +11025,7 @@ function prRenderHome(){
 }
 function tuSetView(v, save){
   if(v!=='tuner' && tuFull){ tuFull = null; tfSync(true); }
+  if(v!==tuView) tuMicOff();
   tuView = v; tuRefStop(); if(save){ tuPrefs().view = v; persistLazy(); }
   $$('#tuViewSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.view===v ? 'true' : 'false'));
   $('#tuView').hidden = v!=='tuner'; $('#tuDock').hidden = v!=='tuner'; $('#prView').hidden = v!=='practice'; deepSync();
@@ -12262,7 +12377,7 @@ function abRenderLesson(){
   $('#abModeDesc').textContent = AB_MODES.find(m=>m.id===mode).desc + (!tri && vz && abSpd()===3 ? ' (Your turn and Echo are for 1st speed: in Tishra, at 3 svaras a beat, the app cannot follow every note.)' : !tri && vz && abSpd()===4 ? ' (Your turn and Echo are for 1st speed: in 2nd speed, at 4 svaras a beat, the app cannot follow every note.)' : !tri && abSpd()===4 ? ' (Your turn and Echo are for 1st and 2nd speed: in 3rd speed, at 4 svaras a beat, the app cannot follow every note.)' : tri && mode==='turn' && vz ? ' In Trikalam, only 1st speed is marked; 2nd speed and Tishra play with the tala but are not marked.' : tri && mode==='turn' ? ' In Trikalam, 1st and 2nd speed are marked; 3rd speed plays with the tala but is not marked (in 3rd speed, at 4 svaras a beat, the app cannot follow every note).' : '');
   abNavSync();
   abChips($('#abInst'), [{v:'violin', label:'Violin', pic:'violin'}, {v:'voice', label:'Voice', pic:'voice'}], tuMode);
-  abChips($('#abSound'), [{v:'piano', label:'Piano', pic:'piano'}, {v:'pianosyn', label:'Piano (synth.)', pic:'synth'}, {v:'violin', label:'Violin', pic:'violin'}], abVoice());
+  abChips($('#abSound'), [{v:'piano', label:'Piano', pic:'piano'}, {v:'pianosyn', label:'Synth', pic:'synth'}, {v:'violin', label:'Violin', pic:'violin'}], abVoice());
   $('#abSoundRow').hidden = mode==='turn';
   { const has = pz && abPieceBuild(abType, abN, r).hasRep; $('#abRepRow').hidden = !has; if(has) abChips($('#abRep'), [{v:'again', label:'Pallavi again'}, {v:'mark', label:'Marker only'}], vz ? (abPrefs().vrep==='again' ? 'again' : 'mark') : abPrefs().rep==='mark' ? 'mark' : 'again'); }
   abRenderNotes(abResult && abResult.marks);
@@ -12469,7 +12584,7 @@ function abBarSync(){
   const pb = $('#abPlay'), prac = abView==='practice';
   pb.innerHTML = !prac ? esc(AB_MODES.find(m=>m.id===abMode()).label)+' <span aria-hidden="true">&rsaquo;</span>' : abRun ? '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1" fill="currentColor"/></svg> Pause' : '<svg class="ab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg> Play';
   pb.setAttribute('aria-label', !prac ? 'Open '+AB_MODES.find(m=>m.id===abMode()).label : abRun ? 'Pause' : 'Play');
-  $('#abStop').hidden = !prac; abRepSync();
+  $('#abStop').hidden = !prac; abRepSync(); abBarFit();
   try{ vbSync(); abRunLayout(); }catch(_){ dbgCatch('abBarSync', _); }
 }
 
@@ -12821,7 +12936,7 @@ function abTick(){
     const e = ev[R.next++]; if(e.play && R.B.seq[e.i]) tuNoteTo(R.B.seq[e.i].tok, R.t0 + e.ts, e.td*0.96, e.soft ? R.soft : R.gain, abVoice());
   }
   // Echo: the app's own notes make the tuner wait until they have died away; never into the time you play back
-  if(R.mode==='echo') for(const y of P.you){ const ys = R.t0 + y.ys, ye = R.t0 + y.ye; if(now > ys - 0.35 && now < ye) tuToneUntil = Math.min(tuToneUntil, performance.now() + Math.max(0, ys - now + 0.03)*1000); }
+  if(R.mode==='echo') for(const y of P.you){ const ys = R.t0 + y.ys, ye = R.t0 + y.ye; if(now > ys - 0.35 && now < ye) tuToneUntil = Math.min(tuToneUntil, performance.now() + Math.max(0, ys - now + 0.03 + tuOutLag(ctx)*0.8)*1000); }
   // what the microphone hears (the tuner runs in the background); the time is when that sound was made; the tala ticks themselves are left out
   if(tuOn && (tuState.state==='note' || tuState.state==='sliding') && tuState.f>0){
     const t = now - 0.07; if(!R.ticks.some(w=>t > w - 0.02 && t < w + 0.11)){ { const h = tuHist[tuHist.length-1]; R.readings.push({t, c: tuState.cents, r: h && Math.abs(h.c - tuState.cents) < 60 ? h.c : tuState.cents}); } R.lastHeard = now; } }
@@ -13176,6 +13291,12 @@ $('#abPinPart').addEventListener('click', e=>{ const b = e.target.closest('butto
 $('#abTisra').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().tisra = b.dataset.v==='on'; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abTri').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b) return; abPrefs().tri = b.dataset.v; persistLazy(); abRenderLesson(); });
 $('#abRepeat').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().loop = +b.dataset.v; persistLazy(); abRenderLesson(); });
+function abBarFit(){   // wide letters on some phones: smaller padding first, then the Violin picture without its name
+  const b = $('#abBar'); if(!b) return; b.classList.remove('fit1', 'fit2');
+  const over = ()=>{ const st = $('#abStop'), last = st.hidden ? $('#abPlay') : st, r = b.getBoundingClientRect(); return r.width > 0 && (last.getBoundingClientRect().right > r.right - 5 || $$('button', b).some(x=>x.scrollWidth > x.clientWidth + 1)); };
+  if(over()) b.classList.add('fit1'); if(over()) b.classList.add('fit2');
+}
+window.addEventListener('resize', ()=>abBarFit());
 function abRepSync(){   // the Repeat chip in the play bar: only while listening to the whole lesson
   const b = $('#abRepBtn'), S = abSess, on = abView==='practice' && S && S.only==null && !S.range && abLoopOk();
   { const pp = $('#abPinPart'), vz = abView==='practice' && abIsVarnam() && S && S.only==null && !S.range; pp.hidden = true; if(false){ abChips(pp, [{v:'p', label:'Poorvanga'}, {v:'u', label:'Uttaranga'}, {v:'both', label:'Both'}], abVPart()); $$('button', pp).forEach(x=>x.disabled = !!abRun); } }
@@ -13255,7 +13376,10 @@ window.abReady = true;
    longest way out (a lesson result down to Svara is 8 Backs).
    ===================================================== */
 const NAV_MAX = 10, NAV_PREV = {abhyasa:'laya', laya:'raga', raga:'svara'};
-function navPush(){ clearTimeout(NAV.exitT); try{ history.pushState({srl:(NAV.n||0) + 1}, ''); NAV.n = (NAV.n||0) + 1; }catch(_){ dbgCatch('navGuard', _); } }
+/* On an iPhone the swipe from the left edge slides in a saved picture of an earlier screen, which is often the wrong one. The app installed on
+   the Home Screen therefore keeps no steps at all (so iPhone has nothing to slide in) and does its own swipe from the edge: the same one step back. */
+const NAV_OWN = IS_IOS && (navigator.standalone===true || matchMedia('(display-mode: standalone)').matches);
+function navPush(){ if(NAV_OWN) return; clearTimeout(NAV.exitT); try{ history.pushState({srl:(NAV.n||0) + 1}, ''); NAV.n = (NAV.n||0) + 1; }catch(_){ dbgCatch('navGuard', _); } }
 function navGuard(){ if(!NAV.n) navPush(); }
 document.addEventListener('click', e=>{ if(e.isTrusted && !NAV.drain && !(history.state && history.state.t==='tpv')) for(let i=NAV.n||0; i<NAV_MAX; i++) navPush(); }, true);
 function navBackStep(){   // what one Back does now; true = something was done, false = nothing left (leave the app)
@@ -13292,6 +13416,19 @@ window.addEventListener('popstate', ev=>{
   if(k){ NAV.drain = true; history.go(-k); }   // nothing left to go back to: use up the spare catches, so the next Back closes the app
   clearTimeout(NAV.exitT); NAV.exitT = setTimeout(navGuard, 2500);
 });
+if(NAV_OWN) (function(){
+  const EDGE = 24, NEED = 64, el = document.createElement('div'); el.id = 'navSwipe'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'; document.body.append(el);
+  let on = false, live = false, sx = 0, sy = 0, dx = 0;
+  const show = d=>{ const k = Math.max(0, Math.min(1, d/NEED)); el.style.opacity = k; el.style.transform = 'translate3d('+(k*56 - 48)+'px,-50%,0)'; el.classList.toggle('go', d >= NEED); };
+  const off = ()=>{ on = live = false; el.classList.add('out'); show(0); setTimeout(()=>el.classList.remove('out'), 200); };
+  document.addEventListener('touchstart', e=>{ if(on){ off(); return; } if(e.touches.length!==1) return; const t = e.touches[0]; if(t.clientX >= EDGE || (typeof pgZoomed==='function' && pgZoomed())) return; on = true; live = false; sx = t.clientX; sy = t.clientY; dx = 0; el.style.top = Math.max(90, Math.min(innerHeight - 90, sy))+'px'; }, {passive:true, capture:true});
+  document.addEventListener('touchmove', e=>{ if(!on) return; const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if(!live){ if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if(dx <= 0 || Math.abs(dy) > dx){ on = false; return; } live = true; }
+    if(e.cancelable) e.preventDefault(); show(dx); }, {passive:false, capture:true});
+  document.addEventListener('touchend', ()=>{ if(!on) return; const go = live && dx >= NEED; off(); if(!go) return; if(talaPvIsOpen){ talaPvClose(true); return; } navBackStep(); }, {passive:true, capture:true});
+  document.addEventListener('touchcancel', ()=>{ if(on) off(); }, {passive:true, capture:true});
+})();
 // tapping the tab you are on takes you to its main page
 $$('.tab').forEach(b=>b.addEventListener('click', ()=>{
   if(!b.classList.contains('was-on')) return;
@@ -13333,7 +13470,7 @@ $('#strSeg').addEventListener('click', e=>{
   try{ tuLastPaint = ''; tuRenderStrings(); tuPaint(); }catch(_){ dbgCatch('strSegSync', _); }
   try{ vbSync(); }catch(_){ dbgCatch('strSegSync', _); }
 });
-$('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); });
+$('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
 const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v13","s":{"overview":[390,844,"v20"],"search":[390,620,"v20"],"svara-tanpura":[390,521,"v18"],"svara-synth":[390,487,"v18"],"svara-metronome":[390,251,"v18"],"svara-more":[390,549,"v18"],"raga-tuner":[390,977,"v19"],"raga-gauge":[390,844,"v17"],"raga-board":[390,844,"v17"],"raga-strings":[390,600,"v19"],"raga-sadhana":[390,950,"v25"],"sadhana-call":[390,1358,"v21"],"sadhana-walk":[390,1055,"v19"],"sadhana-hold":[390,1618,"v19"],"sadhana-round":[390,844,"v21"],"sadhana-res-call":[390,763,"v19"],"sadhana-res-walk":[390,685,"v19"],"sadhana-res-hold":[390,784,"v19"],"raga-dock":[390,844,"v17"],"laya-choose":[390,121,"v19"],"laya-build":[390,1217,"v18"],"laya-play":[390,812,"v18"],"laya-practice":[390,479,"v23"],"laya-hand":[390,428],"abhyasa-home":[390,720,"v23"],"abhyasa-settings":[390,855,"v21"],"abhyasa-settings2":[390,787,"v21"],"abhyasa-modes":[390,250,"v22"],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844,"v17"],"settings":[390,944],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
@@ -13416,7 +13553,7 @@ const GUIDE = [
  {id:'install', t:'Install on your phone', sub:'Add it to your home screen', lead:'', cards:[
   {t:'Add it to your home screen', live:()=>gdInstHtml()}]},
  {id:'tips', t:'Settings and tips', sub:'Settings, install, offline, fixes', lead:'', cards:[
-  {t:'Settings', img:'settings', alt:'The Settings window', p:'Settings are cards, each with a heading and a note. The top ones are below; scroll for Tala sync, Install, Offline, Sounds and credits, and About. Tala sync: if the hand moves before you hear the tick, as with Bluetooth earphones, move the slider towards +. Auto uses the delay your phone reports.', legend:[['Appearance.','Match phone, Light or Dark, and a colour theme. Each theme has a light and a dark version.'],['Violin strings.','Sa Pa Sa Pa or Pa Sa Pa Sa.'],['Marking.','How strictly Sadhana and the lessons mark your pitch and timing: Relaxed, Normal or Strict. It does not change the Tuner needle.']], more:'<p>The Install card helps you add the app to your home screen. Offline shows the Studio Tanpura recordings saved on this phone. Sounds and credits is closed until you open it. About shows the version and lets you open this Guide or the welcome tour again.</p>', go:{label:'Open Settings', fn:'settings'}},
+  {t:'Settings', img:'settings', alt:'The Settings window', p:'Settings are cards, each with a heading and a note. The top ones are below; scroll for Microphone, Tala sync, Install, Offline, Sounds and credits, and About. Tala sync: if the hand moves before you hear the tick, as with Bluetooth earphones, move the slider towards +. Auto uses the delay your phone reports.', legend:[['Appearance.','Match phone, Light or Dark, and a colour theme. Each theme has a light and a dark version.'],['Violin strings.','Sa Pa Sa Pa or Pa Sa Pa Sa.'],['Marking.','How strictly Sadhana and the lessons mark your pitch and timing: Relaxed, Normal or Strict. It does not change the Tuner needle.']], more:'<p>The Install card helps you add the app to your home screen. Offline shows the Studio Tanpura recordings saved on this phone. Sounds and credits is closed until you open it. About shows the version and lets you open this Guide or the welcome tour again.</p>', go:{label:'Open Settings', fn:'settings'}},
   {t:'Install, offline and about', img:'settings2', alt:'The lower Settings cards', p:'Above these cards, <em>Install</em> shows how to add the app to your home screen (on a phone, once the browser allows it).', legend:[['Offline.','Whether the app and the Studio Tanpura are saved for use without internet.'],['Version.','The build of the app.'],['About.','Open this Guide, or show the welcome tour again.']]},
   {t:'Tips and fixes', list:gdList(['<b>Install:</b> on iPhone use Share, then Add to Home Screen. On Android use the browser menu, then Install app. It then opens like any app.','<b>Offline:</b> once the Studio Tanpura recordings are saved (see Offline in Settings), everything works without internet.','<b>Microphone:</b> if the tuner does not hear you, allow the microphone for this app in your phone settings, and reload.','<b>Earphones:</b> use earphones when the Tanpura is playing so the microphone hears only you.','<b>"The Tanpura is drowning out your violin":</b> lower the Tanpura, use earphones, or play a little louder or nearer to the phone.','<b>The needle jumps:</b> play one steady note. Open strings and plain bowing read best.','<b>Notation:</b> change how svaras are written in any lesson, and the choice is remembered.'])},
  ]},
@@ -13565,7 +13702,7 @@ function gdTry(c){   // "Try it": go to the tab (and the part) the card talks ab
   if(c.tab){ try{ go(c.tab); }catch(_){ dbgCatch('gdTry', _); } }
   setTimeout(()=>{
     try{
-      if(c.fn==='settings'){ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); }
+      if(c.fn==='settings'){ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); }
       else if(c.fn==='more'){ const d = $('#tpMore'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
       else if(c.fn==='build'){ const d = $('#talaBuildFold'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
       else if(c.fn==='practice'){ const d = $('#talaPlanCard'); if(d){ d.scrollIntoView({block:'center'}); } }
@@ -13714,6 +13851,13 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31j', date:'31 Dec 2026', items:[
+    {t:'Listening with earphones', p:'The app now listens with the phone\u2019s own microphone when any Bluetooth earphones are connected, so the Tanpura stays clear and the Tuner reads steadily. Keep the phone near you. Settings has a new Microphone card to choose, and to see which one is in use.'},
+    {t:'It waits for you', p:'In Sadhana the app no longer takes the svara it has just played for yours.'},
+    {t:'Skip is quicker', p:'Skip goes to the next svara without playing the skipped one. Play only shows you its name first.'},
+    {t:'Microphone off when you leave', p:'Going back from the Tuner or from a round now turns the microphone off.'},
+    {t:'Studio and Synth', p:'Changing the Tanpura sound now fades one out and the other in, without a jump in volume.'}],
+    fixes:['iPhone: an opening picture when the app starts (remove the app from the Home Screen and add it again to see it).','iPhone: swiping back from the left edge no longer flashes an older page.','Lessons: Stop stays on the same row, and Repeat sits right under the beat dots.','The Tuner tour comes before the Start card, and the Tuner always shows Violin or Voice at the top.','Piano (synth.) is now called Synth.']},
   {id:'2026-12-31i', date:'31 Dec 2026', items:[
     {t:'Smoother swipe in the Raga tab', p:'Moving between the Tuner and Sadhana now follows your finger, just like moving between tabs.'},
     {t:'Rupaka Nottuswarams', p:'Shakti Sahita Ganapatim, Guruguha Pada Pankaja, Rama Janardhana and Santatam Pahimam now show one avartana per line, 2 + 4, like Lambodara.'},
@@ -14136,7 +14280,7 @@ const srGo = {
   ab: s=>{ srLeave(); go('abhyasa'); if(s) srLight(s); },
   les: (t, n, s)=>{ srLeave(); go('abhyasa'); abOpenLesson(t, n); if(s) srLight(s); },
   lset: s=>{ const t = abIsPiece() ? 'sarali' : (abType || 'sarali'), n = abIsPiece() ? 1 : (abN || 1); srGo.les(t, n, s); },   // a control of the lesson page: shown in the lesson you had open last
-  set: s=>{ srLeave(); strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); if(s) srLight(s); },
+  set: s=>{ srLeave(); strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); if(s) srLight(s); },
   click: (tab, id)=>{ srLeave(); go(tab); if(tab==='raga') tuSetView('tuner', true); $(id).click(); },
   snd: s=>{ srGo.click('laya', '#talaTickToggleBtn'); if(s) srLight(s); },
   full: v=>{ srGo.tuner(); tfOpen(v); },
@@ -14265,6 +14409,7 @@ const SR_PLACES = [
   ['set','Colors of the app','Settings, Appearance','theme temple green marigold aubergine peach midnight indigo mint plum royal purple cream amber lemon yellow warm brown',()=>srGo.set('#ltSeg')],
   ['set','Violin strings: Sa Pa Sa Pa or Pa Sa Pa Sa','Settings','order open strings tuning',()=>srGo.set('#strSeg')],
   ['set','Marking: Relaxed, Normal or Strict','Settings','how strictly score results easy hard difficulty',()=>srGo.set('#markCard')],
+  ['set','Microphone: Automatic, Phone or Earphones','Settings','mic bluetooth airpods earbuds headphones which listens',()=>srGo.set('#micSet')],
   ['set','Tala sync','Settings','bluetooth delay late sound picture hand tick milliseconds auto reset lag',()=>srGo.set('#syncAuto')],
   ['set','Install the app','Settings','home screen add download iphone android',()=>srGo.set('#instCard')],
   ['set','Offline','Settings','without internet ready saved download',()=>srGo.set('#mdSettings~Offline')],

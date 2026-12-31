@@ -56,7 +56,7 @@ async function run(name, ctxOpts, full) {
 
   // Volume
   await page.evaluate(() => { $('#tpVol').value = 30; $('#tpVol').dispatchEvent(new Event('input')); });
-  const g = await page.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); return tpSynthBus.gain.value; });
+  const g = await page.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); return tpVolSrc() === 'studio' ? tpStudioBus.gain.value / TP_STUDIO_LEVEL : tpSynthBus.gain.value; });
   ok(Math.abs(g - 0.09) < 0.01, name + ': volume 30% sets gain ' + g.toFixed(3));
   await page.evaluate(() => { $('#tpVol').value = 70; $('#tpVol').dispatchEvent(new Event('input')); });
 

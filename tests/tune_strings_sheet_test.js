@@ -34,10 +34,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await p.click('#mdStrings [data-close]'); await wait(400);
     ok(await p.evaluate(() => !tuOn && !document.getElementById('mdStrings').classList.contains('show') && document.getElementById('tuTp').parentNode.id !== 'stTpSlot'), T + 'closing the sheet turns the microphone off and puts the Tanpura back');
     ok(await p.evaluate(() => document.getElementById('tuTp').parentNode.id === 'tuDock'), T + 'the Tanpura strip is back in the Tuner dock');
-    // Tuner already listening: closing the sheet leaves it on
+    // Tuner already listening: leaving the Gauge turns it off
     await p.evaluate(()=>tfOpen('gauge')); await wait(300); await p.click('#tuStart'); await wait(1200); await p.evaluate(()=>tfClose()); await wait(200);
     await p.click('#tuTuneBtn'); await wait(300); await p.keyboard.press('Escape'); await wait(300);
-    ok(await p.evaluate(() => tuOn), T + 'a Tuner that was already listening keeps listening after the sheet closes');
+    ok(await p.evaluate(() => !tuOn && micTracksOpen === 0), T + 'leaving the Gauge turned the microphone off, and opening and closing the sheet leaves it off');
     await p.evaluate(()=>tuStop()); await wait(500);
     // Voice hides the card
     await p.click('#tuModeSeg button[data-mode="voice"]'); await wait(300);
