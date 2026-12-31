@@ -28,6 +28,7 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { c ? pass++ : fail++; console.l
     await T('touchEnd'); await p.waitForTimeout(480);
     ok(await tab() === 'raga' && await clean(), 'swipe left: Raga, and everything tidied up');
     // nothing jumps on arrival: compare just before the end with just after
+    await p.evaluate(() => tuSetView('practice'));   // on the Raga tab, Tuner and Sadhana come before the next tab (see raga_swipe_test)
     for (const t of ['laya', 'abhyasa']) { await down(R, L, t === 'laya' ? 250 : 170); await p.evaluate(() => { const m = PG.now; pgAt(m, -m.dir * m.w); }); await p.waitForTimeout(260);
       const pos = () => p.evaluate(t => [...document.querySelectorAll('.pane[data-pane=' + t + '] *')].map(e => { const r = e.getBoundingClientRect(); return (e.id || e.className || e.tagName) + [r.left, r.top, r.width, r.height].map(x => x.toFixed(1)).join(); }), t);
       const a = await pos(); await T('touchEnd'); await p.waitForTimeout(700); const b2 = await pos(), diff = a.filter((x, i) => x !== b2[i]);

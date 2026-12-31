@@ -1,4 +1,4 @@
-<!-- Build: 2026-12-31f -->
+<!-- Build: 2026-12-31g -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1506,6 +1506,7 @@ body.ab-vbon .ab-pnm{display:flex;align-items:center;gap:6px;border:0;background
 .ab-pnm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.ab-vbon #paneAbhyasa .ab-pin .ab-hand{width:50px;border-width:2px}
 body.ab-vbon #paneAbhyasa .ab-pin{margin-left:0;margin-right:0;gap:10px}
+body.ab-vbon #paneAbhyasa .ab-pin:has(#abRepBtn:not([hidden])){padding-bottom:50px}   /* room under the status line for the Repeat button */
 body.ab-vbon.ab-running .ab-fbar .ab-vols{display:none}
 body.ab-vbon .ab-fbar{padding:4px 8px}
 body.ab-vbon:not(.ab-running) #abPinSub{display:none}
@@ -3422,7 +3423,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2026-12-31f';
+const BUILD = '2026-12-31g';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3824,7 +3825,7 @@ function pgSwipe(host, o){
       if(tuFull || prRunning()) return false;   // full-screen Tuner and a Sadhana round: a swipe there switches between their two views
       const b = document.body.classList; return !(b.contains('ab-prac') && !b.contains('ab-showbars'));   // full-screen lesson: no tab bar, so no tab change by accident
     },
-    has: d=>!!TABS[at()+d],
+    has: d=>{ if(TABS[at()]==='raga' && ((tuView==='tuner' && d===1) || (tuView==='practice' && d===-1))) return false; return !!TABS[at()+d]; },   // on the Raga tab, Tuner and Sadhana come first
     cur: ()=>({box:$('main'), out:$('.pane.on')}),
     make: d=>{
       const out = $('.pane.on'), box = out.parentNode, inc = $('.pane[data-pane="'+TABS[at()+d]+'"]'), bar = $('.appbar').getBoundingClientRect();
@@ -3836,6 +3837,25 @@ function pgSwipe(host, o){
     drop: still,
     jump: d=>go(TABS[at()+d])
   });
+})();
+
+(function(){   // on the Raga tab a sideways swipe moves between Tuner and Sadhana; from Sadhana (left) or the Tuner (right) it carries on to the next tab
+  const EDGE = 24; let x0 = null, y0 = 0;
+  const onRaga = ()=>{ const p = $('.pane.on'); return !!p && p.dataset.pane==='raga'; };
+  document.addEventListener('touchstart', e=>{
+    x0 = null; if(e.touches.length!==1 || !onRaga()) return; const t = e.touches[0], el = e.target;
+    if(t.clientX < EDGE || t.clientX > innerWidth-EDGE || pgZoomed() || !el.closest) return;
+    if(el.closest('input, select, textarea, [contenteditable], .no-swipe, .modal-bg, .float-bar, #talaDock, .toast, #guide, #tour, #talaPv, #wnOv, #srch') || $('.modal-bg.show') || pgScrollsSideways(el)) return;
+    if(tuFull || prRunning()) return;   // the full-screen Tuner and a Sadhana round use a sideways swipe for their own two views
+    x0 = t.clientX; y0 = t.clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(x0===null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if(Math.abs(dx) < Math.max(60, innerWidth*.22) || Math.abs(dx) < Math.abs(dy)*1.5) return;
+    const to = dx < 0 && tuView==='tuner' ? 'practice' : dx > 0 && tuView==='practice' ? 'tuner' : null; if(!to) return;
+    tuSetView(to, true);
+    const el = $(to==='practice' ? '#prView' : '#tuView'); if(el && el.animate && !PG.calm.matches) el.animate([{opacity:0, transform:'translateX('+(to==='practice' ? 28 : -28)+'px)'}, {opacity:1, transform:'none'}], {duration:200, easing:'ease-out'});
+  }, {passive:true});
 })();
 
 /* ---------- one shared AudioContext, unlocked on the first tap ---------- */
@@ -13525,6 +13545,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only listed in Settings, and counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push. */
 const WHATSNEW = [
+  {id:'2026-12-31g', date:'31 Dec 2026', items:[
+    {t:'Swipe between Tuner and Sadhana', p:'On the Raga tab, swipe sideways to move between the Tuner and Sadhana. Swipe on past either end to reach the next tab.'},
+    {t:'Repeat button in lessons', p:'With the violin board open, the Repeat button no longer covers the beat dots and the status line.'}],
+    fixes:[]},
   {id:'2026-12-31f', date:'31 Dec 2026', items:[
     {t:'Start here in Search', p:'Search now opens with six things worth trying first: the Tanpura, tuning your strings, the Tuner, Svara call, a tala and the lessons. They stay at the top.'}],
     fixes:[]},

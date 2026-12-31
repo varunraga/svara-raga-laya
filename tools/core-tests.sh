@@ -12,7 +12,7 @@ sleep 1
 FAILED=()
 echo "== build id and media version"
 node tools/check-build.js >/tmp/srl_core_build.txt 2>&1 && echo "   ok" || { cat /tmp/srl_core_build.txt; FAILED+=(check-build); }
-for t in whatsnew_test data_shape_test install_ready_test backup_test first_step_test search_test search_start_test audit_fixes_test ready_test pattern_test tuner_test violin_board_test tuner_mic_test ios_audio_session_test practice_test sadhana_range_test tala_app_test tala_build_test back_button_test; do
+for t in whatsnew_test data_shape_test install_ready_test backup_test first_step_test search_test search_start_test raga_swipe_test repeat_overlap_test ab_board_layout_test audit_fixes_test ready_test pattern_test tuner_test violin_board_test tuner_mic_test ios_audio_session_test practice_test sadhana_range_test tala_app_test tala_build_test back_button_test; do
   printf "== %s " "$t"; S=$(date +%s)
   timeout 540 node tests/$t.js $PORT >/tmp/srl_core_$t.txt 2>&1; RC=$?
   N=$(grep -c '^FAIL' /tmp/srl_core_$t.txt)
