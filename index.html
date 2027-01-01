@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01m -->
+<!-- Build: 2027-01-01n -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3589,7 +3589,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01m';
+const BUILD = '2027-01-01n';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6008,7 +6008,7 @@ function talaSetBpm(v){
   inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; });
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
   inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; }); }
-/* Tap tempo. Plain Chatushra: one tap is one beat (the last four taps are averaged, a pause of 2 s starts again). In a nadai you may tap every akshara or only the first of
+/* Tap tempo. Plain Chatushra: one tap is one beat (a pause of 2 s starts again). In a nadai you may tap every akshara or only the first of
    each beat; in a chapu tala every akshara, or the claps as they are kept by hand. The two ways are far apart in speed, so the one that gives an ordinary tempo is taken.
    Dwi Nadai and Mukhi: the Chatushra beats, as in plain Chatushra. */
 let talaTaps = [];
@@ -6018,8 +6018,10 @@ function talaTapKind(){ return talaType==='chapu' ? 'chapu' : (talaDwiNadai || t
 function talaTapRead(taps, kind){   // the times of the taps (ms) -> {bpm, how} or null when it is too early to tell
   const g = taps.slice(1).map((t, i)=>t-taps[i]), sum = a=>a.reduce((x, y)=>x+y, 0), beat = (ms, units)=>60000*units/(4*ms);   // ms for so many quarter beats -> BPM
   if(!g.length) return null;
-  if(kind==='plain' || kind==='mixed'){ const l = g.slice(-3); return {bpm:beat(sum(l)/l.length, 4), how:''}; }
-  const even = g.slice(-6), avg = sum(even)/even.length, off = sum(even.map(x=>Math.abs(x-avg)))/sum(even), list = [];
+  // the steady speed behind all the taps (the best straight line through them), so no single early or late tap decides
+  const pace = xs=>{ const n = taps.length, mx = sum(xs)/n, mt = sum(taps)/n; return sum(xs.map((x, i)=>(x-mx)*(taps[i]-mt)))/sum(xs.map(x=>(x-mx)*(x-mx))); };
+  const avg = pace(taps.map((_, i)=>i)), off = sum(g.map(x=>Math.abs(x-avg)))/sum(g), list = [];
+  if(kind==='plain' || kind==='mixed') return {bpm:beat(avg, 4), how:''};
   const add = (bpm, err, how)=>list.push({bpm, how, cost:err*4 + 0.35*Math.abs(Math.log(bpm/80))});
   add(beat(avg, 2), off, 'every akshara');
   if(kind==='nadai') add(beat(avg, TALA_TAP_UNITS[talaNadai]), off, 'each beat');
@@ -6027,13 +6029,20 @@ function talaTapRead(taps, kind){   // the times of the taps (ms) -> {bpm, how} 
     const p = TALA_TAP_CLAPS[talaChapuPreset] || TALA_TAP_CLAPS.khanda, n = p.length, all = sum(p);
     if(g.length<2) return null;                                                              // one gap can be a clap or an akshara
     add(beat(avg, all), off, 'each cycle');
-    const l = g.slice(-6);
     for(let r=0;r<n;r++){                                                                    // the claps, whichever of them came first
-      const want = l.map((_, i)=>p[(r+i)%n]), k = sum(l)/sum(want), err = sum(l.map((x, i)=>Math.abs(x-want[i]*k)))/sum(l);
+      const want = g.map((_, i)=>p[(r+i)%n]), at = [0]; want.forEach(w=>at.push(at[at.length-1]+w));
+      const k = pace(at), err = sum(g.map((x, i)=>Math.abs(x-want[i]*k)))/sum(g);
       add(beat(k, 1), err, 'the claps');
     }
   }
   return list.reduce((a, b)=>b.cost<a.cost ? b : a);
+}
+// A tap counts from the moment the finger touches (not when it lifts, and not when the phone gets round to it). Enter and Space on a keyboard come as a click.
+function talaTapWire(btn, setBpm){
+  const go = t=>{ const b = talaTapAdd(t); if(b) setBpm(b); };
+  btn.style.touchAction = 'none';   // a finger that slides on the button does not scroll the page (the button would move away from under it)
+  btn.addEventListener('pointerdown', e=>{ if(e.button>0) return; const n = performance.now(), t = e.timeStamp; go(t>0 && t<=n && n-t<1000 ? t : n); });
+  btn.addEventListener('click', e=>{ if(e.detail===0) go(performance.now()); });
 }
 function talaTapAdd(now){
   const kind = talaTapKind(), plain = kind==='plain' || kind==='mixed', last = talaTaps.length ? now-talaTaps[talaTaps.length-1] : 0;
@@ -6041,7 +6050,10 @@ function talaTapAdd(now){
   else if(!plain && talaTaps.length>1){                                                      // a pause, or a change from one way of tapping to the other: count afresh
     const avg = (talaTaps[talaTaps.length-1]-talaTaps[0])/(talaTaps.length-1); if(last > avg*2.2) talaTaps = []; else if(last < avg/2.2) talaTaps = talaTaps.slice(-1);
   }
-  talaTaps.push(now); if(talaTaps.length>(plain ? 4 : 7)) talaTaps.shift();
+  talaTaps.push(now); if(talaTaps.length>12) talaTaps.shift();
+  if(kind!=='chapu' && talaTaps.length>5){                                                   // tapping at a new speed now: let go of the older taps
+    const n = talaTaps.length, a = (talaTaps[n-1]-talaTaps[n-4])/3, o = (talaTaps[n-4]-talaTaps[0])/(n-4); if(a>o*1.15 || a<o/1.15) talaTaps = talaTaps.slice(-4);
+  }
   const r = talaTaps.length>1 ? talaTapRead(talaTaps, kind) : null;
   talaTapHint(r && r.how ? 'You are tapping '+r.how : '');
   return r ? r.bpm : 0;
@@ -6052,7 +6064,7 @@ function talaTapHint(now){   // the small line under Tap: what to tap in this ta
   const k = talaTapKind(), t = now || ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[k] || '';
   e.textContent = t; e.hidden = !t; if(now) talaTapHintT = setTimeout(()=>talaTapHint(), 4000);
 }
-$('#talaTap').addEventListener('click', ()=>{ const b = talaTapAdd(performance.now()); if(b) talaSetBpm(b); });
+talaTapWire($('#talaTap'), talaSetBpm);
 // laptop keys on the Tala tab: Space = play/stop, Up/Down = tempo (Shift = 5 at a time)
 document.addEventListener('keydown', e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented) return;
@@ -14259,6 +14271,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']},
   {id:'2027-01-01m', date:'1 Jan 2027', items:[
     {t:'Tap works in every nadai', p:'Choose the tala first, then tap. In Tishra, Khanda, Mishra and Viloma nadai you can tap each beat or each akshara. In a chapu tala, tap each akshara or the claps. The app finds the right BPM.'}],
     fixes:[]},
@@ -14281,9 +14294,6 @@ const WHATSNEW = [
     {t:'New app icon', p:'The tanpura, violin and mridangam are bigger and clearer. If your phone still shows the old icon after a few days, remove the app and add it again (save a backup in Settings first).', img:'wn-appicon', v:'v28'},
     {t:'Bolder pictures', p:'The pictures of the lessons, Sadhana and the Tuner have thicker lines and fill their circles.', img:'wn-bolder', v:'v28'}],
     fixes:[]},
-  {id:'2027-01-01d', date:'1 Jan 2027', items:[
-    {t:'New icons in Search', p:'Every heading in Search has its own picture, and so do the tala cards and Practice helpers.', img:'wn-icons', v:'v26'}],
-    fixes:['The Tempo plan card is soft green, and its picture has the same colours as the other cards.']},
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
