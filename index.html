@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01c -->
+<!-- Build: 2027-01-01d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1595,7 +1595,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .sr-m{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:9px 12px;min-height:60px}
 .sr-m:active,.sr-g button:active{background:var(--bg)}
 .si{width:38px;height:38px;border-radius:50%;background:var(--on);color:var(--onTx);display:grid;place-items:center;flex:none}
-.si .ic-mk{width:26px;height:26px}.si .ic-mk.wd{width:29px;height:29px}
+.si .ic-mk{width:27px;height:27px}.si .ic-mk.wd{width:29px;height:29px}.si .ic-mk.sq{width:23px;height:23px}
 .si svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .st{flex:1;min-width:0}.st b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.st small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35;color:var(--mut);margin-top:1px}
 .sc{font-size:22px;color:var(--mut)}
@@ -2103,7 +2103,7 @@ body.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:min(44vw,170p
 .wn-pic.noimg{display:flex;align-items:center;justify-content:center;background:var(--trk,#e4e1d8);color:var(--on)}.wn-pic.noimg svg{width:34px;height:34px} .wn-pic.big.noimg{width:52px;height:52px;margin-top:4px;border-radius:50%;border:0;background:var(--on);color:var(--onTx)} .wn-pic.big.noimg svg{width:28px;height:28px}
 .wn-cap{margin:12px 0 4px}.wn-cap b{display:block;font-size:17px}.wn-cap span{font-size:14px}
 .wn-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.wn-dots i{width:8px;height:8px;border-radius:4px;background:var(--bd)}.wn-dots i.on{background:var(--on)}
-.wn-view{overflow:hidden;touch-action:pan-y;border-radius:14px}.wn-track{display:flex}.wn-pg{flex:none;box-sizing:border-box;padding:0 1px}
+.wn-view{overflow:hidden;touch-action:pan-y;border-radius:14px;-webkit-user-select:none;user-select:none}.wn-track{display:flex}.wn-pg{flex:none;box-sizing:border-box;padding:0 1px}
 .wn-also{font-size:13px;color:var(--mut);margin:2px 0 0}
 .wn-ok{margin-top:10px;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--on);color:var(--onTx);font:700 16px inherit;cursor:pointer}
 
@@ -2503,7 +2503,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 .tala-tc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0}
 .tala-tc>summary::-webkit-details-marker{display:none}
 .tc-ic{width:44px;height:44px;border-radius:50%;background:var(--prIcBg);color:var(--prIcFg);display:grid;place-items:center;flex:none}
-.tc-ic svg{width:24px;height:24px}
+.tc-ic .ic-mk{width:32px;height:32px}.tc-ic .ic-mk.wd{width:35px;height:35px}
 .tc-tx{flex:1;min-width:0}.tc-tx b{display:block;font-size:18px;font-weight:800;line-height:1.25;color:var(--tx)}.tc-tx small{display:block;font-size:13px;color:var(--mut);line-height:1.35}
 .tc-n{flex:none;padding:3px 10px;border-radius:999px;background:var(--on);color:var(--onTx);font-weight:800;font-size:13px}
 .tc-c{flex:none;font-size:20px;transition:transform .15s}.tala-tc[open] .tc-c{transform:rotate(180deg)}
@@ -2520,15 +2520,19 @@ body.tf-full #paneRaga{padding-bottom:0}
 .pr-chipl .pm-inst img,.tf-back .pm-inst img{width:26px;height:26px}
 
 /* 29m: the Tempo plan is a tappable card (open = On); Practice helpers is a folding card */
+:root[data-theme="light"]{--tpHi:#D3E3D6}:root[data-theme="dark"]{--tpHi:#1F3B2E}   /* the highlight of the Tempo plan card: soft green; the other colour themes use their own soft colour */
+:root[data-theme="light"]:is([data-lt="plum"],[data-lt="royal"],[data-lt="cream"]){--tpHi:var(--pillOn)}
+:root[data-theme="dark"]:is([data-dk="mint"],[data-dk="peach"],[data-dk="cream"]){--tpHi:color-mix(in srgb,var(--prIcBg) 50%,var(--bg))}
 .tpl-card{border:0;background:none;box-shadow:none;padding:0;margin:18px 14px}
-.tpc-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:2px solid #FFB020;border-radius:16px;background:linear-gradient(0deg,rgba(255,176,32,.28),rgba(255,176,32,.28)),var(--paper);color:var(--tx);font:inherit;cursor:pointer;min-height:64px;box-shadow:0 2px 10px rgba(255,176,32,.25)}
-.tpc-head>svg:first-child{flex:none;width:30px;height:30px;color:#B36B00}
+.tpc-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:2px solid #FFB020;border-radius:16px;background:var(--tpHi);color:var(--tx);font:inherit;cursor:pointer;min-height:64px;box-shadow:0 2px 10px rgba(255,176,32,.25)}
+.tpc-head .tc-ic svg{width:28px;height:28px}   /* the rising bars, in the same circle as the other cards */
 .tpc-head .tpc-t{flex:1;min-width:0}.tpc-head .tpc-t b{font-size:19px}.tpc-head .tpc-t small{font-size:14px}
 .tpc-chev{flex:none;width:24px;height:24px;transition:transform .15s}.tpc-head[aria-expanded="true"] .tpc-chev,.tph-card[open] .tpc-chev{transform:rotate(180deg)}
 .tpl-card .tala-train{margin-top:8px;border:2px solid #FFB020;border-radius:16px;background:var(--paper);padding:4px 12px 14px}
 .tpl-card .tpc-live{margin-top:8px}
 .tph-card{padding:0}.tph-card>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;cursor:pointer}
 .tph-card>summary::-webkit-details-marker{display:none}
+#paneLaya #talaPractice.tph-card,#talaPractice.tala-practice.tph-card{padding:0 0 1px}
 .tph-card .tpc-t b{display:block;font-size:18px;font-weight:800;color:var(--tx)}.tph-card .tpc-t small{display:block;font-size:13px;color:var(--mut)}
 .tph-card>.tph-row{margin:0 14px;padding:12px 0}.tph-card>.tph-row:last-child{margin-bottom:6px}
 
@@ -3119,7 +3123,7 @@ body.tf-full #paneRaga{padding-bottom:0}
             <button type="button" class="btn gold" id="talaPlay"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg><span>Play</span></button>
           </div>
           <div class="tpl-card" id="talaPlanCard">
-            <button type="button" class="tpc-head" id="talaTrainBtn" aria-pressed="false" aria-expanded="false" aria-label="Tempo plan" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 22V17M11 22V12M17 22V8M23 22V4"/></svg><span class="tpc-t"><b>Tempo plan</b><small id="talaPlanSub">Off \u00b7 tap to build speed round by round</small></span><svg class="tpc-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button type="button" class="tpc-head" id="talaTrainBtn" aria-pressed="false" aria-expanded="false" aria-label="Tempo plan" title="Change the tempo by itself, in steps you set (rounds at a tempo)"><span class="tc-ic"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 22V17M11 22V12M17 22V8M23 22V4"/></svg></span><span class="tpc-t"><b>Tempo plan</b><small id="talaPlanSub">Off \u00b7 tap to build speed round by round</small></span><svg class="tpc-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="tpc-live" id="talaTrainLive" hidden><b id="talaTrainStatus"></b><div class="t"><i id="talaTrainBar"></i></div></div>
             <div class="tala-train" id="talaTrainBox" style="display:none">
               <span class="tpc-pill" id="talaPlanTot"></span>
@@ -3155,7 +3159,7 @@ body.tf-full #paneRaga{padding-bottom:0}
             </div>
           </div>
           <details class="tala-practice tph-card" id="talaPractice">
-            <summary class="tph-h"><span class="tpc-t"><b>Practice helpers</b><small id="talaPracticeHint">Count-in off \u00b7 Accent off</small></span><svg class="tpc-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <summary class="tph-h"><span class="tc-ic"><i class="ic-mk wd" style="--m:url(img/ic-helpers-v1.webp)" aria-hidden="true"></i></span><span class="tpc-t"><b>Practice helpers</b><small id="talaPracticeHint">Count-in off \u00b7 Accent off</small></span><svg class="tpc-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
             <div class="tph-row"><span class="tph-t"><b>Count-in</b><small>Three clicks before the tala starts, so you can begin on the beat.</small></span>
               <button type="button" class="tph-sw" id="talaCountInBtn" aria-pressed="false" aria-label="Count-in" title="3 count-in clicks before the tala starts: when the app opens and when you pick a new tala"><span>Off</span><span>On</span></button></div>
             <div class="tph-row"><span class="tph-t"><b>Accent each anga</b><small>The first beat of each anga is louder; the other beats are softer.</small></span>
@@ -3562,7 +3566,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01c';
+const BUILD = '2027-01-01d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -7350,10 +7354,9 @@ function renderTalaFixedRow(){
     });
     return chip;
   };
-  const IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>';
   const card = (id, title, note, count, open)=>{
     const det = document.createElement('details'); det.className = 'tala-tc'; det.id = id; det.open = open;
-    det.innerHTML = '<summary><span class="tc-ic">'+IC+'</span><span class="tc-tx"><b>'+title+'</b><small>'+note+'</small></span><span class="tc-n">'+count+'</span><span class="tc-c" aria-hidden="true">&#9662;</span></summary><div class="tc-grid"></div>';
+    det.innerHTML = '<summary><span class="tc-ic">'+IC_MK('palm')+'</span><span class="tc-tx"><b>'+title+'</b><small>'+note+'</small></span><span class="tc-n">'+count+'</span><span class="tc-c" aria-hidden="true">&#9662;</span></summary><div class="tc-grid"></div>';
     wrap.appendChild(det); return det.querySelector('.tc-grid');
   };
   const parts = String(talaLoadedId||'').split(':');
@@ -11154,7 +11157,7 @@ function prHomeNote(){
     $('#prNoteLine').textContent = pool.length < 2 ? (p.mode==='name' ? 'Choose a raga with more notes, or All 12 notes.' : 'Too few svaras in the octave chosen. Add another octave.') : p.mode==='name' ? 'The app plays one note at a time and you tap its name. '+pool.length+' notes can be played'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'. Nothing listens to you: the microphone stays off.' : 'About half of the notes are in tune and half are off. Earphones make it easier, and Compare plays the exact note and then this one. Nothing listens to you: the microphone stays off.';
   } else $('#prNoteLine').textContent = (pool.length > 1 ? 'Every svara comes once before any comes again. ' : '')+pool.length+' svaras can be called'+(p.notes==='raga' && tuRaga ? ' from '+tuRaga.name.replace(/ \(.*\)$/,'') : '')+'.';
 }
-const IC_MK = k=>'<i class="ic-mk'+(k==='sing' || k==='dhatu' || k==='nottu' ? ' wd' : '')+'" style="--m:url(img/ic-'+k+'-v1.webp)" aria-hidden="true"></i>';   // the new line icons: black drawings used as a mask, so they take the theme colour
+function IC_MK(k){ return '<i class="ic-mk'+(k==='sing' || k==='dhatu' || k==='nottu' || k==='raga' || k==='helpers' || k==='svnames' ? ' wd' : k==='lesson' || k==='scale' ? ' sq' : '')+'" style="--m:url(img/ic-'+k+'-v1.webp)" aria-hidden="true"></i>'; }   // the new line icons: black drawings used as a mask, so they take the theme colour
 const PR_ICON = { sing:IC_MK('sing'), dict:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>', call:IC_MK('call'), walk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>', hold:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.2-5.5 4.6-5.5 6.8 0s4.6 5.5 6.8 0 3.8-4.5 6.4-2"/></svg>', name:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 2.4-1.4 3.2-2.4 4.2-.8.8-1.1 1.4-1.1 2.3a2.5 2.5 0 0 1-5 0"/><path d="M10 9a2 2 0 0 1 4 0"/></svg>', tune:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v7a4 4 0 0 0 8 0V3"/><path d="M12 14v7"/></svg>' };
 const PR_TITLE = { sing:'Sing the phrase', call:'Svara call', walk:'Scale walk', hold:'Hold a note', name:'Name the svara', tune:'In or off tune', dict:'Swara dictation' };
 let prStage = 'pick';   // 'pick': the three practice types; 'setup': one type's own page (settings, Tanpura, Start)
@@ -13692,7 +13695,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620],"overview":[390,844],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,603],"raga-sadhana":[390,1059],"sadhana-call":[390,1362],"sadhana-walk":[390,1211],"sadhana-hold":[390,1574],"sadhana-round":[390,844],"sadhana-res-call":[390,761],"sadhana-res-walk":[390,683],"sadhana-res-hold":[390,782],"raga-dock":[390,844],"laya-choose":[390,194],"laya-build":[390,1216],"laya-play":[390,781],"laya-practice":[390,487],"laya-hand":[390,397],"abhyasa-home":[390,720],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985],"raga-gauge":[390,844],"raga-board":[390,844],"raga-strings":[390,603],"raga-sadhana":[390,1059],"sadhana-call":[390,1362],"sadhana-walk":[390,1211],"sadhana-hold":[390,1574],"sadhana-round":[390,844],"sadhana-res-call":[390,761],"sadhana-res-walk":[390,683],"sadhana-res-hold":[390,782],"raga-dock":[390,844],"laya-choose":[390,194],"laya-build":[390,1216],"laya-play":[390,781],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931],"settings2":[390,1027]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -14071,6 +14074,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01d', date:'1 Jan 2027', items:[
+    {t:'New icons in Search', p:'Every heading in Search has its own picture, and so do the tala cards and Practice helpers.', img:'wn-icons', v:'v26'}],
+    fixes:['The Tempo plan card is soft green, and its picture has the same colours as the other cards.']},
   {id:'2027-01-01c', date:'1 Jan 2027', items:[], fixes:['Messages use the full width of the phone, so they cover less.','Full-screen Violin board: the line under it is always in view, the board keeps its size when a note begins, and the names of the strings no longer overlap.','Dark mode: the line above the Violin board is easy to read.','With the phone held sideways, the Gauge, the Violin board and the Sadhana rounds fit the screen.','The screen no longer stays on after a very quick Play and Stop.','The Guide has new pictures and today\'s wording.','The steps to add the app to an iPhone match today\'s Safari.','Lessons: the beat dots of 2 kalai stand as 8 and 8, and the writing and size buttons share one row.']},
   {id:'2027-01-01b', date:'1 Jan 2027', items:[], fixes:['Lessons: at A+ and A++ the svaras no longer overlap. The rows change as soon as the size is tapped.','Songs and varnams: long words of the sahitya no longer touch each other.','The svaras stand exactly under each other on every row.']},
   {id:'2027-01-01a', date:'1 Jan 2027', items:[
@@ -14103,9 +14109,6 @@ const WHATSNEW = [
   {id:'2026-12-31g', date:'31 Dec 2026', items:[
     {t:'Swipe between Tuner and Sadhana', p:'On the Raga tab, swipe sideways to move between the Tuner and Sadhana. Swipe on past either end to reach the next tab.'},
     {t:'Repeat button in lessons', p:'With the violin board open, the Repeat button no longer covers the beat dots and the status line.'}],
-    fixes:[]},
-  {id:'2026-12-31f', date:'31 Dec 2026', items:[
-    {t:'Start here in Search', p:'Search now opens with six things worth trying first: the Tanpura, tuning your strings, the Tuner, Svara call, a tala and the lessons. They stay at the top.'}],
     fixes:[]}
 ];
 function wnPending(){
@@ -14116,7 +14119,7 @@ function wnPending(){
 let wnI = 0, wnShow = null;
 function wnDraw(){
   const ov = $('#wnOv'); if(!ov || !wnShow) return;
-  const {items, nfix} = wnShow, th = (i, big)=> i.img ? '<div class="wn-pic'+(big?' big':'')+'" style="background-image:url(img/guide/'+i.img+'-'+gdVer(i.img)+'.webp);background-size:'+(big?135:190)+'% auto;background-position:'+(i.pos||'50% 50%')+'"></div>'
+  const {items, nfix} = wnShow, th = (i, big)=> i.img ? '<div class="wn-pic'+(big?' big':'')+'" style="background-image:url(img/guide/'+i.img+'-'+(i.v || gdVer(i.img))+'.webp);background-size:'+(big?135:190)+'% auto;background-position:'+(i.pos||'50% 50%')+'"></div>'
     : '<div class="wn-pic noimg'+(big?' big':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>';
   const n = items.length, last = wnI >= n-1;
   const track = ov.querySelector('.wn-track');
@@ -14235,10 +14238,11 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
    Spelling is loose: mohana, mohanam and mohanam raga are the same; so are tala, thala and taal. Every word typed must be found somewhere.
    Voice: on Android the browser listens (it needs internet). An iPhone app opened from the Home Screen can't, so the keyboard's own mic is used there. */
 const SR_G = {nav:'Tabs and pages', les:'Lessons', rag:'Ragas', tal:'Talas', sa:'Scales', pra:'Sadhana', tan:'Tanpura', met:'Metronome', tun:'Tuner', tool:'In the app', set:'Settings', svr:'Svara names', gui:'Guide'};
-const SR_IC = {tan:'<ellipse cx="12" cy="16" rx="5" ry="4.5"/><path d="M12 11.5V2M10 2h4"/>', met:'<path d="M8 21h8l-2.5-16h-3z"/><path d="M12 14l4-7"/>', tun:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>', nav:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 4v5"/>', les:'<path d="M3 20h5v-5h5v-5h5V5h3"/>', rag:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', tal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
-  sa:'<path d="M12 3v11"/><circle cx="8.5" cy="17" r="3.5"/><path d="M12 3c1 3 5 3 5 7"/>', pra:'<path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/>', tool:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-  set:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', svr:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+const SR_MK = {tan:'tanpura', met:'metro', les:'lesson', rag:'raga', tal:'tala', sa:'scale', pra:'sadhana', svr:'svnames'};   // drawings in img/ic-*-v1.webp
+const SR_IC = {tun:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>', nav:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 4v5"/>', tool:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   gui:'<path d="M4 5.5c3-1 6-.5 8 1.5 2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>'};
+const srIc = (g, ic)=>(ic || SR_MK[g]) ? IC_MK(ic || SR_MK[g]) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[g]+'</svg>';
 const SR_NUM = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, first:1, second:2, third:3, to:0, too:2, for:0};
 const SR_FILL = new Set('open show go to the a an me my please can you i want need find search look for start take in of on with and is it how do does what where which when at from by your this that let see get set up use change turn make'.split(' '));
 const SR_SOFT = {raga:'rag', ragam:'rag', ragas:'rag', raag:'rag', tala:'tal', talam:'tal', taal:'tal', thala:'tal', talas:'tal', lesson:'les', lessons:'les', scale:'', page:'', tab:'', tabs:'', setting:'set', settings:'set', guide:'gui', help:'gui', button:'', play:''};
@@ -14466,16 +14470,16 @@ function srBuild(){
   for(const x of L) if(x.g==='tool') x.g = /^Svara tab/.test(x.s) ? (/metronome|tap tempo/i.test(x.t) ? 'met' : 'tan') : 'tun';   // the controls, grouped by tool
   for(const x of L){ if(x.id==='pSadhana' || x.id==='pSettings'){ x.nav = x.id==='pSadhana' ? 'sadhana practice' : 'settings options preferences'; x.w += 0.5; } }
   for(const x of L) if(x.nav) x.N = srToks(x.t+' '+x.nav+' tab page screen section');
-  L.forEach(x=>{ const m = /^lt?(sarali|jhanti|dhatu|mandra|tara|geetham|swarajathi|nottu|varnam|alankara)(\d*)$/.exec(x.id); if(m) x.ic = m[1]; else if(x.g==='pra' && (x.t==='Sing the phrase' || x.t==='Svara call')) x.ic = x.t==='Svara call' ? 'call' : 'sing'; });
+  L.forEach(x=>{ const m = /^lt?(sarali|jhanti|dhatu|mandra|tara|geetham|swarajathi|nottu|varnam|alankara)(\d*)$/.exec(x.id); if(m) x.ic = m[1]; else if(x.g==='pra' && (x.t==='Sing the phrase' || x.t==='Svara call')) x.ic = x.t==='Svara call' ? 'call' : 'sing'; else if(x.g==='tool' && x.t==='Tune your strings') x.ic = 'strings'; else if(x.t==='Fundamental Alankara talas' || x.t==='Suladi talas in all J\u0101this') x.ic = 'palm'; else if(x.g==='tal' && x.t==='Practice helpers') x.ic = 'helpers'; });
   SR.items = L; SR.by = {}; SR.voc = new Set(); L.forEach(x=>{ SR.by[x.id] = x; x.J = x.T.join(''); x.P = x.T.slice(1).map((w, i)=>x.T[i]+w).filter(w=>!/\d/.test(w)); for(const a of [x.T, x.K]) for(const w of a) SR.voc.add(w); });
   // The fixed 'Start here' list at the top of an empty search: not part of the searchable items, never removed
   SR.start = [['st1','tan','Play the Tanpura','The steady drone to sing along with.',()=>srGo.svara('#tpPlay')],
-    ['st2','tun','Tune your strings','Tune your violin before you practise.',()=>srGo.strings()],
+    ['st2','tun','Tune your strings','Tune your violin before you practise.',()=>srGo.strings(),'strings'],
     ['st3','tun','Start the Tuner','See how close your note is, live.',()=>srGo.tuner('#tuOnG')],
-    ['st4','pra','Practise svaras (Svara call)','The app names a svara and you sing or play it. A good first step in Sadhana.',()=>srGo.sad('call')],
+    ['st4','pra','Practise svaras (Svara call)','The app names a svara and you sing or play it. A good first step in Sadhana.',()=>srGo.sad('call'),'call'],
     ['st5','tal','Practise a tala','Choose a tala and practise it with the hand illustration and the beat.',()=>srGo.laya()],
     ['st6','les','Lessons','Learn your lessons step by step, with notation. Pick up where you left off.',()=>srGo.ab()]]
-    .map(x=>{ const it = {id:x[0], g:x[1], t:x[2], s:x[3], run:x[4], pin:true}; SR.by[it.id] = it; return it; });
+    .map(x=>{ const it = {id:x[0], g:x[1], t:x[2], s:x[3], run:x[4], ic:x[5], pin:true}; SR.by[it.id] = it; return it; });
 }
 /* --- matching --- */
 function srNear(a, b, max){   // at most max letters different
@@ -14524,13 +14528,13 @@ function srInRaga(r){
   return o;
 }
 /* --- the page --- */
-function srRow(it){ return '<div class="sr'+(it.pin ? ' sr-pin' : '')+'"><button type="button" class="sr-m" data-r="'+esc(it.id)+'"><span class="si">'+(it.ic ? IC_MK(it.ic) : '<svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[it.g]+'</svg>')+'</span><span class="st"><b>'+esc(it.t)+'</b>'+(it.s ? '<small>'+esc(it.s)+'</small>' : '')+'</span>'+(it.b ? '' : '<span class="sc" aria-hidden="true">&rsaquo;</span>')+'</button>'+(it.b ? '<button type="button" class="sr-b" data-b="'+esc(it.id)+'" aria-label="'+esc(it.b.t()+': '+it.t)+'">'+esc(it.b.t())+'</button>' : '')+'</div>'; }
+function srRow(it){ return '<div class="sr'+(it.pin ? ' sr-pin' : '')+'"><button type="button" class="sr-m" data-r="'+esc(it.id)+'"><span class="si">'+srIc(it.g, it.ic)+'</span><span class="st"><b>'+esc(it.t)+'</b>'+(it.s ? '<small>'+esc(it.s)+'</small>' : '')+'</span>'+(it.b ? '' : '<span class="sc" aria-hidden="true">&rsaquo;</span>')+'</button>'+(it.b ? '<button type="button" class="sr-b" data-b="'+esc(it.id)+'" aria-label="'+esc(it.b.t()+': '+it.t)+'">'+esc(it.b.t())+'</button>' : '')+'</div>'; }
 function srDraw(){
   const y = $('#srY'); $('#srX').hidden = !SR.q; let h = '';
   if(SR.all && !SR.q){ const L = SR.items.filter(x=>x.g===SR.all); h = '<div class="sr-t"><button type="button" class="sr-back" data-home="1">&#8249; All</button><h4>'+SR_G[SR.all]+' ('+L.length+')</h4></div>'+L.map(srRow).join(''); }
   else if(!SR.q){
     const rec = (S.meta.srch||[]).map(id=>SR.by[id]).filter(Boolean).slice(0, 5);
-    h = '<h4 class="sr-first">Start here</h4>'+SR.start.map(srRow).join('')+(rec.length ? '<div class="sr-t"><h4>Recent</h4><button type="button" class="sr-back" data-clear="1">Clear</button></div>'+rec.map(srRow).join('') : '')+'<h4>Everything you can find here</h4><div class="sr-g">'+Object.keys(SR_G).map(g=>{ const n = SR.items.filter(x=>x.g===g).length; return n ? '<button type="button" data-all="'+g+'"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">'+SR_IC[g]+'</svg></span><span><b>'+SR_G[g]+'</b><small>'+n+'</small></span></button>' : ''; }).join('')+'</div><p class="sr-n">Type any part of a name. Spelling need not be exact.</p>';
+    h = '<h4 class="sr-first">Start here</h4>'+SR.start.map(srRow).join('')+(rec.length ? '<div class="sr-t"><h4>Recent</h4><button type="button" class="sr-back" data-clear="1">Clear</button></div>'+rec.map(srRow).join('') : '')+'<h4>Everything you can find here</h4><div class="sr-g">'+Object.keys(SR_G).map(g=>{ const n = SR.items.filter(x=>x.g===g).length; return n ? '<button type="button" data-all="'+g+'"><span class="si">'+srIc(g)+'</span><span><b>'+SR_G[g]+'</b><small>'+n+'</small></span></button>' : ''; }).join('')+'</div><p class="sr-n">Type any part of a name. Spelling need not be exact.</p>';
   }else{
     const m = srMatch(SR.q), by = {}, order = []; SR.res = m.list; m.list.forEach(it=>{ if(!by[it.g]){ by[it.g] = []; order.push(it.g); } by[it.g].push(it); });
     if(!m.list.length) h = '<div class="sr-0"><b>Nothing found for &ldquo;'+esc(SR.q)+'&rdquo;</b><span>Try one word, or look through the lists.</span><button type="button" class="tu-btn" data-home="1">Show the lists</button></div>';
