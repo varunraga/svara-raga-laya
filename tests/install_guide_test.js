@@ -34,7 +34,7 @@ const homeRows = p => p.evaluate(() => [...document.querySelectorAll('#gdBody .g
     ok(rows[0] === 'Install on your phone', kind + ': Guide row first in More', rows);
     await p.screenshot({ path: out + '/' + kind + '-guidehome.png' });
     await p.click('#gdBody .gd-row[data-sec="install"]'); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => document.querySelectorAll('#gdInst li').length) === 4, kind + ': four steps');
+    ok(await p.evaluate(() => document.querySelectorAll('#gdInst li').length) === (kind === 'ios' ? 6 : 4), kind + ': all its steps');
     const first = await p.textContent('#gdInst li');
     ok(kind === 'ios' ? /Safari/.test(first) : /Chrome/.test(first), kind + ': its own tab opens first', first);
     await p.click('#gdInst [data-inst="' + (kind === 'ios' ? 'android' : 'ios') + '"]');

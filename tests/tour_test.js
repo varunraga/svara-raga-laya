@@ -2,8 +2,8 @@
 // and afterwards the app is as it was.  node tests/tour_test.js 8765
 const { chromium } = require('playwright'); const PORT = process.argv[2] || 8765; let bad = 0;
 const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); if (!c) bad++; };
-const HEADS = ['Play the Tanpura', 'Pick your Sa', 'Not sure of your Sa?', 'Check your pitch', 'Open Sadhana', 'Seven ways to practise', 'Choose or build a tala', 'Hand or circle', 'Start the tala', 'Find a lesson', 'Make a daily routine', 'Open a lesson', 'Search and help'];
-const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tuOnB'], ['#tuViewSeg button:last-child'], ['.pr-mode:nth-of-type(-n+3) .pr-ic', '.pr-mode:nth-of-type(-n+3) .pr-mh b'], ['#tselBtn', '#talaBuildFold > summary'], ['#talaViewSw'], ['#talaDock'], ['#abFind'], ['#abRt'], ['#abHome .ab-n'], ['#btnSearch', '#paneAbhyasa .gq']];
+const HEADS = ['Play the Tanpura', 'Pick your Sa', 'Not sure of your Sa?', 'Check your pitch', 'Open Sadhana', 'Sing or play', 'Ear training', 'Choose or build a tala', 'Hand or circle', 'Start the tala', 'Find a lesson', 'Make a daily routine', 'Open a lesson', 'Search and help'];
+const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tuOnB'], ['#tuViewSeg button:last-child'], ['#prPick .pr-mode:nth-of-type(-n+4)'], ['#prPick .pr-mode:nth-of-type(n+5)'], ['#tselBtn', '#talaBuildFold > summary'], ['#talaViewSw'], ['#talaDock'], ['#abFind'], ['#abRt'], ['#abHome .ab-n'], ['#btnSearch', '#paneAbhyasa .gq']];
 (async () => {
   const b = await chromium.launch();
   for (const [W, H, theme] of [[393, 800, 'light'], [360, 640, 'dark'], [412, 892, 'light'], [820, 1180, 'dark'], [1366, 768, 'light']]) {
@@ -14,13 +14,13 @@ const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tu
     ok(w.name.w <= w.box.w * .715 && w.ic.t >= 0 && w.ic.b < w.name.t && w.go.b < w.H, N + 'icon above the name, the name fits beside the pillar, the button is on the screen', w);
     ok(w.go.t >= w.box.t + 0 && (w.short || w.p.t > w.box.w * 1400 / 941 - 2), N + 'button and line do not cover the instruments', w);
     await p.click('#wlGo');
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < 14; i++) {
       await p.waitForFunction(i => trI === i && !document.querySelector('#sp').classList.contains('mv'), i, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(220);
       const s = await p.evaluate(q => { const B = document.querySelector('#spB').getBoundingClientRect(), L = SPL.now, inL = (x, y) => L.some(k => x >= k.x - 1 && x <= k.x + k.w + 1 && y >= k.y - 1 && y <= k.y + k.h + 1);
         const el = q.flatMap(z => z === '#abHome .ab-n' ? [document.querySelector(z)] : [...document.querySelectorAll(z)]).filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());
         return { h: document.querySelector('#spH').textContent, n: document.querySelector('#spN').textContent, lit: el.length > 0 && el.every(r => inL(r.left + r.width / 2, r.top + r.height / 2) && inL(r.left, r.top + r.height / 2) && inL(r.right, r.top + r.height / 2)), over: L.some(k => B.left < k.x + k.w && B.right > k.x && B.top < k.y + k.h && B.bottom > k.y), in: B.top >= 0 && B.left >= 0 && B.right <= innerWidth && B.bottom <= innerHeight, L: L.length, sw: document.documentElement.scrollWidth <= innerWidth }; }, TARGET[i]);
       ok(s.h === HEADS[i] && s.lit && !s.over && s.in && s.sw, N + 'step ' + (i + 1) + ' ' + HEADS[i] + ' (' + s.n + ')', s);
-      if (i < 12) await p.click('#spNext');
+      if (i < 13) await p.click('#spNext');
     }
     ok(await p.textContent('#spNext') === (await p.evaluate(() => trInstCard() ? 'Next' : 'Done')), N + 'the last step says how it ends');
     await p.click('#spNext'); if (await p.evaluate(() => tourIsOpen())) await p.click('#trNext'); await p.waitForTimeout(200);
@@ -41,11 +41,11 @@ const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tu
     await sw(320, 80); let s = await st(); ok(s.at === 'sp' && s.i === 0, 'swipe left on the welcome screen starts the tour', s);
     await sw(320, 80); await sw(320, 80); s = await st(); ok(s.i === 2, 'swipe left goes on', s); await sw(80, 320); s = await st(); ok(s.i === 1, 'swipe right goes back', s);
     await p.mouse.click(200, 415); await p.waitForTimeout(200); s = await st(); ok(s.i === 1 && await p.evaluate(() => $('#tpPitch').value) === await p.evaluate(() => $('#tpPitch').value), 'pressing the lit part does nothing');
-    const lay = await p.evaluate(() => { const r = $('.tab[data-tab="laya"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await p.mouse.click(...lay); await p.waitForTimeout(900); s = await st(); ok(s.i === 6 && s.tab === 'laya', 'a tap on Laya jumps to its steps', s);
+    const lay = await p.evaluate(() => { const r = $('.tab[data-tab="laya"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await p.mouse.click(...lay); await p.waitForTimeout(900); s = await st(); ok(s.i === 7 && s.tab === 'laya', 'a tap on Laya jumps to its steps', s);
     const mv = await p.evaluate(async () => { const o = []; $('#spNext').click(); const t0 = performance.now(); while (performance.now() - t0 < 700) { await new Promise(requestAnimationFrame); if (SPL.now[0]) o.push(Math.round(SPL.now[0].x)); } return new Set(o).size; }); ok(mv > 5, 'the light glides, it does not jump', mv);
-    for (let k = 7; k > 0; k--) await p.evaluate(() => navBackStep()); await p.waitForTimeout(900); s = await st(); ok(s.i === 0 && s.at === 'sp' && s.open, 'Back goes one step at a time', s);
+    for (let k = 8; k > 0; k--) await p.evaluate(() => navBackStep()); await p.waitForTimeout(900); s = await st(); ok(s.i === 0 && s.at === 'sp' && s.open, 'Back goes one step at a time', s);
     await p.evaluate(() => navBackStep()); s = await st(); ok(s.at === 'wl' && s.open, 'Back from the first step shows the welcome screen', s);
-    await p.click('#wlGo'); await p.waitForTimeout(900); for (let k = 0; k < 6; k++) { await p.evaluate(() => $('#spNext').click()); await p.waitForTimeout(30); } await p.waitForTimeout(900); s = await st(); ok(s.i === 6 && s.tab === 'laya' && await p.evaluate(() => $('#spH').textContent) === 'Choose or build a tala' && !(await p.evaluate(() => $('#sp').classList.contains('mv'))), 'quick taps on Next end up right', s);
+    await p.click('#wlGo'); await p.waitForTimeout(900); for (let k = 0; k < 7; k++) { await p.evaluate(() => $('#spNext').click()); await p.waitForTimeout(30); } await p.waitForTimeout(900); s = await st(); ok(s.i === 7 && s.tab === 'laya' && await p.evaluate(() => $('#spH').textContent) === 'Choose or build a tala' && !(await p.evaluate(() => $('#sp').classList.contains('mv'))), 'quick taps on Next end up right', s);
     await p.setViewportSize({ width: 412, height: 700 }); await p.waitForTimeout(1100); ok(await p.evaluate(() => { const r = $('#tselBtn').getBoundingClientRect(), q = SPL.now[0]; return Math.abs(q.x + 2 - r.left) < 1.5 && Math.abs(q.y + 2 - r.top) < 1.5; }), 'the light follows when the screen size changes');
     await p.click('#spSkip'); await p.waitForTimeout(300); s = await p.evaluate(() => ({ open: tourIsOpen(), tab: $('.pane.on').dataset.pane, view: tuView, ab: abStage })); ok(!s.open && s.tab === 'svara' && s.view === 'practice', 'Skip ends it; Sadhana is still the chosen view', s);
     ok(await p.evaluate(() => JSON.stringify({ tu: tuPrefs(), ab: abPrefs(), pr: prPrefs() })) === before, 'no setting was changed');
