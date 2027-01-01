@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01a -->
+<!-- Build: 2027-01-01b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2512,14 +2512,12 @@ body.tf-full #paneRaga{padding-bottom:0}
 :root[data-theme=dark] .ab-s.ab-pc .ab-sy{color:#F2B35A}
 .ab-notes.setv .ab-s.ab-pc .ab-sy{font-size:.95em;font-style:italic}
 .ab-notes .ab-nt.ab-gt{display:block;font-size:15px;line-height:1.2;word-spacing:0}
-#paneAbhyasa[data-size="1"] .ab-notes .ab-nt.ab-gt{font-size:18px} #paneAbhyasa[data-size="2"] .ab-notes .ab-nt.ab-gt{font-size:21px}
-.ab-gr{display:flex;align-items:flex-start;margin:0 0 10px}
-.ab-gc{flex:1 1 0;min-width:0;text-align:center}
+.ab-gr{display:grid;grid-template-columns:var(--gt);align-items:start;margin:0 0 10px}   /* one set of columns for the whole lesson (abGridFit), so that every svara stands under the one above it */
+.ab-gc{min-width:0;display:flex;justify-content:center} .ab-gc>*{flex:none}
 .ab-gc .ab-s.ab-pc{display:flex;width:100%;align-items:center;padding:2px 0}
 .ab-gc .ab-s.ab-pc .ab-sy{font-size:.68em;font-style:italic;line-height:1.5;overflow:visible}
 .ab-gc .ab-s.ab-pc .ab-sv{padding-bottom:.55em}
-.ab-gr .ab-bar{flex:0 0 11px;text-align:center;color:var(--mut);line-height:1.5;white-space:nowrap;display:block;align-self:flex-start;padding:0;font-size:.95em}
-.ab-gp{flex:0 0 9px}
+.ab-gr .ab-bar{display:flex;justify-content:center;color:var(--mut);line-height:1.5;white-space:nowrap;align-self:start;padding:0;font-size:1em} .ab-gr .ab-bar:first-child{justify-content:flex-start} .ab-gr .ab-bar:last-child{justify-content:flex-end}
 .ab-notes.boxes .ab-s.ab-pc .ab-sy{font-size:.82em}
 .tpl-card .tp-tile.on b,.tpl-card .tp-tile.on span{color:#1A1200}
 
@@ -2574,10 +2572,8 @@ body.tf-full #paneRaga{padding-bottom:0}
 #mdStrings .ts-gstart{border:1.5px solid var(--tsO);border-radius:26px;background:none;color:var(--tsO)} #mdStrings .ts-foot .tu-start{border-radius:26px}
 
 /* plain lessons in the same table as the pieces: one column a svara */
-.ab-notes .ab-nt.ab-gt.ab-gs{font-size:min(17px,5vw)} .ab-notes .ab-nt.ab-gt.ab-gs.many{font-size:min(14px,3.9vw)}
-#paneAbhyasa[data-size="1"] .ab-notes .ab-nt.ab-gt.ab-gs{font-size:min(19px,5.3vw)} #paneAbhyasa[data-size="2"] .ab-notes .ab-nt.ab-gt.ab-gs{font-size:min(27px,7.2vw)}
-.ab-gs .ab-gr{margin:0 0 8px} .ab-gx{flex:1 1 0;min-width:0} .ab-gs .ab-gc .ab-s{padding:0;margin:0}
-.ab-gs .ab-bar{flex-basis:13px;font-size:1em;line-height:1.2} .ab-gs .ab-gr>.ab-bar:last-of-type{flex-basis:15px;text-align:right} .ab-gs .ab-gp{flex-basis:7px} .ab-gs.k2 .ab-gp{flex-basis:13px} .ab-gp{flex-basis:11px}
+#paneAbhyasa .ab-notes .ab-nt.ab-gt{font-size:var(--gfs,16px);line-height:1.3} .ab-notes.setv .ab-gt .ab-s.ab-pc .ab-sy{font-size:var(--syk,.95em)}   /* the sizes abGridFit worked out for this phone's own letters */
+.ab-gs .ab-gr{margin:0 0 .5em} .ab-gs .ab-gc .ab-s{padding:0;margin:0} .ab-gs .ab-bar{line-height:1.3}
 /* More settings stands on the same ground as the Metronome card */
 #tpMore{background:var(--bg)}
 /* the Tune your strings card: gold, in a double frame */
@@ -3523,7 +3519,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01a';
+const BUILD = '2027-01-01b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -12590,10 +12586,10 @@ function abBuild(sp){   // the lesson in the chosen raga and speed, split into l
   const seq = pc ? pc.seq : abSeq(abType, abN, r), per = pc && abPieceOf(abType, abN).cells ? abPieceOf(abType, abN).cells : beats.length*sp, lines = Math.ceil(seq.length/per);
   return {raga:r, tala:tl, beats, sp, ps:pc && abIsVarnam() ? abSpd() : sp, fast:abType==='nottu' ? 2 : 1, seq, per, lines, pc, sah:pc ? pc.sah : null};
 }
-/* the rows of one lesson line: [[first svara, how many]]. A piece: equal rows of up to 8. A plain lesson: whole angas, up to 8 on a row in
-   Adi and 12 in the other talas, in as few and as even rows as they allow (Adi, 2 kalai: the laghu, then the two dhrutams). A+ and A++ take fewer. */
-function abGridRows(B){
-  const per = B.per, out = [], big = B.pc ? 0 : +(abPrefs().size||0), lim = big===2 ? (/^adi/.test(B.tala) ? 4 : 6) : big===1 || /^adi/.test(B.tala) ? 8 : 12; if(!B.pc && per<=lim) return [[0, per]]; if(B.pc){ const C = per<=8 ? per : ([8,7,6,5,4,3,2].find(c=>per%c===0) || 8); for(let j=0;j<per;j+=C) out.push([j, C]); return out; }
+/* the rows of one lesson line: [[first svara, how many]], at most lim on a row. A long line of a piece: equal rows. Otherwise whole angas, in
+   as few and as even rows as they allow (Adi, 2 kalai: the laghu, then the two dhrutams). */
+function abGridRows(B, lim){
+  const per = B.per, out = []; if(per<=lim) return [[0, per]]; if(B.pc && per>8){ const C = [8,7,6,5,4,3,2].find(c=>c<=lim && per%c===0) || lim; for(let j=0;j<per;j+=C) out.push([j, Math.min(C, per-j)]); return out; }
   let ag = []; for(let j=0;j<per;j++){ const a = B.beats[Math.floor(j*B.beats.length/per)].a; if(!ag.length || ag[ag.length-1].a!==a) ag.push({a, n:0}); ag[ag.length-1].n++; }
   const u = Math.max(1, Math.round(per/B.beats.length));   // svaras in a beat
   ag = ag.flatMap(q=>{ if(q.n<=lim) return [q]; const b = Math.round(q.n/u); let k = 2; while(Math.ceil(b/k)*u > lim && k < b) k++; return Array.from({length:k}, (_, i)=>({n:u*(Math.floor(b/k) + (i < b%k ? 1 : 0))})); });   // a laghu longer than a row: equal parts, each of whole beats
@@ -12602,15 +12598,64 @@ function abGridRows(B){
     let n = 0; for(let e=k; e<ag.length; e++){ n += ag[e].n; if(n>lim && e>k) break; go2(e+1, rows.concat(n)); } };
   go2(0, []); let j = 0; best.rows.forEach(n=>{ out.push([j, n]); j += n; }); return out;
 }
+/* the bar or gap before svara j of a line: '||', '|', 'gap' or '' */
+function abGridBar(B){
+  const nb = B.beats.length, per = B.per, adiT = /^adi/.test(B.tala), cycL = B.pc && nb<=4 && per>nb ? per/2 : per;   // a short tala in a piece has two avartanas on a line
+  return j=>{ if(j % cycL===0) return '||'; if(adiT){ const f = j*8/per; return f===4 || f===6 ? '|' : f===2 || (f===5 || f===7) && (B.pc || per<=8) ? 'gap' : ''; }   // Adi: bars after the laghu and the first dhrutam, a small gap between the rest
+    return B.beats[Math.floor((j-1)*nb/per)].a !== B.beats[Math.floor(j*nb/per)].a ? '|' : ''; };
+}
+/* How a lesson is set on this phone: measured with the phone's own letters (Android's are wider than an iPhone's), for the width W of a line.
+   It takes the longest rows whose svaras still reach the size that A, A+ or A++ stands for with a clear gap between them; shorter rows
+   otherwise. All widths are in em. Returns {RW: the rows, C: columns, slot: the room before column j, fs: px, syk: size of the sahitya, sy: {i: size of a long word}}. */
+const abMeasure = (()=>{ let cx = null; const M = new Map(); return (t, font)=>{ const k = font+'|'+t; let w = M.get(k); if(w===undefined){ if(!cx) cx = document.createElement('canvas').getContext('2d'); cx.font = font; w = cx.measureText(t).width/100; M.set(k, w); } return w; }; })();
+function abGridFit(B, style, W){
+  const z = +(abPrefs().size||0), ui = getComputedStyle(document.body).fontFamily, fam = style==='kn' ? '"Noto Sans Kannada","Tunga",'+ui : 'Georgia,"Noto Serif","Times New Roman",serif', F1 = '100px '+fam, FB = '600 100px '+fam, FY = 'italic 700 100px '+ui;
+  const plain = tok=>abSvara(tok, style).replace(/<[^>]+>/g, ''), N = B.seq.length, per = B.per, bar = abGridBar(B), pc = !!B.pc;
+  const sw = B.seq.map(x=>abMeasure(x ? plain(x.tok) : '\u2013', F1)), yw = pc ? B.seq.map((x, i)=>abMeasure(B.sah[i]==='-' ? '\u2013' : B.sah[i]||'', FY)) : null;
+  const b1 = abMeasure('|', FB) + .07, b2 = abMeasure('||', FB) + .07, g = .14, G = .25, GY = .22, E = b2 + .12, M = b1 + .2, GP = .42;
+  const T = (pc ? [15, 18, 21] : [17, 19, 27])[z], T2 = (pc ? [15, 19, 24] : [17, 22, 27])[z], F = (pc ? [13, 16.5, 19.5] : [13, 18.4, 23.5])[z], KY = .95, KL = .8;
+  let best = null, seen = '', first = null;
+  for(let lim = pc ? 8 : /^adi/.test(B.tala) ? 8 : 12; lim>=3; lim--){
+    const RW = abGridRows(B, lim), id = RW.join(' '); if(id===seen) continue; seen = id; if(first===null) first = id;
+    const C = Math.max(...RW.map(q=>q[1])), slot = Array(C).fill(0), last = {};
+    for(const [j0, n] of RW){ for(let j=1;j<n;j++){ const t = bar(j0+j); slot[j] = Math.max(slot[j], t==='gap' ? GP : t ? M : 0); } const t = bar(j0+n); if(n<C && t && t!=='gap') slot[n] = Math.max(slot[n], t==='||' ? E : M); last[j0] = t; }
+    let col = 0; const sumS = slot.reduce((a, b)=>a+b, 0), lines = Math.ceil(N/per), pairs = [];
+    for(let l=0;l<lines;l++) for(const [j0, n] of RW) for(let j=0;j<n;j++){
+      const i = l*per + j0 + j; if(i>=N) break; const w = sw[i], lt = j ? bar(j0+j) : j0===0 || bar(j0)==='||' ? '||' : '', rt = bar(j0+j+1);
+      if(j){ const s = slot[j]; col = Math.max(col, (w + sw[i-1])/2 + G - s); if(lt && lt!=='gap') col = Math.max(col, Math.max(w, sw[i-1]) + 2*g - (s - b1)); if(pc) pairs.push([i, s]); }
+      else col = Math.max(col, lt==='||' ? w + 2*g - 2*(E - b2) : w - 2*E);
+      if(j===n-1){ const s = n<C ? slot[n] || 0 : E; if(rt && rt!=='gap') col = Math.max(col, n<C ? w + 2*g - (s - (rt==='||' ? b2 : b1)) : w + 2*g - 2*(E - (rt==='||' ? b2 : b1))); }
+    }
+    let fs = Math.min(id===first ? T : T2, W/(2*E + sumS + C*col)), syk = KY, sy = {}, ok = fs>=F;
+    if(pc){   // the words under the svaras: a little smaller where they need it; the few long ones on their own; if too many are long, everything a little smaller
+      for(;;){
+        const c = (W/fs - 2*E - sumS)/C, kOf = ([i, s])=>{ const u = yw[i] + yw[i-1]; return u ? 2*(c + s - GY)/u : 9; }, ks = pairs.map(kOf), low = ks.filter(k=>k<KL).length;
+        syk = Math.max(KL, Math.min(KY, ...ks)); sy = {}; pairs.forEach((q, x)=>{ if(ks[x]<KL) for(const i of [q[0], q[0]-1]) if(yw[i]>.5) sy[i] = Math.max(.5, Math.min(sy[i]||9, ks[x])); });
+        if(low <= pairs.length*.02){ break; } if(fs*.97 < F){ ok = false; break; } fs *= .97;
+      }
+    }
+    const f = {RW, C, slot, fs:Math.floor(fs*20)/20, syk, sy, E, W}; if(ok) return f; if(!best || f.fs>best.fs) best = f;
+  }
+  return best;
+}
+let abGridW = 0;   // the width of a line, as last measured
+function abGridVars(f){
+  const b = $('#abNotes'), e = x=>x.toFixed(3)+'em'; b.style.setProperty('--gfs', f.fs+'px'); b.style.setProperty('--syk', f.syk.toFixed(3)+'em');
+  b.style.setProperty('--gt', e(f.E)+' '+Array.from({length:f.C}, (_, j)=>(f.slot[j] ? e(f.slot[j])+' ' : '')+'minmax(0,1fr)').join(' ')+' '+e(f.E));
+}
+function abGridCheck(){   // the lines turned out narrower or wider than thought (first time, a turned phone): set again
+  const t = [...document.querySelectorAll('#abNotes .ab-nt.ab-gt')].map(x=>x.clientWidth).filter(w=>w>0); if(!t.length) return;
+  const w = Math.min(...t); if(Math.abs(w - abGridW) > .5){ abGridW = w; abRenderNotes(abResult && abResult.marks); }
+}
 function abRenderNotes(marks){
   // on the settings page: written like the lesson book; in the practice view and the result: one box per beat, each svara tappable
-  const B = abSess ? abSess.B : abBuild(), style = abPrefs().write || 'sa', boxes = abView==='practice', bx = boxes;
+  const B = abSess ? abSess.B : abBuild(), style = abPrefs().write || 'sa', boxes = abView==='practice', bx = boxes, fit = boxes ? null : abGridFit(B, style, abGridW || Math.min(innerWidth, 560) - 68);
   marks = marks || (abSess && abSess.marks);
   abChips($('#abWrite'), AB_WRITE, style);
   abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], String(abPrefs().size||0)); $('#paneAbhyasa').dataset.size = abPrefs().size||0;
   $('#abNotesSub').textContent = B.pc ? B.pc.nOwn+' lines' : B.lines+' line'+(B.lines>1?'s':'')+' · '+(abTriKind() ? 'Trikalam' : abSpeedLabel(B.sp));
   const sv = i=>{ const x = B.seq[i], m = marks && marks[i] ? ' c-'+marks[i].c : '', tag = boxes ? 'button type="button"' : 'span', end = boxes ? 'button' : 'span';
-    const pcl = B.pc ? ' ab-pc' : '', wrap = (t, i)=>B.pc ? '<span class="ab-sv">'+t+'</span><span class="ab-sy">'+esc(B.sah[i]==='-' ? '\u2013' : B.sah[i])+'</span>' : t;   // a piece: the sahitya under each svara
+    const pcl = B.pc ? ' ab-pc' : '', wrap = (t, i)=>B.pc ? '<span class="ab-sv">'+t+'</span><span class="ab-sy"'+(fit && fit.sy[i] ? ' style="font-size:'+fit.sy[i].toFixed(2)+'em"' : '')+'>'+esc(B.sah[i]==='-' ? '\u2013' : B.sah[i])+'</span>' : t;   // a piece: the sahitya under each svara
     if(!x) return '<'+tag+' class="ab-s h'+pcl+m+'" data-i="'+i+'" aria-label="held">'+wrap('\u2013', i)+'</'+end+'>';   // a held svara: a dash, with a small gap from the svara next to it
     return '<'+tag+' class="ab-s'+pcl+m+'" data-i="'+i+'">'+wrap(abSvara(x.tok, style), i)+'</'+end+'>'; };
   const lineHtml = l=>{
@@ -12632,22 +12677,17 @@ function abRenderNotes(marks){
       h += (adiT ? '<span class="ab-bar">||</span>' : '')+'</span></span></div></div>';
       return h;
     }
-    {   // every svara in its own column (in a piece with its sahitya under it), the columns the same on every row
-      const nb = B.beats.length, per = B.per, adiT = /^adi/.test(B.tala), RW = abGridRows(B), C = Math.max(...RW.map(q=>q[1])), cycL = B.pc && nb<=4 && per>nb ? per/2 : per;   // a short tala in a piece has two avartanas on a line
-      const bnd = j=>{ if(j % cycL===0) return '||'; if(adiT){ const f = j*8/per; return f===4 || f===6 ? '|' : f===2 || (f===5 || f===7) && (B.pc || per<=8) ? 'gap' : ''; }   // Adi: bars after the laghu and the first dhrutam, a small gap between the rest (in 2 kalai only where both rows have one, so that their columns meet)
-        return B.beats[Math.floor((j-1)*nb/per)].a !== B.beats[Math.floor(j*nb/per)].a ? '|' : ''; };
-      let rows = '';
-      for(const [j0, n] of RW){
-        let r = '<div class="ab-gr"><span class="ab-bar">'+(j0 % cycL===0 ? '||' : '')+'</span> ';   // the spaces are for copying and for screen readers; they take no room
-        for(let j=j0; j<j0+n; j++){
-          const i = l*per + j; r += i < B.seq.length ? '<div class="ab-gc">'+sv(i)+'</div> ' : '<div class="ab-gc"></div>';
-          if(j<j0+n-1 || bnd(j+1)==='||' || bnd(j+1)==='|'){ const t = bnd(j+1); r += t==='gap' ? '<span class="ab-gp"></span>' : t ? '<span class="ab-bar">'+t+'</span> ' : ''; }
-        }
-        if(n<C) r += '<span class="ab-gx" style="flex-grow:'+(C-n)+'"></span>';   // a shorter row keeps the same columns
-        rows += r+'</div>';
+    // every svara in its own column (in a piece with its sahitya under it), the columns the same on every row of the lesson
+    const per = B.per, bar = abGridBar(B), {RW, C, slot} = fit; let rows = '';
+    for(const [j0, n] of RW){
+      let r = '<div class="ab-gr"><span class="ab-bar">'+(bar(j0)==='||' ? '||' : '')+'</span> ';   // the spaces are for copying and for screen readers; they take no room
+      for(let j=0; j<C; j++){
+        const t = j && j<=n ? bar(j0+j) : ''; if(slot[j]) r += t && t!=='gap' ? '<span class="ab-bar">'+t+'</span> ' : '<span class="ab-gp"></span>';
+        const i = l*per + j0 + j; r += j>=n ? '<span class="ab-ge"></span>' : i < B.seq.length ? '<div class="ab-gc">'+sv(i)+'</div> ' : '<div class="ab-gc"></div>';
       }
-      return h + '<div class="ab-nt ab-gt'+(B.pc ? '' : ' ab-gs'+(C>8 ? ' many' : '')+(per>8 ? ' k2' : ''))+'">'+rows+'</div></div>';
+      const t = n===C ? bar(j0+n) : ''; rows += r+'<span class="ab-bar">'+(t==='gap' ? '' : t)+'</span></div>';
     }
+    return h + '<div class="ab-nt ab-gt'+(B.pc ? '' : ' ab-gs')+'">'+rows+'</div></div>';
   };
   let h = '';
   { const cm = !boxes && B.pc ? abCompOf(abType, abN) : ''; if(cm) h += '<div class="ab-comp">Composer: '+esc(cm)+'</div>'; }
@@ -12659,35 +12699,14 @@ function abRenderNotes(marks){
         (B.pc.pal ? '<div class="ab-rbt"><button type="button" class="tu-btn" data-act="pallavi">&#10227; Play pallavi again</button></div>' : '')+'</div>';
     }
   } else for(let l=0;l<B.lines;l++) h += lineHtml(l);
+  if(fit) abGridVars(fit);
   $('#abNotes').innerHTML = h; $('#abNotes').classList.toggle('kn', style==='kn'); $('#abNotes').classList.toggle('boxes', bx); $('#abNotes').classList.toggle('setv', !boxes);
   $$('#abNotes .ab-bxs.pcx .ab-anga').forEach(a=>{ a.style.flexGrow = a.querySelectorAll('.ab-bt').length; });
-  if(bx) abSplitRows(); else abFitRows();
-  abFitLines(); requestAnimationFrame(abFitLines);
+  if(bx) abSplitRows(); else { abGridCheck(); requestAnimationFrame(abGridCheck); }
   abRunBuild(); abMarkStart();
 }
 
-// a lesson line (one Adi tala avartana is 8 beats) at size A stays on one row when a slightly smaller type is enough; A+ and A++ keep their size
-function abFitLines(){
-  const box = $('#abNotes'); if(!box || !box.offsetWidth) return;
-  const lines = [...box.querySelectorAll('.ab-nl:not(.bx) .ab-nt:not(.ab-gt)')]; lines.forEach(n=>n.style.removeProperty('font-size'));
-  if(+(abPrefs().size||0) !== 0) return;
-  const wrapped = n=>{ const fs = parseFloat(getComputedStyle(n).fontSize), lh = parseFloat(getComputedStyle(n).lineHeight) || fs*1.9; return n.getBoundingClientRect().height > lh*1.5; };
-  lines.forEach(n=>{
-    if(!wrapped(n)) return;
-    const base = parseFloat(getComputedStyle(n).fontSize);
-    for(let f = base-.5; f >= 13; f -= .5){ n.style.fontSize = f+'px'; if(!wrapped(n)) return; }
-    n.style.removeProperty('font-size');   // too long for one row even then: it wraps as before
-  });
-}
-let abFitT = 0; window.addEventListener('resize', ()=>{ clearTimeout(abFitT); abFitT = setTimeout(()=>{ try{ abFitLines(); }catch(_){ } }, 150); });
-// the written rows of a piece or varnam: all shrunk by the same amount until the widest one fits
-function abFitRows(){
-  const box = $('#abNotes'); if(!box) return; box.style.removeProperty('--fit');
-  const rows = [...box.querySelectorAll('.ab-nr')]; if(!rows.length || !box.offsetWidth) return;
-  let f = 1; rows.forEach(r=>{ const w = r.clientWidth, sw = r.scrollWidth; if(w>0 && sw>w+1) f = Math.min(f, w/sw); });
-  if(f<1) box.style.setProperty('--fit', (Math.floor(f*100)/100).toFixed(2));
-}
-window.addEventListener('resize', ()=>{ if(abStage==='lesson' && abView!=='practice') abFitRows(); });
+let abFitT = 0; window.addEventListener('resize', ()=>{ clearTimeout(abFitT); abFitT = setTimeout(()=>{ try{ abGridCheck(); }catch(e){ dbgCatch('abGridCheck', e); } }, 150); });
 // a line of beat boxes that does not fit in one row: each laghu on its own row, the drutams (and anudrutams) together on theirs
 function abSplitRows(){
   const first = $('#abNotes .ab-bxs'); if(!first) return;
@@ -13452,7 +13471,7 @@ $('#abFast').addEventListener('click', e=>{ const b = e.target.closest('button')
 [['#abToDown',-5],['#abToUp',5]].forEach(([id, d])=>$(id).addEventListener('click', ()=>{ const p = abPrefs(); p.fastTo = Math.max(p.bpm, Math.min(500, abFasterTo() + d)); persistLazy(); abRenderLesson(); }));
 $('#abPrev').addEventListener('click', ()=>abStepTo(abPrevN())); $('#abNext').addEventListener('click', ()=>abStepTo(abNextN()));
 $('#abMode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().mode = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
-$('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); $('#paneAbhyasa').dataset.size = abPrefs().size; abFitLines(); requestAnimationFrame(abFitLines); abChips($('#abSize'), [{v:'0', label:'A'}, {v:'1', label:'A+'}, {v:'2', label:'A++'}], b.dataset.v); });
+$('#abSize').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().size = +b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });   // set again at once: a bigger size has fewer svaras on a row
 $('#abWrite').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs().write = b.dataset.v; persistLazy(); abRenderNotes(abResult && abResult.marks); });
 $('#abRep').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; abPrefs()[abIsVarnam() ? 'vrep' : 'rep'] = b.dataset.v; persistLazy(); abResult = null; abRenderLesson(); });
 $('#abInst').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; tuMode = b.dataset.v; tuPrefs().mode = tuMode; persistLazy(); tuHist = []; tuCur = null; try{ tuRender(); }catch(_){ dbgCatch('abRtAbort', _); } abRenderLesson(); });
@@ -13993,6 +14012,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01b', date:'1 Jan 2027', items:[], fixes:['Lessons: at A+ and A++ the svaras no longer overlap. The rows change as soon as the size is tapped.','Songs and varnams: long words of the sahitya no longer touch each other.','The svaras stand exactly under each other on every row.']},
   {id:'2027-01-01a', date:'1 Jan 2027', items:[
     {t:'iPhone: Tuner with Bluetooth earphones', p:'The Tuner could go silent on an iPhone after Bluetooth earphones were used. The app now opens one microphone at a time and fetches a silent one back by itself. On an iPhone the sound follows the microphone: Automatic keeps both in the earphones, and Phone uses the phone for both.'},
     {t:'Lessons in neat columns', p:'Every lesson is now written in a table, one column for each svara. Jhanti varisai has the laghu on the first line and the two dhrutams on the second.'},
@@ -14029,10 +14049,6 @@ const WHATSNEW = [
     fixes:[]},
   {id:'2026-12-31e', date:'31 Dec 2026', items:[
     {t:'Search finds more', p:'Search now finds the Scale walk patterns (Pairs, Triplets, Fours, Skips, Zig-zag), Tune all strings, and the Start card of the Tuner.'}],
-    fixes:[]},
-  {id:'2026-12-31d', date:'31 Dec 2026', items:[
-    {t:'Good first step', p:'The tag and the line on Svara call go away once you have finished your first Svara call round.'},
-    {t:'Scale walk, Full range', p:'The last update changed how Full range walks in a few ragas and could play a phrase the raga does not allow (an N to P in Asaveri). That is undone: the walk follows only the raga\'s own steps again.'}],
     fixes:[]}
 ];
 function wnPending(){
