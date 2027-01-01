@@ -7,10 +7,10 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if(!c) bad++; }
     const c = await b.newContext({...devices['Pixel 7'], viewport:{width:w, height:800}, serviceWorkers:'block'}); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(`http://localhost:${port}/index.html`); await p.waitForTimeout(700);
     await p.evaluate(() => { try{ lsSet('tour_seen','1'); }catch(e){} });
-    await p.click('.tab[data-tab=laya]'); await p.evaluate(() => tpStart()); await p.waitForTimeout(800);
+    await p.click('.tab[data-tab=abhyasa]'); await p.evaluate(() => tpStart()); await p.waitForTimeout(800);
     const fb = await p.evaluate(() => { const bar = document.querySelector('#tpFloatBar'), i = bar.querySelector('img.tpi'), r = bar.getBoundingClientRect(); return {shown: getComputedStyle(bar).display !== 'none', img: i && i.naturalWidth > 0 && i.getBoundingClientRect().height > 20, inside: r.left >= 0 && r.right <= innerWidth}; });
     ok(fb.shown && fb.img && fb.inside, `${w}px: pill shows picture and fits`);
-    await p.evaluate(() => { tpStop(); talaStart(); }); await p.waitForTimeout(1200);
+    await p.click('.tab[data-tab=laya]'); await p.evaluate(() => { tpStop(); talaStart(); }); await p.waitForTimeout(1200);
     const fs = await p.evaluate(() => { const q = s => document.querySelector(s), mix = q('.tpv-mix'), tp = q('#pvTp'), mr = mix.getBoundingClientRect(), tr = tp.getBoundingClientRect(), top = q('.tpv-top').getBoundingClientRect();
       return {mixIn: mr.left >= 0 && mr.right <= innerWidth + 1, mixOver: mix.scrollWidth <= mix.clientWidth + 1, word: getComputedStyle(tp.querySelector('.tpw')).display !== 'none', btnIn: tr.right <= innerWidth && tr.left >= 0, img: !!tp.querySelector('img.tpi') && !!mix.querySelector('img.tpi')}; });
     ok(fs.mixIn && fs.mixOver && fs.btnIn && fs.img, `${w}px: full-screen view fits, button ${fs.word ? 'with word' : 'picture only'}`);

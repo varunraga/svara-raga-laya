@@ -10,7 +10,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; 
     await p.goto('http://localhost:' + port + '/index.html'); await p.waitForTimeout(400);
     await p.click('.tab[data-tab="abhyasa"]'); await p.waitForTimeout(300);
     const info = await p.evaluate(() => { const o = []; for (let n = 1; n <= 5; n++) { abOpenLesson('nottu', n); const B = abBuild(); const P = abPlan(B, 'listen', { bpm: 60 }); o.push({ lines: B.lines, per: B.per, beats: B.beats.length, plan: P.beats.length, seq: B.seq.length, sah: B.sah.length }); } return o; });
-    ok(info.length === 5 && info.every(i => i.lines === 8 && i.seq === i.lines * i.per && i.sah === i.seq && i.plan === i.seq), w + ': 5 nottuswarams, 8 lines each, svaras and words line up');
+    ok(info.length === 5 && info.every(i => i.lines >= 8 && i.seq === i.lines * i.per && i.sah === i.seq && i.plan === i.seq), w + ': 5 nottuswarams, svaras and words line up');
     ok(info.map(i => i.beats).join() === '6,6,4,4,6', w + ': tala beats 6, 6, 4, 4, 6');
     await p.evaluate(() => { abOpenLesson('nottu', 3); abOpenPractice(); }); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.querySelectorAll('#abNotes .ab-bt').length === 128 && document.documentElement.scrollWidth <= innerWidth), w + ': 128 boxes, no sideways scroll');

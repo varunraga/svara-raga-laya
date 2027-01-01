@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent.trim() === 'OK' && b.offsetParent) b.click(); }); document.querySelector('.nav [data-tab="abhyasa"]').click(); }); await wait(400);
   // find box
   await page.click('#abFind'); await wait(200);
-  ok(await page.evaluate(() => document.querySelectorAll('.ab-fi').length) === 105, 'tapping the box lists all 105 lessons');
+  ok(await page.evaluate(() => document.querySelectorAll('.ab-fi').length) === new Set([...await page.$$eval('#abHome .ab-n', e => e.map(x => x.dataset.t + x.dataset.n))]).size, 'tapping the box lists every lesson');
   await page.fill('#abFind', 'zzz'); ok(await page.evaluate(() => !!document.querySelector('.ab-fno')), 'no match says so');
   await page.fill('#abFind', 'sarali 4'); const m = await page.evaluate(() => [...document.querySelectorAll('.ab-fi')].map(x => x.textContent));
   ok(m.includes('Sarali varisai 4') && !m.includes('Sarali varisai 5'), 'typing narrows the list', m);

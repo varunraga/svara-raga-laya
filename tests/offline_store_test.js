@@ -78,7 +78,7 @@ function place(dir, gitRev, repoDir) {            // files of a git revision (or
   // 4: RAGA's new clean-up keeps other apps' stores and its own tanpura loops
   await raga.evaluate(async () => { const c = await caches.open('raga-tanpura-loops-v3'); await c.put('https://x.invalid/a', new Response('x')); });
   fs.writeFileSync(root + '/RAGA_Music_Classes/sw.js', fs.readFileSync(ragaRepo + '/sw.js', 'utf8'));
-  await raga.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
+  await raga.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); for (let i = 0; i < 100 && !r.waiting; i++) await new Promise(x => setTimeout(x, 200)); if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' }); });   // RAGA's new version waits for Update now
   await until(raga, async () => { const r = await navigator.serviceWorker.getRegistration(); return r.active && !r.installing && !r.waiting; }, 30000);
   await raga.waitForTimeout(1500);
   const swText = await raga.evaluate(async () => (await (await fetch('sw.js', { cache: 'no-store' })).text()).includes("k.startsWith('raga-')"));

@@ -15,7 +15,7 @@ const { chromium, devices } = require('playwright');
   await p.click('#tpPlay'); await p.waitForTimeout(300);
   await p.evaluate(() => go('raga')); await p.waitForTimeout(400);
   ok(await p.evaluate(() => { const b = [...document.querySelectorAll('#tuViewSeg button')], r = document.querySelector('#tuViewSeg').getBoundingClientRect(), bn = document.querySelector('#paneRaga .banner').getBoundingClientRect();
-    return b.map(e => e.querySelector('.vt').textContent + ':' + e.querySelector('small').textContent).join('|') === 'Tuner:Check your pitch live|Sadhana:Guided svara practice' && b.every(e => e.querySelector('svg') && e.offsetHeight >= 60) && r.top - bn.bottom >= 10; }), 'raga tab: the green bar names its two pages, with a gap below the banner');
+    return b.map(e => e.querySelector('.vt').textContent + ':' + e.querySelector('small').textContent).join('|') === 'Tuner:Check your pitch live|Sadhana:Guided svara practice' && b.every(e => e.querySelector('svg, .ic-mk') && e.offsetHeight >= 60) && r.top - bn.bottom >= 10; }), 'raga tab: the green bar names its two pages, with a gap below the banner');
   for (const [tab, t] of [['svara', 'Tanpura'], ['raga', ''], ['laya', 'Tala'], ['abhyasa', 'Lessons']]) {
     await p.evaluate(t => document.querySelector('.tab[data-tab="' + t + '"]').click(), tab); await p.waitForTimeout(500);
     if (t) ok(await p.evaluate(tab => !document.querySelector('#pane' + tab[0].toUpperCase() + tab.slice(1) + ' .tab-ttl'), tab), tab + ' tab starts straight with its first card, no heading');
