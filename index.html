@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01k -->
+<!-- Build: 2027-01-01l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -3439,8 +3439,9 @@ body.tf-full #paneRaga{padding-bottom:0}
     <p class="set-credit" style="margin:0 0 10px">Tap ▶ to hear a sound, tap its name to choose it.</p>
     <div id="sndList"></div>
     <div id="sndMri" style="display:none">
-      <div class="snd-row"><div class="snd-rl"><span class="snd-t">Sub-beats</span><span class="snd-h">Soft strokes on every akshara, and a deep Thom on the last akshara of each anga. Off means strokes only on the beats.</span></div>
+      <div class="snd-row"><div class="snd-rl"><span class="snd-t">Sub-beats</span><span class="snd-h">Soft strokes between the beats, and a deep Thom at the end of each anga</span></div>
         <button type="button" class="snd-sw" id="sndSub" role="switch" aria-checked="false" aria-label="Sub-beats"></button></div>
+      <div id="sndSubKinds" role="group" aria-label="Kind of sub-beats" hidden></div>
       <div class="snd-row"><div class="snd-rl"><span class="snd-t">Also play Manjira</span><span class="snd-h">A quiet Manjira on the beats, under the Mridangam. Its level is on the strokes screen.</span></div>
         <button type="button" class="snd-sw" id="sndLayer" role="switch" aria-checked="false" aria-label="Also play Manjira"></button></div>
       <div class="snd-row"><div class="snd-rl"><span class="snd-t">Mridangam strokes</span><span class="snd-h" id="sndStrokesLine"></span></div>
@@ -3586,7 +3587,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01k';
+const BUILD = '2027-01-01l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3739,6 +3740,7 @@ function sanitizeState(raw){
   ['talaLast','tsnd','metro','tpPrefs','tpLoopInfo'].forEach(k=>{ if(k in out.meta && !isObj(out.meta[k])){ delete out.meta[k]; dropped++; } });
   const L = out.meta.talaLast;
   if(L && (!Array.isArray(L.angas || []) || (L.bpm!=null && !isFinite(+L.bpm)))){ delete out.meta.talaLast; dropped++; }
+  talaBpmFix(out.meta.talaLast);
   // patterns
   if(!Array.isArray(out.talaPatterns)){ out.talaPatterns = []; bad = true; }
   out.talaPatterns = out.talaPatterns.filter(p=>{
@@ -3747,7 +3749,7 @@ function sanitizeState(raw){
   }).map(p=>{
     if(p.angas) p.angas = p.angas.filter(a=>typeof a==='string' || (isObj(a) && typeof a.type==='string'));
     const b = Math.round(+p.bpm); p.bpm = isFinite(b) && b>=1 && b<=500 ? b : 80;
-    return p;
+    return talaBpmFix(p);
   });
   // counters: the next pattern number must be a whole number above every number already used
   if(!isObj(out.seq)){ out.seq = {}; bad = true; }
@@ -5976,16 +5978,17 @@ $('#talaType').addEventListener('change',()=>{
 });
 $('#talaChapuPreset').addEventListener('change',()=>{ talaChapuPreset = $('#talaChapuPreset').value; talaEdit(); renderTalaSequence(); });
 
-const TALA_SPEEDUP_MULTIPLIER = 3; // Khanda/Mishra Chapu (10/14 aksharas) pack noticeably more aksharas
-// into the same span than a typical Suladi tala, so the same BPM value would otherwise make them feel
-// noticeably slower — this brings the felt pace back in line. Tishra/Khanda/Mishra Nadai (single-nadai
-// mode) use raw (non-normalized) akshara multipliers with this same speedup, so one akshara takes the
-// same real time regardless of which is selected. Dwi Nadai mode always needs it too, uniformly across
-// every anga (including 'normal'), since matching pace across mixed nadais is the entire point of it.
+const TALA_SPEEDUP_MULTIPLIER = 4;   // the strikes of a nadai, Dwi Nadai, Mukhi or chapu tala are counted in units of a quarter beat (4 units = one beat of plain Adi),
+// so one BPM is one speed in every tala: at 80 a beat is 0.75 s in Chatushra, 1.125 s in Tishra, 1.875 s in Khanda, 2.625 s in Mishra and Viloma, and a Mishra Chapu cycle is 2.625 s.
+function talaInUnits(){ return talaType==='chapu' || talaDwiNadai || talaMukhi!=='off' || talaNadai==='tishra' || talaNadai==='khanda' || talaNadai==='mishra' || talaNadai==='viloma'; }
+// Before build 2027-01-01l these talas ran at three quarters of the tempo shown (80 sounded like 60). A tempo saved back then is turned into the number that sounds the same; bv:2 marks a tempo saved since.
+function talaBpmFix(p){
+  if(p && p.bv!==2 && (p.type==='chapu' || (p.type!=='chapu' && (p.dwiNadai || (p.mukhi && p.mukhi!=='off') || (p.nadai && p.nadai!=='normal'))))){ if(+p.bpm>0) p.bpm = Math.max(1, Math.round(p.bpm*0.75)); p.bv = 2; }
+  return p;
+}
 function talaTempoMs(){
   const base = 60000 / (+$('#talaTempo').value); // slider value IS the BPM (1..500)
-  const needsSpeedup = talaType==='chapu' || talaDwiNadai || talaMukhi!=='off' || talaNadai==='tishra' || talaNadai==='khanda' || talaNadai==='mishra' || talaNadai==='viloma';
-  return needsSpeedup ? base/TALA_SPEEDUP_MULTIPLIER : base;
+  return talaInUnits() ? base/TALA_SPEEDUP_MULTIPLIER : base;
 }
 function talaUpdateBpmLabel(){
   const v = $('#talaTempo').value, inp = $('#talaBpmInput');
@@ -6085,19 +6088,22 @@ const TALA_STROKES = ['thom','tha','num','thi','ta','dheem','tham','dhin'];
 const TALA_STROKE_NAME = {thom:'Thom', tha:'Tha', num:'Num', thi:'Thi', ta:'Ta', dheem:'Dheem', tham:'Tham', dhin:'Dhin'};
 const TALA_SOFT_SETS = {'thi+num':['thi','num'], 'thi':['thi'], 'num':['num'], 'ta+thi':['ta','thi']};
 const TALA_SOFT_NAME = {'thi+num':'Thi + Num', 'thi':'Thi', 'num':'Num', 'ta+thi':'Ta + Thi'};
-const TALA_SND_DEFAULT = {layer:false, mjLevel:25, sub:false, room:true, start:'thom', clap:'tha', wave:'num', finger:'thi', soft:'thi+num', cue:'thom'};
+// the two kinds of Sub-beats: one stroke on each count of the nadai, or a steady flow that fills the beat (the same in plain Chatushra)
+const TALA_SUB_KINDS = [['nadai','Nadai','Soft strokes on the count of the nadai'], ['sarva','Sarvalaghu','A steady flow of soft strokes']];
+const TALA_SND_DEFAULT = {layer:false, mjLevel:25, sub:false, subKind:'nadai', room:true, start:'thom', clap:'tha', wave:'num', finger:'thi', soft:'thi+num', cue:'thom'};
 function talaSndGet(){
   const m = (S.meta.tsnd = S.meta.tsnd || {});
   for(const k in TALA_SND_DEFAULT){ if(m[k]===undefined || typeof m[k]!==typeof TALA_SND_DEFAULT[k]) m[k] = TALA_SND_DEFAULT[k]; }
   ['start','clap','wave','finger'].forEach(k=>{ if(!TALA_STROKES.includes(m[k])) m[k] = TALA_SND_DEFAULT[k]; });
   if(!TALA_SOFT_SETS[m.soft]) m.soft = TALA_SND_DEFAULT.soft;
+  if(!TALA_SUB_KINDS.some(k=>k[0]===m.subKind)) m.subKind = TALA_SND_DEFAULT.subKind;
   if(m.cue!=='none' && !TALA_STROKES.includes(m.cue)) m.cue = TALA_SND_DEFAULT.cue;
   m.mjLevel = Math.max(0, Math.min(100, Math.round(m.mjLevel)));
   return m;
 }
 // Voices scheduled a little ahead (the soft strokes of a beat): a Stop silences the ones that have not started yet
 let talaVoices = [];
-function talaVoiceAdd(src, when){ talaVoices.push({src, when}); if(talaVoices.length>80) talaVoices = talaVoices.slice(-40); }
+function talaVoiceAdd(src, when){ talaVoices.push({src, when}); if(talaVoices.length>400) talaVoices = talaVoices.slice(-200); }
 function talaVoicesCancel(){
   const now = talaCtx ? talaCtx.currentTime : 0;
   talaVoices.forEach(v=>{ if(v.when>now){ try{ v.src.stop(0); }catch(e){} } });
@@ -6257,7 +6263,7 @@ function talaMriStroke(ctx, when, stroke, db, vol){
   return src;
 }
 function talaIsRupakam(){ return talaType!=='chapu' && talaAngas.length===2 && talaAngas[0].type==='anudhruta' && talaAngas[1].type==='dhruta'; }
-// One strike of the Mridangam. info (from the scheduler): start (first beat of an anga), cycleStart, groupEnd (last strike of an anga, or of a chapu beat), aks (aksharas in this strike), strikeSec.
+// One strike of the Mridangam. info (from the scheduler): start (first beat of an anga), cycleStart, groupEnd (last strike of an anga, or of a chapu beat), aks (aksharas in this strike), flow (quarter-beat units in it, for Sarvalaghu), strikeSec.
 function talaMriPlay(ctx, when, gesture, vol, info, soft, snd){
   info = info || {};
   let stroke, db;
@@ -6272,11 +6278,12 @@ function talaMriPlay(ctx, when, gesture, vol, info, soft, snd){
       talaManjiraPlay(ctx, clap ? talaManjiraBackhandBuf : talaManjiraOtherBuf, vol*(snd.mjLevel/100)*(clap ? 0.708 : 0.355), when, null, talaMriBusFor(ctx).input);
     }else talaEnsureManjiraLoaded(true);
   }
-  if(snd.sub && !soft && info.strikeSec && info.aks>1){   // Sub-beats: a soft stroke on each akshara that has no beat of its own
-    const dt = info.strikeSec/info.aks, softs = TALA_SOFT_SETS[snd.soft];
-    for(let j=1;j<info.aks;j++){
+  const nSub = snd.subKind==='sarva' && info.flow ? info.flow : info.aks;   // soft strokes (with the strike itself) in this strike
+  if(snd.sub && !soft && info.strikeSec && nSub>1){   // Sub-beats: a soft stroke wherever the strike itself does not fall
+    const dt = info.strikeSec/nSub, softs = TALA_SOFT_SETS[snd.soft];
+    for(let j=1;j<nSub;j++){
       let st = softs[(talaSoftN++) % softs.length], d = -20;
-      if(j===info.aks-1 && info.groupEnd && snd.cue!=='none'){ st = snd.cue; d = -12; }
+      if(j===nSub-1 && info.groupEnd && snd.cue!=='none'){ st = snd.cue; d = -12; }
       talaMriStroke(ctx, when + j*dt, st, d, vol);
     }
   }
@@ -6367,6 +6374,9 @@ function talaSoundSheetBuild(){
     + '<button type="button" class="snd-pick" data-pick="'+id+'" aria-pressed="'+(talaTickSound===id)+'"><span class="snd-t">'+name+(talaTickSound===id ? ' \u2713' : '')+'</span><span class="snd-h">'+hint+'</span></button></div>').join('');
   $('#sndMri').style.display = mri ? '' : 'none';
   $('#sndSub').setAttribute('aria-checked', String(!!snd.sub));
+  { const box = $('#sndSubKinds'); box.hidden = !snd.sub;
+    box.innerHTML = TALA_SUB_KINDS.map(([id, name, hint])=>'<div class="snd-opt'+(snd.subKind===id ? ' sel' : '')+'"><button type="button" class="snd-pv" data-subpv="'+id+'" aria-label="Hear '+name+'">\u25B6</button>'
+      + '<button type="button" class="snd-pick" data-subpick="'+id+'" aria-pressed="'+(snd.subKind===id)+'"><span class="snd-t">'+name+(snd.subKind===id ? ' \u2713' : '')+'</span><span class="snd-h">'+hint+'</span></button></div>').join(''); }
   $('#sndLayer').setAttribute('aria-checked', String(!!snd.layer));
   $('#sndStrokesLine').textContent = [snd.start, snd.clap, snd.wave, snd.finger].map(k=>TALA_STROKE_NAME[k]).join(' \u00b7 ');
 }
@@ -6389,6 +6399,17 @@ function sndStrokesBuild(){
   $('#sndMjVal').textContent = snd.mjLevel+'%';
   $('#sndRoom').setAttribute('aria-checked', String(!!snd.room));
 }
+// Two beats of Tishra nadai (1 + 2 in each), where the two kinds are easy to tell apart
+function sndSubPreview(kind){
+  if(!talaCtx) talaCtx = getSharedAudioCtx();
+  if(talaCtx.state==='suspended') talaCtx.resume();
+  talaEnsureMridangamLoaded(true);
+  const snd = {...talaSndGet(), sub:true, subKind:kind, layer:false}, vol = Math.max(0.35, (+$('#talaVol').value)/100), u = 0.1875;
+  talaWaitFor(()=>talaMriBuf[talaMriTonic().id], 4000).then(ok=>{
+    if(!ok) return; const t0 = talaCtx.currentTime + 0.05;
+    [[0,2,0],[2,4,0],[6,2,1],[8,4,1]].forEach(([at, n, b], i)=>talaMriPlay(talaCtx, t0+at*u, b ? 'finger' : 'clap', vol, {start:!b, cycleStart:!b, groupEnd:i===3, aks:n/2, flow:n, strikeSec:n*u}, false, snd));
+  });
+}
 function sndPreviewKey(key){
   if(!talaCtx) talaCtx = getSharedAudioCtx();
   if(talaCtx.state==='suspended') talaCtx.resume();
@@ -6406,6 +6427,9 @@ $('#mdSound').addEventListener('click', e=>{
   const pv = e.target.closest('[data-pv]'), pk = e.target.closest('[data-pick]'), snd = talaSndGet();
   if(pv){ talaSoundPreview(pv.dataset.pv); return; }
   if(pk){ talaSetTickSound(pk.dataset.pick); persistLazy(); talaSoundSheetBuild(); return; }
+  const sp = e.target.closest('[data-subpv]'), sk = e.target.closest('[data-subpick]');
+  if(sp){ sndSubPreview(sp.dataset.subpv); return; }
+  if(sk){ snd.subKind = sk.dataset.subpick; persistLazy(); talaSoundSheetBuild(); return; }
   if(e.target.closest('#sndSub')){ snd.sub = !snd.sub; persistLazy(); talaSoundSheetBuild(); return; }
   if(e.target.closest('#sndLayer')){ snd.layer = !snd.layer; persistLazy(); if(snd.layer) talaEnsureManjiraLoaded(false); talaSoundSheetBuild(); return; }
   if(e.target.closest('#sndChange')){ closeModal('mdSound'); sndStrokesBuild(); openModal('mdSoundStrokes'); }
@@ -7110,6 +7134,7 @@ function talaScheduler(){
       cycleStart: beat.beatNo===0,
       groupEnd: beatIdxForTimeline+1>=beats.length || (talaType==='chapu' ? nextB.beatNo!==beat.beatNo : nextB.angaIdx!==beat.angaIdx),
       aks: beat.subCount>1 ? Math.max(1, Math.round((beat.durationFrac||2)/2)) : (beat.aks||4),
+      flow: talaInUnits() ? (beat.durationFrac||1) : 0,   // quarter-beat units in this strike
       strikeSec: beatMs/1000
     };
     if(!stopHere) talaClickSound(beat.gesture, countIn, strikeInfo, when);   // the sound is set on the audio clock now, a beat ahead, so the strokes of a beat are exact
@@ -7377,7 +7402,7 @@ $('#talaSaveConfirm').addEventListener('click',()=>{
     closeModal('mdTalaSave'); toast('Renamed — '+name); renderAll(); return;
   }
   const id = 'TAL'+pad(S.seq.tala).padStart(3,'0')+'-'+uniqueSuffix(); S.seq.tala++;
-  S.talaPatterns.push({id, name, type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, tick:talaTickSound, createdAt:Date.now(), updatedAt:Date.now()});
+  S.talaPatterns.push({id, name, type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, bv:2, tick:talaTickSound, createdAt:Date.now(), updatedAt:Date.now()});
   talaLoadedId = id;
   closeModal('mdTalaSave');
   toast('Saved — '+name);
@@ -7385,7 +7410,7 @@ $('#talaSaveConfirm').addEventListener('click',()=>{
 });
 let talaSavedFilter = '';
 function talaLoadPattern(p){
-  talaEdit();
+  talaBpmFix(p); talaEdit();
   talaJaati = p.jaati; talaKalai = p.kalai || 1; talaNadai = p.nadai || 'normal'; talaDwiNadai = p.dwiNadai || false; talaMukhi = p.mukhi || 'off';
   // backward compatibility: old saved patterns stored angas as plain strings (e.g. 'laghu'); convert
   // to the new per-anga object format using this pattern's own saved kalai/nadai as the defaults
@@ -7458,6 +7483,7 @@ function renderTalaSavedRow(){
   const wrap = $('#talaSavedRow'); if(!wrap) return;
   const hadFocus = document.activeElement && document.activeElement.id==='talaSavedSearch';
   wrap.innerHTML = '';
+  (S.talaPatterns||[]).forEach(talaBpmFix);
   const all = (S.talaPatterns||[]).filter(p=>!p.deletedAt).slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   wrap.style.display = '';
   if(!all.length){ wrap.innerHTML = '<div class="tala-saved-tip">Tip: build your own tala, then use \u201cSave this pattern\u201d to keep it here for next time \u2014 its tempo and tick sound are saved with it.</div>'; talaRenderLoadedLine(); return; }
@@ -7516,7 +7542,7 @@ $('#talaLoadedLine').addEventListener('click', e=>{
   if(e.target.closest('[data-tupd]')){
     if(talaType==='suladi' && !talaAngas.length){ toast('Build a pattern first'); return; }
     const old = JSON.parse(JSON.stringify(p));
-    Object.assign(p, {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, tick:talaTickSound, updatedAt:Date.now()});
+    Object.assign(p, {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai, mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, bv:2, tick:talaTickSound, updatedAt:Date.now()});
     renderAll();
     undoToast('Updated \u201c'+p.name+'\u201d', ()=>{ Object.keys(p).forEach(k=>delete p[k]); Object.assign(p, old); p.updatedAt = Date.now(); });
   }
@@ -7959,7 +7985,7 @@ if((S.talaPatterns||[]).some(p=>p.deletedAt)){ S.talaPatterns = S.talaPatterns.f
 let talaRestoring = false, talaRememberT = 0;
 function talaSnapshot(){
   return {type:talaType, chapuPreset:talaChapuPreset, jaati:talaJaati, kalai:talaKalai, nadai:talaNadai, dwiNadai:talaDwiNadai,
-    mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, vol:+$('#talaVol').value, tick:talaTickSound,
+    mukhi:talaMukhi, angas:talaAngas.map(a=>({...a})), bpm:+$('#talaTempo').value, bv:2, vol:+$('#talaVol').value, tick:talaTickSound,
     loadedId:talaLoadedId, picked: talaPicked ? talaPicked.key : null};
 }
 function talaRemember(){
@@ -7993,7 +8019,7 @@ function b64urlEncode(str){ const b = new TextEncoder().encode(str); let bin = '
 function b64urlDecode(str){ str = str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length % 4) str += '='; const bin = atob(str); return new TextDecoder().decode(Uint8Array.from(bin, c=>c.charCodeAt(0))); }
 function talaShareLink(p){
   const d = {v:1, n:p.name, t:p.type, c:p.chapuPreset||'', j:p.jaati, k:p.kalai, d:p.nadai, w:p.dwiNadai?1:0, m:p.mukhi,
-    a:(p.angas||[]).map(a=>typeof a==='string' ? [a] : [a.type, a.kalai, a.nadai]), b:p.bpm, s:p.tick};
+    a:(p.angas||[]).map(a=>typeof a==='string' ? [a] : [a.type, a.kalai, a.nadai]), b:p.bpm, q:2, s:p.tick};   // q:2 = the tempo is in today's measure (see talaBpmFix)
   return location.origin + location.pathname.replace(/index\.html$/,'') + '#' + TALA_SHARE_KEY + '=' + b64urlEncode(JSON.stringify(d));
 }
 async function talaSharePattern(p){
@@ -8017,8 +8043,8 @@ function talaParseShared(code){
     .map(a=>({type:a[0], kalai: a[1]==null ? kalai : kal(a[1]), nadai: a[2]==null ? nadai : pick(a[2], TALA_OK.nadai, nadai)}));
   if(type==='suladi' && !angas.length) throw new Error('empty');
   const bpm = Math.round(+d.b);
-  return {name, type, chapuPreset: pick(d.c, TALA_OK.chapu, 'khanda'), jaati: pick(d.j, TALA_OK.jaati, 'chatushra'), kalai, nadai,
-    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=1 && bpm<=500 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : d.s==='mridangam' ? 'mridangam' : 'classic'};
+  return talaBpmFix({name, bv: d.q===2 ? 2 : 1, type, chapuPreset: pick(d.c, TALA_OK.chapu, 'khanda'), jaati: pick(d.j, TALA_OK.jaati, 'chatushra'), kalai, nadai,
+    dwiNadai: !!d.w, mukhi: pick(d.m, TALA_OK.mukhi, 'off'), angas, bpm: isFinite(bpm) && bpm>=1 && bpm<=500 ? bpm : 80, tick: d.s==='manjira' ? 'manjira' : d.s==='mridangam' ? 'mridangam' : 'classic'});
 }
 let talaIncoming = null;
 function talaCheckSharedLink(){
@@ -13863,7 +13889,7 @@ const GUIDE = [
  {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
   {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. To make one yourself, tap Build your own beside it. Lower down, two cards open and close: Fundamental Alankara talas (the seven talas of the Fundamental Alankaras) and Suladi talas in all J\u0101this (each of the seven talas in Tishra, Chatushra, Khanda, Mishra and Sankeerna). Tap a tala to load it, or press Play.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided. Mishra is 3+2+2, Viloma is 2+2+3.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
-  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle, the anga and the tempo.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']], more:'<p>While a tala plays, the finger or palm that counts the beat glows, so you can see which finger is on. If the beat arrives late on Bluetooth earphones, open Settings and move Tala sync towards +, or leave it on Auto. The tala keeps playing with the screen locked. On most phones, Previous and Next on the lock screen change the tempo.</p>'},
+  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first. With Mridangam, Sub-beats add soft strokes between the beats: Nadai follows the count of the nadai, Sarvalaghu is a steady flow.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle, the anga and the tempo.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']], more:'<p>While a tala plays, the finger or palm that counts the beat glows, so you can see which finger is on. If the beat arrives late on Bluetooth earphones, open Settings and move Tala sync towards +, or leave it on Auto. The tala keeps playing with the screen locked. On most phones, Previous and Next on the lock screen change the tempo.</p>'},
   {t:'Hand background', img:'laya-hand', alt:'The hand with the background colours', p:'The small Background button above the hand opens four colours: cream, green, blue and grey. Choose the one you see best. The hand is drawn in the same colours in every tala.', legend:[['The colours.','Tap the Background button above the hand and these four appear in its place. Tap one to use it.'],['The chosen colour.','The ring shows the colour in use.']]},
   {t:'Tempo plan and Practice helpers', img:'laya-practice', alt:'The Tempo plan card and Practice helpers', legend:[['Play.','Starts the tala.'],['Tempo plan.','Its own card under Play. Tap it to open it (it says On) and the tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes. Tap it again to close it (Off).'],['Count-in.','Inside Practice helpers (tap the card to open it): three clicks before the tala begins, so you can start on the beat.'],['Accent each anga.','Inside Practice helpers: the first beat of every anga is louder, so you hear where one anga ends and the next begins.']],
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open the Tempo plan', tab:'laya', fn:'practice'}},
@@ -14192,6 +14218,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01l', date:'1 Jan 2027', items:[
+    {t:'One BPM, one speed', p:'At the same BPM every nadai, Dwi Nadai, Mukhi and chapu tala now runs at the same speed as plain Adi. Before, they ran slower. Your saved talas sound the same as before; only their number has changed.'},
+    {t:'Sarvalaghu on the Mridangam', p:'With Mridangam, Sub-beats now has two kinds: Nadai (soft strokes on the count of the nadai) and Sarvalaghu (a steady flow of soft strokes).'}],
+    fixes:[]},
   {id:'2027-01-01k', date:'1 Jan 2027', items:[
     {t:'Viloma nadai', p:'In Build your own, Viloma (2+2+3) stands beside Mishra (3+2+2). It is in the Dwi Nadai list of each anga too.'}],
     fixes:['The card beside the hand shows the tempo with BPM, and no longer counts the cycles.']},
@@ -14211,7 +14241,6 @@ const WHATSNEW = [
     {t:'New icons in Search', p:'Every heading in Search has its own picture, and so do the tala cards and Practice helpers.', img:'wn-icons', v:'v26'}],
     fixes:['The Tempo plan card is soft green, and its picture has the same colours as the other cards.']},
   {id:'2027-01-01c', date:'1 Jan 2027', items:[], fixes:['Messages use the full width of the phone, so they cover less.','Full-screen Violin board: the line under it is always in view, the board keeps its size when a note begins, and the names of the strings no longer overlap.','Dark mode: the line above the Violin board is easy to read.','With the phone held sideways, the Pitch meter, the Violin board and the Sadhana rounds fit the screen.','The screen no longer stays on after a very quick Play and Stop.','The Guide has new pictures and today\'s wording.','The steps to add the app to an iPhone match today\'s Safari.','Lessons: the beat dots of 2 kalai stand as 8 and 8, and the writing and size buttons share one row.']},
-  {id:'2027-01-01b', date:'1 Jan 2027', items:[], fixes:['Lessons: at A+ and A++ the svaras no longer overlap. The rows change as soon as the size is tapped.','Songs and varnams: long words of the sahitya no longer touch each other.','The svaras stand exactly under each other on every row.']},
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
@@ -14479,7 +14508,7 @@ const SR_PLACES = [
   ['tal','Tap tempo, tala','Laya tab','tap to the beat',()=>srGo.laya('#talaTap')],
   ['tal','Click volume','Laya tab','loud soft tick up down minus plus',()=>srGo.laya('#talaVol')],
   ['tal','Click sound: Classic, Manjira or Mridangam','Laya tab','cymbals talam wood drum tick',()=>srGo.snd()],
-  ['tal','Sub-beats','Laya tab, Click sound, with Mridangam','between beats aksharas',()=>srGo.snd('#sndSub')],
+  ['tal','Sub-beats: Nadai or Sarvalaghu','Laya tab, Click sound, with Mridangam','between beats aksharas soft strokes',()=>srGo.snd('#sndSub')],
   ['tal','Also play Manjira','Laya tab, Click sound, with Mridangam','layer together cymbals level',()=>srGo.snd('#sndLayer')],
   ['tal','Mridangam strokes','Laya tab, Click sound, with Mridangam','thom tha num thi change clap wave finger room defaults manjira level',()=>srGo.snd('#sndChange')],
   ['tal','Count-in','Laya tab, Practice helpers','3 clicks at a new tala ready',()=>srGo.laya('#talaCountInBtn')],
