@@ -78,7 +78,7 @@ const raga = /raga|:8767/i.test(URL) || process.argv[4] === 'raga';
     const kal = await page.$$eval('#tbKalai .tb-chip', b => b.map(x => x.textContent));
     ok(kal.join('|') === 'Kalai 1Each beat once|Kalai 2Each beat twice', T + 'kalai relabelled', kal);
     const nad = await page.$$eval('#tbNadai .tb-chip', b => b.map(x => x.textContent));
-    ok(nad.join() === 'Chatushra4 per beat,Tishra3 per beat,Khanda5 per beat,Mishra7 per beat', T + 'nadai chips have no Sankeerna', nad);
+    ok(nad.join() === 'Chatushra4 per beat,Tishra3 per beat,Khanda5 per beat,Mishra7: 3+2+2,Viloma7: 2+2+3', T + 'nadai chips have no Sankeerna', nad);
     const mk = await page.$$eval('#tbMukhi .tb-chip', b => b.map(x => x.textContent));
     ok(mk.join() === 'Off,Trimukhi,Panchamukhi,Saptamukhi', T + 'mukhi chips have no Navamukhi', mk);
     const before = await page.evaluate(() => talaCurrentBeats().length);

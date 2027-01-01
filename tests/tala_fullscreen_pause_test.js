@@ -13,8 +13,8 @@ for(const [W,H] of [[360,740],[390,844],[412,915]]){
  ok(await p.evaluate(()=>talaPlaying&&!talaPaused&&talaPvIsOpen),T+'playing in full screen');
  ok((await p.textContent('#pvPause')).includes('Pause'),T+'button says Pause');
  // overlap check on status card
- const ov=await p.evaluate(()=>{ const q=s=>document.querySelector(s); const cyc=q('#talaPv .st-cyc').getBoundingClientRect(), bpm=q('#talaPv .st-bpm').getBoundingClientRect(), an=q('#talaPv .st-anga').getBoundingClientRect(), nm=q('#talaPv .st-num').getBoundingClientRect(); const hit=(a,b)=>!(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5); return {cb:hit(cyc,bpm),ab:hit(an,bpm),ca:hit(cyc,an),nc:hit(nm,cyc),cycTxt:q('#talaPv .st-cyc').textContent,bpmTxt:q('#talaPv .st-bpm').textContent,cs:q('#talaPv .st-cyc').scrollWidth>q('#talaPv .st-cyc').clientWidth}; });
- ok(!ov.cb&&!ov.ab&&!ov.ca&&!ov.nc,T+'status texts do not overlap',ov);
+ const ov=await p.evaluate(()=>{ const q=s=>document.querySelector('#talaPv '+s), R=s=>q(s).getBoundingClientRect(), bpm=R('.st-bpm'), an=R('.st-anga'), nm=R('.st-num'), box=R('.tala-status'); const hit=(a,b)=>!(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5); return {ab:hit(an,bpm),nb:hit(nm,bpm),na:hit(nm,an),out:[bpm,an,nm].some(r=>r.right>box.right||r.bottom>box.bottom),cyc:!!q('.st-cyc'),bpmTxt:q('.st-bpm').textContent}; });
+ ok(!ov.ab&&!ov.nb&&!ov.na&&!ov.out&&!ov.cyc&&/^\d+ BPM$/.test(ov.bpmTxt),T+'status texts do not overlap, the tempo says BPM, no cycle number',ov);
  await p.screenshot({path:`/tmp/rt/pz-${app}-${W}-play.png`});
  await p.tap('#pvPause'); await p.waitForTimeout(300);
  const s1=await p.evaluate(()=>({paused:talaPaused,open:talaPvIsOpen,idx:talaShownIdx,st:document.querySelector('#talaPv .tala-status').textContent,lbl:document.querySelector('#talaBeatLabel').textContent,cyc:talaSchedCycle,bi:talaBeatIdx}));
