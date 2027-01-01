@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01n -->
+<!-- Build: 2027-01-01o -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1921,8 +1921,17 @@ body.tf-full:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vv
 .tala-fold .tala-anga-block.t-anudhruta span{font-size:11px}
 .tala-fold .tala-anga-block b{font-size:1.15rem;font-weight:800}
 .tala-fold .tala-anga-block span{white-space:normal;line-height:1.15;font-size:12px;font-weight:600;color:var(--mut)}
-.tala-fold .tb-special{border:2px dashed var(--bd)}
-.tala-fold .tb-special>summary{font-weight:800;font-size:16px}
+/* Special talas: a section like the others here, the same heading and line, with an arrow to open it */
+.tala-fold .tb-special{border:0;border-radius:0;margin:0 12px}
+.tala-fold>.tb-special>.tb-sec{padding-left:0;padding-right:0}
+.tala-fold>.tb-special>.tb-sec>.tb-lab:first-child{margin-top:4px!important}
+.tala-fold .tb-special>summary{display:block;min-height:0;padding:0;font-size:inherit;font-weight:500;border-radius:6px}
+.tbs-h{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:0 0 7px;border-bottom:3px solid var(--acc)}
+.tbs-h b{flex:1;min-width:0;font-size:20px;font-weight:800;line-height:1.2}
+.tbs-c{flex:none;width:30px;height:30px;margin:-4px 0;border-radius:50%;display:grid;place-items:center;background:var(--on);color:var(--onTx);transition:transform .15s}.tbs-c svg{width:18px;height:18px}
+.tb-special[open] .tbs-c{transform:rotate(180deg)}.tb-special[open] .tbs-o{display:none}
+.tbs-l{display:block;padding:8px 0 10px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){ .tbs-c{transition:none} }
 
 /* ---- Tala presets, new look: bold headings with an amber rule, rows with a coloured stripe, the pattern in amber, a tick on the chosen one ---- */
 .tsel-list{border:0;background:transparent;padding:0 0 4px;max-height:min(60vh,440px)}
@@ -3070,7 +3079,7 @@ body.tf-full #paneRaga{padding-bottom:0}
               <div class="tb-note" id="tbNadaiNote"></div>
             </div>
             <details class="tb-special tb-suladi" id="tbSpecial">
-              <summary><span>Special talas</span><span class="tala-fold-hint" id="tbSpecialHint">Mukhi, Dwi Nadai</span><span class="c" aria-hidden="true">&#9662;</span></summary>
+              <summary><span class="tbs-h"><b>Special talas</b><span class="tbs-c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span></span><span class="tbs-l"><span id="tbSpecialHint">Mukhi and Dwi Nadai.</span><span class="tbs-o"> Tap to open.</span></span></summary>
               <div class="tb-sec">
               <div class="tb-lab"><span>Mukhi</span><em id="tbMukhiCur"></em></div>
               <div class="tb-hint">Every clap is played in Tishra, Khanda or Mishra nadai; finger counts and waves stay in Chatushra.</div>
@@ -3589,7 +3598,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01n';
+const BUILD = '2027-01-01o';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5787,7 +5796,7 @@ function tbSync(){
   note('tbDwiNote', mk ? 'Dwi Nadai is off while Mukhi is on.' : '');
   note('tbMukhiNote', talaDwiNadai ? 'Mukhi is off while Dwi Nadai is on.' : '');
   const sp = $('#tbSpecial'); if(sp && (mk || talaDwiNadai)) sp.open = true;
-  const hint = $('#tbSpecialHint'); if(hint) hint.textContent = mk ? 'Mukhi: '+tbCap(talaMukhi) : talaDwiNadai ? 'Dwi Nadai' : 'Mukhi, Dwi Nadai';
+  const hint = $('#tbSpecialHint'); if(hint) hint.textContent = mk ? tbCap(talaMukhi)+' is on.' : talaDwiNadai ? 'Dwi Nadai is on.' : 'Mukhi and Dwi Nadai.';
 }
 (function tbWire(){
   const fold = $('#talaBuildFold'); if(!fold) return;
@@ -13881,7 +13890,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1216],"laya-play":[390,781],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1300,"v31"],"laya-play":[390,781],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -14271,6 +14280,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']},
   {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']},
   {id:'2027-01-01m', date:'1 Jan 2027', items:[
     {t:'Tap works in every nadai', p:'Choose the tala first, then tap. In Tishra, Khanda, Mishra and Viloma nadai you can tap each beat or each akshara. In a chapu tala, tap each akshara or the claps. The app finds the right BPM.'}],
@@ -14289,11 +14299,7 @@ const WHATSNEW = [
   {id:'2027-01-01f', date:'1 Jan 2027', items:[
     {t:'The Tanpura follows your practice', p:'A Tanpura you start in the Tuner, in Sadhana or in a lesson now stops when you press Stop or the round ends, and comes back by itself when you start again. Pause keeps it playing. One started in the Svara tab is left alone.'},
     {t:'iPhone: allow the microphone once', p:'The app now shows how to stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow.'}],
-    fixes:['iPhone with Bluetooth earphones: the Tanpura is louder while the Tuner listens.','The welcome tour shows all seven tools of Sadhana, in two steps.','iPhone: the arrows above the keyboard no longer lead out of Search.']},
-  {id:'2027-01-01e', date:'1 Jan 2027', items:[
-    {t:'New app icon', p:'The tanpura, violin and mridangam are bigger and clearer. If your phone still shows the old icon after a few days, remove the app and add it again (save a backup in Settings first).', img:'wn-appicon', v:'v28'},
-    {t:'Bolder pictures', p:'The pictures of the lessons, Sadhana and the Tuner have thicker lines and fill their circles.', img:'wn-bolder', v:'v28'}],
-    fixes:[]},
+    fixes:['iPhone with Bluetooth earphones: the Tanpura is louder while the Tuner listens.','The welcome tour shows all seven tools of Sadhana, in two steps.','iPhone: the arrows above the keyboard no longer lead out of Search.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
