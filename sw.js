@@ -5,7 +5,7 @@
 //    store is kept across releases and nothing is downloaded again. Bump MEDIA_NAME only if a media file
 //    is replaced under the same name.
 // Other stores on varunraga.github.io (RAGA's, and this app's prepared synth loops) are never touched.
-const SHELL_NAME = 'srl-shell-2027-01-01d';
+const SHELL_NAME = 'srl-shell-2027-01-01e';
 const MEDIA_NAME = 'srl-media-v7';   // (the raised-palm pictures were replaced under the same names pr_NN, so they now have new names pq_NN: phones fetch them; the store is kept) (Tanpura pictures added in 2026-12-20i; new files need no bump) v7: the finger highlight pictures were replaced under the same names (g_*_NN.webp), so the store was renewed; Tanpura picture added. v6: new finger highlight pictures, saved under new names (-v2) so phones fetch them. A picture replaced under the SAME name would never be fetched again: always give it a new name
 const SHELL = [
  "./",
@@ -34,7 +34,7 @@ const MEDIA = [
  "audio/piano-fs4.mp3",
  "audio/piano-fs5.mp3",
  "audio/piano-fs6.mp3",
- "img/srl-app-logo-128-v4.png",
+ "img/srl-app-logo-128-v5.png",
  "img/snd-classic-v1.webp",
  "img/tp-icon-v2.webp",
  "img/tp-art-192-v2.webp",
@@ -49,9 +49,9 @@ const MEDIA = [
  "img/ic-violin-v1.webp",
  "img/ic-gauge-v1.webp",
  "img/ic-synth-v1.webp",
- "img/ic-sing-v1.webp",
- "img/ic-call-v1.webp",
- "img/ic-alankara-v1.webp",
+ "img/ic-sing-v2.webp",
+ "img/ic-call-v2.webp",
+ "img/ic-alankara-v2.webp",
  "img/pv-call-v1.webp",
  "img/pv-sing-v1.webp",
  "img/pv-walk-v2.webp",
@@ -59,16 +59,17 @@ const MEDIA = [
  "img/pv-hold-v1.webp",
  "img/pv-tune-v2.webp",
  "img/pv-dict-v1.webp",
- "img/ic-sarali-v1.webp",
- "img/ic-jhanti-v1.webp",
- "img/ic-dhatu-v1.webp",
+ "img/ic-sarali-v2.webp",
+ "img/ic-jhanti-v2.webp",
+ "img/ic-dhatu-v2.webp",
  "img/ic-mandra-v1.webp",
  "img/ic-tara-v1.webp",
  "img/ic-geetham-v1.webp",
- "img/ic-swarajathi-v1.webp",
- "img/ic-nottu-v1.webp",
- "img/ic-varnam-v1.webp",
+ "img/ic-swarajathi-v2.webp",
+ "img/ic-nottu-v2.webp",
+ "img/ic-varnam-v2.webp",
  "img/ic-tanpura-v1.webp",
+ "img/ic-tuner-v1.webp",
  "img/ic-strings-v1.webp",
  "img/ic-tala-v1.webp",
  "img/ic-lesson-v1.webp",
@@ -310,12 +311,12 @@ const MEDIA = [
  "img/banner-laya3-1280.webp",
  "img/banner-abhyasa2-720.webp",
  "img/banner-abhyasa2-1280.webp",
- "icons/srl-app-192-v4.webp",
- "icons/srl-app-512-v4.webp",
- "icons/srl-app-512-maskable-v4.webp",
- "icons/srl-app-apple-touch-v4.png",
- "icons/srl-app-favicon-32-v4.png",
- "icons/srl-app-favicon-48-v4.png",
+ "icons/srl-app-192-v5.webp",
+ "icons/srl-app-512-v5.webp",
+ "icons/srl-app-512-maskable-v5.webp",
+ "icons/srl-app-apple-touch-v5.png",
+ "icons/srl-app-favicon-32-v5.png",
+ "icons/srl-app-favicon-48-v5.png",
  "audio/Asharp_pa.m4a",
  "audio/Asharp_ma.m4a",
  "audio/B_pa.m4a",
@@ -377,7 +378,8 @@ async function clearOld(){
     if(oldShell || oldMedia || legacy) await caches.delete(k);
   }
   // files the app no longer uses (named one by one, so nothing else in the store is touched)
-  const RETIRED = ['audio/flute-clean-c5.m4a', 'audio/flute-fresh-c5.m4a'];   // 2026-12-10: flutes replaced by violin and piano
+  const RETIRED = ['audio/flute-clean-c5.m4a', 'audio/flute-fresh-c5.m4a',
+    'img/ic-sarali-v1.webp', 'img/ic-jhanti-v1.webp', 'img/ic-dhatu-v1.webp', 'img/ic-alankara-v1.webp', 'img/ic-swarajathi-v1.webp', 'img/ic-nottu-v1.webp', 'img/ic-varnam-v1.webp', 'img/ic-sing-v1.webp', 'img/ic-call-v1.webp', 'img/srl-app-logo-128-v4.png', 'icons/srl-app-192-v4.webp', 'icons/srl-app-512-maskable-v4.webp', 'icons/srl-app-512-v4.webp', 'icons/srl-app-apple-touch-v4.png', 'icons/srl-app-favicon-32-v4.png', 'icons/srl-app-favicon-48-v4.png'];   // 2026-12-10: flutes replaced by violin and piano
   try{ const c = await caches.open(MEDIA_NAME); for(const f of RETIRED) await c.delete(new URL(f, self.registration.scope).href); }catch(err){}
   // 2026-12-26: the photo hand pictures (img/hand3) are gone; phones that saved them let them go
   try{ const c = await caches.open(MEDIA_NAME); for(const r of await c.keys()) if(r.url.indexOf('/img/hand3/')>=0) await c.delete(r); }catch(err){}

@@ -6,7 +6,8 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
 (async () => {
   const keys = ['sing','call','sarali','jhanti','dhatu','mandra','tara','geetham','swarajathi','nottu','varnam','alankara'];
   const sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
-  for (const k of keys) { ok(fs.existsSync(__dirname + '/../img/ic-' + k + '-v1.webp') && fs.statSync(__dirname + '/../img/ic-' + k + '-v1.webp').size < 6000, k + ': small file exists'); ok(sw.includes('"img/ic-' + k + '-v1.webp"'), k + ': in the offline list'); }
+  const ver = k => /^(mandra|tara|geetham)$/.test(k) ? 1 : 2;   // the others were drawn again with thicker lines
+  for (const k of keys) { ok(fs.existsSync(__dirname + '/../img/ic-' + k + '-v' + ver(k) + '.webp') && fs.statSync(__dirname + '/../img/ic-' + k + '-v' + ver(k) + '.webp').size < 6000, k + ': small file exists'); ok(sw.includes('"img/ic-' + k + '-v' + ver(k) + '.webp"'), k + ': in the offline list'); }
   const b = await chromium.launch(); const errs = [];
   for (const [th, lt] of [['light', ''], ['light', 'plum'], ['dark', '']]) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
