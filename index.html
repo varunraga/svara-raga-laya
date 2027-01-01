@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01i -->
+<!-- Build: 2027-01-01j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -229,6 +229,7 @@ body.ab-lesson .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-i
 :root[data-theme="dark"] .tp-kcard{background:rgba(232,163,23,.16);border-color:rgba(232,163,23,.5);color:#f1efe9}
 :root[data-theme="light"] .tu-gauge text.zl.ok.on{fill:#1F6A35;font-weight:700}
 #micAsk{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overscroll-behavior:contain}
+.tu-ready .tu-ready-n{font-size:14px;color:var(--tx);background:var(--bg);border-radius:10px;padding:8px 10px}
 .ma-c{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box;background:var(--card);color:var(--tx);border:2px solid var(--on);border-radius:18px;padding:16px 15px 15px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
 .ma-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}.ma-h i{flex:none;width:52px;height:52px;border-radius:50%;background:#0D3B2B;color:#FFB020;display:grid;place-items:center}.ma-h h3{margin:0;font-size:21px;line-height:1.25}
 .ma-c p{margin:0 0 6px;font-size:15px;line-height:1.4}.ma-c .ma-f{margin:0 0 14px;font-size:13.5px;color:var(--mut)}
@@ -2736,7 +2737,7 @@ body.tf-full #paneRaga{padding-bottom:0}
          sizes="(min-width:640px) 640px, 100vw" alt="Tanpura, shruti box, violin and tuning fork" width="1280" height="427">
     <div class="pad">
       <div class="card tu" id="tuHost">
-        <div class="tu-ready" id="tuReady" role="group" aria-labelledby="tuReadyT" hidden><h3 id="tuReadyT">Ready to tune?</h3><p>The microphone is off. Play or sing when you press Start.</p><button type="button" class="tu-ready-go" id="tuReadyGo"><img src="img/ic-mic-v1.webp" alt="">Start tuner</button><span class="pr-ready-s" id="tuReadyS"></span><button type="button" class="rd-cancel" id="tuReadyCancel">Cancel</button></div>
+        <div class="tu-ready" id="tuReady" role="group" aria-labelledby="tuReadyT" hidden><h3 id="tuReadyT">Ready to tune?</h3><p>The microphone is off. Play or sing when you press Start.</p><p class="tu-ready-n" id="tuReadyN" hidden>Reads best with the phone alone or wired earphones. Bluetooth earphones can make the meter jump a little.</p><button type="button" class="tu-ready-go" id="tuReadyGo"><img src="img/ic-mic-v1.webp" alt="">Start tuner</button><span class="pr-ready-s" id="tuReadyS"></span><button type="button" class="rd-cancel" id="tuReadyCancel">Cancel</button></div>
         <div class="tf-head" id="tfHead" hidden>
           <button type="button" class="tf-back" id="tfBack" aria-label="Back to the Tuner page"><span aria-hidden="true">&#8592;</span> Tuner</button>
           <span class="tf-chips"><button type="button" class="tf-chip" id="tfRaga" aria-haspopup="dialog" aria-label="Change the raga"><span class="pm-inst" aria-hidden="true"></span><span id="tfRagaName">12 notes</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tf-chip tf-more" id="tfMore" aria-haspopup="menu" aria-expanded="false" hidden><span id="tfMoreName">Play scale</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
@@ -3573,7 +3574,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01i';
+const BUILD = '2027-01-01j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3674,7 +3675,7 @@ async function micStreamNow(){   // the microphone, with the session switched fo
   try{ stream = await micOpen(); }
   catch(e){ if(!micTracksOpen) audioSessionSet('playback'); throw e; }
   stream.getAudioTracks().forEach(t=>{
-    micTracksOpen++; let done = false; const stop = t.stop.bind(t), gone = ()=>{ if(!done){ done = true; micTracksOpen = Math.max(0, micTracksOpen - 1); micShutAt = performance.now(); if(!micTracksOpen){ if(!micKeep) audioSessionSet('playback'); micBoost(); micSync(); } } };
+    micTracksOpen++; let done = false; const stop = t.stop.bind(t), gone = ()=>{ if(!done){ done = true; micTracksOpen = Math.max(0, micTracksOpen - 1); micShutAt = performance.now(); if(!micTracksOpen){ if(!micKeep) audioSessionSet('playback'); micBoost(false, IS_IOS); micSync(); } } };
     t.stop = function(){ stop(); gone(); }; t.addEventListener('ended', gone);
   });
   micBoost(); micSync();
@@ -3690,13 +3691,13 @@ function micLift(){ if(!(micTracksOpen > 0 && micNow.ear)) return 1; if(!IS_IOS)
 /* When the microphone closes, the earphones go back to their loud music sound at once: a Tanpura still lifted would jump out. So it is hushed
    at that moment, and comes back at its own level a little later (if it still plays). A microphone that is only fetched again changes nothing. */
 let micBoostT = 0;
-function micBoost(quick){ if(!tpBoost || (!micTracksOpen && (micKeep || tuReviving))) return; const g = tpBoost.gain, now = tpCtx.currentTime, to = micLift(), was = g._to || 1; if(g._to===to) return; g._to = to; clearTimeout(micBoostT); g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
-  if(to===1 && was > 1){ g.setTargetAtTime(0, now, 0.015); const up = ()=>{ if(!tpPlaying && tpFading){ micBoostT = setTimeout(up, 250); return; }   // strings still ringing down stay hushed to their end
+function micBoost(quick, shut){ if(!tpBoost || (!micTracksOpen && (micKeep || tuReviving))) return; const g = tpBoost.gain, now = tpCtx.currentTime, to = micLift(), was = g._to || 1; if(g._to===to && !shut) return; g._to = to; clearTimeout(micBoostT); g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+  if(to===1 && (was > 1 || shut)){ g.setTargetAtTime(0, now, 0.015); const up = ()=>{ if(!tpPlaying && tpFading){ micBoostT = setTimeout(up, 250); return; }   // strings still ringing down stay hushed to their end
     const t = tpCtx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(1, t, 0.25); }; micBoostT = setTimeout(up, 700); return; }
   g.setTargetAtTime(to, now, quick===true ? 0.04 : 0.2); }
 function micSync(){   // the Microphone card in Settings
   const o = $('#micUse'); if(!o) return;
-  if(IS_IOS) $('#micNote').textContent = 'On an iPhone the sound follows the microphone. With Bluetooth earphones, Automatic uses the earphones for both. Phone hears notes better, but the Tanpura then plays from the phone\u2019s speaker. To stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow (for every website in Safari).';
+  if(IS_IOS) $('#micNote').textContent = 'The Tuner reads best with the phone alone or with wired earphones. On an iPhone the sound follows the microphone: with Bluetooth earphones, Automatic uses the earphones for both, and the meter can jump a little. Phone hears notes better, but the Tanpura then plays from the phone\u2019s speaker. To stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow (for every website in Safari).';
   $$('#micSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mic===micChoice())));
   o.textContent = !micNow.at ? 'Not used yet' : (micNow.ear ? 'Earphones' : 'Phone')+(micNow.label && !/^default/i.test(micNow.label) ? ' ('+micNow.label+')' : '');
   $('#micUseLbl').textContent = micTracksOpen ? 'In use now' : 'Used last';
@@ -8575,12 +8576,12 @@ audioUsers.add(()=>tuOn);   // the app's audio guard wakes the sound engine for 
    next Start, unless the player has used its own button in between. One that was already playing, from the Svara tab, is left alone. */
 let tuTpBack = false;
 function tuTpOwn(){ return (!!tuFull && tfTpWas===false) || stTpWas===false; }
-/* With Bluetooth earphones in call mode the Tanpura fades out first, and the microphone closes when it is silent: the earphones then go back to
+/* On an iPhone (with any microphone: closing it can also move the sound from the phone to the earphones), and with earphones in call mode, the Tanpura fades out first, and the microphone closes when it is silent: the earphones then go back to
    their loud sound with nothing playing. Pressing the button again in that half second keeps the tuner on and brings the Tanpura back. */
 let tuFadeT = 0;
 function tuTurnOff(now){
   if(tuFadeT){ clearTimeout(tuFadeT); tuFadeT = 0; if(now!==true){ tuTpResume(); return; } }
-  const own = tuTpOwn() && tpPlaying, soft = own && now!==true && micNow.ear && micTracksOpen > 0 && !tuReviving;
+  const own = tuTpOwn() && tpPlaying, soft = own && now!==true && (IS_IOS || micNow.ear) && micTracksOpen > 0 && !tuReviving;
   if(soft){ tuTpBack = true; try{ tpStop(0.45); tuTpSync(); }catch(e){ dbgCatch('tuTurnOff', e); } tuFadeT = setTimeout(()=>{ tuFadeT = 0; if(tuShownOn()) tuStop(); }, 650); return; }
   tuStop(); if(own){ tuTpBack = true; try{ tpStop(); tuTpSync(); }catch(e){ dbgCatch('tuTurnOff', e); } } }
 function tuTpResume(){ if(!tuTpBack) return; tuTpBack = false; if(tpPlaying || !tuTpOwn()) return; try{ tpStart(); tuTpSync(); }catch(e){ dbgCatch('tuTpResume', e); } }
@@ -9769,7 +9770,7 @@ function tuTourDue(){
 }
 function tfGo(v){ tfOpen(v); }   // the screen opens quiet: the microphone starts only when Start is pressed
 function tuReadySync(){
-  const c = $('#tuReady'); if(!c) return; const show = !!tuFull && !tuOn && !tuTourSt && !tuTourPend && !tuReadyDone;
+  const c = $('#tuReady'); if(!c) return; $('#tuReadyN').hidden = !IS_IOS; const show = !!tuFull && !tuOn && !tuTourSt && !tuTourPend && !tuReadyDone;
   if(show){
     $('#tuReadyS').textContent = 'Sa = '+$('#tpPitch').value+' \u00b7 '+(tuMode==='violin' ? 'Violin' : 'Voice')+' \u00b7 '+$('#tuRagaName').textContent.replace(/^All 12 notes$/, 'all 12 notes');
   }
@@ -13872,7 +13873,7 @@ const GUIDE = [
  {id:'tips', t:'Settings and tips', sub:'Settings, install, offline, fixes', lead:'', cards:[
   {t:'Settings', img:'settings', alt:'The Settings window', p:'Settings are cards, each with a heading and a note. The top ones are below; scroll for Microphone, Tala sync, Install, Offline, Back up and restore, Sounds and credits, and About. Tala sync: if the hand moves before you hear the tick, as with Bluetooth earphones, move the slider towards +. Auto uses the delay your phone reports.', legend:[['Appearance.','Match phone, Light or Dark, and a colour theme. Each theme has a light and a dark version.'],['Violin strings.','Sa Pa Sa Pa or Pa Sa Pa Sa.'],['Marking.','How strictly Sadhana and the lessons mark your pitch and timing: Relaxed, Normal or Strict. It does not change the Tuner needle.']], more:'<p>The Install card helps you add the app to your home screen. Offline shows the Studio Tanpura recordings saved on this phone. Sounds and credits is closed until you open it. About shows the version and lets you open this Guide or the welcome tour again.</p>', go:{label:'Open Settings', fn:'settings'}},
   {t:'Install, offline and about', img:'settings2', alt:'The lower Settings cards', p:'Above these cards, <em>Install</em> shows how to add the app to your home screen (on a phone, once the browser allows it).', legend:[['Offline.','Whether the app and the Studio Tanpura are saved for use without internet.'],['Version.','The build of the app.'],['About.','Open this Guide, or show the welcome tour again.']]},
-  {t:'Tips and fixes', list:gdList(['<b>Install:</b> the steps for iPhone and Android are on the page before this one. The app then opens like any other.','<b>Offline:</b> once the Studio Tanpura recordings are saved (see Offline in Settings), everything works without internet.','<b>Microphone:</b> if the Tuner does not hear you, close the app, open it again, and tap Allow when the phone asks. So that an iPhone does not ask every time, open Settings, Apps, Safari, tap Microphone and choose Allow (this is for every website you open in Safari). On Android you can also allow the microphone for this app in the phone\'s settings. If an iPhone still hears nothing, restart the iPhone.','<b>Earphones:</b> with the Tanpura in earphones, the microphone hears only you. Keep the phone near you. If the reading is not steady with Bluetooth earphones, choose Phone under Microphone in Settings.','<b>"The Tanpura is drowning out your violin":</b> lower the Tanpura, use earphones, or play a little louder or nearer to the phone.','<b>The needle jumps:</b> play one steady note. Open strings and plain bowing read best.','<b>Notation:</b> change how svaras are written in any lesson, and the choice is remembered.'])},
+  {t:'Tips and fixes', list:gdList(['<b>Install:</b> the steps for iPhone and Android are on the page before this one. The app then opens like any other.','<b>Offline:</b> once the Studio Tanpura recordings are saved (see Offline in Settings), everything works without internet.','<b>Microphone:</b> if the Tuner does not hear you, close the app, open it again, and tap Allow when the phone asks. So that an iPhone does not ask every time, open Settings, Apps, Safari, tap Microphone and choose Allow (this is for every website you open in Safari). On Android you can also allow the microphone for this app in the phone\'s settings. If an iPhone still hears nothing, restart the iPhone.','<b>Earphones:</b> with the Tanpura in earphones, the microphone hears only you. Keep the phone near you. If the reading is not steady with Bluetooth earphones, choose Phone under Microphone in Settings. On an iPhone the Tuner reads best with the phone alone or with wired earphones.','<b>"The Tanpura is drowning out your violin":</b> lower the Tanpura, use earphones, or play a little louder or nearer to the phone.','<b>The needle jumps:</b> play one steady note. Open strings and plain bowing read best.','<b>Notation:</b> change how svaras are written in any lesson, and the choice is remembered.'])},
  ]},
  {id:'about', t:'About', sub:'Svara Raga Laya', lead:'', cards:[
   {t:'Svara Raga Laya', p:'Made by Varun M Kaginagolli.', list:'<p>Version <b id="gdBuild"></b></p><div style="margin-top:8px"><button type="button" class="gd-try" id="gdTourBtn">Show the welcome tour again</button></div>'},
@@ -14179,6 +14180,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01j', date:'1 Jan 2027', items:[], fixes:['iPhone: the Tanpura fades out when the Tuner stops with the phone\u2019s own microphone too.','iPhone: the Tuner says which earphones read best.']},
   {id:'2027-01-01i', date:'1 Jan 2027', items:[], fixes:['iPhone with Bluetooth earphones: the Tanpura fades out when the Tuner stops, without a sudden loud moment.','The Install and Ready offline messages stand right above the tabs on every page, and wait until the tours and other windows are closed.']},
   {id:'2027-01-01h', date:'1 Jan 2027', items:[], fixes:['The welcome tour lights the big hand together with the Play bar.','The Sadhana tab has the same picture as Sadhana in Search.']},
   {id:'2027-01-01g', date:'1 Jan 2027', items:[], fixes:['The dial of the Tuner is now called the Pitch meter.']},
@@ -14199,8 +14201,7 @@ const WHATSNEW = [
     {t:'iPhone: Tuner with Bluetooth earphones', p:'The Tuner could go silent on an iPhone after Bluetooth earphones were used. The app now opens one microphone at a time and fetches a silent one back by itself. On an iPhone the sound follows the microphone: Automatic keeps both in the earphones, and Phone uses the phone for both.'},
     {t:'Lessons in neat columns', p:'Every lesson is now written in a table, one column for each svara. Jhanti varisai has the laghu on the first line and the two dhrutams on the second.'},
     {t:'Tune your strings', p:'The card at the top of the Tuner now stands out in gold. Start there before you practise the violin.'}],
-    fixes:['iPhone: the heading stays in place when you pull the page down.','The floating Tala bar leaves with the Laya tab.','Shyamale Meenakshi and Vande Meenakshi: the || lines stand at both ends of every line.','Ninne Kori: the svaras of Chittai swaram 4 are corrected.','The full-screen Tuner fits the screen, and its Violin board keeps its size while the Tanpura plays.','A Tanpura started in the full-screen Tuner or in Tune your strings stops when you leave that page.','Laya and Svara tabs, Settings: small touches to the cards.']},
-  {id:'2026-12-31l', date:'31 Dec 2026', items:[], fixes:['The list of old updates is no longer in Settings and Search.']}
+    fixes:['iPhone: the heading stays in place when you pull the page down.','The floating Tala bar leaves with the Laya tab.','Shyamale Meenakshi and Vande Meenakshi: the || lines stand at both ends of every line.','Ninne Kori: the svaras of Chittai swaram 4 are corrected.','The full-screen Tuner fits the screen, and its Violin board keeps its size while the Tanpura plays.','A Tanpura started in the full-screen Tuner or in Tune your strings stops when you leave that page.','Laya and Svara tabs, Settings: small touches to the cards.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
