@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01l -->
+<!-- Build: 2027-01-01m -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2639,6 +2639,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 /* the Hand / Circle switch looks like the beat card beside it */
 #paneLaya .tala-stage>.tala-viewsw{border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
 #paneLaya .tala-stage>.tala-viewsw button{border:0;border-radius:0} #paneLaya .tala-stage>.tala-viewsw button:not(.on){background:transparent}
+.tala-tap-hint{font-size:13px;font-weight:500;line-height:1.35;color:var(--mut);text-align:right;margin-top:4px}
 /* the card: beat, anga and the tempo with its unit (no cycle number) */
 .tala-status .st-bpm{font-size:13px;white-space:nowrap}
 .tala-status .st-bpm b{display:inline;margin:0 1px 0 0}
@@ -3126,6 +3127,7 @@ body.tf-full #paneRaga{padding-bottom:0}
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
+              <div class="tala-tap-hint" id="talaTapHint" hidden></div>
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
               <div class="tala-vol-row"><div class="sl-pm"><button type="button" class="sl-st" data-for="talaVol" data-d="-5" aria-label="Click volume down">&minus;</button><input type="range" id="talaVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="talaVol" data-d="5" aria-label="Click volume up">+</button></div>
@@ -3587,7 +3589,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01l';
+const BUILD = '2027-01-01m';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -5667,6 +5669,7 @@ function talaBeatText(beat, count, total){
 let talaTlStrikes = [];
 function renderTalaTimeline(){
   try{ if(!talaPlaying) talaStatusIdle(); if(talaPvIsOpen){ talaPvBuildStrip(); talaPvFit(); } }catch(e){ dbgCatch('renderTalaTimeline', e); }
+  try{ talaTaps = []; talaTapHint(); }catch(e){ dbgCatch('renderTalaTimeline', e); }
   try{ renderTalaCircle(); }catch(e){ dbgCatch('renderTalaTimeline', e); }   // the circle redraws whenever the cycle does (Suladi, Chapu or empty)
   const wrap = $('#talaTimeline'); if(!wrap) return;
   const strikes = talaCurrentBeats(), bl = talaBeatList(strikes);
@@ -6005,13 +6008,51 @@ function talaSetBpm(v){
   inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; });
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
   inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; }); }
+/* Tap tempo. Plain Chatushra: one tap is one beat (the last four taps are averaged, a pause of 2 s starts again). In a nadai you may tap every akshara or only the first of
+   each beat; in a chapu tala every akshara, or the claps as they are kept by hand. The two ways are far apart in speed, so the one that gives an ordinary tempo is taken.
+   Dwi Nadai and Mukhi: the Chatushra beats, as in plain Chatushra. */
 let talaTaps = [];
-$('#talaTap').addEventListener('click', ()=>{
-  const now = performance.now();
-  if(talaTaps.length && now-talaTaps[talaTaps.length-1] > 2000) talaTaps = [];   // a pause of 2 s starts a fresh count
-  talaTaps.push(now); if(talaTaps.length>4) talaTaps.shift();                    // the last four taps are averaged
-  if(talaTaps.length>=2) talaSetBpm(60000 / ((talaTaps[talaTaps.length-1]-talaTaps[0])/(talaTaps.length-1)));
-});
+const TALA_TAP_UNITS = {tishra:6, khanda:10, mishra:14, viloma:14};                         // one beat, in quarter beats of plain Adi (an akshara is 2)
+const TALA_TAP_CLAPS = {khanda:[4,6], mishra:[6,4,4], viloma:[4,4,6]};                       // the claps of one chapu cycle
+function talaTapKind(){ return talaType==='chapu' ? 'chapu' : (talaDwiNadai || talaMukhi!=='off') ? 'mixed' : TALA_TAP_UNITS[talaNadai] ? 'nadai' : 'plain'; }
+function talaTapRead(taps, kind){   // the times of the taps (ms) -> {bpm, how} or null when it is too early to tell
+  const g = taps.slice(1).map((t, i)=>t-taps[i]), sum = a=>a.reduce((x, y)=>x+y, 0), beat = (ms, units)=>60000*units/(4*ms);   // ms for so many quarter beats -> BPM
+  if(!g.length) return null;
+  if(kind==='plain' || kind==='mixed'){ const l = g.slice(-3); return {bpm:beat(sum(l)/l.length, 4), how:''}; }
+  const even = g.slice(-6), avg = sum(even)/even.length, off = sum(even.map(x=>Math.abs(x-avg)))/sum(even), list = [];
+  const add = (bpm, err, how)=>list.push({bpm, how, cost:err*4 + 0.35*Math.abs(Math.log(bpm/80))});
+  add(beat(avg, 2), off, 'every akshara');
+  if(kind==='nadai') add(beat(avg, TALA_TAP_UNITS[talaNadai]), off, 'each beat');
+  else {
+    const p = TALA_TAP_CLAPS[talaChapuPreset] || TALA_TAP_CLAPS.khanda, n = p.length, all = sum(p);
+    if(g.length<2) return null;                                                              // one gap can be a clap or an akshara
+    add(beat(avg, all), off, 'each cycle');
+    const l = g.slice(-6);
+    for(let r=0;r<n;r++){                                                                    // the claps, whichever of them came first
+      const want = l.map((_, i)=>p[(r+i)%n]), k = sum(l)/sum(want), err = sum(l.map((x, i)=>Math.abs(x-want[i]*k)))/sum(l);
+      add(beat(k, 1), err, 'the claps');
+    }
+  }
+  return list.reduce((a, b)=>b.cost<a.cost ? b : a);
+}
+function talaTapAdd(now){
+  const kind = talaTapKind(), plain = kind==='plain' || kind==='mixed', last = talaTaps.length ? now-talaTaps[talaTaps.length-1] : 0;
+  if(talaTaps.length && last > (plain ? 2000 : 6000)) talaTaps = [];
+  else if(!plain && talaTaps.length>1){                                                      // a pause, or a change from one way of tapping to the other: count afresh
+    const avg = (talaTaps[talaTaps.length-1]-talaTaps[0])/(talaTaps.length-1); if(last > avg*2.2) talaTaps = []; else if(last < avg/2.2) talaTaps = talaTaps.slice(-1);
+  }
+  talaTaps.push(now); if(talaTaps.length>(plain ? 4 : 7)) talaTaps.shift();
+  const r = talaTaps.length>1 ? talaTapRead(talaTaps, kind) : null;
+  talaTapHint(r && r.how ? 'You are tapping '+r.how : '');
+  return r ? r.bpm : 0;
+}
+let talaTapHintT = 0;
+function talaTapHint(now){   // the small line under Tap: what to tap in this tala; while tapping, how the taps are read
+  const e = $('#talaTapHint'); if(!e) return; clearTimeout(talaTapHintT);
+  const k = talaTapKind(), t = now || ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[k] || '';
+  e.textContent = t; e.hidden = !t; if(now) talaTapHintT = setTimeout(()=>talaTapHint(), 4000);
+}
+$('#talaTap').addEventListener('click', ()=>{ const b = talaTapAdd(performance.now()); if(b) talaSetBpm(b); });
 // laptop keys on the Tala tab: Space = play/stop, Up/Down = tempo (Shift = 5 at a time)
 document.addEventListener('keydown', e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented) return;
@@ -13889,7 +13930,7 @@ const GUIDE = [
  {id:'laya', tab:'laya', t:'Laya', sub:'Tala', lead:'The Laya tab keeps the beat of a tala, with a hand gesture you can follow. It uses the same Sa as the Tanpura, and the Tanpura can play along.', cards:[
   {t:'Choose your tala', img:'laya-choose', alt:'Choosing a tala', p:'Tap a preset: Adi (1 and 2 kalai), Rupakam, Adi Tishra Nadai, Ata Khanda Jathi, Khanda Chapu, Mishra Chapu, Viloma Chapu, or the Suladi Sapta Talas. To make one yourself, tap Build your own beside it. Lower down, two cards open and close: Fundamental Alankara talas (the seven talas of the Fundamental Alankaras) and Suladi talas in all J\u0101this (each of the seven talas in Tishra, Chatushra, Khanda, Mishra and Sankeerna). Tap a tala to load it, or press Play.', legend:[['The tala.','Tap to see the presets.'],['Total.','How many aksharas in one cycle.'],['Build your own.','Opens the builder.']], go:{label:'Open the Laya tab', tab:'laya'}},
   {t:'Build your own tala', img:'laya-build', alt:'The tala builder', legend:[['The tala so far.','A summary and a ribbon of the cycle.'],['Jaati.','The count of the laghu.'],['Kalai.','How many counts each beat holds.'],['Nadai.','How each beat is divided. Mishra is 3+2+2, Viloma is 2+2+3.']], more:gdList(['<b>Tala type:</b> the family of the tala.','<b>Mukhi:</b> Trimukhi, Panchamukhi or Saptamukhi.','<b>Dwi Nadai:</b> two nadais in one cycle.','<b>Add anga:</b> add a Laghu, Dhruta or Anudhruta to make your own pattern. Patterns can be saved and reused.']), go:{label:'Show it', tab:'laya', fn:'build'}},
-  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first. With Mridangam, Sub-beats add soft strokes between the beats: Nadai follows the count of the nadai, Sarvalaghu is a steady flow.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle, the anga and the tempo.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']], more:'<p>While a tala plays, the finger or palm that counts the beat glows, so you can see which finger is on. If the beat arrives late on Bluetooth earphones, open Settings and move Tala sync towards +, or leave it on Auto. The tala keeps playing with the screen locked. On most phones, Previous and Next on the lock screen change the tempo.</p>'},
+  {t:'Play, tempo and the hand gesture', img:'laya-play', alt:'The tala playing', p:'The hand shows each clap, finger count or wave beat by beat. The current beat is lit while it plays. The button beside Click volume opens the sounds: Classic, Manjira and Mridangam. Tap the play button on a sound to hear it first. With Mridangam, Sub-beats add soft strokes between the beats: Nadai follows the count of the nadai, Sarvalaghu is a steady flow.', legend:[['Hand or Circle.','Choose how the beats are shown.'],['The beat.','Where you are in the cycle, the anga and the tempo.'],['The hand gesture.','Each clap, finger count or wave, beat by beat.'],['The Tanpura.','Starts and stops the Tanpura along with the tala.'],['Minus and plus.','Use them, type the BPM, or drag the slider.'],['Tap.','Tap at the speed you want. In a nadai, tap each beat or each akshara. In a chapu tala, tap each akshara or the claps.'],['Click.','Sets the sound of the beat. The volume slider sets how loud the beat is.']], more:'<p>While a tala plays, the finger or palm that counts the beat glows, so you can see which finger is on. If the beat arrives late on Bluetooth earphones, open Settings and move Tala sync towards +, or leave it on Auto. The tala keeps playing with the screen locked. On most phones, Previous and Next on the lock screen change the tempo.</p>'},
   {t:'Hand background', img:'laya-hand', alt:'The hand with the background colours', p:'The small Background button above the hand opens four colours: cream, green, blue and grey. Choose the one you see best. The hand is drawn in the same colours in every tala.', legend:[['The colours.','Tap the Background button above the hand and these four appear in its place. Tap one to use it.'],['The chosen colour.','The ring shows the colour in use.']]},
   {t:'Tempo plan and Practice helpers', img:'laya-practice', alt:'The Tempo plan card and Practice helpers', legend:[['Play.','Starts the tala.'],['Tempo plan.','Its own card under Play. Tap it to open it (it says On) and the tempo changes by itself. Choose Gradual ramp, Up and down, or Mixed tempos, and what happens when the plan finishes. Tap it again to close it (Off).'],['Count-in.','Inside Practice helpers (tap the card to open it): three clicks before the tala begins, so you can start on the beat.'],['Accent each anga.','Inside Practice helpers: the first beat of every anga is louder, so you hear where one anga ends and the next begins.']],
    more:'<p>Gradual ramp makes the tempo steadily faster or slower: you set where it starts, where it ends, how many rounds at each tempo and how many BPM it changes by. Up and down goes low to high to low, or high to low to high. Mixed tempos lets you build your own steps. When the plan finishes it can Stop, Repeat plan, or Hold last tempo. A plan can be saved as a pattern.</p>', go:{label:'Open the Tempo plan', tab:'laya', fn:'practice'}},
@@ -14218,6 +14259,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01m', date:'1 Jan 2027', items:[
+    {t:'Tap works in every nadai', p:'Choose the tala first, then tap. In Tishra, Khanda, Mishra and Viloma nadai you can tap each beat or each akshara. In a chapu tala, tap each akshara or the claps. The app finds the right BPM.'}],
+    fixes:[]},
   {id:'2027-01-01l', date:'1 Jan 2027', items:[
     {t:'One BPM, one speed', p:'At the same BPM every nadai, Dwi Nadai, Mukhi and chapu tala now runs at the same speed as plain Adi. Before, they ran slower. Your saved talas sound the same as before; only their number has changed.'},
     {t:'Sarvalaghu on the Mridangam', p:'With Mridangam, Sub-beats now has two kinds: Nadai (soft strokes on the count of the nadai) and Sarvalaghu (a steady flow of soft strokes).'}],
@@ -14240,7 +14284,6 @@ const WHATSNEW = [
   {id:'2027-01-01d', date:'1 Jan 2027', items:[
     {t:'New icons in Search', p:'Every heading in Search has its own picture, and so do the tala cards and Practice helpers.', img:'wn-icons', v:'v26'}],
     fixes:['The Tempo plan card is soft green, and its picture has the same colours as the other cards.']},
-  {id:'2027-01-01c', date:'1 Jan 2027', items:[], fixes:['Messages use the full width of the phone, so they cover less.','Full-screen Violin board: the line under it is always in view, the board keeps its size when a note begins, and the names of the strings no longer overlap.','Dark mode: the line above the Violin board is easy to read.','With the phone held sideways, the Pitch meter, the Violin board and the Sadhana rounds fit the screen.','The screen no longer stays on after a very quick Play and Stop.','The Guide has new pictures and today\'s wording.','The steps to add the app to an iPhone match today\'s Safari.','Lessons: the beat dots of 2 kalai stand as 8 and 8, and the writing and size buttons share one row.']},
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
@@ -14505,7 +14548,7 @@ const SR_PLACES = [
   ['tal','Hand background color','Laya tab','light saffron soft sage pale sky original grey picture',()=>{ srGo.laya('#talaHbgTog'); if($('#talaHbgOpts').hidden) $('#talaHbgTog').click(); }],
   ['tal','Play the tala','Laya tab','start stop beat',()=>srGo.laya('#talaPlay'),{t:()=>talaPlaying ? 'Stop' : 'Play', f:()=>$('#talaPlay').click()}],
   ['tal','Tala tempo (BPM)','Laya tab','speed kalapramana faster slower increase decrease',()=>srGo.laya('#talaBpmInput')],
-  ['tal','Tap tempo, tala','Laya tab','tap to the beat',()=>srGo.laya('#talaTap')],
+  ['tal','Tap tempo, tala','Laya tab','tap to the beat akshara nadai chapu claps',()=>srGo.laya('#talaTap')],
   ['tal','Click volume','Laya tab','loud soft tick up down minus plus',()=>srGo.laya('#talaVol')],
   ['tal','Click sound: Classic, Manjira or Mridangam','Laya tab','cymbals talam wood drum tick',()=>srGo.snd()],
   ['tal','Sub-beats: Nadai or Sarvalaghu','Laya tab, Click sound, with Mridangam','between beats aksharas soft strokes',()=>srGo.snd('#sndSub')],
