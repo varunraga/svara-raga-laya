@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const PORT = process.argv[2] || 8765; let bad = 0;
 const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : '  ' + JSON.stringify(x))); if (!c) bad++; };
 const HEADS = ['Play the Tanpura', 'Pick your Sa', 'Not sure of your Sa?', 'Check your pitch', 'Open Sadhana', 'Sing or play', 'Ear training', 'Choose or build a tala', 'Hand or circle', 'Start the tala', 'Find a lesson', 'Make a daily routine', 'Open a lesson', 'Search and help'];
-const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tuOnB'], ['#tuViewSeg button:last-child'], ['#prPick .pr-mode:nth-of-type(-n+4)'], ['#prPick .pr-mode:nth-of-type(n+5)'], ['#tselBtn', '#talaBuildFold > summary'], ['#talaViewSw'], ['#talaDock'], ['#abFind'], ['#abRt'], ['#abHome .ab-n'], ['#btnSearch', '#paneAbhyasa .gq']];
+const TARGET = [['#tpPlay'], ['#tpScaleChips'], ['#tpMicMatch'], ['#tuOnG', '#tuOnB'], ['#tuViewSeg button:last-child'], ['#prPick .pr-mode:nth-of-type(-n+4)'], ['#prPick .pr-mode:nth-of-type(n+5)'], ['#tselBtn', '#talaBuildFold > summary'], ['#talaViewSw'], ['#talaHandPhoto .hand-med', '#talaDock'], ['#abFind'], ['#abRt'], ['#abHome .ab-n'], ['#btnSearch', '#paneAbhyasa .gq']];
 (async () => {
   const b = await chromium.launch();
   for (const [W, H, theme] of [[393, 800, 'light'], [360, 640, 'dark'], [412, 892, 'light'], [820, 1180, 'dark'], [1366, 768, 'light']]) {

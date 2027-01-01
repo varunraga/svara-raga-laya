@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01g -->
+<!-- Build: 2027-01-01h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -534,7 +534,7 @@ input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 /* Tuner / Sadhana switch: smaller icons, a little more room before the word */
 .tu-tabs .vt{gap:12px;font-size:18px;font-weight:800}
 .tu-tabs svg{width:20px;height:20px;stroke-width:1.9}
-.tu-tabs svg.g{width:28px;height:20px}
+.tu-tabs svg.g{width:28px;height:20px}.tu-tabs .ic-mk{flex:none;width:28px;height:28px;margin:-3px -3px 0 0}
 .pr-head{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px 8px 6px;border-radius:14px;background:var(--bar);color:var(--acc)}
 .pr-head b{font-size:17px}
 .pr-head .pr-ic.sm{background:color-mix(in srgb,var(--acc) 20%,var(--bar))}
@@ -2752,7 +2752,7 @@ body.tf-full #paneRaga{padding-bottom:0}
         </div>
                 <div class="tu-tabs" id="tuViewSeg" role="group" aria-label="Tuner or Sadhana">
           <button type="button" data-view="tuner" aria-pressed="true"><span class="vt"><svg class="g" viewBox="1 6 22 15" aria-hidden="true"><path d="M3 17.5a9 9 0 0 1 18 0" stroke-dasharray="6.4 4.5"/><path d="M12 17.5l3.3-5.5"/><circle cx="12" cy="17.5" r="1.9" fill="currentColor" stroke="none"/></svg>Tuner</span><small>Check your pitch live</small></button>
-          <button type="button" data-view="practice" aria-pressed="false"><span class="vt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17.5V5l10-2v6"/><circle cx="5.3" cy="17.5" r="2.7"/><path d="M12.8 17l3 3 5.4-6"/></svg>Sadhana</span><small>Guided svara practice</small></button>
+          <button type="button" data-view="practice" aria-pressed="false"><span class="vt"><i class="ic-mk" style="--m:url(img/ic-sadhana-v1.webp)" aria-hidden="true"></i>Sadhana</span><small>Guided svara practice</small></button>
         </div>
         <button type="button" class="tu-tune" id="tuTuneBtn"><img class="pic pic-violin" src="img/ic-violin-v1.webp" alt=""><span class="tt"><small>Start here</small><b>Tune your strings</b></span><span class="go">Tune now</span></button>
         <div id="tuPick">
@@ -3575,7 +3575,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01g';
+const BUILD = '2027-01-01h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13764,7 +13764,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v29"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v28"],"sadhana-call":[390,1362,"v28"],"sadhana-walk":[390,1211,"v28"],"sadhana-hold":[390,1574,"v28"],"sadhana-round":[390,844],"sadhana-res-call":[390,761],"sadhana-res-walk":[390,683],"sadhana-res-hold":[390,782],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1216],"laya-play":[390,781],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1216],"laya-play":[390,781],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -13867,7 +13867,7 @@ const SPOT = [
   {tab:'raga', prep:()=>tuSetView('practice'), slim:true, at:()=>$$('#prPick .pr-mode').slice(4,7), pad:3, r:16, h:'Ear training', p:'These three train your ear. The app plays a note or a short phrase over a soft Tanpura, and you tap your answer. You only listen, so the microphone stays off. Good with earphones, anywhere.'},
   {tab:'laya', at:()=>[$('#tselBtn'), $('#talaBuildFold summary')], pad:2, r:12, h:'Choose or build a tala', p:'The first box has all the ready talas. <b>Build your own</b> lets you make any tala and save it.'},
   {tab:'laya', at:()=>[$('#talaViewSw')], r:16, h:'Hand or circle', p:'Follow the beats with the hand or a circle. Tap the picture for full screen.'},
-  {tab:'laya', at:()=>[$('#talaDock')], r:40, h:'Start the tala', p:'Play starts it. Minus and plus change the speed.'},
+  {tab:'laya', at:()=>{ const h = $('#talaHandPhoto .hand-med'), d = $('#talaDock'); return innerHeight < 600 ? [d] : [h.offsetWidth ? h : $('#talaCircleWrap'), d]; }, dock:true, pad:3, r:999, h:'Start the tala', p:'Play starts it, and the hand shows every clap, wave and finger count. Minus and plus change the speed.'},
   {tab:'abhyasa', at:()=>[$('#abFind')], r:14, h:'Find a lesson', p:'Tap to see every lesson, or type its name or number.'},
   {tab:'abhyasa', at:()=>[$('#abRt')], r:20, h:'Make a daily routine', p:'Choose the lessons you practise every day and play them in one go.'},
   {tab:'abhyasa', at:()=>{ const b = $('#abHome .ab-n'); return [b && b.parentNode]; }, r:18, h:'Open a lesson', p:'Tap a number to open it, set the speed and play along.'},
@@ -14060,6 +14060,7 @@ const spUnion = L=>{ const x = Math.min(...L.map(q=>q.x)), y = Math.min(...L.map
 function spScroll(st, bh){   // bring the part into view, with room for its bubble
   window.scrollTo(0, 0); const e = st.at().flat().filter(Boolean)[0]; if(!e || e.closest('.appbar, #talaDock')) return;
   const L = spShapes(st, true); if(!L.length) return; const u = spUnion(L), top = $('.appbar').getBoundingClientRect().bottom, bot = $('.nav').getBoundingClientRect().top;
+  if(st.dock){ const d = $('#talaDock').getBoundingClientRect(); window.scrollTo(0, Math.max(0, e.getBoundingClientRect().bottom - (d.height ? d.top : bot) + 16)); return; }   // the picture stands right above the floating bar
   if(st.slim) window.scrollTo(0, Math.max(0, u.Y - bot + 10));   // the tools stand right above the tabs, and the bubble has all the room over them
   else if(st.mid) window.scrollTo(0, Math.max(0, (u.y+u.Y)/2 - (top+bot)/2));
   else if(u.Y > bot-14) window.scrollTo(0, Math.max(0, Math.min(u.Y - (top + (bot-top)*.84), u.y - top - 14)));
@@ -14153,6 +14154,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01h', date:'1 Jan 2027', items:[], fixes:['The welcome tour lights the big hand together with the Play bar.','The Sadhana tab has the same picture as Sadhana in Search.']},
   {id:'2027-01-01g', date:'1 Jan 2027', items:[], fixes:['The dial of the Tuner is now called the Pitch meter.']},
   {id:'2027-01-01f', date:'1 Jan 2027', items:[
     {t:'The Tanpura follows your practice', p:'A Tanpura you start in the Tuner, in Sadhana or in a lesson now stops when you press Stop or the round ends, and comes back by itself when you start again. Pause keeps it playing. One started in the Svara tab is left alone.'},
@@ -14178,14 +14180,7 @@ const WHATSNEW = [
     {t:'Tune your strings has a new look', p:'Ivory and gold, with the four strings right under the picture.'},
     {t:'Minus and plus beside the sliders', p:'Tanpura tempo and volume, Metronome volume and Click volume can be changed in small steps.'},
     {t:'Metronome', p:'The Metronome card in the Svara tab now has its own heading.'}],
-    fixes:['Laya tab: the small Play bar goes away once the Play button is on the screen, and stays away below it.','Laya tab: the two boxes at the top match, and so do the beat card and the Hand and Circle switch.','Lessons: the | and || lines are bolder, and the Tanpura button is easier to see.']},
-  {id:'2026-12-31j', date:'31 Dec 2026', items:[
-    {t:'Listening with earphones', p:'On Android, the app now listens with the phone\u2019s own microphone when any Bluetooth earphones are connected, so the Tanpura stays clear and the Tuner reads steadily. Keep the phone near you. Settings has a new Microphone card to choose, and to see which one is in use.'},
-    {t:'It waits for you', p:'In Sadhana the app no longer takes the svara it has just played for yours.'},
-    {t:'Skip is quicker', p:'Skip goes to the next svara without playing the skipped one. Play only shows you its name first.'},
-    {t:'Microphone off when you leave', p:'Going back from the Tuner or from a round now turns the microphone off.'},
-    {t:'Studio and Synth', p:'Changing the Tanpura sound now fades one out and the other in, without a jump in volume.'}],
-    fixes:['iPhone: an opening picture when the app starts (remove the app from the Home Screen and add it again to see it).','iPhone: swiping back from the left edge no longer flashes an older page.','Lessons: Stop stays on the same row, and Repeat sits right under the beat dots.','The Tuner tour comes before the Start card, and the Tuner always shows Violin or Voice at the top.','Piano (synth.) is now called Synth.']}
+    fixes:['Laya tab: the small Play bar goes away once the Play button is on the screen, and stays away below it.','Laya tab: the two boxes at the top match, and so do the beat card and the Hand and Circle switch.','Lessons: the | and || lines are bolder, and the Tanpura button is easier to see.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
