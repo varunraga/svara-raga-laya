@@ -62,7 +62,7 @@ async function run(name, ctxOpts) {
 
   // Other tabs: floating bar, stacked with the Tanpura bar
   await page.evaluate(() => tpStart());
-  await page.click('.tab[data-tab="raga"]'); await wait(450);
+  await page.click('.tab[data-tab="abhyasa"]'); await wait(450);
   let r = await page.evaluate(() => ['#mtFloatBar', '#tpFloatBar'].map(s => { const e = $(s); return getComputedStyle(e).display === 'none' ? null : e.getBoundingClientRect().toJSON(); }));
   ok(r[0] && r[1] && !overlap(r[0], r[1]), name + ': metronome and Tanpura bars both show on another tab without overlapping', r);
   ok(await page.evaluate(() => /Metronome · 95/.test($('#mtFloatLabel').textContent)), name + ': metronome bar shows the BPM');

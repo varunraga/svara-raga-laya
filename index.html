@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01h -->
+<!-- Build: 2027-01-01i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -200,9 +200,11 @@ body.deep-abhyasa #paneAbhyasa .tab-ttl,body.deep-raga #paneRaga .tab-ttl{displa
 .netbar{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 10px);z-index:60;display:none;align-items:center;gap:8px;background:var(--tx);color:var(--bg);padding:8px 8px 8px 14px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:var(--shadow)}
 .netbar.show{display:flex}
 /* the floating Play bar sits in the same spot: lift this message above it so it is never hidden */
-body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 72px)}
+body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .netbar{bottom:calc(var(--msgB, calc(var(--navH) + env(safe-area-inset-bottom) + 70px)) + 10px)}   /* --msgB: the top of the highest floating bar, measured (msgPlace) */
 /* same for the short pop-up messages (toasts): never over the Play bar or other floating bars */
-body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 76px)}
+body:has(#talaDock[style*="flex"],.float-bar[style*="flex"],.ab-fbar[style*="flex"]) .toast{bottom:calc(var(--msgB, calc(var(--navH) + env(safe-area-inset-bottom) + 70px)) + 12px)}
+/* the Install and Ready offline bars wait for everything else: a pop-up, the tours, the Start cards, the full-screen Tuner, a round, a lesson */
+body:has(.modal-bg.show,.guide.show,.tour.show,.srch.show,#wnOv,#micAsk,#micCard,#tuTour:not([hidden]),#tuReady:not([hidden]),#paneRaga.on #prRun:not([hidden])) .netbar,body.tf-full .netbar,body.ab-lesson .netbar{display:none!important}
 /* on a lesson page the Tanpura / Violin / Play bar is two rows tall: lift the messages above all of it */
 body.ab-lesson .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 138px)}
 body.ab-lesson .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 142px)}
@@ -1818,8 +1820,6 @@ button,summary,[role=button],.nav,.appbar,.banner{-webkit-user-select:none;user-
 .tu-ref{flex:0 0 108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 6px;border-radius:12px;border:2px solid var(--on);background:var(--card);color:var(--tx);font:inherit;line-height:1.1;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .tu-ref b{font-size:13.5px;font-weight:800}.tu-ref small{font-size:12px;color:var(--mut);font-weight:600}
 .tu-ref[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#16120a}.tu-ref[aria-pressed="true"] small{color:#16120a}
-body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 84px)}
-body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 88px)}
 .tu-chip[role="button"]{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}
 .tu-chip.sel{outline:3px solid var(--acc);outline-offset:1px}
 .tu-ladhint{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--mut)}
@@ -1878,8 +1878,6 @@ body:has(#paneRaga.on #prView:not([hidden]) #prRun:not([hidden])) .toast{bottom:
 .tu-tp .lab-ico{display:none}
 .tu-dock .tu-tp .lab-word{display:none}
 .tu-dock .tu-tp .lab-ico{display:block;height:34px;width:auto;object-fit:contain}
-body:has(#paneRaga.on #tuView:not([hidden])) .netbar{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 138px)}
-body:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bottom) + 142px)}
 body.tf-full:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vvB,0px) + env(safe-area-inset-bottom) + 168px)}   /* above the two rows of buttons, not on them */
 
 /* ---- Build your own tala, new look: bold headings with an amber rule, option tiles with a tick, cycle cards with a coloured stripe ---- */
@@ -3575,7 +3573,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01h';
+const BUILD = '2027-01-01i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3689,7 +3687,13 @@ function tpPeakNow(){ const b = tpVoice && tpVoice.entry && tpVoice.entry.buffer
   return b._pk; }
 function micLift(){ if(!(micTracksOpen > 0 && micNow.ear)) return 1; if(!IS_IOS) return 1.6;
   const v = +$('#tpVol').value/100, bus = v*v*((tpVolLoaded || tpVolSrc())==='studio' ? TP_STUDIO_LEVEL : 1); return Math.max(1.6, Math.min(3.2, 0.92/Math.max(0.01, bus*tpPeakNow()))); }
-function micBoost(quick){ if(!tpBoost) return; const g = tpBoost.gain, now = tpCtx.currentTime, to = micLift(); if(g._to===to) return; g._to = to; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.setTargetAtTime(to, now, quick===true ? 0.04 : 0.2); }
+/* When the microphone closes, the earphones go back to their loud music sound at once: a Tanpura still lifted would jump out. So it is hushed
+   at that moment, and comes back at its own level a little later (if it still plays). A microphone that is only fetched again changes nothing. */
+let micBoostT = 0;
+function micBoost(quick){ if(!tpBoost || (!micTracksOpen && (micKeep || tuReviving))) return; const g = tpBoost.gain, now = tpCtx.currentTime, to = micLift(), was = g._to || 1; if(g._to===to) return; g._to = to; clearTimeout(micBoostT); g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+  if(to===1 && was > 1){ g.setTargetAtTime(0, now, 0.015); const up = ()=>{ if(!tpPlaying && tpFading){ micBoostT = setTimeout(up, 250); return; }   // strings still ringing down stay hushed to their end
+    const t = tpCtx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(1, t, 0.25); }; micBoostT = setTimeout(up, 700); return; }
+  g.setTargetAtTime(to, now, quick===true ? 0.04 : 0.2); }
 function micSync(){   // the Microphone card in Settings
   const o = $('#micUse'); if(!o) return;
   if(IS_IOS) $('#micNote').textContent = 'On an iPhone the sound follows the microphone. With Bluetooth earphones, Automatic uses the earphones for both. Phone hears notes better, but the Tanpura then plays from the phone\u2019s speaker. To stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow (for every website in Safari).';
@@ -3886,6 +3890,7 @@ function lsSet(k, v){ try{ localStorage.setItem('srl_'+k, v); }catch(e){ dbgCatc
 
 /* ---------- toast and modals ---------- */
 function toast(msg){
+  try{ msgPlace(); }catch(_){ }
   const t = $('#toast'); t.textContent = msg; t.classList.remove('act'); t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2800);
 }
@@ -4315,9 +4320,18 @@ function offStart(){
 
 // the bar: 'ready' once, then the install suggestion once
 let nbMode = '', nbTimer = 0, nbSaveHid = false;
-function nbBlocked(){
-  return !!document.querySelector('.modal-bg.show, #guide.show, #tour.show') || (typeof talaPvIsOpen!=='undefined' && talaPvIsOpen)
-    || ['#guide','#tour'].some(s=>{ const e=$(s); return e && getComputedStyle(e).display!=='none'; });
+/* Something else has the screen: a pop-up, one of the tours, a Start card, the full-screen Tuner, a round, a lesson. The welcome tour counts from the
+   very start, while its picture is still loading. The small bars and What's new wait for it. */
+function scrBusy(){
+  return !!document.querySelector('.modal-bg.show, #guide.show, #tour.show, .srch.show, #wnOv, #micAsk, #micCard, #tuTour:not([hidden]), #tuReady:not([hidden]), #paneRaga.on #prRun:not([hidden])')
+    || document.body.classList.contains('ab-lesson') || !!tuFull || (typeof talaPvIsOpen!=='undefined' && talaPvIsOpen)
+    || (!lsGet('tour_seen') && performance.now() < 15000 && (!navigator.webdriver || /[?&]tour=1/.test(location.search)));
+}
+let nbFreeAt = 0;   // when the screen became free: the bar comes two seconds later, not in the same moment
+function nbBlocked(){ const now = performance.now(); if(scrBusy()){ nbFreeAt = 0; return true; } if(!nbFreeAt) nbFreeAt = now; return now - nbFreeAt < 2000; }
+function msgPlace(){   // how far up the highest floating bar reaches, so that a message stands right above it
+  const T = ['#talaDock','#tpFloatBar','#mtFloatBar','#talaFloatBar','#abBar'].map(q=>{ const e = $(q); return e && e.offsetHeight ? e.getBoundingClientRect().top : Infinity; }), t = Math.min(...T);
+  const v = isFinite(t) ? Math.round(window.innerHeight - t)+'px' : ''; if(msgPlace.v!==v){ msgPlace.v = v; if(v) document.documentElement.style.setProperty('--msgB', v); else document.documentElement.style.removeProperty('--msgB'); }
 }
 function barWanted(){
   if(nbBlocked()) return '';
@@ -4328,6 +4342,7 @@ function barWanted(){
 }
 function nbSavingText(){ return 'Saving the app to your phone: '+offState.ready+' of '+offState.total+'. It is about 20.6 MB, so use Wi-Fi if you can and keep this open. When it says Ready offline, it works without internet.'; }
 function barUpdate(){
+  msgPlace();
   const want = barWanted();
   if(want==='saving' && nbMode==='saving'){ $('#nbTxt').textContent = nbSavingText(); return; }
   if(want===nbMode) return;
@@ -4351,7 +4366,7 @@ function barUpdate(){
 }
 $('#nbNo').addEventListener('click', ()=>{ if(nbMode==='saving'){ nbSaveHid = true; barUpdate(); return; } lsSet(nbMode==='ready' ? 'offline_told' : 'inst_no', '1'); barUpdate(); });
 $('#nbGo').addEventListener('click', ()=>{ instRun(); });
-setInterval(barUpdate, 1500);
+setInterval(barUpdate, 1000);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message', e=>{
     const d = e.data||{};
@@ -5442,7 +5457,7 @@ function tpStart(){
   tpMediaSessionUpdate();
   tpSleepArm(); setTimeout(tpPrewarmNeighbours, 1500);
 }
-// quick=true stops at once; otherwise the strings ring down over about a second and a half.
+// quick=true stops at once, a number fades in that many seconds; otherwise the strings ring down over about a second and a half.
 function tpStop(quick){
   const wasPlaying = tpPlaying;
   tpPlaying = false; tpHeld = false; clearTimeout(tpHeldTimer);
@@ -5450,8 +5465,9 @@ function tpStop(quick){
   ++tpGen; tpPreparing = false;
   if(tpVoice && tpCtx){
     const v = tpVoice, prev = v.prev;
-    tpRetireVoice(v, quick===true ? 0.08 : 1.5);
-    if(quick!==true){ tpFading = {gain:v.gain, src:v.src, prev}; setTimeout(()=>{ if(tpFading && tpFading.gain===v.gain) tpFading = null; }, 1700); }
+    const sec = typeof quick==='number';
+    tpRetireVoice(v, quick===true ? 0.08 : sec ? quick : 1.5);
+    if(quick!==true && !sec){ tpFading = {gain:v.gain, src:v.src, prev}; setTimeout(()=>{ if(tpFading && tpFading.gain===v.gain) tpFading = null; }, 1700); }
   }
   tpVoice = null;
   clearTimeout(tpSleepT); tpSleepEnd = 0; tpSleepSync();
@@ -7305,6 +7321,7 @@ function updateTalaFloatBar(){
     if(mt){ mt.style.left = ''; mt.style.transform = ''; $('#mtFloatLabel').textContent = 'Metronome · '+mtBpmNow+' BPM'; if(mtOn){ place(mt); } }
     if(tpBar){ tpBar.style.left = ''; tpBar.style.transform = ''; if(tpOn){ place(tpBar); } }
   }
+  try{ msgPlace(); }catch(e){ dbgCatch('msgPlace', e); }
 }
 { let _raf = 0; const kick = ()=>{ if(_raf) return; _raf = requestAnimationFrame(()=>{ _raf = 0; updateTalaFloatBar(); }); };
   document.addEventListener('scroll', kick, true); window.addEventListener('resize', kick);
@@ -8545,7 +8562,7 @@ let tuEarTold = false, tuReviving = false, tuInRestart = false;   // while the m
 const tuShownOn = ()=>tuOn || tuReviving;
 async function tuRestartMic(why){   // the phone took the microphone away: get it back without the player doing anything
   tuLastRestart = performance.now(); tuState.state = 'reconnecting'; tuPaint();
-  const own = tuOwnStream, h = tuHeal, back = own && (tuOnRagaTab() || abOnTab()); micKeep = IS_IOS && back; tuReviving = back; tuInRestart = true; tuStop(); tuInRestart = false; micKeep = false; tuHeal = h; if(back){ await tuStart(); if(tuReviving){ tuReviving = false; if(!tuOn) tuRender(); } if(!tuOn && IS_IOS && !micTracksOpen) audioSessionSet('playback'); }
+  const own = tuOwnStream, h = tuHeal, back = own && (tuOnRagaTab() || abOnTab()); micKeep = IS_IOS && back; tuReviving = back; tuInRestart = true; tuStop(); tuInRestart = false; micKeep = false; tuHeal = h; if(back){ await tuStart(); if(tuReviving){ tuReviving = false; if(!tuOn) tuRender(); } micBoost(); if(!tuOn && IS_IOS && !micTracksOpen) audioSessionSet('playback'); }
   debugLog('tuner: microphone reconnected ('+why+')');
 }
 // earphones connected or taken away while listening: choose the microphone again
@@ -8558,10 +8575,18 @@ audioUsers.add(()=>tuOn);   // the app's audio guard wakes the sound engine for 
    next Start, unless the player has used its own button in between. One that was already playing, from the Svara tab, is left alone. */
 let tuTpBack = false;
 function tuTpOwn(){ return (!!tuFull && tfTpWas===false) || stTpWas===false; }
-function tuTurnOff(){ const own = tuTpOwn() && tpPlaying; tuStop(); if(own){ tuTpBack = true; try{ tpStop(); tuTpSync(); }catch(e){ dbgCatch('tuTurnOff', e); } } }
+/* With Bluetooth earphones in call mode the Tanpura fades out first, and the microphone closes when it is silent: the earphones then go back to
+   their loud sound with nothing playing. Pressing the button again in that half second keeps the tuner on and brings the Tanpura back. */
+let tuFadeT = 0;
+function tuTurnOff(now){
+  if(tuFadeT){ clearTimeout(tuFadeT); tuFadeT = 0; if(now!==true){ tuTpResume(); return; } }
+  const own = tuTpOwn() && tpPlaying, soft = own && now!==true && micNow.ear && micTracksOpen > 0 && !tuReviving;
+  if(soft){ tuTpBack = true; try{ tpStop(0.45); tuTpSync(); }catch(e){ dbgCatch('tuTurnOff', e); } tuFadeT = setTimeout(()=>{ tuFadeT = 0; if(tuShownOn()) tuStop(); }, 650); return; }
+  tuStop(); if(own){ tuTpBack = true; try{ tpStop(); tuTpSync(); }catch(e){ dbgCatch('tuTurnOff', e); } } }
 function tuTpResume(){ if(!tuTpBack) return; tuTpBack = false; if(tpPlaying || !tuTpOwn()) return; try{ tpStart(); tuTpSync(); }catch(e){ dbgCatch('tuTpResume', e); } }
 function tuMicOff(){ if(tuStarting || (tuOn && tuOwnStream)) tuStop(); }   // leaving a page that listens: the microphone goes off with it
 function tuStop(){
+  clearTimeout(tuFadeT); tuFadeT = 0;
   if(!tuInRestart) tuReviving = false;
   if(tuStarting){ tuStartGen++; tuStarting = null; if(!tuOn){ tuSetStatus(''); tuRender(); } }
   if(!tuOn) return;
@@ -9607,7 +9632,7 @@ $$('#tuModeSeg button').forEach(b=>b.addEventListener('click', ()=>{
   tuHist = []; tuCur = null; tuLockString = -1; tuRender();
 }));
 document.addEventListener('srl:tab', e=>{ if(e.detail!=='raga' && tuFull){ tuFull = null; tfSync(true); } if(e.detail!=='raga') tuRefStop(); if(e.detail!=='raga' && tuShownOn()) tuStop(); if(e.detail==='raga') tuRender(); });
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ((tuOn && tuOwnStream) || tuReviving)) tuTurnOff(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ((tuOn && tuOwnStream) || tuReviving)) tuTurnOff(true); });
 
 
 /* ---------- Tuner full screen: the Pitch meter view ('gauge' in the code) and the Violin board view, with an always-visible switch ---------- */
@@ -14154,6 +14179,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-01i', date:'1 Jan 2027', items:[], fixes:['iPhone with Bluetooth earphones: the Tanpura fades out when the Tuner stops, without a sudden loud moment.','The Install and Ready offline messages stand right above the tabs on every page, and wait until the tours and other windows are closed.']},
   {id:'2027-01-01h', date:'1 Jan 2027', items:[], fixes:['The welcome tour lights the big hand together with the Play bar.','The Sadhana tab has the same picture as Sadhana in Search.']},
   {id:'2027-01-01g', date:'1 Jan 2027', items:[], fixes:['The dial of the Tuner is now called the Pitch meter.']},
   {id:'2027-01-01f', date:'1 Jan 2027', items:[
@@ -14174,13 +14200,7 @@ const WHATSNEW = [
     {t:'Lessons in neat columns', p:'Every lesson is now written in a table, one column for each svara. Jhanti varisai has the laghu on the first line and the two dhrutams on the second.'},
     {t:'Tune your strings', p:'The card at the top of the Tuner now stands out in gold. Start there before you practise the violin.'}],
     fixes:['iPhone: the heading stays in place when you pull the page down.','The floating Tala bar leaves with the Laya tab.','Shyamale Meenakshi and Vande Meenakshi: the || lines stand at both ends of every line.','Ninne Kori: the svaras of Chittai swaram 4 are corrected.','The full-screen Tuner fits the screen, and its Violin board keeps its size while the Tanpura plays.','A Tanpura started in the full-screen Tuner or in Tune your strings stops when you leave that page.','Laya and Svara tabs, Settings: small touches to the cards.']},
-  {id:'2026-12-31l', date:'31 Dec 2026', items:[], fixes:['The list of old updates is no longer in Settings and Search.']},
-  {id:'2026-12-31k', date:'31 Dec 2026', items:[
-    {t:'Varnams: the Charanam before each Chittai swaram', p:'In 2nd speed and Tishra, the Charanam is now sung as many times as needed, so that each Chittai swaram is sung only once and ends on the last beat. In 2nd speed that is once before a Chittai swaram of 1 or 3 avartanas, and twice before one of 2 or 4.'},
-    {t:'Tune your strings has a new look', p:'Ivory and gold, with the four strings right under the picture.'},
-    {t:'Minus and plus beside the sliders', p:'Tanpura tempo and volume, Metronome volume and Click volume can be changed in small steps.'},
-    {t:'Metronome', p:'The Metronome card in the Svara tab now has its own heading.'}],
-    fixes:['Laya tab: the small Play bar goes away once the Play button is on the screen, and stays away below it.','Laya tab: the two boxes at the top match, and so do the beat card and the Hand and Circle switch.','Lessons: the | and || lines are bolder, and the Tanpura button is easier to see.']}
+  {id:'2026-12-31l', date:'31 Dec 2026', items:[], fixes:['The list of old updates is no longer in Settings and Search.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
@@ -14236,7 +14256,7 @@ function wnOpen(rels){
 // once after an update (not in automatic test browsers, unless asked for with ?whatsnew=1)
 if(!navigator.webdriver || /[?&]whatsnew=1/.test(location.search)) setTimeout(()=>{
   try{ const r = wnPending(); if(!r.length) return;
-    if($('#tour').classList.contains('show') || $$('.modal-bg.show').length || $('#guide').classList.contains('show') || SR.open || micAskIsOpen()) return;   // not on top of something else; it shows at the next open
+    if(scrBusy()) return;   // not on top of something else; it shows at the next open
     wnOpen(r); }catch(e){ dbgCatch && dbgCatch('whatsNew', e); }
 }, 1800);
 

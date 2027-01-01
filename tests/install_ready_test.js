@@ -84,7 +84,7 @@ const waitReady = p => p.waitForFunction(() => offReady && offReady(), null, { t
   ({ c, p, errs } = await open(b, 'android'));
   await waitReady(p); await p.evaluate(() => { localStorage.removeItem('srl_offline_told'); tourOpen(); }); await p.waitForTimeout(2200);
   ok(await barText(p) === '', 'the bar waits while the welcome tour is open', await barText(p));
-  await p.evaluate(() => document.getElementById('tour').classList.remove('show')); await p.waitForTimeout(2200);
+  await p.evaluate(() => document.getElementById('tour').classList.remove('show')); await p.waitForTimeout(3600);
   ok(/Ready offline/.test(await barText(p)), 'and shows once the tour is closed');
   await c.close();
   await b.close(); console.log(bad ? 'FAILED ' + bad : 'ALL PASSED'); process.exit(bad ? 1 : 0);
