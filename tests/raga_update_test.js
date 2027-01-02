@@ -57,7 +57,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => document.querySelector('#tuSteadySeg [data-steady="0"]').click()); await wait(100);
     ok(await page.evaluate(() => tuPrefs().steady === false && !tuSteadyOn()), T + 'Live is remembered');
     await page.evaluate(() => document.querySelector('#tuSteadySeg [data-steady="1"]').click());
-    await page.click('#tuWhatBtn'); await wait(300);
+    await page.click('#tuNamesBtn'); await wait(300);
     const tbl = await page.evaluate(() => ({ vis: $('#mdNames').classList.contains('on') || getComputedStyle($('#mdNames')).display !== 'none', rows: [...$$('#tuNamesTbl tr')].map(r => r.textContent) }));
     ok(tbl.vis && tbl.rows.some(r => /Ga3.*Antara Gandhara/.test(r)) && tbl.rows.some(r => /Ri2.*Ga1/.test(r)), T + 'the names sheet gives the full Carnatic names', tbl);
     await page.click('#mdNames [data-close]'); await wait(200);

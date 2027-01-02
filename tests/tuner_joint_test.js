@@ -60,8 +60,8 @@ let fails = 0; const ok = (n, c, x)=>{ console.log((c ? 'PASS ' : 'FAIL ')+n+(c 
     // 4 names sheet
     await p.evaluate(()=>tfOpen('gauge')); await p.waitForTimeout(300); await p.evaluate(()=>{ const bt = document.querySelector('#tuWhatBtn'); bt.scrollIntoView({block:'center'}); }); await p.evaluate(()=>document.querySelector('#tuWhatBtn').click()); await p.waitForTimeout(500);
     const nm2 = await p.evaluate(()=>({paras:document.querySelectorAll('#mdNames .modal > p').length, txt:document.querySelector('#mdNames .modal').innerText, rows:[...document.querySelectorAll('#tuNamesTbl tr')].map(r=>r.innerText.replace(/\s+/g,' '))}));
-    ok(nm+': names sheet has three short paragraphs and no cents or piano talk', nm2.paras===3 && !/cent|piano/i.test(nm2.txt), {paras:nm2.paras});
-    ok(nm+': names table has the full names and shared names', nm2.rows.length===13 && nm2.rows.some(r=>/Ri2.*Ga1.*Chatushruti Rishabha/.test(r)) && nm2.rows.some(r=>/Ri3.*Ga2.*Shatshruti Rishabha/.test(r)) && nm2.rows.some(r=>/Ri1.*Shuddha Rishabha/.test(r)), nm2.rows);
+    ok(nm+': names sheet has five short paragraphs and no cents or piano talk', nm2.paras===5 && !/cent|piano/i.test(nm2.txt), {paras:nm2.paras});
+    ok(nm+': names table has the full names and shared names', nm2.rows.length===13 && nm2.rows.some(r=>/Ri2.*Ga1.*Chatushruti Rishabha/.test(r)) && nm2.rows.some(r=>/Ga2.*Ri3.*Sadharana Gandhara.*Shatshruti Rishabha/.test(r)) && nm2.rows.some(r=>/Ri1.*Shuddha Rishabha/.test(r)), nm2.rows);
     await p.screenshot({path:'/tmp/cmp/tj_'+nm.replace(/\W/g,'')+'_names.png'});
     await p.click('#mdNames [data-close]'); await p.waitForTimeout(300); await p.evaluate(()=>tfClose()); await p.waitForTimeout(300);
     // 5 board card
