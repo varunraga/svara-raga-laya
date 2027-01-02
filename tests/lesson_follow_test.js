@@ -1,0 +1,17 @@
+// While a lesson plays, the svara that sounds must be seen whole: below (or beside) the hand card and above the bar. iPad upright and sideways, laptop, phone.
+// Run: NODE_PATH=$(npm root -g) node tests/lesson_follow_test.js 8765
+const { chromium } = require('playwright'); const PORT = process.argv[2] || 8765; let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : '  ' + JSON.stringify(x))); };
+(async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const run = async (name, w, h, type, num, one) => { const pad = !/laptop|phone/.test(name), c = await b.newContext({ viewport: { width: w, height: h }, screen: { width: Math.min(w, h), height: Math.max(w, h) }, isMobile: !/laptop/.test(name), hasTouch: !/laptop/.test(name), serviceWorkers: 'block', ...(pad ? { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Safari/605.1.15' } : {}) }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(k => { for (const q of ['srl_tour_seen', 'srl_offline_told', 'srl_inst_no', 'srl_fs_hint']) localStorage.setItem(q, '1'); localStorage.setItem('srl_whats_seen', '2099'); if (k) { Object.defineProperty(navigator, 'platform', { value: 'MacIntel' }); Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }); } }, pad);
+    await p.goto('http://localhost:' + PORT + '/index.html'); await p.waitForTimeout(900);
+    const r = await p.evaluate(async ([type, num]) => { const nap = ms => new Promise(z => setTimeout(z, ms)); go('abhyasa'); abOpenLesson(type, num); await nap(300); abPrefs().mode = 'listen'; abPrefs().bpm = type === 'varnam' ? 170 : 130; abOpenPractice(); await nap(300); $('#abPlay').click();
+      const o = { n: 0, hid: [], rows: new Set([...$$('#abNotes [data-line="0"] .ab-bt')].map(x => Math.round(x.getBoundingClientRect().top))).size }, t0 = performance.now(); let last = -2;
+      while (performance.now() - t0 < 24000) { await nap(60); if (!abRun) { if (o.n) break; continue; } if (abRun.cur === last) continue; last = abRun.cur; if (last < 0) continue; await nap(330); const e = $('#abNotes .ab-s.cur'); if (!e) continue;
+        const q = e.getBoundingClientRect(), bar = $('#abBar').getBoundingClientRect(), pin = $('#abPin').getBoundingClientRect(), top = pin.right <= q.left + 2 ? 0 : pin.bottom; o.n++; if (q.bottom > bar.top || q.top < top - 1) o.hid.push([e.textContent, Math.round(q.top), Math.round(q.bottom), Math.round(top), Math.round(bar.top)]); }
+      const f = $('.ab-hand').getBoundingClientRect(); o.square = Math.abs(f.width - f.height) < .6; o.scrolled = o.n; return o; }, [type, num]);
+    ok(r.n > 12 && r.hid.length <= 1, name + ', ' + type + ': the ' + r.n + ' svaras that sounded could be seen', r.hid); if (one) ok(r.rows === 1, name + ', ' + type + ': eight svaras in one row', r.rows); ok(r.square, name + ': the hand\u2019s frame is as tall as it is wide'); ok(!errs.length, name + ': no page errors', errs); await c.close(); };
+  await Promise.all([run('iPad sideways', 1024, 768, 'sarali', 7, true), run('iPad sideways', 1180, 820, 'varnam', 1)]);
+  await Promise.all([run('iPad upright', 768, 1024, 'varnam', 1), run('iPad upright', 820, 1180, 'sarali', 7, true)]);
+  await Promise.all([run('small laptop', 1000, 640, 'varnam', 1), run('phone', 390, 760, 'varnam', 1)]);
+  await b.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0); })();

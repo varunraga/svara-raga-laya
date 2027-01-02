@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02j -->
+<!-- Build: 2027-01-02k -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1363,9 +1363,10 @@ body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bo
   .tala-stage{display:flex;flex-direction:column;align-items:center;padding:20px 10px 10px;gap:12px}
   /* ===== Tala hand: the medallion (same picture stack in both apps) ===== */
   .tala-hand-photo{width:100%;display:flex;flex-direction:column;align-items:center}
-  .hand-med{width:min(330px,88%);aspect-ratio:1;border-radius:50%;background:#fff;border:9px solid #3A2A1A;overflow:hidden;position:relative;box-shadow:0 10px 26px rgba(40,20,5,.18)}
+  .hand-med{width:min(330px,88%);border-radius:50%;background:#fff;border:9px solid #3A2A1A;overflow:hidden;position:relative;box-shadow:0 10px 26px rgba(40,20,5,.18)}
   :root[data-theme="dark"] .hand-med{border-color:#3A3026;box-shadow:0 0 0 6px rgba(255,177,0,.08),0 12px 30px rgba(0,0,0,.6)}
   .hand-med{background:#bababa}
+  .hand-med::before{content:"";display:block;padding-top:100%}   /* as tall as it is wide. Not aspect-ratio: an iPad from before iPadOS 16 adds the border to the height, so the frame was 10 px taller than wide and the round picture did not fit it */
   .hand-canvas{position:absolute;inset:0;width:100%;height:100%}
   .tablet .hand-canvas canvas{will-change:transform}   /* always a layer of its own: on a page shown bigger an older iPad left thin lines across the fingers when it drew the hand into the page */
   .hand-canvas canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;user-select:none;-webkit-user-select:none;pointer-events:none}
@@ -1688,7 +1689,7 @@ body.deep-abhyasa #paneAbhyasa .gq,body.deep-raga #paneRaga .gq{display:none}
 .wl-sh{position:absolute;left:0;right:0;bottom:0;top:calc(var(--w,100vw)*1.4293);background:linear-gradient(to bottom,transparent,rgba(11,42,30,.5) 26%,rgba(11,42,30,.86) 50%,rgba(11,42,30,.97) 75%)}
 .wl.wide .wl-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,#0B2A1E,transparent 7%,transparent 93%,#0B2A1E)}
 .wl-top{position:absolute;left:0;right:0;top:max(28px,calc(var(--st) + 6px));text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.6);z-index:1}
-.wl-top img{display:block;margin:0 auto;width:calc(var(--w,393px)*.2137 - min(24px,var(--st)*.45));height:auto;aspect-ratio:1;border-radius:25%;border:2px solid #FFC04A;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box}
+.wl-top img{display:block;margin:0 auto;width:calc(var(--w,393px)*.2137 - min(24px,var(--st)*.45));height:auto;aspect-ratio:auto 1;border-radius:25%;border:2px solid #FFC04A;box-shadow:0 4px 18px rgba(0,0,0,.5);box-sizing:border-box}
 .wl-top small{display:block;font-size:15px;line-height:1.3;margin-top:7px}
 .wl-top h2{display:inline-block;margin:1px 0 0;font:400 41px/1.15 var(--serif);color:#FFC04A;white-space:nowrap}
 .wl-bot{position:absolute;left:24px;right:24px;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:1}
@@ -2773,7 +2774,7 @@ body.ab-prac.ab-showbars:not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:130px
   #tuHost.prf #prRun.v-note:not(.r-dict):not(.r-ear) .pr-orb{--orb:min(190px,27dvh)} #tuHost.prf #prRun.v-note:not(.r-dict) .pr-big{font-size:64px} #tuHost #prRun.v-note:not(.r-dict) #prGauge{max-width:420px;max-height:38dvh} #tuHost.prf #prRun.r-ear:not(.r-dict) .pr-orb{--orb:min(170px,25dvh)} #tuHost.prf #prRun.r-ear:not(.r-dict) .et-ans{gap:10px;margin-top:14px} #tuHost.prf #prRun.r-ear:not(.r-dict) .et-b{min-height:62px;font-size:20px}
   body.ab-prac:not(.ab-showbars) .ab-fbar{width:calc(100vw - 24px)} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:min(225px,max(140px,calc(100dvh - 430px)))!important}
   /* a lesson: the hand on the left, the lines on the right; with the violin: the hand card on the left, the board on the right */
-  #paneAbhyasa .ab-bt{font-size:26px!important;min-width:52px;min-height:62px} #paneAbhyasa .ab-bxs{gap:8px 12px} #paneAbhyasa .ab-anga{gap:5px 4px} #paneAbhyasa .ab-pint b{font-size:23px}
+  #paneAbhyasa .ab-bt{font-size:clamp(22px,2.6vw,26px)!important;min-width:clamp(43px,5vw,52px);min-height:62px} #paneAbhyasa .ab-bxs{gap:8px 12px} #paneAbhyasa .ab-anga{gap:5px 4px} #paneAbhyasa .ab-pint b{font-size:23px}
   body.ab-prac:not(.ab-showbars) main{max-width:none} body.ab-prac .pane-foot{display:none}
   body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson.prac{display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:16px;align-items:start} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abHead{grid-column:1/-1} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin{grid-column:1;flex-direction:column;text-align:center;margin:10px 0 0} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin .ab-pint{align-items:center} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin .ab-pint>*{margin-left:auto;margin-right:auto} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson .ab-book{grid-column:2;margin-top:10px}
   body.ab-vbon.ab-prac:not(.ab-showbars) #abLesson.prac{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:14px;align-items:start} body.ab-vbon.ab-prac:not(.ab-showbars) #abLesson.prac>*{grid-column:2} body.ab-vbon.ab-prac:not(.ab-showbars) #abPin{grid-column:1!important;grid-row:1/4;flex-direction:column;align-items:stretch;padding:12px}
@@ -3761,7 +3762,7 @@ if(!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb,red 
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02j';
+const BUILD = '2027-01-02k';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13540,6 +13541,25 @@ function abMark(e, off){
   const R = abRun, m = abJudge(R, e, off); if(m.c!=='ok' && abCutOff(R, e, off)) return; abKeep(R, m);
   const el = $('#abNotes [data-i="'+e.i+'"]'); if(el){ el.classList.remove('c-ok','c-near','c-off'); el.classList.add('c-'+R.marks[e.i].c); }
 }
+/* The line that sounds stays in sight: between the hand card (above it, or beside it on an iPad held sideways and on a laptop) and the bar below.
+   A new line (isLine) is brought up when it, or beside the card the line after it, would lie under the bar. Inside a line that is taller than the
+   room, the svara that sounds is followed. After the player has moved the page by hand, it is left alone until the next line. */
+let abHandMoved = false;
+['touchmove','wheel'].forEach(t=>document.addEventListener(t, ()=>{ abHandMoved = true; }, {passive:true}));
+function abFollow(R, el, isLine){
+  const pin = $('#abPin'), now = performance.now(); if(isLine) abHandMoved = false; else if(abHandMoved || now - (R.scrolled||0) < 500) return;
+  const r = el.getBoundingClientRect(), p = pin.getBoundingClientRect(), beside = p.right <= r.left + 2, how = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if(!r.height){ if(isLine && window.scrollY > 0) window.scrollTo({top:0, behavior:how}); return; }   // the violin board stands in place of the lines
+  const top = beside ? (parseFloat(getComputedStyle(pin).top)||4) + 6 : (parseFloat(pin.style.top)||4) + pin.offsetHeight + 10, bottom = $('#abBar').getBoundingClientRect().top - 8;
+  const nx = isLine && beside && $('#abNotes .ab-nl[data-line="'+(+el.dataset.line+1)+'"]'), low = nx ? nx.getBoundingClientRect().bottom : r.bottom;
+  if(r.top < top || low > bottom){ R.scrolled = now; window.scrollBy({top: r.top - top - 4, behavior:how}); }
+}
+function abAhead(R, el, ne){   // a big screen: the svara that comes next is brought up before it sounds, with the row that sounds now at the top
+  const n = ne && $('#abNotes [data-i="'+ne.i+'"]'), now = performance.now(); if(!n || abHandMoved || now - (R.scrolled||0) < 500) return;
+  const r = el.getBoundingClientRect(), q = n.getBoundingClientRect(), pin = $('#abPin'), p = pin.getBoundingClientRect(); if(!q.height) return;
+  const top = p.right <= r.left + 2 ? (parseFloat(getComputedStyle(pin).top)||4) + 6 : (parseFloat(pin.style.top)||4) + pin.offsetHeight + 10, go = r.top - top - 14;
+  if(q.bottom > $('#abBar').getBoundingClientRect().top - 8 && go > 8){ R.scrolled = now; window.scrollBy({top:go, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+}
 function abPaint(){
   const R = abRun; if(!R) return;
   const ctx = getSharedAudioCtx(), now = ctx.currentTime, el = now - R.t0, P = R.plan, nb = R.B.beats.length;
@@ -13586,9 +13606,10 @@ function abPaint(){
       const row = $('#abNotes .ab-nl[data-line="'+e.line+'"]');
       if(row){ row.classList.add('now');
         const rc = row.closest('.ab-rcard'); $$('#abNotes .ab-rcard.open').forEach(x=>{ if(x!==rc) x.classList.remove('open'); }); if(rc) rc.classList.add('open');
-        const r = row.getBoundingClientRect(), top = (parseFloat(pin.style.top)||4) + pin.offsetHeight + 10, bottom = $('#abBar').getBoundingClientRect().top - 8;
-        if(r.top < top || r.bottom > bottom) window.scrollBy({top: r.top - top - 4, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+        abFollow(R, row, true); }
     }
+    else if(el) abFollow(R, el, false);
+    if(el && isPad()) abAhead(R, el, P.ev[R.pe+1]);
     const row = $('#abNotes .ab-nl.now'); if(row) row.classList.toggle('echo-app', e.echo==='app');
   }
 }
@@ -14407,6 +14428,9 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02k', date:'2 Jan 2027', items:[], fixes:[
+    'Lessons on an iPad held sideways and on a laptop: the line being played always stays above the bar, and eight svaras stand in one row.',
+    'The round frame of the Tala hand fits exactly on an older iPad.']},
   {id:'2027-01-02j', date:'2 Jan 2027', items:[], fixes:[
     'The Tala hand on an iPad: round again, every finger and the wave move fully, no thin lines, and it is ready much sooner, also in the lessons.',
     'The "?" on the banners has its green again on an older iPad.',
@@ -14420,7 +14444,6 @@ const WHATSNEW = [
   {id:'2027-01-02d', date:'2 Jan 2027', items:[], fixes:['Daily routine: every step has its own tempo, and Clear all takes all the steps away.']},
   {id:'2027-01-02c', date:'2 Jan 2027', items:[], fixes:['Daily routine: the page where you set it up has a new look. One card for each step, and speed and how to practise with one tap.']},
   {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
-  {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
