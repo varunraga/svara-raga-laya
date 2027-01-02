@@ -347,7 +347,7 @@ async function run(name, vp, dark) {
   await shot('16-routine-edit');
   await page.click('#abRtSave'); await wait(150);
   const rt = await page.evaluate(() => ({ r: JSON.stringify(abPrefs().routine), li: [...document.querySelectorAll('#abRt li')].map(x => x.textContent) }));
-  ok(rt.r === '[{"t":"sarali","a":1,"b":2,"sp":1,"mode":"along"},{"t":"sarali","a":3,"b":3,"sp":1,"mode":"turn"}]' && rt.li.length === 2, 'routine saved on the phone and listed on the card', rt);
+  ok(rt.r .replace(/,"bpm":\d+/g, '') === '[{"t":"sarali","a":1,"b":2,"sp":1,"mode":"along"},{"t":"sarali","a":3,"b":3,"sp":1,"mode":"turn"}]' && /"bpm":\d+/.test(rt.r) && rt.li.length === 2, 'routine saved on the phone and listed on the card', rt);
   await shot('17-routine-card');
   await page.evaluate(() => { const p = abPrefs(); p.bpm = 160; p.speed = 2; p.mode = 'along'; persistLazy(); });
   await page.click('#abRtStart'); await until(page, () => !!abRun, 5000);

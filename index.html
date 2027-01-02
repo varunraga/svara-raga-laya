@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02c -->
+<!-- Build: 2027-01-02d -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -631,11 +631,12 @@ button.pr-head small{font-size:13px;font-weight:600;color:var(--barTx);opacity:.
 .ab-rtl small{display:block;color:var(--mut);font-size:12.5px}
 .ab-rtb{display:flex;gap:8px} .ab-rtb .tu-btn{flex:1}
 /* Daily routine, the sheet: one card a step, joined by a gold line; only one card is open (the ivory and gold of Tune your strings) */
-#mdAbRoutine .modal{max-height:94vh;max-height:94dvh} #mdAbRoutine .modal-hd .icon-btn{border-color:transparent;background:none}
+#mdAbRoutine .modal{max-height:95vh;max-height:95dvh} #mdAbRoutine .modal-hd{margin-bottom:0} #mdAbRoutine .modal-hd .icon-btn{border-color:transparent;background:none}
 .rt-hd{display:flex;align-items:center;gap:11px;min-width:0} #mdAbRoutine h2{font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-weight:600;font-size:21px;line-height:1.2;letter-spacing:.2px;color:var(--tsO)}
 .pr-ic.sm.rt-ic{width:42px;height:42px} .rt-ic .ic-mk{width:33px!important;height:33px!important} .rt-ic svg{width:23px!important;height:23px!important}
-.rt-help{margin:8px 2px 0;font-size:14px;line-height:1.4;color:var(--mut)}
+.rt-help{margin:7px 2px 0;font-size:14px;line-height:1.4;color:var(--mut)}
 .ab-rtrow{position:relative;margin-top:16px;border:1px solid var(--tsL);border-radius:16px;background:var(--tsW);scroll-margin:14px 0 96px}
+.ab-rtrow:first-child{margin-top:12px}
 .ab-rtrow+.ab-rtrow::before{content:"";position:absolute;left:31px;top:-17px;width:2px;height:16px;background:var(--tsL)}
 .ab-rtrow.open{box-shadow:0 0 0 1px var(--tsL),0 6px 18px rgba(60,40,10,.12)} .ab-rtrow.open+.ab-rtrow::before{top:-16px;height:15px}
 .rt-top{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:62px;padding:8px 8px 8px 11px;border:0;border-radius:15px;background:none;color:var(--tx);font:inherit;text-align:left} button.rt-top{cursor:pointer}
@@ -646,12 +647,16 @@ button.pr-head small{font-size:13px;font-weight:600;color:var(--barTx);opacity:.
 .ab-rtdel{flex:none;width:44px;height:44px;margin:-4px 0;border:0;border-radius:50%;background:none;color:var(--mut);font-size:21px;line-height:1;cursor:pointer}
 .rt-sel{position:relative} .rt-sel select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none} .kb .rt-sel:has(select:focus-visible){outline:2px solid var(--tsL);outline-offset:2px} #abRtList:not(.kb) :focus,.ab-rtrow:focus{outline:none}   /* the ring is for the keyboard, not for a finger */
 .rt-nm .rt-sel{display:inline-block;max-width:100%;border-radius:6px} .rt-nm .rt-sel select{top:-10px;bottom:-22px;height:auto;min-height:44px} .rt-nm .rt-sel .rt-ar{margin-left:5px}
-.rt-body{padding:9px 12px 13px} .rt-l{margin:10px 0 5px;font-size:13px;font-weight:600;color:var(--mut)} .rt-l:first-child{margin-top:0}
+.rt-body{padding:8px 12px 12px} .rt-l{margin:9px 0 5px;font-size:13px;font-weight:600;color:var(--mut)} .rt-l:first-child{margin-top:0}
 .rt-two{display:grid;grid-template-columns:1fr 1fr;gap:8px} .rt-two .rt-sel{display:flex;align-items:center;justify-content:space-between;min-height:44px;box-sizing:border-box;padding:0 13px;border:1px solid var(--tsL);border-radius:12px;background:var(--tsW);font-size:15px} .rt-two em{font-style:normal;color:var(--mut);margin-right:5px} .rt-two b{font-weight:700}
 .rt-seg{display:flex;border:1px solid var(--tsL);border-radius:12px;overflow:hidden;background:var(--tsP)} .rt-seg button{flex:1 1 auto;min-height:44px;padding:0 4px;border:0;border-left:1px solid var(--tsH);border-radius:0;background:none;color:var(--tx);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer} .rt-seg button:first-child{border-left:0} .rt-seg button:focus-visible{outline-offset:-4px}
 .rt-how{display:flex;flex-wrap:wrap;gap:8px} .rt-how button{min-height:40px;padding:0 14px;border:1px solid var(--tsL);border-radius:20px;background:var(--tsW);color:var(--tx);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .rt-seg button[aria-pressed="true"],.rt-how button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onTx)}
-.rt-add{display:block;width:100%;min-height:46px;margin-top:14px;border:1.5px dashed var(--tsL);border-radius:16px;background:none;color:var(--tsO);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.rt-bpm{display:flex;align-items:center;gap:7px;margin-top:9px} .rt-bpm .rt-l{flex:1;margin:0} .rt-bpm button{flex:none;width:44px;height:44px;padding:0;border:1px solid var(--tsL);border-radius:12px;background:var(--tsW);color:var(--tx);font:inherit;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation} .rt-bpm button:disabled{opacity:.4}
+.rt-bpm label{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;width:104px;height:44px;box-sizing:border-box;border:1px solid var(--tsL);border-radius:12px;background:var(--tsP);color:var(--tx);font-size:13px;font-weight:700;cursor:text} .rt-bpm label:focus-within{outline:2px solid var(--tsL);outline-offset:1px}
+.rt-bpm input{width:2ch;height:40px;padding:0;border:0;background:none;outline:none;color:inherit;font:inherit;font-size:19px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield} .rt-bpm input::-webkit-outer-spin-button,.rt-bpm input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rt-more{display:flex;gap:9px;margin-top:13px} .rt-clear{flex:1 1 0;min-height:46px;border:1px solid var(--tsL);border-radius:16px;background:none;color:var(--mut);font:inherit;font-size:15px;font-weight:600;cursor:pointer} .rt-clear[hidden]{display:none}
+.rt-add{flex:1.7 1 0;min-height:46px;border:1.5px dashed var(--tsL);border-radius:16px;background:none;color:var(--tsO);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .rt-foot{position:sticky;z-index:3;bottom:calc(-20px - env(safe-area-inset-bottom));display:flex;gap:10px;margin:6px -16px calc(-20px - env(safe-area-inset-bottom));padding:10px 16px calc(20px + env(safe-area-inset-bottom));background:var(--tsP)} .rt-foot .tu-btn{flex:1 1 0;min-height:48px;border:1.5px solid var(--tsO);border-radius:26px;background:none;color:var(--tsO);font-size:15px} .rt-foot .tu-btn.gold{flex:1.5 1 0;background:var(--on);border-color:var(--on);color:var(--onTx)}
 body.ab-rtpage .ab-book{display:none}
 .rt-scene{position:relative;max-width:460px;margin:12px auto;border-radius:18px;overflow:hidden;background:#0D3B2B;text-align:center}
@@ -3504,7 +3509,7 @@ body.tf-full #paneRaga{padding-bottom:0}
       <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rt-help" id="abRtHelp" hidden>Choose a lesson, its speed and how to practise it. Add more, and they play one after another.</p>
     <div id="abRtList"></div>
-    <button type="button" class="rt-add" id="abRtAdd">+ Add lessons</button>
+    <div class="rt-more"><button type="button" class="rt-add" id="abRtAdd">+ Add lessons</button><button type="button" class="rt-clear" id="abRtClear" hidden>Clear all</button></div>
     <div class="rt-foot"><button type="button" class="tu-btn" data-close>Cancel</button><button type="button" class="tu-btn gold" id="abRtSave">Save routine</button></div>
   </div>
 </div>
@@ -3623,7 +3628,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02c';
+const BUILD = '2027-01-02d';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -13633,11 +13638,14 @@ function abTapSvara(i){   // start (or continue) from this svara
 
 /* ---------- Daily routine: the lessons practised every day, played one after another (kept on this phone) ---------- */
 const AB_RT_SPEEDS = [{v:'1', label:'1st speed'}, {v:'2', label:'2nd speed'}, {v:'4', label:'3rd speed'}, {v:'tri', label:'Trikalam'}];
-let abRoutine = null, abRtEdit = null, abRtK = 0;   // abRtK: the step whose card is open
-function abRtItems(){ return (abPrefs().routine || []).filter(x=>AB_TYPES.some(y=>y.id===x.t)).map(x=>x); }
+let abRoutine = null, abRtEdit = null, abRtK = 0, abRtFirst = false;   // abRtK: the step whose card is open; abRtFirst: no routine was there when the sheet opened
+function abRtBpm(v){ v = Math.round(+v); return isFinite(v) && v>=1 ? Math.min(500, v) : 60; }
+function abRtItems(){ const p = abPrefs(), it = (p.routine || []).filter(x=>AB_TYPES.some(y=>y.id===x.t));
+  if(it.some(x=>!(+x.bpm>0))){ it.forEach(x=>{ if(!(+x.bpm>0)) x.bpm = abRtBpm(p.bpm); }); persistLazy(); }   // a routine from before the steps had a tempo: it keeps the one it played at
+  return it; }
 function abRtCount(it){ return it.reduce((s, x)=>s + x.b - x.a + 1, 0); }
 function abRtLabel(x){ const ty = AB_TYPES.find(y=>y.id===x.t), nm = x.t==='alankara' ? 'Fundamental alankara' : x.t==='alkadv' ? 'Advanced alankara' : ty.title;
-  return {name: nm+' '+(x.a===x.b ? x.a : x.a+' to '+x.b), how: AB_RT_SPEEDS.find(s=>s.v===String(x.sp)).label+' · '+AB_MODES.find(m=>m.id===x.mode).label}; }
+  return {name: nm+' '+(x.a===x.b ? x.a : x.a+' to '+x.b), how: AB_RT_SPEEDS.find(s=>s.v===String(x.sp)).label+' · '+x.bpm+' BPM · '+AB_MODES.find(m=>m.id===x.mode).label}; }
 function abRtCard(){
   const it = abRtItems(), ic = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   let h = '<div class="ab-rt" id="abRt"><div class="ab-th"><span class="pr-ic sm">'+ic+'</span><b>Daily routine</b></div>';
@@ -13649,40 +13657,48 @@ function abRtCard(){
     '<div class="ab-rtb"><button type="button" class="tu-btn gold" id="abRtStart">&#9654; Start routine</button><button type="button" class="tu-btn" id="abRtChange">Change</button></div>'; }
   return h + '</div>';
 }
-function abRtOpenEditor(){ abRtEdit = abRtItems().map(x=>({...x})); abRtK = 0; $('#abRtHelp').hidden = !!abRtEdit.length; if(!abRtEdit.length) abRtEdit.push({t:'sarali', a:1, b:1, sp:1, mode:'along'}); abRtRender(); openModal('mdAbRoutine'); }
+function abRtOpenEditor(){ abRtEdit = abRtItems().map(x=>({...x})); abRtK = 0; abRtFirst = !abRtEdit.length; if(abRtFirst) abRtEdit.push(abRtNew()); abRtRender(); openModal('mdAbRoutine'); }
+function abRtNew(){ return {t:'sarali', a:1, b:1, sp:1, mode:'along', bpm:abRtBpm(abPrefs().bpm)}; }
 function abRtRender(){
   const list = $('#abRtList'), el = document.activeElement, key = el && list.contains(el) ? ['f','sp','mode'].map(d=>el.dataset[d]!==undefined ? '[data-'+d+'="'+el.dataset[d]+'"]' : '').join('') : '';
   const opt = (arr, cur)=>arr.map(o=>'<option value="'+esc(String(o.v))+'"'+(String(o.v)===String(cur) ? ' selected' : '')+'>'+esc(o.label)+'</option>').join('');
   const sel = (f, arr, cur, name, show)=>'<span class="rt-sel">'+show+'<i class="rt-ar" aria-hidden="true">&#9660;</i><select data-f="'+f+'" aria-label="'+name+'">'+opt(arr, cur)+'</select></span>';
-  const n = abRtEdit.length, c = abRtCount(abRtEdit); $('#abRtN').textContent = n ? n+(n===1 ? ' step' : ' steps')+' \u00b7 '+c+(c===1 ? ' lesson' : ' lessons') : 'No lessons yet';
+  const n = abRtEdit.length, c = abRtCount(abRtEdit); $('#abRtN').textContent = n ? n+(n===1 ? ' step' : ' steps')+' \u00b7 '+c+(c===1 ? ' lesson' : ' lessons') : 'No lessons yet'; $('#abRtHelp').hidden = !abRtFirst && n>0; $('#abRtClear').hidden = n<2;
   list.innerHTML = abRtEdit.map((x, k)=>{ const ic = '<span class="rt-num"><span class="pr-ic sm rt-ic">'+AB_IC(x.t)+'</span><u>'+(k+1)+'</u></span>', l = abRtLabel(x);
     if(k!==abRtK) return '<div class="ab-rtrow" data-k="'+k+'"><button type="button" class="rt-top" data-open="'+k+'" aria-expanded="false">'+ic+'<span class="rt-nm"><b>'+esc(l.name).replace(/ (\d+(?: to \d+)?)$/, ' <span>$1</span>')+'</b><small>'+esc(l.how)+'</small></span><i class="rt-ar" aria-hidden="true">&#9660;</i></button></div>';
     const nums = Array.from({length:abCount(x.t)}, (_, i)=>({v:i+1, label:String(i+1)})), types = AB_TYPES.filter(y=>!y.piece).map(y=>({v:y.id, label:y.title}));
     return '<div class="ab-rtrow open" data-k="'+k+'" tabindex="-1" role="group" aria-label="Step '+(k+1)+'"><div class="rt-top">'+ic+'<div class="rt-nm"><b>'+sel('t', types, x.t, 'Kind of lesson', esc(types.find(y=>y.v===x.t).label))+'</b><small>'+(x.a===x.b ? 'Lesson '+x.a : 'Lessons '+x.a+' to '+x.b)+'</small></div><button type="button" class="ab-rtdel" data-del="'+k+'" aria-label="Remove step '+(k+1)+'">&#215;</button></div>'+
       '<div class="rt-body"><div class="rt-l">Lessons</div><div class="rt-two">'+sel('a', nums, x.a, 'From lesson', '<span><em>From</em><b>'+x.a+'</b></span>')+sel('b', nums.filter(o=>o.v>=x.a), x.b, 'To lesson', '<span><em>To</em><b>'+x.b+'</b></span>')+'</div>'+
       '<div class="rt-l">Speed</div><div class="rt-seg" role="group" aria-label="Speed">'+AB_RT_SPEEDS.map(o=>'<button type="button" data-sp="'+o.v+'" aria-label="'+o.label+'" aria-pressed="'+(o.v===String(x.sp))+'">'+o.label.replace(' speed', '')+'</button>').join('')+'</div>'+
+      '<div class="rt-bpm" role="group" aria-label="Tempo"><div class="rt-l">Tempo</div><button type="button" data-bpm="-1" aria-label="Slower"'+(x.bpm<=1 ? ' disabled' : '')+'>&minus;</button><label><input type="number" inputmode="numeric" min="1" max="500" value="'+x.bpm+'" style="width:'+Math.max(2, String(x.bpm).length)+'ch" aria-label="Tempo in BPM">BPM</label><button type="button" data-bpm="1" aria-label="Faster"'+(x.bpm>=500 ? ' disabled' : '')+'>+</button></div>'+
       '<div class="rt-l">How to practise</div><div class="rt-how" role="group" aria-label="How to practise">'+AB_MODES.map(m=>'<button type="button" data-mode="'+m.id+'" aria-pressed="'+(m.id===x.mode)+'">'+esc(m.label)+'</button>').join('')+'</div></div></div>'; }).join('');
   if(key){ const t = list.querySelector(key); if(t) t.focus({preventScroll:true}); }   // the cards are drawn again after every choice: a keyboard or a screen reader stays where it was
 }
 function abRtShow(k){ abRtK = k; abRtRender(); const e = $('#abRtList .ab-rtrow.open'); if(!e) return; e.focus({preventScroll:true});
   const how = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; if(k) e.scrollIntoView({block:'nearest', behavior:how}); else $('#mdAbRoutine .modal').scrollTo({top:0, behavior:how}); }   // the first step: with the heading in sight
 ['keydown','pointerdown'].forEach(v=>$('#mdAbRoutine').addEventListener(v, ()=>$('#abRtList').classList.toggle('kb', v==='keydown'), true));
-$('#abRtList').addEventListener('change', e=>{ const s = e.target.closest('select'); if(!s) return; const x = abRtEdit[+s.closest('.ab-rtrow').dataset.k], f = s.dataset.f;
+function abRtWide(i, v){ if(v!==undefined) i.value = v; i.style.width = Math.max(2, Math.min(4, i.value.length))+'ch'; }   // as wide as its number, so that it stands in the middle
+function abRtSetBpm(v){ const x = abRtEdit[abRtK]; x.bpm = abRtBpm(v); const q = $('#abRtList .rt-bpm'); abRtWide(q.querySelector('input'), x.bpm); q.querySelector('[data-bpm="-1"]').disabled = x.bpm<=1; q.querySelector('[data-bpm="1"]').disabled = x.bpm>=500; }   // in place, so that quick taps all count
+$('#abRtList').addEventListener('input', e=>{ if(!e.target.matches('.rt-bpm input')) return; abRtWide(e.target); if(+e.target.value>=1) abRtEdit[abRtK].bpm = abRtBpm(e.target.value); });
+$('#abRtList').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.matches('.rt-bpm input')){ e.preventDefault(); e.target.blur(); } });
+$('#abRtList').addEventListener('change', e=>{ if(e.target.matches('.rt-bpm input')){ abRtSetBpm(e.target.value==='' ? abRtEdit[abRtK].bpm : e.target.value); return; } const s = e.target.closest('select'); if(!s) return; const x = abRtEdit[+s.closest('.ab-rtrow').dataset.k], f = s.dataset.f;
   if(f==='t'){ x.t = s.value; x.a = 1; x.b = 1; } else if(f==='a'){ x.a = +s.value; if(x.b < x.a) x.b = x.a; } else if(f==='b') x.b = +s.value;
   abRtRender(); });
 $('#abRtList').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const x = abRtEdit[+b.closest('.ab-rtrow').dataset.k], d = b.dataset;
   if(d.open!==undefined) abRtShow(+d.open);
   else if(d.del!==undefined){ abRtEdit.splice(+d.del, 1); if(abRtEdit.length) abRtShow(Math.min(+d.del, abRtEdit.length-1)); else { abRtRender(); $('#abRtAdd').focus({preventScroll:true}); } }
+  else if(d.bpm!==undefined) abRtSetBpm(x.bpm + +d.bpm);
   else if(d.sp!==undefined){ x.sp = d.sp==='tri' ? 'tri' : +d.sp; abRtRender(); }
   else if(d.mode!==undefined){ x.mode = d.mode; abRtRender(); } });
-$('#abRtAdd').addEventListener('click', ()=>{ const last = abRtEdit[abRtEdit.length-1]; abRtEdit.push(last ? {...last} : {t:'sarali', a:1, b:1, sp:1, mode:'along'}); abRtShow(abRtEdit.length-1); });
-$('#abRtSave').addEventListener('click', ()=>{ abPrefs().routine = abRtEdit.map(x=>({t:x.t, a:x.a, b:x.b, sp:x.sp, mode:x.mode})); abPrefs().rtDone = false; persistLazy(); closeModal('mdAbRoutine'); abRenderHome(); });
+$('#abRtAdd').addEventListener('click', ()=>{ const last = abRtEdit[abRtEdit.length-1]; abRtEdit.push(last ? {...last} : abRtNew()); abRtShow(abRtEdit.length-1); });
+$('#abRtClear').addEventListener('click', ()=>{ abRtEdit = []; abRtK = 0; abRtRender(); $('#mdAbRoutine .modal').scrollTop = 0; $('#abRtAdd').focus({preventScroll:true}); });   // nothing is lost before Save: Cancel keeps the routine as it was
+$('#abRtSave').addEventListener('click', ()=>{ abPrefs().routine = abRtEdit.map(x=>({t:x.t, a:x.a, b:x.b, sp:x.sp, mode:x.mode, bpm:x.bpm})); abPrefs().rtDone = false; persistLazy(); closeModal('mdAbRoutine'); abRenderHome(); });
 function abRtStart(){
-  const steps = []; abRtItems().forEach((x, g)=>{ for(let n=x.a;n<=x.b;n++) steps.push({t:x.t, n, sp:x.sp, mode:x.mode, g, gn:abRtLabel(x).name}); });
+  const steps = []; abRtItems().forEach((x, g)=>{ for(let n=x.a;n<=x.b;n++) steps.push({t:x.t, n, sp:x.sp, mode:x.mode, bpm:x.bpm, g, gn:abRtLabel(x).name}); });
   if(!steps.length) return;
   const p = abPrefs(); p.rtDone = false; persistLazy();
   if(abTpWas===null) abTpWas = tpPlaying;
-  abRoutine = {steps, k:0, res:[], saved:{speed:p.speed, tri:p.tri, tisra:p.tisra, faster:p.faster, mode:p.mode, type:abType, n:abN}};
+  abRoutine = {steps, k:0, res:[], saved:{bpm:p.bpm, speed:p.speed, tri:p.tri, tisra:p.tisra, faster:p.faster, mode:p.mode, type:abType, n:abN}};
   if(!tpPlaying) tpStart();
   if(steps.some(s=>abMarked(s.mode)) && !tuOn){   // the microphone is opened before the first lesson, so it is settled when it is needed
     tuStart(window.abTestStream || undefined).then(()=>{ if(abRoutine && abRoutine.steps===steps){ abRoutine.mic = tuOn; abRtStep(); } else if(tuOn && !abSess) tuStop(); }); return; }
@@ -13692,7 +13708,7 @@ function abRtStep(){
   const Rt = abRoutine; if(!Rt) return; const st = Rt.steps[Rt.k]; if(!st){ abRtFinish(); return; }
   const p = abPrefs();
   if(abRun) abPause(true); abRecDrop();
-  Object.assign(p, {speed: st.sp==='tri' ? 1 : st.sp, tri: st.sp==='tri' ? 'short' : '', tisra:false, faster:false, mode:st.mode});
+  Object.assign(p, {bpm: st.bpm, speed: st.sp==='tri' ? 1 : st.sp, tri: st.sp==='tri' ? 'short' : '', tisra:false, faster:false, mode:st.mode});
   abType = st.t; abN = st.n; abResult = null; abView = 'settings'; abSess = null;
   abStage = 'lesson'; $('#abHome').hidden = true; $('#abLesson').hidden = false; abRenderLesson();
   abOpenPractice(); Rt.sess = abSess;
@@ -13707,7 +13723,7 @@ function abRtLessonDone(R){   // one lesson of the routine has finished: keep it
   $('#abPinSub').textContent = it.n!=null ? it.ok+' of '+it.n+' right' : '';
   const k = Rt.k; setTimeout(()=>{ if(abRoutine===Rt && Rt.k===k) abRtStep(); }, 1500);
 }
-function abRtRestore(){ const Rt = abRoutine; if(!Rt) return; const s = Rt.saved, p = abPrefs(); Object.assign(p, {speed:s.speed, tri:s.tri, tisra:s.tisra, faster:s.faster, mode:s.mode}); abType = s.type; abN = s.n; abRoutine = null; persistLazy(); }
+function abRtRestore(){ const Rt = abRoutine; if(!Rt) return; const s = Rt.saved, p = abPrefs(); Object.assign(p, {bpm:s.bpm, speed:s.speed, tri:s.tri, tisra:s.tisra, faster:s.faster, mode:s.mode}); abType = s.type; abN = s.n; abRoutine = null; persistLazy(); }
 function abRtFinish(){
   const Rt = abRoutine, res = Rt.res; abRtRestore(); abTpEnd(true); abTpBack = false; abPrefs().rtDone = true; persistLazy();
   const mic = Rt.mic || (abSess && abSess.mic); if(abRun) abPause(true); abRecDrop(); if(abSess) abSess.mic = false; if(mic) tuStop();
@@ -13927,7 +13943,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1300,"v31"],"laya-play":[390,808,"v32"],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-routine":[390,735,"v33"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1300,"v31"],"laya-play":[390,808,"v32"],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-routine":[390,779,"v34"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -13995,7 +14011,7 @@ const GUIDE = [
  ]},
  {id:'abhyasa', tab:'abhyasa', t:'Abhyasa', sub:'Lessons', lead:'Abhyasa has the standard lessons, each played with the Tanpura and a tala.', cards:[
   {t:'Lessons', img:'abhyasa-home', alt:'The Abhyasa lesson list', p:'Sarali, Jhanti, Dhatu, Mandra sthayi, Tara sthayi, Alankaras (7 Fundamental and 35 Advanced, the seven talas in five Jāthis), Geethams, Swarajathis, Nottuswarams and Varnams. Tap a type, then the number of the lesson.', legend:[['Find a lesson.','Tap the box to see every lesson, or type part of a name or a number to narrow the list.'],['Daily routine.','A list of lessons you practise every day. Tap Set up routine to choose them. Start routine then plays them one after another with the Tanpura. It is kept on this phone only.'],['A lesson in the list.','Tap it to open its settings page.']], go:{label:'Open Abhyasa', tab:'abhyasa'}},
-  {t:'Daily routine', img:'abhyasa-routine', alt:'The page where the daily routine is set up', p:'Tap Set up routine, or Change, on the Daily routine card. Each card here is one step, and the steps play one after another with the Tanpura. Only one card is open at a time.', legend:[['The step.','The number is its place in the routine. Tap the name to choose the kind of lesson. The cross takes the step away.'],['Lessons.','The first and the last lesson of this step. Choose the same number twice for one lesson.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['How to practise.','Listen, Play along, Echo, Your turn or Step by step. They are explained further below.'],['A folded step.','Tap it to open it and change it.'],['Add lessons.','Puts one more step at the end. Save routine keeps them all, and Start routine plays them.']]},
+  {t:'Daily routine', img:'abhyasa-routine', alt:'The page where the daily routine is set up', p:'Tap Set up routine, or Change, on the Daily routine card. Each card here is one step, and the steps play one after another with the Tanpura. Only one card is open at a time.', legend:[['The step.','The number is its place in the routine. Tap the name to choose the kind of lesson. The cross takes the step away.'],['Lessons.','The first and the last lesson of this step. Choose the same number twice for one lesson.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes in this step, in beats a minute. Use minus and plus, or tap the number and type it.'],['How to practise.','Listen, Play along, Echo, Your turn or Step by step. They are explained further below.'],['A folded step.','Tap it to open it and change it.'],['Add lessons.','Puts one more step at the end. Save routine keeps them all, and Start routine plays them.'],['Clear all.','Takes every step away, to begin again. Your old routine stays until you press Save routine.']]},
   {t:'Before you start', img:'abhyasa-settings', alt:'A lesson\'s settings page', p:'Each setting sits in its own card with a heading and a short note. Previous and Next, under the lesson name, open the other lessons of the same kind with the same settings.', legend:[['Raga and Sa.','The raga the lesson is sung in, and the Tanpura scale. Tap a play button to hear the raga first, or Play up and down to hear it both ways.'],['Speed.','1st, 2nd or 3rd speed, or Trikalam, which plays all three one after the other.'],['Tempo.','How fast the beat goes, in beats a minute. It is separate from Speed. "Get faster each time" is here too.'],['Repeat.','In Listen and Play along, plays the lesson again and again with no pause: 2, 3, 5 or 10 times, or Keep going (up to 50 rounds). In a Varnam each part is repeated in turn. The same button is on the practice page, before you press Play.']],
    more:'<p><b>Writing and size.</b> Above the lines, choose how the svaras are written (sa ri ga, S R G or Kannada) and how big they are. A is the smallest. With A+ and A++ the letters are bigger and a long line goes onto more rows.</p>'},
    {t:'How you practise', img:'abhyasa-settings2', alt:'The lower settings cards', legend:[['How you practise.','Choose what the app does while the lesson plays (below).'],['Sound.','What you play or sing (Violin or Voice), and the instrument the app plays the lesson on. Songs with a repeat also have a "When the song repeats" card above.'],['Advanced.','Tishra nadai and other extras. What is here depends on the lesson.']]},
@@ -14318,6 +14334,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02d', date:'2 Jan 2027', items:[], fixes:['Daily routine: every step has its own tempo, and Clear all takes all the steps away.']},
   {id:'2027-01-02c', date:'2 Jan 2027', items:[], fixes:['Daily routine: the page where you set it up has a new look. One card for each step, and speed and how to practise with one tap.']},
   {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
   {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
@@ -14333,8 +14350,7 @@ const WHATSNEW = [
   {id:'2027-01-01k', date:'1 Jan 2027', items:[
     {t:'Viloma nadai', p:'In Build your own, Viloma (2+2+3) stands beside Mishra (3+2+2). It is in the Dwi Nadai list of each anga too.'}],
     fixes:['The card beside the hand shows the tempo with BPM, and no longer counts the cycles.']},
-  {id:'2027-01-01j', date:'1 Jan 2027', items:[], fixes:['iPhone: the Tanpura fades out when the Tuner stops with the phone\u2019s own microphone too.','iPhone: the Tuner says which earphones read best.']},
-  {id:'2027-01-01i', date:'1 Jan 2027', items:[], fixes:['iPhone with Bluetooth earphones: the Tanpura fades out when the Tuner stops, without a sudden loud moment.','The Install and Ready offline messages stand right above the tabs on every page, and wait until the tours and other windows are closed.']}
+  {id:'2027-01-01j', date:'1 Jan 2027', items:[], fixes:['iPhone: the Tanpura fades out when the Tuner stops with the phone\u2019s own microphone too.','iPhone: the Tuner says which earphones read best.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
