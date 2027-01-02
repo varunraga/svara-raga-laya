@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02h -->
+<!-- Build: 2027-01-02i -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2705,8 +2705,9 @@ body.tf-full #paneRaga{padding-bottom:0}
    turning the iPad or changing the window disturbs neither the sound nor the Tuner. The banner stays whole, over a space kept for it at the top of the left column. */
 :root{--maxW:1040px;--c2:minmax(0,1fr) minmax(0,1fr)}
 .gd-in,.gd-bar-in,.sr-y,.sr-hi{max-width:760px}
-/* a laptop: in a low window the page is a little narrower, so that the banner is lower and Play stays in view. The Tuner's full screens, a lesson being played, the Guide and Search keep their width */
-:root:not(.tablet){--maxW:clamp(900px,145vh,1040px)} :root:not(.tablet) body:is(.tf-full,.ab-prac){--maxW:640px} :root:not(.tablet) body.tf-full .pane>.banner+.pad{padding-top:16px!important} :root:not(.tablet) :is(.gd-in,.gd-bar-in,.sr-y,.sr-hi){max-width:640px}
+/* a laptop: in a low window the page is a little narrower, so that the banner is lower and Play stays in view. The Guide and Search keep their width */
+:root:not(.tablet){--maxW:clamp(900px,145vh,1040px)}
+@media (orientation:portrait){ :root:not(.tablet) body:is(.tf-full,.ab-prac){--maxW:640px} :root:not(.tablet) body.tf-full .pane>.banner+.pad{padding-top:16px!important} } :root:not(.tablet) :is(.gd-in,.gd-bar-in,.sr-y,.sr-hi){max-width:640px}
 .pane>.banner{position:absolute;z-index:1;left:31px;top:29px;width:calc(50% - 40px);border-radius:14px} #paneAbhyasa>.banner{left:16px;top:14px;width:calc(50% - 23px)}
 .pane>.banner+.pad{padding-top:14px!important} .pane>.gq{top:16px;right:calc(50% + 15px)}
 #tpHost .tp-l::before,body:not(.deep-raga) #tuHost:not(.tf):not(.prf)::before,#talaHost::before,#abHome:not([hidden])::before{content:"";display:block;aspect-ratio:3/1;grid-column:1;grid-row:1}
@@ -2758,19 +2759,22 @@ body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar{display:flex;flex-wrap:nowra
 /* a lesson being played */
 #paneAbhyasa .ab-bt{font-size:30px!important;min-width:60px;min-height:66px;border-radius:12px} #paneAbhyasa .ab-bxs{gap:10px 18px} #paneAbhyasa .ab-anga{gap:6px 5px} #paneAbhyasa .ab-lnb{font-size:15px;padding:4px 14px}
 body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:250px!important} #paneAbhyasa .ab-pint b{font-size:26px} #paneAbhyasa .ab-pint span{font-size:19px} #paneAbhyasa .ab-dots{grid-template-columns:repeat(var(--dc,8),18px);gap:7px;margin:10px 0} #paneAbhyasa .ab-dots i{width:18px;height:18px}
+body.ab-prac.ab-showbars:not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:130px}   /* with the bars shown */
 /* Tala full screen */
 #talaPv .tpv-strow,#talaPv .tpv-mix{max-width:620px} #talaPv .tala-status{display:flex!important;flex-wrap:nowrap!important;min-height:64px} #talaPv .tala-status .st-num{font-size:44px} #talaPv .tala-status .st-num small{font-size:20px} #talaPv .tala-status .st-anga{font-size:20px} #talaPv .tala-status .st-bpm{display:flex;align-items:baseline;gap:5px;font-size:15px;margin-left:auto} #talaPv .tala-status .st-bpm b{font-size:24px}
 #talaPv .tpv-stage .tala-beat-label{font-size:24px;margin-top:0;padding-top:10px} #talaPv .tpv-mix{font-size:15px;padding:8px 16px}
 #talaPv .tpv-strip:not(.dense) .tpv-t{width:54px;height:54px;font-size:22px;border-radius:12px} #talaPv .tpv-strip{gap:16px} #talaPv .tpv-tiles{gap:6px} #talaPv .tpv-gl{font-size:14px}
 @media (orientation:landscape) and (min-width:820px){
-  #tuHost.tf #tuView:not([hidden]),#tuHost.prf #prRun:not([hidden]){justify-content:flex-start} #tuHost.tf-g #tuView:not([hidden]){align-content:center;column-gap:6px} #tuHost.tf-g #tuView:not([hidden]){grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr)} #tuHost.tf-g .tu-gauge{max-width:460px} #tuHost.tf-g .tu-big{font-size:84px} #tuHost.tf-g .tu-ladder button{min-height:56px;font-size:19px}
+  #tuHost.tf #tuView:not([hidden]),#tuHost.prf #prRun:not([hidden]){justify-content:flex-start} #tuHost.tf-g #tuView:not([hidden]){align-content:center;column-gap:6px} #tuHost.tf-g #tuView:not([hidden]){grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr)} #tuHost.tf-g #tuView>:is(.tu-level,.tu-ladhint,.tu-steady){grid-column:1/-1} #tuHost.tf-g #tuView>.tu-level{width:min(300px,100%);margin-left:auto;margin-right:auto} #tuHost.tf-g .tu-gauge{max-width:460px} #tuHost.tf-g .tu-big{font-size:84px} #tuHost.tf-g .tu-ladder button{min-height:56px;font-size:19px}
+  /* the buttons on the left: a little wider than on a phone held sideways, so that no word is cut */
+  #tuHost.tf{grid-template-columns:336px minmax(0,1fr)} #tuHost.prf #prRun:not([hidden]){padding-left:352px} #tuHost.prf #prRun .pr-hd,#tuHost.prf #prRun #prDock{width:336px} #tuHost.prf #prRun #prSw{width:330px}
   #tuHost.tf,#tuHost.prf{min-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))} #tuHost.prf #prRun:not([hidden]){min-height:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
   #tuHost.prf #prRun.v-note:not(.r-dict):not(.r-ear) .pr-orb{--orb:min(190px,27dvh)} #tuHost.prf #prRun.v-note:not(.r-dict) .pr-big{font-size:64px} #tuHost #prRun.v-note:not(.r-dict) #prGauge{max-width:420px;max-height:38dvh} #tuHost.prf #prRun.r-ear:not(.r-dict) .pr-orb{--orb:min(170px,25dvh)} #tuHost.prf #prRun.r-ear:not(.r-dict) .et-ans{gap:10px;margin-top:14px} #tuHost.prf #prRun.r-ear:not(.r-dict) .et-b{min-height:62px;font-size:20px}
   body.ab-prac:not(.ab-showbars) .ab-fbar{width:calc(100vw - 24px)} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:min(225px,max(140px,calc(100dvh - 430px)))!important}
   /* a lesson: the hand on the left, the lines on the right; with the violin: the hand card on the left, the board on the right */
   #paneAbhyasa .ab-bt{font-size:26px!important;min-width:52px;min-height:62px} #paneAbhyasa .ab-bxs{gap:8px 12px} #paneAbhyasa .ab-anga{gap:5px 4px} #paneAbhyasa .ab-pint b{font-size:23px}
   body.ab-prac:not(.ab-showbars) main{max-width:none} body.ab-prac .pane-foot{display:none}
-  body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson.prac{display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:16px;align-items:start} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abHead{grid-column:1/-1} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin{grid-column:1;flex-direction:column;text-align:center;margin:10px 0 0} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin .ab-pint{align-items:center} body.ab-prac:not(.ab-vbon) #abPin .ab-pint>*{margin-left:auto;margin-right:auto} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson .ab-book{grid-column:2;margin-top:10px}
+  body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson.prac{display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:16px;align-items:start} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abHead{grid-column:1/-1} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin{grid-column:1;flex-direction:column;text-align:center;margin:10px 0 0} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin .ab-pint{align-items:center} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin .ab-pint>*{margin-left:auto;margin-right:auto} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson .ab-book{grid-column:2;margin-top:10px}
   body.ab-vbon.ab-prac:not(.ab-showbars) #abLesson.prac{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:14px;align-items:start} body.ab-vbon.ab-prac:not(.ab-showbars) #abLesson.prac>*{grid-column:2} body.ab-vbon.ab-prac:not(.ab-showbars) #abPin{grid-column:1!important;grid-row:1/4;flex-direction:column;align-items:stretch;padding:12px}
   body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:196px!important;border-width:5px;margin:0 auto} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pint{display:flex!important;flex-direction:column;gap:8px;min-width:0;width:100%;align-items:center;text-align:center} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pnm{justify-content:center;max-width:100%} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pnm span{white-space:normal!important;font-size:14px;line-height:1.25} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pint b{font-size:20px}
   body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-dots{grid-template-columns:repeat(var(--dc,8),15px)!important;gap:6px!important} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-dots i{width:15px!important;height:15px!important} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pint>#abRepBtn{align-self:center}
@@ -2778,13 +2782,17 @@ body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width
   #talaPv .tpv-main{grid-template-columns:minmax(0,1fr) 392px;column-gap:20px;padding:6px 18px;row-gap:22px} #talaPv .tpv-stage .hand-med{width:min(560px,calc(100vw - 460px),calc(100dvh - 176px))} #talaPv .tpv-strip:not(.dense) .tpv-t{width:42px;height:48px;font-size:20px} #talaPv .tpv-strip{gap:9px;margin:0} #talaPv .tpv-tiles{gap:4px} #talaPv .tpv-vsw button{padding:0 9px}
   #talaPv .tala-status{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:0;min-height:76px} #talaPv .tala-status .st-num{grid-row:1/3} #talaPv .tala-status>*:nth-child(2){grid-column:2;grid-row:1} #talaPv .tala-status .st-bpm{grid-column:2;grid-row:2;margin:0 0 0 8px;justify-self:start}
 }
+/* a laptop: the same playing screens, no wider than they need to be */
+:root.lap{--lapW:min(calc(100vw - 24px),clamp(900px,145vh,1200px))} :root.lap body.tf-full main,:root.lap body.ab-prac:not(.ab-showbars) main,:root.lap #talaPv .tpv-main{max-width:var(--lapW);margin-left:auto;margin-right:auto;width:100%} :root.lap body.ab-prac:not(.ab-showbars) .ab-fbar{width:var(--lapW)}
 </style>
 <script>
 /* An iPad or an Android tablet: the browser shows every page bigger, so that an upright screen is about 656 wide for the app (an iPad
    Air: a quarter bigger). "initial-scale" without a width follows turning and resizing by itself. A narrow split window keeps the
    phone's sizes. Phones and computers keep their sizes; a computer's wide window gets the two columns. */
 (()=>{ const n = navigator, m = Math.min(screen.width, screen.height), d = document.documentElement; window.padScale = 1;
-  if(!(/iPad|Android/.test(n.userAgent) || (n.platform==='MacIntel' && n.maxTouchPoints > 1)) || m < 700){ document.getElementById('cssWide').media = '(min-width:1000px)'; return; }   // a laptop: two columns when the window is wide enough; no phone is, not even held sideways
+  if(!(/iPad|Android/.test(n.userAgent) || (n.platform==='MacIntel' && n.maxTouchPoints > 1)) || m < 700){    // a laptop: two columns when the window is wide enough (no phone is, not even held sideways), and the playing screens as on an iPad held sideways
+    const lap = '(min-width:1000px) and (orientation:landscape)', q = matchMedia(lap), side = document.getElementById('cssSide'), set = ()=>d.classList.toggle('lap', q.matches);
+    document.getElementById('cssWide').media = '(min-width:1000px)'; document.getElementById('cssPad').media = lap; side.media += ','+lap; set(); addEventListener('resize', set); return; }
   const vp = document.querySelector('meta[name=viewport]'), was = vp.content, z = Math.round(Math.min(1.5, Math.max(1.1, m/656))*1000)/1000, side = document.getElementById('cssSide'), sideWas = side.media, flat = '(orientation:landscape) and (min-width:820px)';
   const look = ()=>{ const on = d.clientWidth*padScale >= 690; if(on === d.classList.contains('tablet')) return;
     d.classList.toggle('tablet', on); padScale = on ? z : 1; vp.content = on ? was.replace(/width=device-width, *initial-scale=1/, 'initial-scale='+z) : was;
@@ -3741,7 +3749,7 @@ body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02h';
+const BUILD = '2027-01-02i';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -9529,7 +9537,7 @@ function vbFollow(I){   // keep the note now playing (and the next one) in view;
   if(hi > cur + Wm - m - 6) vbSlideTo(I, Math.min(I.maxS, Math.max(0, hi - Wm*.7)));
   else if(lo < cur + ml && cur > 0) vbSlideTo(I, Math.max(0, lo - Wm*.35));
 }
-const isPad = ()=>document.documentElement.classList.contains('tablet');   // a tablet, in a window wide enough for the bigger sizes
+const isPad = ()=>{ const c = document.documentElement.classList; return c.contains('tablet') || c.contains('lap'); };   // a tablet or a laptop, in a window wide enough for the bigger sizes
 function vbDraw(I){
   const host = I.host; if(!host.isConnected) return;
   const avail = host.clientWidth; if(!avail) return;
@@ -14459,6 +14467,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02i', date:'2 Jan 2027', items:[], fixes:['On a laptop: the full-screen Tuner, the Sadhana rounds, a lesson being played and the Tala use the whole window, as on an iPad held sideways.']},
   {id:'2027-01-02h', date:'2 Jan 2027', items:[], fixes:['On a laptop: the pages stand in two columns too, when the window is wide enough.','On an iPad held sideways: the Tala hand no longer covers the Click volume while scrolling, and the result of a lesson has the whole page.']},
   {id:'2027-01-02g', date:'2 Jan 2027', items:[], fixes:['On an iPad held sideways: the pages stand in two columns, so the hand and Play, the Pitch meter and the violin board, or the Tanpura and the Metronome show together.']},
   {id:'2027-01-02f', date:'2 Jan 2027', items:[], fixes:['On an iPad: everything is bigger and fills the screen, above all the Pitch meter, the violin board, the lessons and the Tala hand, and the words and steps are the iPad\u2019s own.']},
@@ -14467,8 +14476,7 @@ const WHATSNEW = [
   {id:'2027-01-02c', date:'2 Jan 2027', items:[], fixes:['Daily routine: the page where you set it up has a new look. One card for each step, and speed and how to practise with one tap.']},
   {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
   {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
-  {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']},
-  {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']}
+  {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
