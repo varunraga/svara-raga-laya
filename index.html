@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02e -->
+<!-- Build: 2027-01-02f -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2240,8 +2240,9 @@ body.tf-full #paneRaga{padding-bottom:0}
   #tuHost.tf-g .tu-gauge{max-height:190px} #tuHost.tf-g .tu-big{font-size:44px;line-height:1.05} #tuHost.tf-g .tu-note{min-height:0;padding-top:0;padding-bottom:0}
   #tuHost.tf .tu-dock{padding:6px} #tuHost.tf .tu-dock .tu-start,#tuHost.tf .tu-dock .tu-ref{min-height:44px}
 }
-/* phone held sideways: the buttons stand on the left; the Pitch meter, the board or the round has the whole height on the right */
-@media (orientation:landscape) and (max-height:500px){
+/* phone held sideways: the buttons stand on the left; the Pitch meter, the board or the round has the whole height on the right.
+   The same on an iPad held sideways: the script at the end of <head> widens the media of this style. */
+</style><style id="cssSide" media="(orientation:landscape) and (max-height:500px)">
   body.tf-full main{max-width:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   #tuHost.tf{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px}
   #tuHost.tf .tf-head{grid-column:1;grid-row:1;align-content:start}
@@ -2261,7 +2262,7 @@ body.tf-full #paneRaga{padding-bottom:0}
   #tuHost.prf #prRun .pr-hd{top:0} #tuHost.prf #prRun #prSw{top:58px;width:294px;left:3px} #tuHost.prf #prRun #prDock{bottom:0} #prRun .pr-hd #prRunIc{display:none}
   #tuHost.prf #prRun.v-note .pr-orb{margin:6px auto} #tuHost.prf #prRun.r-ear .pr-card{padding:0} #tuHost.prf #prRun.r-ear .et-ans{margin:2px 0 0;gap:6px} #tuHost.prf #prRun.r-ear .et-b{min-height:44px}
   body.tf-full:has(#paneRaga.on) .toast,body.tf-full:has(#paneRaga.on) .netbar{bottom:12px!important}
-}
+</style><style>
 /* ---------- Sadhana round: one screen, like the Tuner's full screens ---------- */
 #tuHost.prf{display:flex;flex-direction:column;min-height:calc(100dvh - 30px - env(safe-area-inset-top))}
 #tuHost.prf #tuViewSeg,#tuHost.prf #tuTuneBtn,#tuHost.prf #tuPick{display:none!important}
@@ -2697,6 +2698,52 @@ body.tf-full #paneRaga{padding-bottom:0}
 .tala-fold #tbNadai>.tb-chip:last-child:nth-child(odd){grid-column:auto}
 @media (max-width:380px){ .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{padding-left:3px} }
 </style>
+<style id="cssPad" media="not all">
+/* ---------- iPad and other tablets ----------
+   This style is asleep (media "not all") until the script below wakes it. The browser already shows everything about a quarter
+   bigger there; these are the places that gain from more than that. Widths are the page's own: about 656 upright, 900 to 1000 sideways. */
+:root{--maxW:720px}
+/* the full-screen Pitch meter and violin board */
+#tuHost.tf-g .tu-big{font-size:96px;line-height:1.05} #tuHost.tf-g .tu-note{min-height:0} #tuHost.tf-g .tu-oct{margin-bottom:0} #tuHost.tf-g .tu-gauge{max-width:400px;max-height:none}
+#tuHost.tf-g .tu-ladder{gap:9px} #tuHost.tf-g .tu-ladder button{min-height:62px;font-size:21px;border-radius:14px}
+#tuHost.tf-b .tf-guide{font-size:21px;line-height:28px;padding:9px}
+/* a lesson being played */
+#paneAbhyasa .ab-bt{font-size:30px!important;min-width:60px;min-height:66px;border-radius:12px} #paneAbhyasa .ab-bxs{gap:10px 18px} #paneAbhyasa .ab-anga{gap:6px 5px} #paneAbhyasa .ab-lnb{font-size:15px;padding:4px 14px}
+body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:250px!important} #paneAbhyasa .ab-pint b{font-size:26px} #paneAbhyasa .ab-pint span{font-size:19px} #paneAbhyasa .ab-dots{grid-template-columns:repeat(var(--dc,8),18px);gap:7px;margin:10px 0} #paneAbhyasa .ab-dots i{width:18px;height:18px}
+/* Tala full screen */
+#talaPv .tpv-strow,#talaPv .tpv-mix{max-width:620px} #talaPv .tala-status{display:flex!important;flex-wrap:nowrap!important;min-height:64px} #talaPv .tala-status .st-num{font-size:44px} #talaPv .tala-status .st-num small{font-size:20px} #talaPv .tala-status .st-anga{font-size:20px} #talaPv .tala-status .st-bpm{display:flex;align-items:baseline;gap:5px;font-size:15px;margin-left:auto} #talaPv .tala-status .st-bpm b{font-size:24px}
+#talaPv .tpv-stage .tala-beat-label{font-size:24px;margin-top:0;padding-top:10px} #talaPv .tpv-mix{font-size:15px;padding:8px 16px}
+#talaPv .tpv-strip:not(.dense) .tpv-t{width:54px;height:54px;font-size:22px;border-radius:12px} #talaPv .tpv-strip{gap:16px} #talaPv .tpv-tiles{gap:6px} #talaPv .tpv-gl{font-size:14px}
+@media (orientation:landscape) and (min-width:820px){
+  #tuHost.tf #tuView:not([hidden]),#tuHost.prf #prRun:not([hidden]){justify-content:flex-start} #tuHost.tf-g #tuView:not([hidden]){align-content:center;column-gap:6px} #tuHost.tf-g #tuView:not([hidden]){grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr)} #tuHost.tf-g .tu-gauge{max-width:460px} #tuHost.tf-g .tu-big{font-size:84px} #tuHost.tf-g .tu-ladder button{min-height:56px;font-size:19px}
+  #tuHost.tf,#tuHost.prf{min-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))} #tuHost.prf #prRun:not([hidden]){min-height:calc(100dvh - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  #tuHost.prf #prRun.v-note:not(.r-dict):not(.r-ear) .pr-orb{--orb:min(190px,27dvh)} #tuHost.prf #prRun.v-note:not(.r-dict) .pr-big{font-size:64px} #tuHost #prRun.v-note:not(.r-dict) #prGauge{max-width:420px;max-height:38dvh} #tuHost.prf #prRun.r-ear:not(.r-dict) .pr-orb{--orb:min(170px,25dvh)} #tuHost.prf #prRun.r-ear:not(.r-dict) .et-ans{gap:10px;margin-top:14px} #tuHost.prf #prRun.r-ear:not(.r-dict) .et-b{min-height:62px;font-size:20px}
+  body.ab-prac:not(.ab-showbars) .ab-fbar{width:calc(100vw - 24px)} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:min(225px,max(140px,calc(100dvh - 430px)))!important}
+  /* a lesson: the hand on the left, the lines on the right; with the violin: the hand card on the left, the board on the right */
+  #paneAbhyasa .ab-bt{font-size:26px!important;min-width:52px;min-height:62px} #paneAbhyasa .ab-bxs{gap:8px 12px} #paneAbhyasa .ab-anga{gap:5px 4px} #paneAbhyasa .ab-pint b{font-size:23px}
+  body.ab-prac:not(.ab-showbars) main{max-width:none} body.ab-prac .pane-foot{display:none}
+  body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson.prac{display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:16px;align-items:start} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abHead{grid-column:1/-1} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin{grid-column:1;flex-direction:column;text-align:center;margin:10px 0 0} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abPin .ab-pint{align-items:center} body.ab-prac:not(.ab-vbon) #abPin .ab-pint>*{margin-left:auto;margin-right:auto} body.ab-prac:not(.ab-showbars):not(.ab-vbon) #abLesson .ab-book{grid-column:2;margin-top:10px}
+  body.ab-vbon.ab-prac:not(.ab-showbars) #abLesson.prac{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:14px;align-items:start} body.ab-vbon.ab-prac:not(.ab-showbars) #abLesson.prac>*{grid-column:2} body.ab-vbon.ab-prac:not(.ab-showbars) #abPin{grid-column:1!important;grid-row:1/4;flex-direction:column;align-items:stretch;padding:12px}
+  body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pin .ab-hand{width:196px!important;border-width:5px;margin:0 auto} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pint{display:flex!important;flex-direction:column;gap:8px;min-width:0;width:100%;align-items:center;text-align:center} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pnm{justify-content:center;max-width:100%} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pnm span{white-space:normal!important;font-size:14px;line-height:1.25} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pint b{font-size:20px}
+  body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-dots{grid-template-columns:repeat(var(--dc,8),15px)!important;gap:6px!important} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-dots i{width:15px!important;height:15px!important} body.ab-vbon.ab-prac:not(.ab-showbars) #paneAbhyasa .ab-pint>#abRepBtn{align-self:center}
+  /* Tala full screen: the hand as tall as the screen, the count beside it */
+  #talaPv .tpv-main{grid-template-columns:minmax(0,1fr) 392px;column-gap:20px;padding:6px 18px;row-gap:22px} #talaPv .tpv-stage .hand-med{width:min(560px,calc(100vw - 460px),calc(100dvh - 176px))} #talaPv .tpv-strip:not(.dense) .tpv-t{width:42px;height:48px;font-size:20px} #talaPv .tpv-strip{gap:9px;margin:0} #talaPv .tpv-tiles{gap:4px} #talaPv .tpv-vsw button{padding:0 9px}
+  #talaPv .tala-status{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:0;min-height:76px} #talaPv .tala-status .st-num{grid-row:1/3} #talaPv .tala-status>*:nth-child(2){grid-column:2;grid-row:1} #talaPv .tala-status .st-bpm{grid-column:2;grid-row:2;margin:0 0 0 8px;justify-self:start}
+}
+</style>
+<script>
+/* An iPad or an Android tablet: the browser shows every page bigger, so that an upright screen is about 656 wide for the app (an iPad
+   Air: a quarter bigger). "initial-scale" without a width follows turning and resizing by itself. A narrow split window keeps the
+   phone's sizes. Phones and computers never get here. */
+(()=>{ const n = navigator, m = Math.min(screen.width, screen.height), d = document.documentElement; window.padScale = 1;
+  if(!(/iPad|Android/.test(n.userAgent) || (n.platform==='MacIntel' && n.maxTouchPoints > 1)) || m < 700) return;
+  const vp = document.querySelector('meta[name=viewport]'), was = vp.content, z = Math.round(Math.min(1.5, Math.max(1.1, m/656))*1000)/1000, side = document.getElementById('cssSide'), sideWas = side.media;
+  const look = ()=>{ const on = d.clientWidth*padScale >= 690; if(on === d.classList.contains('tablet')) return;
+    d.classList.toggle('tablet', on); padScale = on ? z : 1; vp.content = on ? was.replace(/width=device-width, *initial-scale=1/, 'initial-scale='+z) : was;
+    document.getElementById('cssPad').media = on ? 'all' : 'not all'; side.media = on ? sideWas+',(orientation:landscape) and (min-width:820px)' : sideWas; };
+  look(); addEventListener('resize', look);
+})();
+</script>
 </head>
 <body>
 <header class="appbar"><div class="appbar-in">
@@ -3644,7 +3691,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02e';
+const BUILD = '2027-01-02f';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3661,6 +3708,12 @@ function dbgCatch(tag, e){   // a caught error, written to the console when srl_
    On iOS, Web Audio is muted by the silent switch unless the page asks for the "playback" session, and the microphone
    cannot be opened in that session ("play-and-record" is needed). Nothing here runs on Android or a computer. */
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* On an iPad the words say iPad: dv() for a text, dvAll() for lists of texts (the Guide, the tours), dvDom() for what is already on the page */
+const dv = s=>!IS_IPAD || typeof s!=='string' ? s : s.replace(/\b([Aa]) phone\b(?![-=])/g, '$1n iPad').replace(/\b(?:iPhone|[Pp]hone)\b(?![-="])/g, 'iPad');
+function dvAll(o){ if(IS_IPAD && o && typeof o==='object') for(const k of Object.keys(o)){ const v = o[k]; if(typeof v==='string'){ if(!/^(id|img|sec|tab|pane|k)$/.test(k)) o[k] = dv(v); } else if(v && typeof v==='object' && !v.nodeType) dvAll(v); } return o; }
+function dvDom(el){ if(!IS_IPAD || !el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())) if(/phone\b/i.test(n.data) && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){ const t = dv(n.data); if(t!==n.data) n.data = t; } }
+dvDom(document.body);
 function audioSessionSet(type){
   if(!IS_IOS) return;
   try{ const as = navigator.audioSession; if(as && as.type !== type) as.type = type; }catch(e){ dbgCatch('audioSessionSet', e); }
@@ -3767,9 +3820,9 @@ function micBoost(quick, shut){ if(!tpBoost || (!micTracksOpen && (micKeep || tu
   g.setTargetAtTime(to, now, quick===true ? 0.04 : 0.2); }
 function micSync(){   // the Microphone card in Settings
   const o = $('#micUse'); if(!o) return;
-  if(IS_IOS) $('#micNote').textContent = 'The Tuner reads best with the phone alone or with wired earphones. On an iPhone the sound follows the microphone: with Bluetooth earphones, Automatic uses the earphones for both, and the meter can jump a little. Phone hears notes better, but the Tanpura then plays from the phone\u2019s speaker. To stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow (for every website in Safari).';
+  if(IS_IOS) $('#micNote').textContent = dv('The Tuner reads best with the phone alone or with wired earphones. On an iPhone the sound follows the microphone: with Bluetooth earphones, Automatic uses the earphones for both, and the meter can jump a little. Phone hears notes better, but the Tanpura then plays from the phone\u2019s speaker. To stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow (for every website in Safari).');
   $$('#micSeg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mic===micChoice())));
-  o.textContent = !micNow.at ? 'Not used yet' : (micNow.ear ? 'Earphones' : 'Phone')+(micNow.label && !/^default/i.test(micNow.label) ? ' ('+micNow.label+')' : '');
+  o.textContent = !micNow.at ? 'Not used yet' : (micNow.ear ? 'Earphones' : dv('Phone'))+(micNow.label && !/^default/i.test(micNow.label) ? ' ('+micNow.label+')' : '');
   $('#micUseLbl').textContent = micTracksOpen ? 'In use now' : 'Used last';
 }
 audioSessionSet('playback');
@@ -3826,7 +3879,7 @@ $('#tpKq').addEventListener('click', ()=>{ const c = $('#tpKcard'), o = c.hidden
 // the microphone was refused: a card that stays until he acts (a toast is gone before it can be read)
 function micCardShow(retry){
   micCardHide(); const c = document.createElement('div'); c.id = 'micCard'; c.setAttribute('role', 'alertdialog'); c.setAttribute('aria-label', 'The microphone is off for this app');
-  c.innerHTML = '<h3>The microphone is off for this app</h3><div>The tuner needs the microphone to hear you.<ol>'+(IS_IOS ? '<li>Open the iPhone\u2019s <b>Settings</b>, then <b>Apps</b>, then <b>Safari</b>.</li><li>Under <b>Permissions</b>, tap <b>Microphone</b> and choose <b>Allow</b>.</li>' : '<li>Open your phone\u2019s <b>Settings</b>.</li><li>Find this app (or Safari) and turn <b>Microphone</b> on.</li>')+'<li>Come back here and tap <b>Try again</b>.</li></ol></div><div class="mc-b"><button type="button" class="go" id="micCardGo">Try again</button><button type="button" id="micCardX">Close</button></div>';
+  c.innerHTML = dv('<h3>The microphone is off for this app</h3><div>The tuner needs the microphone to hear you.<ol>'+(IS_IOS ? '<li>Open the iPhone\u2019s <b>Settings</b>, then <b>Apps</b>, then <b>Safari</b>.</li><li>Under <b>Permissions</b>, tap <b>Microphone</b> and choose <b>Allow</b>.</li>' : '<li>Open your phone\u2019s <b>Settings</b>.</li><li>Find this app (or Safari) and turn <b>Microphone</b> on.</li>')+'<li>Come back here and tap <b>Try again</b>.</li></ol></div><div class="mc-b"><button type="button" class="go" id="micCardGo">Try again</button><button type="button" id="micCardX">Close</button></div>');
   document.body.append(c); $('#micCardGo').addEventListener('click', ()=>{ micCardHide(); retry(); }); $('#micCardX').addEventListener('click', micCardHide); $('#micCardGo').focus();
 }
 function micCardHide(){ const c = $('#micCard'); if(c) c.remove(); }
@@ -3838,13 +3891,13 @@ const MIC_ASK = {later:false, granted:false, used:false};
 async function micAskLook(){ try{ const q = await navigator.permissions.query({name:'microphone'}); return q.state==='granted'; }catch(e){ return false; } }
 if(IS_IOS) micAskLook().then(ok=>{ if(!MIC_ASK.used) MIC_ASK.granted = ok; });   // looked at before the first use: after an Allow for now it says "granted" too
 function micAskDue(){ return IS_IOS && !MIC_ASK.granted && !lsGet('mic_allowed') && !(navigator.webdriver && !/[?&]micask=1/.test(location.search)); }
-const MIC_STEPS = '<li>Open the iPhone\u2019s <b>Settings</b> app.</li><li>Scroll down and tap <b>Apps</b>, then <b>Safari</b>.</li><li>Under <b>Permissions</b>, tap <b>Microphone</b>.</li><li>Choose <b>Allow</b>, then come back here.</li>';
+const MIC_STEPS = dv('<li>Open the iPhone\u2019s <b>Settings</b> app.</li><li>Scroll down and tap <b>Apps</b>, then <b>Safari</b>.</li><li>Under <b>Permissions</b>, tap <b>Microphone</b>.</li><li>Choose <b>Allow</b>, then come back here.</li>');
 const micAskIsOpen = ()=>!!$('#micAsk');
 function micAskMaybe(after){   // true: the note is open, and after() runs when it closes
   if(micAskIsOpen()) return true; if(MIC_ASK.later || !micAskDue()) return false;
   const d = document.createElement('div'); d.id = 'micAsk'; d._after = after || null; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'micAskT');
   d.innerHTML = '<div class="ma-c"><div class="ma-h"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></i><h3 id="micAskT">One thing to do first: allow the microphone</h3></div>'
-    +'<p>Do this once and your iPhone stops asking every time.</p><ol>'+MIC_STEPS+'</ol><p class="ma-f">This setting is for every website you open in Safari, not only this app.</p>'
+    +dv('<p>Do this once and your iPhone stops asking every time.</p><ol>')+MIC_STEPS+'</ol><p class="ma-f">This setting is for every website you open in Safari, not only this app.</p>'
     +'<button type="button" class="go" id="micAskDone">I have done it</button><button type="button" id="micAskLater">Later</button></div>';
   document.body.append(d); $('#micAskDone').addEventListener('click', ()=>micAskShut(true)); $('#micAskLater').addEventListener('click', ()=>micAskShut(false));
   try{ $('#micAskDone').focus({preventScroll:true}); }catch(_){ }
@@ -3950,7 +4003,7 @@ $('#bkImport').addEventListener('click', ()=>{ $('#bkFile').value = ''; $('#bkFi
 $('#bkFile').addEventListener('change', async e=>{
   const f = e.target.files && e.target.files[0]; if(!f) return; bkPending = null; $('#bkAsk').hidden = true;
   try{ const r = bkRead(await f.text()); bkPending = r; const when = r.made ? new Date(r.made) : null;
-    bkMsg('Backup found'+(when && !isNaN(when) ? ' from '+when.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}) : '')+'. Restoring replaces what is on this phone now.'); $('#bkAsk').hidden = false; }
+    bkMsg('Backup found'+(when && !isNaN(when) ? ' from '+when.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}) : '')+dv('. Restoring replaces what is on this phone now.')); $('#bkAsk').hidden = false; }
   catch(err){ bkMsg(err.message); }
 });
 $('#bkYes').addEventListener('click', bkRestore);
@@ -3963,7 +4016,7 @@ function lsSet(k, v){ try{ localStorage.setItem('srl_'+k, v); }catch(e){ dbgCatc
 /* ---------- toast and modals ---------- */
 function toast(msg){
   try{ msgPlace(); }catch(_){ }
-  const t = $('#toast'); t.textContent = msg; t.classList.remove('act'); t.classList.add('show');
+  const t = $('#toast'); t.textContent = dv(msg); t.classList.remove('act'); t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2800);
 }
 // a message with an Undo button (for deletes and updates)
@@ -4056,7 +4109,7 @@ function pgRun(m, to, ms, done){   // slide to its resting place, then tidy up
 function pgEnd(){   // finish at once: another tap or swipe came, or the slide is over
   const m = PG.now; if(!m) return; PG.now = null; clearTimeout(m.t); pgClear(m); if(m.done) m.done();
 }
-const pgZoomed = ()=>!!window.visualViewport && visualViewport.scale > 1.05;
+const pgZoomed = ()=>!!window.visualViewport && visualViewport.scale > 1.05*padScale;
 if(window.visualViewport) visualViewport.addEventListener('resize', ()=>document.body.classList.toggle('pg-zoomed', pgZoomed()));   // zoomed in with two fingers: one finger moves around the page again
 
 /* a tab was tapped, or Back was pressed: change the tab at once, then let both pages slide */
@@ -4316,9 +4369,9 @@ function instKind(){
 }
 const INST_TEXT = {
   standalone: 'Installed. It opens from your Home Screen like any app.',
-  ios: 'On iPhone, in Safari: open the menu beside the address bar, tap Share, then Add to Home Screen. An installed app keeps its offline copy; a Safari tab can lose it after about a week of not being opened.',
+  ios: (IS_IPAD ? 'On iPad, in Safari: tap Share (a square with an arrow) beside the address bar, then View More, then Add to Home Screen.' : 'On iPhone, in Safari: open the menu beside the address bar, tap Share, then Add to Home Screen.')+' An installed app keeps its offline copy; a Safari tab can lose it after about a week of not being opened.',
   android: 'In Chrome, open the menu (three dots) and tap Install app, or Add to Home screen.',
-  prompt: 'Install it on your phone to open it like an app, with its own icon and full offline use.'
+  prompt: 'Install it on your '+(window.padScale>1 ? 'tablet' : 'phone')+' to open it like an app, with its own icon and full offline use.'
 };
 function instNeeded(){ const k = instKind(); return k!=='none' && k!=='standalone' && !lsGet('inst_done'); }   // false once the app runs from the Home Screen, or he said it is installed
 function instPicture(k){   // a small drawing: menu, Share, Add to Home Screen (iPhone) or menu, then Install app (Android)
@@ -4326,8 +4379,8 @@ function instPicture(k){   // a small drawing: menu, Share, Add to Home Screen (
     const box = (x, w, on)=>'<rect x="'+x+'" y="92" width="'+w+'" height="243" rx="36" fill="#F1F0EC"'+(on ? ' stroke="#FFB020" stroke-width="10"' : '')+'/>', tx = (x, t)=>'<text x="'+x+'" y="288" font-family="sans-serif" font-size="36" font-weight="700" text-anchor="middle" fill="#121314">'+t+'</text>',
       ar = x=>'<path d="M'+x+' 213h56M'+(x+32)+' 189l24 24-24 24" fill="none" stroke="#0D3B2B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>';
     return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 427"><rect width="1280" height="427" fill="#E3C78A"/>'
-      +box(60,270)+'<path d="M159 156h72M159 184h72M159 212h44" stroke="#0D3B2B" stroke-width="9" stroke-linecap="round"/>'+tx(195,'Menu')+ar(352)
-      +box(430,270)+'<g transform="translate(565 190)" fill="none" stroke="#0D3B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0-26V6M-12-14 0-26 12-14"/><path d="M-20-2v28h40V-2"/></g>'+tx(565,'Share')+ar(722)
+      +box(60,270)+(IS_IPAD ? '' : '<path d="M159 156h72M159 184h72M159 212h44" stroke="#0D3B2B" stroke-width="9" stroke-linecap="round"/>')+tx(195,IS_IPAD ? 'Share' : 'Menu')+ar(352)
+      +box(430,270)+(IS_IPAD ? '<path d="M537 176l28 26 28-26" fill="none" stroke="#0D3B2B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '')+'<g transform="translate('+(IS_IPAD ? 195 : 565)+' 190)" fill="none" stroke="#0D3B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0-26V6M-12-14 0-26 12-14"/><path d="M-20-2v28h40V-2"/></g>'+tx(565,IS_IPAD ? 'View More' : 'Share')+ar(722)
       +box(800,420,true)+'<rect x="980" y="128" width="60" height="60" rx="14" fill="#0D3B2B"/><path d="M1010 144v28M996 158h28" stroke="#FFB020" stroke-width="7" stroke-linecap="round"/>'+tx(1010,'Add to Home Screen')+'</svg>');
   }
   const a = ['Menu','Install app'];
@@ -4350,6 +4403,7 @@ function micPicture(){   // Settings, Apps, Safari, Microphone: Allow
 function instSteps(k){
   return k==='android'
     ? ['Open this page in <b>Chrome</b>.','Tap the <b>menu</b> (three dots) at the top right.','Tap <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b>.','Open it from the new icon on your home screen.']
+    : IS_IPAD ? ['Open this page in <b>Safari</b>, not inside another app.','Tap <b>Share</b> (a square with an arrow) at the top, beside the address bar.','Tap <b>View More</b>, then <b>Add to Home Screen</b>.','Leave <b>Open as Web App</b> on, and tap <b>Add</b>.','Open it from the new icon on your Home Screen.','So that the iPad does not ask for the microphone every time: open <b>Settings</b>, <b>Apps</b>, <b>Safari</b>, tap <b>Microphone</b> and choose <b>Allow</b>. This is for every website you open in Safari.']
     : ['Open this page in <b>Safari</b>, not inside another app.','Tap the <b>menu</b> at the left of the address bar (small lines), then <b>Share</b>. On iOS 26 the menu is three dots at the right. If you see a Share button (a square with an arrow), tap that.','Tap <b>Add to Home Screen</b>. If it is not there, tap <b>View More</b> or scroll down.','Leave <b>Open as Web App</b> on, and tap <b>Add</b>.','Open it from the new icon on your Home Screen.','So that the iPhone does not ask for the microphone every time: open <b>Settings</b>, <b>Apps</b>, <b>Safari</b>, tap <b>Microphone</b> and choose <b>Allow</b>. This is for every website you open in Safari.'];
 }
 let instHome = null;
@@ -4412,7 +4466,7 @@ function barWanted(){
   if(offReady() && IS_TOUCH && !lsGet('inst_no')){ const k = instKind(); if(k==='prompt' || k==='ios') return 'install'; }
   return '';
 }
-function nbSavingText(){ return 'Saving the app to your phone: '+offState.ready+' of '+offState.total+'. It is about 20.6 MB, so use Wi-Fi if you can and keep this open. When it says Ready offline, it works without internet.'; }
+function nbSavingText(){ return dv('Saving the app to your phone: ')+offState.ready+' of '+offState.total+'. It is about 20.6 MB, so use Wi-Fi if you can and keep this open. When it says Ready offline, it works without internet.'; }
 function barUpdate(){
   msgPlace();
   const want = barWanted();
@@ -5387,14 +5441,14 @@ function tpSyncUI(){
   const now = $('#tpNow');
   now.classList.toggle('on', tpPlaying && !tpHeld); now.classList.toggle('held', tpPlaying && tpHeld);
   const ft = fine ? ' · fine tune '+(fine>0?'+':'')+fine : '';
-  $('#tpNowTxt').textContent = tpPlaying && tpHeld ? 'Paused by the phone' : pitch+' · '+TP_KATTAI[pitch]+' kattai';
+  $('#tpNowTxt').textContent = tpPlaying && tpHeld ? dv('Paused by the phone') : pitch+' · '+TP_KATTAI[pitch]+' kattai';
   $('#tpNowSub').textContent = tpPlaying && tpHeld ? 'Tap to resume.' : 'First string '+TP_STR_LABEL[tuning]+' · '+(studio ? 'Studio recording' : 'Synthesized')+ft;
   const prep = $('#tpPrep');
   prep.style.display = tpPlaying && tpPreparing ? '' : 'none';
   $('#tpPrepTxt').textContent = studio ? 'Loading the studio recording…' : 'Preparing the loop (first time only)…';
   const bar = $('#tpFloatBar');
   bar.style.display = tpPlaying && !tpHasOwnCard() ? 'flex' : 'none';
-  $('#tpFloatLabel').textContent = tpHeld ? 'Tanpura paused by the phone · tap to resume' : 'Tanpura · '+pitch+' · '+TP_STR_LABEL[tuning];
+  $('#tpFloatLabel').textContent = tpHeld ? dv('Tanpura paused by the phone · tap to resume') : 'Tanpura · '+pitch+' · '+TP_STR_LABEL[tuning];
   try{ updateTalaFloatBar(); }catch(e){ dbgCatch('tpSyncUI', e); }
   if(tpPlaying && 'mediaSession' in navigator){ try{ navigator.mediaSession.playbackState = tpHeld ? 'paused' : 'playing'; }catch(e){ dbgCatch('tpSyncUI', e); } }
 }
@@ -8952,14 +9006,14 @@ function tuPaint(){
   if(!s.listening) full = 'Turn the tuner on, then play or sing';
   else if(s.state==='calibrating') { full = 'Measuring the Tanpura…'; octTxt = 'Stay quiet for a moment'; }
   else if(s.state==='tone') full = 'Playing the reference note…';
-  else if(s.state==='quiet') full = 'Too quiet. Bring the phone closer.';
+  else if(s.state==='quiet') full = dv('Too quiet. Bring the phone closer.');
   else if(s.state==='listening') full = tuMode==='violin' ? 'Listening… play a note' : 'Listening… sing a note';
   else if(s.state==='listening-tp') { full = tuMode==='violin' ? 'Listening… play a note' : 'Listening… sing a note'; octTxt = 'The Tanpura is left out'; }
   else if(s.state==='masked') { full = 'The Tanpura is drowning out your '+(tuMode==='violin'?'violin':'voice')+'.'; octTxt = 'Use earphones, lower the Tanpura, or come closer.'; }
-  else if(s.state==='paused') full = 'The phone paused the sound. Tap anywhere to wake it.';
+  else if(s.state==='paused') full = dv('The phone paused the sound. Tap anywhere to wake it.');
   else if(s.state==='reconnecting') full = 'Reconnecting the microphone…';
   else if(s.state==='waking') full = micNow.ear ? 'Switching on the earphones\u2019 microphone…' : 'Switching on the microphone…';
-  else if(s.state==='dead'){ full = 'No sound comes from the microphone.'; octTxt = 'Close the app and open it again, or restart the iPhone.'; }
+  else if(s.state==='dead'){ full = 'No sound comes from the microphone.'; octTxt = dv('Close the app and open it again, or restart the iPhone.'); }
   if(tuCur!==null && s.listening && s.state!=='calibrating' && s.state!=='tone'){
     const pos = ((tuCur%12)+12)%12, oct = Math.floor(tuCur/12), tok = tuRagaTokenAt(pos) || TU_DEFAULT_TOKEN[pos];
     big = TU_SHORT[tok]; hit = pos; outRaga = !tuRagaTokenAt(pos);
@@ -9049,11 +9103,11 @@ function tsIdle(s){   // what to say when no open string is being read
   if(performance.now() < tuToneUntil && L>=0) return say('tone', '', 'This is how the '+tsName(L)+' string should sound.');
   if(!s.listening) return say('off', '', L>=0 ? 'Turn the tuner on, then bow the '+tsName(L)+' string.' : 'Turn the tuner on and bow a string, or tap a string to hear it.');
   if(s.state==='calibrating') return say('cal', '', 'Measuring the Tanpura… stay quiet for a moment.');
-  if(s.state==='dead') return say('dead', '', 'No sound comes from the microphone. Close the app and open it again, or restart the iPhone.');
+  if(s.state==='dead') return say('dead', '', dv('No sound comes from the microphone. Close the app and open it again, or restart the iPhone.'));
   if(s.state==='waking') return say('wake', '', 'Switching on the microphone…');
   if(s.state==='masked') return say('mask', '', 'The Tanpura is drowning out your violin. Use earphones or lower the Tanpura.');
-  if(s.state==='quiet') return say('quiet', '', 'Too quiet. Bring the phone closer.');
-  if(s.state==='paused') return say('paused', '', 'The phone paused the sound. Tap anywhere to wake it.');
+  if(s.state==='quiet') return say('quiet', '', dv('Too quiet. Bring the phone closer.'));
+  if(s.state==='paused') return say('paused', '', dv('The phone paused the sound. Tap anywhere to wake it.'));
   if(s.state==='reconnecting') return say('re', '', 'Reconnecting the microphone…');
   return say('bow', '', L>=0 ? 'Bow the '+tsName(L)+' string.' : 'Bow one open string.');
 }
@@ -9425,6 +9479,7 @@ function vbFollow(I){   // keep the note now playing (and the next one) in view;
   if(hi > cur + Wm - m - 6) vbSlideTo(I, Math.min(I.maxS, Math.max(0, hi - Wm*.7)));
   else if(lo < cur + ml && cur > 0) vbSlideTo(I, Math.max(0, lo - Wm*.35));
 }
+const isPad = ()=>document.documentElement.classList.contains('tablet');   // a tablet, in a window wide enough for the bigger sizes
 function vbDraw(I){
   const host = I.host; if(!host.isConnected) return;
   const avail = host.clientWidth; if(!avail) return;
@@ -9433,13 +9488,13 @@ function vbDraw(I){
   if(host.classList.contains('vb-sheet')){   // in the lesson page: the board takes what is left between the hand gesture and the Play bar
     const bar = $('#abBar'), run = $('#abRun'), cap = host.querySelector('.vb-cap'), top = host.getBoundingClientRect().top + window.scrollY;
     const room = (bar ? bar.getBoundingClientRect().top : window.innerHeight) - top - ((run && run.offsetHeight) || 56) - 16 - ((cap && cap.offsetParent) ? cap.offsetHeight : 0) - 14;
-    W = Math.max(250, Math.min(avail - 8, 420)); I.hRoom = Math.max(228, Math.floor(room));
+    W = Math.max(250, Math.min(avail - 8, isPad() ? 760 : 420)); I.hRoom = Math.max(228, Math.floor(room));
   }
   if(I.fix){   // the Tuner's full-screen board takes the room between its top and the bottom bar
-    if(I.full()){ W = Math.max(250, Math.min(avail - 8, 420)); I.hRoom = Math.max(120, Math.floor(I.fixH || 300)); }   // tfFit() finds the height that ends just above the bottom bar
+    if(I.full()){ W = Math.max(250, Math.min(avail - 8, isPad() ? 760 : 420)); I.hRoom = Math.max(120, Math.floor(I.fixH || 300)); }   // tfFit() finds the height that ends just above the bottom bar
     else I.hRoom = 0;
   }
-  const H = I.hRoom ? Math.min(I.hRoom, Math.round(W*1.2)) : Math.round(W*1.2), WL = Math.round(H/3), gap = 8, WR = I.hRoom ? Math.min(W - WL - gap, 136) : W - WL - gap;
+  const H = I.hRoom ? Math.min(I.hRoom, Math.round(W*1.2)) : Math.round(W*1.2), WL = Math.round(H/3), pad = !!I.hRoom && isPad(), gap = pad ? 14 : 8, WR = I.hRoom ? Math.min(W - WL - gap, pad ? Math.round(H*.5) : 136) : W - WL - gap;
   if(I.hRoom) W = WL + gap + WR;   // in a lesson the neck stops at the width where the circles reach full size
   const names = vbNames(I), shut = I.fix ? !I.full() : (!vbShown() && !host.classList.contains('vb-sheet'));
   const key = [W, H, shut, I.cur, I.next, I.you, I.dev===null ? '' : Math.round(I.dev), I.tipMode, Object.values(names).join(','), document.documentElement.getAttribute('data-theme')].join('|');
@@ -9451,7 +9506,7 @@ function vbDraw(I){
   const u = I.uid, x0 = WL + gap, SC = WR/VB_F.w, q = 1/SC, sv = WL/VB_V.w;
   const fr = VB_F.fr, hwAt = y=>vbHw(y);
   // sizes (screen pixels), then the same in the picture's own units
-  const sp = (fr[1] - fr[0])*hwAt(VB_F.nut)*SC, rr = Math.max(8, Math.min(13, sp*.44)), rg = rr + 3, fs = Math.max(8, Math.round(rr*0.88));
+  const sp = (fr[1] - fr[0])*hwAt(VB_F.nut)*SC, rr = Math.max(8, Math.min(pad ? 24 : 13, sp*.44)), rg = rr + 3, fs = Math.max(8, Math.round(rr*0.88));
   const lf = Math.max(10, Math.round(WR/26)), ph = lf + 7, topY = lf + 9, pillY = topY + ph/2;   // topY: room above for 'octave lower'
   I.padV = (topY + ph + 6 + rr)*q; I.winMM = H*q/VB_F.K; I.maxS = Math.max(0, Math.round(vbD(VB_REACH + 1) - I.winMM*.78));
   I.st = Math.max(0, Math.min(I.st || 0, I.maxS)); if(I.tgt===undefined || I.tgt > I.maxS) I.tgt = I.st;
@@ -9808,7 +9863,7 @@ function vbFit(I, dk){   // size a full-screen board so it ends just above the b
     const over = Math.ceil(Math.max(0, $('#tuHost').getBoundingClientRect().bottom - (innerHeight - 10), document.documentElement.scrollHeight - innerHeight));
     if(over && shrunk && over >= last){ I.fixH = was; I.key = ''; try{ vbDraw(I); }catch(_){ } break; }   // a smaller board did not help: something else is too long, so the board keeps its size
     if(!over && (shrunk || room <= 4)) break;   // nothing hangs over the edge, and no room is left (or it was just taken back)
-    const nh = Math.max(120, Math.min(560, Math.round(svgH + (over ? -over : room)))); if(over){ shrunk = true; last = over; was = Math.round(svgH); } if(nh === Math.round(svgH)) break;
+    const nh = Math.max(120, Math.min(isPad() ? 900 : 560, Math.round(svgH + (over ? -over : room)))); if(over){ shrunk = true; last = over; was = Math.round(svgH); } if(nh === Math.round(svgH)) break;
     I.fixH = nh; I.key = ''; try{ vbDraw(I); }catch(_){ break; }
   }
   vbFollow(I);   // the size changed: keep the lit svara in view
@@ -14050,6 +14105,7 @@ const GUIDE = [
   {t:'Svara Raga Laya', p:'Made by Varun M Kaginagolli.', list:'<p>Version <b id="gdBuild"></b></p><div style="margin-top:8px"><button type="button" class="gd-try" id="gdTourBtn">Show the welcome tour again</button></div>'},
  ]},
 ];
+dvAll(GUIDE);
 /* The welcome tour: the welcome screen, then a light that travels through the app, then (only while the app is not installed) how to install it.
    Each step: tab = where it is; at() = the part or parts to light (elements; [icon, heading] pairs are joined into one shape); r = how round the light is; pad = how far it reaches past the part;
    mid = the bubble goes between two lit parts; prep = what must be open first;
@@ -14070,14 +14126,15 @@ const SPOT = [
   {tab:'abhyasa', at:()=>{ const b = $('#abHome .ab-n'); return [b && b.parentNode]; }, r:18, h:'Open a lesson', p:'Tap a number to open it, set the speed and play along.'},
   {tab:'abhyasa', guide:true, at:()=>[$('#btnSearch'), $('#paneAbhyasa .gq')], r:99, h:'Search and help', p:'<b>Search</b> finds any lesson, raga, tala or setting. The <b>?</b> on each tab opens the Guide.'},
 ];
+dvAll(SPOT);
 function trMicCard(){   // iPhone: the second card, right after the welcome; not once it is done
-  return micAskDue() ? {h:'Let the app hear you', p:'The Tuner and Sadhana listen to your violin or voice. Set this once, and your iPhone will not ask each time: open <b>Settings</b>, then <b>Apps</b>, then <b>Safari</b>, tap <b>Microphone</b> and choose <b>Allow</b>. It is for every website you open in Safari. No hurry. The Tuner will remind you.', img:micPicture()} : null;
+  return micAskDue() ? {h:'Let the app hear you', p:dv('The Tuner and Sadhana listen to your violin or voice. Set this once, and your iPhone will not ask each time: ')+'open <b>Settings</b>, then <b>Apps</b>, then <b>Safari</b>, tap <b>Microphone</b> and choose <b>Allow</b>. It is for every website you open in Safari. No hurry. The Tuner will remind you.', img:micPicture()} : null;
 }
 function trCard(at, c){ $('#trPic').src = c.img; $('#trH').textContent = c.h; $('#trP').innerHTML = c.p; $('#trNext').textContent = at==='mic' ? 'Next' : 'Start'; trShow(at); $('#trNext').focus(); }
 function trInstCard(){   // the last card, or null when the app is installed already
   if(!instNeeded()) return null;
   const k = instKind()==='android' || (instKind()==='prompt' && !IS_IOS) ? 'android' : 'ios';
-  return {h:'Add it to your home screen', p: k==='android' ? 'Open the menu, then tap Install app. It then opens like any app and works offline. The steps are in the Guide too.' : 'Open the menu beside the address bar, tap Share, then Add to Home Screen. It then opens like any app and works offline. The steps are in the Guide too.', img:instPicture(k)};
+  return {h:'Add it to your home screen', p: k==='android' ? 'Open the menu, then tap Install app. It then opens like any app and works offline. The steps are in the Guide too.' : (IS_IPAD ? 'Tap Share (a square with an arrow) beside the address bar, then View More, then Add to Home Screen.' : 'Open the menu beside the address bar, tap Share, then Add to Home Screen.')+' It then opens like any app and works offline. The steps are in the Guide too.', img:instPicture(k)};
 }
 let gdSec = null, gdPrefetched = false;
 const gdIsOpen = ()=>$('#guide').classList.contains('show');
@@ -14101,8 +14158,8 @@ function gdCard(c){
 let gdInstTab = null;
 function gdInstHtml(){
   const k = gdInstTab || (instKind()==='android' || (IS_ANDROID && instKind()==='prompt') ? 'android' : 'ios');
-  const seg = '<div class="seg" role="tablist" style="grid-template-columns:repeat(2,1fr)">'+[['ios','iPhone'],['android','Android']].map(x=>'<button type="button" role="tab" data-inst="'+x[0]+'" aria-selected="'+(x[0]===k)+'" aria-pressed="'+(x[0]===k)+'" style="min-height:44px">'+x[1]+'</button>').join('')+'</div>';
-  return '<div id="gdInst">'+seg+'<img src="'+instPicture(k)+'" alt="'+(k==='android'?'Menu, then Install app':'Menu, Share, then Add to Home Screen')+'" style="width:100%;height:auto;border-radius:12px;margin:10px 0" width="1280" height="427"><ol class="gd-steps" style="margin:6px 0 0;padding-left:22px;line-height:1.5">'+instSteps(k).map(t=>'<li style="margin:6px 0">'+t+'</li>').join('')+'</ol><p style="color:var(--mut);margin:10px 0 0">An installed app keeps its offline copy and opens full screen.</p>'+(instNeeded()?'<button type="button" class="gd-try" data-instdone="1" style="margin-top:12px">I have already installed it</button>':'')+'</div>';
+  const seg = '<div class="seg" role="tablist" style="grid-template-columns:repeat(2,1fr)">'+[['ios',dv('iPhone')],['android','Android']].map(x=>'<button type="button" role="tab" data-inst="'+x[0]+'" aria-selected="'+(x[0]===k)+'" aria-pressed="'+(x[0]===k)+'" style="min-height:44px">'+x[1]+'</button>').join('')+'</div>';
+  return '<div id="gdInst">'+seg+'<img src="'+instPicture(k)+'" alt="'+(k==='android'?'Menu, then Install app':IS_IPAD?'Share, View More, then Add to Home Screen':'Menu, Share, then Add to Home Screen')+'" style="width:100%;height:auto;border-radius:12px;margin:10px 0" width="1280" height="427"><ol class="gd-steps" style="margin:6px 0 0;padding-left:22px;line-height:1.5">'+instSteps(k).map(t=>'<li style="margin:6px 0">'+t+'</li>').join('')+'</ol><p style="color:var(--mut);margin:10px 0 0">An installed app keeps its offline copy and opens full screen.</p>'+(instNeeded()?'<button type="button" class="gd-try" data-instdone="1" style="margin-top:12px">I have already installed it</button>':'')+'</div>';
 }
 const GD_PIC = {svara:'img/banner-svara4-720.webp', raga:'img/banner-raga3-720.webp', laya:'img/banner-laya3-720.webp', abhyasa:'img/banner-abhyasa2-720.webp'};
 const GD_NOTE = {quick:'Thirty seconds to your first practice', svara:'Play the Tanpura and pick your Sa', raga:'Tuner and Sadhana practice', laya:'Tala and the hand gesture', abhyasa:'Lessons, played with a tala', install:'Add it to your home screen', tips:'Settings, install, offline, fixes', about:'Svara Raga Laya'};
@@ -14352,6 +14409,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02f', date:'2 Jan 2027', items:[], fixes:['On an iPad: everything is bigger and fills the screen, above all the Pitch meter, the violin board, the lessons and the Tala hand, and the words and steps are the iPad\u2019s own.']},
   {id:'2027-01-02e', date:'2 Jan 2027', items:[], fixes:['Svara names: the page about the 12 positions and 16 names is written anew, and opens from the Tuner, Sadhana and the Guide.']},
   {id:'2027-01-02d', date:'2 Jan 2027', items:[], fixes:['Daily routine: every step has its own tempo, and Clear all takes all the steps away.']},
   {id:'2027-01-02c', date:'2 Jan 2027', items:[], fixes:['Daily routine: the page where you set it up has a new look. One card for each step, and speed and how to practise with one tap.']},
@@ -14365,10 +14423,7 @@ const WHATSNEW = [
   {id:'2027-01-01l', date:'1 Jan 2027', items:[
     {t:'One BPM, one speed', p:'At the same BPM every nadai, Dwi Nadai, Mukhi and chapu tala now runs at the same speed as plain Adi. Before, they ran slower. Your saved talas sound the same as before; only their number has changed.'},
     {t:'Sarvalaghu on the Mridangam', p:'With Mridangam, Sub-beats now has two kinds: Nadai (soft strokes on the count of the nadai) and Sarvalaghu (a steady flow of soft strokes).'}],
-    fixes:[]},
-  {id:'2027-01-01k', date:'1 Jan 2027', items:[
-    {t:'Viloma nadai', p:'In Build your own, Viloma (2+2+3) stands beside Mishra (3+2+2). It is in the Dwi Nadai list of each anga too.'}],
-    fixes:['The card beside the hand shows the tempo with BPM, and no longer counts the cycles.']}
+    fixes:[]}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
