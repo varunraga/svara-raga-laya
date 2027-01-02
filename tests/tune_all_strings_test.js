@@ -27,6 +27,7 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
       await p.evaluate(() => T.off()); await wait(1500);
       if (i < 3) {
         ok(await p.evaluate(i => tuLockString === i + 1, i), T + 'then the next string is asked for', await p.evaluate(() => tuLockString));
+        ok(await p.evaluate(() => ts.view === 'pegs'), T + 'with the pegs in the picture until it is heard');
         ok(new RegExp((i + 2) + ' of 4').test(await p.textContent('#tsGuideT')) && /done/.test(await p.textContent('#tsGuideL')), T + 'the banner moves on', await p.textContent('#tsGuideT') + ' | ' + await p.textContent('#tsGuideL'));
       }
     }
@@ -34,6 +35,8 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' 
     await p.screenshot({ path: '/tmp/m3/real_fin_' + mode + '.png' });
     await p.click('#tsGuideAgain'); await wait(600);
     ok(await p.evaluate(() => ts.done.every(v => !v) && ts.guide === 'run'), T + 'Check all again starts over');
+    await wait(2200); await p.evaluate(([c]) => T.tone(T.at(c)), [cents[0]]); await wait(1300); await p.evaluate(([c]) => T.tone(T.at(c - 20)), [cents[1]]); await wait(1300);
+    ok(await p.evaluate(() => ts.done[0] && tuLockString === 1 && ts.view === 'fine' && !ts.done[1]), T + 'from one string straight to the next, without a pause: it goes along', await p.evaluate(() => [ts.done, tuLockString, ts.view, ts.sh])); await p.evaluate(() => T.off());
     await p.click('#tsGuideStop'); await wait(300);
     ok(await p.isVisible('#tsGuideStart') && !(await p.isVisible('#tsGuideBar')), T + 'Stop goes back to the plain sheet');
     await p.click('#tsGuideStart'); await wait(300); await p.click('#mdStrings [data-close]'); await wait(400);

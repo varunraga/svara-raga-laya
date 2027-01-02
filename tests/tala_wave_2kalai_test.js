@@ -7,7 +7,7 @@ await p.evaluate(()=>{ if(typeof goStudio==='function') goStudio('tala'); else g
 const r=await p.evaluate(async()=>{ talaJaati='chatushra'; talaMukhi='trimukhi'; talaDwiNadai=false; talaType='suladi';
   const beats=talaFullBeatSequence(['laghu','dhruta','dhruta'].map(t=>({type:t,kalai:2,nadai:'normal'})),'chatushra');
   await talaHandEnsure(beats); const used=new Set(); beats.forEach((x,i)=>{ for(let k=0;k<=40;k++) used.add(talaHandChoose(beats,i,k/40)); });
-  return {missing:[...used].filter(k=>!talaHandFrames[k]), pb:Object.keys(talaHandFrames).filter(k=>/^pb_/.test(k)).length}; });
+  return {missing:[...used].filter(k=>!talaHandReady(k)), pb:Object.keys(talaHandFrames).filter(k=>/^pb_/.test(k)).length}; });
 ok(r.pb===8,'the 8 palm-touch pictures are loaded for a 2 kalai wave',r.pb);
 ok(r.missing.length===0,'every picture the wave picks is loaded',r.missing);
 await b.close(); process.exit(bad); })();

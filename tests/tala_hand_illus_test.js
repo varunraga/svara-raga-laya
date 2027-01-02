@@ -5,8 +5,8 @@ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required
 const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:'+port+'/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(()=>{ go('laya'); }); await p.waitForTimeout(800);
-ok(await p.evaluate(()=>talaHandDir()==='img/hand4/'&&talaHandSrc('h_00')==='img/hand4/h_00.webp'),'the illustrated hand is the only hand');
-ok(await p.evaluate(()=>talaHandSrc('h_00'))==='img/hand4/h_00.webp','illustrated pictures come from img/hand4');
+ok(await p.evaluate(()=>talaHandDir()==='img/hand5/'&&talaHandSrc('h_00')==='img/hand5/h_00.webp'),'the illustrated hand is the only hand');
+ok(await p.evaluate(()=>talaHandFile('g_middle_03')+talaHandFile('s_ring_01')+talaHandFile('wu_00')+talaHandFile('wu_23'))==='g_03s_01h_00pb_00','every finger shares the same pictures');
 const r=await p.evaluate(async()=>{
   const adi=talaFullBeatSequence([{type:'laghu',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'},{type:'dhruta',kalai:1,nadai:'normal'}],'chatushra');
   await talaHandEnsure(adi);
@@ -19,8 +19,7 @@ const r=await p.evaluate(async()=>{
   out.touchU=[talaHandTouchU(adi,wi),talaHandTouchU(adi,fi)];
   // finger marking strength follows the window
   out.gl=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1].map(u=>+talaHandFingerGl(u).toFixed(2));
-  await new Promise(r=>setTimeout(r,9000));
-  out.marks=Object.keys(talaHandMarks).length; out.masks=Object.keys(talaHandMasks).length;
+  out.marks=Object.keys(talaHandFrames).filter(k=>/^f_/.test(k)).sort().join();
   return out; });
 console.log(JSON.stringify(r));
 ok(r.fingerDown>=25,'a finger stays down on the palm for a good part of its beat (>=25%)',r.fingerDown);
@@ -28,11 +27,11 @@ ok(r.clapDown[0]>=25,'a clap stays down for a good part of its beat (>=25%)',r.c
 ok(r.waveDown>=25,'a wave touches the left palm and stays for >=25% of its beat',r.waveDown);
 ok(r.touchU[0]===.34&&r.touchU[1]===.34,'every touch lands at 34% of its window (single wave included)',r.touchU);
 ok(r.gl[0]===0&&r.gl[5]===1&&r.gl[10]===0,'the finger marking is off at the ends and full while the finger rests',r.gl);
-ok(r.masks>0&&r.marks===r.masks,'the glow/outline layer is made for every finger picture in the background',[r.marks,r.masks]);
+ok(r.marks==='f_little,f_middle,f_ring','the henna and outline are there for the three fingers of Adi',r.marks);
 // the picture shows the marking: compare a finger frame with and without it
 const diff=await p.evaluate(async()=>{
   const c=document.createElement('canvas'); c.width=TALA_HAND_W; c.height=TALA_HAND_H; const x=c.getContext('2d');
-  const k=Object.keys(talaHandMasks)[11]; const key=k; talaHandDraw(x,TALA_HAND_W,TALA_HAND_H,key,null,1,false,0); const a=x.getImageData(0,0,TALA_HAND_W,TALA_HAND_H).data.slice();
+  const key='g_middle_00'; talaHandDraw(x,TALA_HAND_W,TALA_HAND_H,key,null,1,false,0); const a=x.getImageData(0,0,TALA_HAND_W,TALA_HAND_H).data.slice();
   talaHandDraw(x,TALA_HAND_W,TALA_HAND_H,key,null,1,false,1); const d=x.getImageData(0,0,TALA_HAND_W,TALA_HAND_H).data; let n=0; for(let i=0;i<d.length;i+=4) if(Math.abs(d[i+2]-a[i+2])>12) n++; return n; });
 ok(diff>5000,'a counted finger is visibly marked (changed pixels)',diff);
 ok(await p.evaluate(()=>!document.querySelector('#handStyleSeg')&&!document.querySelector('#handStyleCard')&&!document.querySelector('#talaHst')&&typeof talaHandStyle==='undefined'),'no Photo/Illustrated switch is left');
@@ -51,10 +50,10 @@ ok(await p.evaluate(()=>!document.querySelector('#handStyleSeg')&&!document.quer
 }
 // the raised hand never reaches the top of the circle: the first rows of the picture hold no skin
 { const top=await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'wave',subCount:2,sub:0,durationFrac:1},{gesture:'wave',subCount:2,sub:1,durationFrac:1}]); await new Promise(r=>setTimeout(r,2500));
-    const c=document.createElement('canvas'); c.width=400; c.height=440; const x=c.getContext('2d'); const res={};
+    const c=document.createElement('canvas'); c.width=c.height=400; const x=c.getContext('2d'); const res={};
     for(const k of ['h_11','wu_23','pq_00','wd_12']){ talaHandDraw(x,c.width,c.height,k,k,1,false,0); const d=x.getImageData(0,0,c.width,c.height).data; let first=-1; for(let y=0;y<c.height&&first<0;y++) for(let xx=0;xx<c.width;xx++){ const i=(y*c.width+xx)*4, mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]); if(mx-mn>115){ first=y; break; } } res[k]=first; }
     return res; });
-  Object.keys(top).forEach(k=>ok(top[k]>=26, 'raised picture '+k+' leaves room above the fingertips (first skin row '+top[k]+' of 440)'));
+  Object.keys(top).forEach(k=>ok(top[k]>=8, 'raised picture '+k+' leaves room above the fingertips (first skin row '+top[k]+' of 400)'));
 }
 ok(errs.length===0,'no page errors',errs);
 await b.close(); process.exit(bad); })();

@@ -39,10 +39,10 @@ const ok = (c, m, x)=>{ console.log((c?'PASS ':'FAIL ')+m+(c?'':' '+JSON.stringi
   ok(r.jump<1e-9, 'a window\'s picture does not jump when the next window arrives in the queue (the wave glitch)', r.jump);
   ok(Math.abs(r.sync-0.1)<1e-9, 'a sync of +100 ms delays the picture by 100 ms', r.sync);
   // 2. finger colour pictures
-  const m = await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'ring',beatNo:0}]); await new Promise(r=>setTimeout(r,1500)); return Object.keys(talaHandMasks).length; });
-  ok(m===12, 'the 12 ring-finger shape pictures load for a ring-finger beat', m);
-  const sw = await (await fetch('http://localhost:'+port+'/sw.js')).text(); ok((sw.match(/hand4\/m_[a-z]+_\d\d\.png/g)||[]).length===60, 'all 60 finger shape pictures are saved for offline use');
-  const miss = await p.evaluate(async()=>{ const bad=[]; for(const f of ['little','ring','middle','index','thumb']) for(let i=0;i<12;i++){ const u='img/hand4/m_'+f+'_'+String(i).padStart(2,'0')+'.png'; const r = await fetch(u); if(!r.ok) bad.push(u); } return bad; });
+  const m = await p.evaluate(async()=>{ await talaHandEnsure([{gesture:'ring',beatNo:0}]); await new Promise(r=>setTimeout(r,1500)); return Object.keys(talaHandFrames).filter(k=>/^f_/.test(k)).join(); });
+  ok(m==='f_ring', 'the henna shapes of the ring finger load for a ring-finger beat', m);
+  const sw = await (await fetch('http://localhost:'+port+'/sw.js')).text(); ok((sw.match(/hand5\/f_[a-z]+\.webp/g)||[]).length===5 && (sw.match(/hand5\//g)||[]).length===93 && !/"img\/hand4/.test(sw), 'all hand pictures are saved for offline use');
+  const miss = await p.evaluate(async()=>{ const bad=[]; for(const f of ['little','ring','middle','index','thumb']) { const u='img/hand5/f_'+f+'.webp'; const r = await fetch(u); if(!r.ok) bad.push(u); } return bad; });
   ok(miss.length===0, 'no finger shape picture is missing', miss);
   // 3. settings
   await p.click('#btnSettings'); await p.waitForTimeout(300);

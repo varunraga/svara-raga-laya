@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02i -->
+<!-- Build: 2027-01-02j -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -818,7 +818,7 @@ button.ab-s{border:0;background:none;color:inherit;font:inherit;cursor:pointer;-
 .ab-bt.beat{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg))}
 .ab-notes.kn .ab-bt{font-family:"Noto Sans Kannada","Tunga",var(--font,inherit);font-weight:600}
 /* the pinned tala panel while playing */
-.ab-pin{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px -2px 0;padding:8px 12px;background:var(--card);border:2px solid var(--bd);border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.ab-pin{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px -2px 0;padding:8px 12px;background:var(--card);border:2px solid var(--bd);border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.08),0 -8px 0 var(--bg)}   /* the lines that scroll past do not peep out above it */
 .ab-pin.you{border-color:var(--tuOk)}
 .ab-pin .ab-hand{flex:none;width:84px;border-width:4px;box-shadow:none}
 .ab-pint{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1367,6 +1367,7 @@ body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bo
   :root[data-theme="dark"] .hand-med{border-color:#3A3026;box-shadow:0 0 0 6px rgba(255,177,0,.08),0 12px 30px rgba(0,0,0,.6)}
   .hand-med{background:#bababa}
   .hand-canvas{position:absolute;inset:0;width:100%;height:100%}
+  .tablet .hand-canvas canvas{will-change:transform}   /* always a layer of its own: on a page shown bigger an older iPad left thin lines across the fingers when it drew the hand into the page */
   .hand-canvas canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;user-select:none;-webkit-user-select:none;pointer-events:none}
   /* status card: beat number, anga, cycle, tempo */
   .tala-status{width:min(100%,400px);box-sizing:border-box;background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:center;padding:10px 16px;gap:14px}
@@ -1973,7 +1974,7 @@ body.tf-full:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vv
 .tsel-row.on .tk{display:block}
 
 /* ---- Hand picture: a choice of soft backgrounds, a slimmer charcoal ring, a slightly larger circle ---- */
-.hand-med{width:min(340px,96%);border:5px solid #2C2C2F;background:var(--hand-bg,#F5DDA6)}
+.hand-med{width:min(340px,96%);border:5px solid #2C2C2F;background:var(--hand-bg,#FFE7AE)}
 :root[data-theme="dark"] .hand-med{border-color:#2C2C2F}
 .tala-subrow{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:0 8px;margin:2px 0 6px}
 .tala-subrow .tala-hbg{margin:0;justify-content:flex-start;flex:0 0 auto}
@@ -1984,7 +1985,7 @@ body.tf-full:has(#paneRaga.on #tuView:not([hidden])) .toast{bottom:calc(var(--vv
 .hbg-opts{display:flex;gap:4px}.hbg-opts[hidden]{display:none}
 .tala-hbg .hbg-tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .tala-hbg .hbg-tog[hidden]{display:none}
-.hbg-cur{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;background:var(--hand-bg,#F5DDA6)}
+.hbg-cur{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;background:var(--hand-bg,#FFE7AE)}
 .tala-hbg .hbg-opts button{width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;position:relative}
 .tala-hbg .hbg-opts button::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
 .tala-hbg .hbg-opts button[data-bg="saffron"]::before{background:#F5DDA6}
@@ -2786,6 +2787,17 @@ body.ab-prac.ab-showbars:not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:130px
 :root.lap{--lapW:min(calc(100vw - 24px),clamp(900px,145vh,1200px))} :root.lap body.tf-full main,:root.lap body.ab-prac:not(.ab-showbars) main,:root.lap #talaPv .tpv-main{max-width:var(--lapW);margin-left:auto;margin-right:auto;width:100%} :root.lap body.ab-prac:not(.ab-showbars) .ab-fbar{width:var(--lapW)}
 </style>
 <script>
+/* color-mix() came with iPadOS 16.2. An older iPad drops every rule that uses it, so the "?" on the banners had no green behind it. There the
+   mixed colours are worked out here, for the theme in use, and the rules read them as --cm0, --cm1 and so on. Nothing runs where it is known. */
+if(!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb,red 50%,blue)'))) (()=>{
+  const d = document.documentElement, L = [], x = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll('style').forEach(st=>{ const t = st.textContent, n = t.replace(/color-mix\(in srgb,\s*(var\([^)]*\)|[^\s(),]+)\s+([\d.]+)%,\s*(var\([^)]*\)|[^(),]+)\)/g, (m, a, p, b)=>{ let i = L.findIndex(q=>q.m===m); if(i < 0) i = L.push({m, a, p:p/100, b})-1; return 'var(--cm'+i+')'; }); if(n !== t) st.textContent = n; });
+  const rgba = (c, cs)=>{ c = c.trim(); if(c==='currentColor') c = 'var(--barTx)'; const v = /^var\((--[\w-]+)/.exec(c); if(v){ c = cs.getPropertyValue(v[1]).trim(); const l = !c && document.getElementById('paneLaya'); if(l) c = getComputedStyle(l).getPropertyValue(v[1]).trim(); }   // the Tala's own colours live on its page
+    if(!c || c==='transparent') return [0,0,0,0];
+    x.fillStyle = '#000'; x.fillStyle = c; const h = x.fillStyle; return h[0]==='#' ? [1,3,5].map(i=>parseInt(h.substr(i,2),16)).concat(1) : h.match(/[\d.]+/g).map(Number); };
+  const set = ()=>{ const cs = getComputedStyle(d); L.forEach((q,i)=>{ const a = rgba(q.a, cs), b = rgba(q.b, cs), o = a[3]*q.p + b[3]*(1-q.p), c = [0,1,2].map(j=>o ? Math.round((a[j]*a[3]*q.p + b[j]*b[3]*(1-q.p))/o) : 0); d.style.setProperty('--cm'+i, 'rgba('+c.join()+','+(+o.toFixed(3))+')'); }); };
+  set(); document.addEventListener('DOMContentLoaded', set); new MutationObserver(set).observe(d, {attributes:true, attributeFilter:['data-theme','data-lt','data-dk']});
+})();
 /* An iPad or an Android tablet: the browser shows every page bigger, so that an upright screen is about 656 wide for the app (an iPad
    Air: a quarter bigger). "initial-scale" without a width follows turning and resizing by itself. A narrow split window keeps the
    phone's sizes. Phones and computers keep their sizes; a computer's wide window gets the two columns. */
@@ -3749,7 +3761,7 @@ body.ab-prac.ab-showbars:not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width:130px
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02i';
+const BUILD = '2027-01-02j';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6674,58 +6686,50 @@ $('#sndMjLevel').addEventListener('input', e=>{
    a wave turns the palm up, rests (50%) and turns back; a wave of two or more strikes turns up first, touches the left palm once per strike
    and then turns back. The live hand and the video export use the same picker (talaHandChoose), so they always agree. */
 const TALA_GESTURE_WORD = {clap:'Clap', wave:'Wave', little:'Little finger', ring:'Ring finger', middle:'Middle finger', index:'Index finger', thumb:'Thumb'};
-const TALA_HAND_W = 1195, TALA_HAND_H = 1316;
+const TALA_HAND_W = 1195, TALA_HAND_H = 1195;
 const TALA_HAND_COUNTS = {h:12, g:12, wu:24, wd:24, pb:8, pr:6, s:3};   // s = the fingers opening after a clap (and closing before one)
 const TALA_HAND_REST = 0.5;                       // how much of a wave the palm stays up
 let talaHandFrames = null, talaHandLoading = null;
-// The grey around the hand in each picture can be swapped for a soft colour. The recolouring is done once, when a picture loads, so drawing during a tala is exactly as before.
-const TALA_HAND_BGS = {saffron:'#F5DDA6', sage:'#D9E6D3', sky:'#D8E4F0', grey:null};
-// Hand pictures: the illustrated hand (img/hand4)
-function talaHandDir(){ return 'img/hand4/'; }
+const TALA_HAND_BGS = {saffron:'#FFE7AE', sage:'#E3F1DD', sky:'#E2EFFB', grey:'#C7C7C7'};
+/* Hand pictures (img/hand5): one still picture (the left palm) and, for every position of the right hand, only the part that moves, at its place in
+   TALA_HAND_R. They have no backdrop of their own: the chosen colour is painted first, so nothing has to be recoloured and a tala opens at once.
+   Before, a tala kept about 115 full pictures ready, 700 MB: more than an iPad with 2 GB allows a page for canvases. It then stops giving them, without
+   a word, and the hand stood still in the turn of the wave and under the middle finger. Now it is 240 MB on a phone and 110 MB on an iPad. */
+const TALA_HAND_R = {g_00:[230,60,680,1135], g_01:[225,60,690,1135], g_02:[225,60,700,1135], g_03:[225,60,710,1135], g_04:[220,60,725,1135], g_05:[220,60,730,1135], g_06:[215,60,745,1135], g_07:[215,55,755,1140], g_08:[215,50,765,1145], g_09:[210,45,780,1150], g_10:[210,40,785,1155], g_11:[210,35,795,1160], h_00:[315,60,595,1135], h_01:[315,60,605,1135], h_02:[315,60,615,1135], h_03:[310,60,625,1135], h_04:[310,60,635,1135], h_05:[310,60,645,1135], h_06:[310,60,655,1135], h_07:[310,55,660,1140], h_08:[310,50,670,1145], h_09:[305,45,680,1150], h_10:[305,40,690,1155], h_11:[305,35,700,1160], pb_00:[335,30,675,1165], pb_01:[335,35,670,1160], pb_02:[335,40,660,1155], pb_03:[335,45,655,1150], pb_04:[335,55,650,1140], pb_05:[335,60,640,1135], pb_06:[335,60,635,1135], pb_07:[335,60,625,1135], pq_00:[300,30,730,1165], pq_01:[300,30,730,1165], pq_02:[300,30,730,1165], pq_03:[300,30,730,1165], pq_04:[300,30,730,1165], pq_05:[300,30,730,1165], s_00:[285,35,715,1160], s_01:[265,35,740,1160], s_02:[240,35,760,1160], wd_00:[305,35,700,1160], wd_01:[305,30,675,1165], wd_02:[310,25,645,1170], wd_03:[315,30,620,1165], wd_04:[320,30,595,1165], wd_05:[335,25,570,1170], wd_06:[345,25,545,1170], wd_07:[350,20,540,1175], wd_08:[365,20,515,1175], wd_09:[380,20,475,1175], wd_10:[400,15,445,1180], wd_11:[395,15,455,1180], wd_12:[395,15,465,1180], wd_13:[370,10,530,1185], wd_14:[345,10,585,1185], wd_15:[325,15,620,1180], wd_16:[330,15,635,1180], wd_17:[340,15,635,1180], wd_18:[335,20,645,1175], wd_19:[320,20,665,1175], wd_20:[315,20,670,1175], wd_21:[305,15,680,1180], wd_22:[320,25,680,1170], wd_23:[335,30,675,1165], wu_01:[315,60,575,1135], wu_02:[320,60,550,1135], wu_03:[325,60,530,1135], wu_04:[330,60,510,1135], wu_05:[340,60,495,1135], wu_06:[350,60,485,1135], wu_07:[355,60,475,1135], wu_08:[365,60,455,1135], wu_09:[380,60,405,1135], wu_10:[390,10,450,1185], wu_11:[395,55,370,1140], wu_12:[395,55,430,1140], wu_13:[370,45,490,1150], wu_14:[350,45,545,1150], wu_15:[330,45,585,1150], wu_16:[330,40,600,1155], wu_17:[345,40,600,1155], wu_18:[335,35,625,1160], wu_19:[325,35,645,1160], wu_20:[315,30,660,1165], wu_21:[310,25,665,1170], wu_22:[320,25,675,1170]};
+/* the finger marks: f_<finger>.webp holds its 12 henna shapes in one row and its 12 soft outlines in the next. Where they go: x, y, w, h of a shape at half size, then of an outline at a quarter */
+const TALA_HAND_F = {little:[349,108,78,166,171,49,47,84], ring:[300,39,93,226,147,15,53,114], middle:[249,12,93,242,122,1,52,122], index:[200,37,81,217,95,14,48,109], thumb:[120,191,95,212,55,93,56,104]};
+const TALA_HAND_UP = 42;   // the picture's first row stands this far below the top of the square
+function talaHandDir(){ return 'img/hand5/'; }
 function talaHandBgGet(){ const v = lsGet('tala_hand_bg','saffron'); return (v in TALA_HAND_BGS) ? v : 'saffron'; }
-function talaHandBgCol(){ return TALA_HAND_BGS[talaHandBgGet()] || '#bababa'; }
+function talaHandBgCol(){ return TALA_HAND_BGS[talaHandBgGet()]; }
 function talaHandBgCss(){ document.documentElement.style.setProperty('--hand-bg', talaHandBgCol()); $$('#talaHbg button').forEach(b=>{ const on = b.dataset.bg===talaHandBgGet(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
 // ---- getting the hand pictures ready ----
-// About a hundred pictures are fetched, and their backdrop recoloured, for one tala. That work is done by a helper in the background (a worker), so the screen never waits for it,
-// and the pictures of the first beats come first: pressing Play straight away no longer makes the hand skip. Where a phone has no such helper, it is done here, one picture at a time with pauses.
-let talaHandBlobs = {}, talaHandMade = {}, talaHandWant = new Set(), talaHandQueue = [], talaHandBusy = new Set(), talaHandWaiters = [], talaHandFailed = new Set();
-let talaHandWk = null, talaHandWkJobs = {}, talaHandWkId = 0, talaHandWkDead = false, talaHandProg = Date.now(), talaHandTries = {};   // null = not tried yet, false = this phone cannot
-function talaHandPixels(d, t){
-  for(let i=0; i<d.length; i+=4){
-    const r = d[i], g = d[i+1], b = d[i+2], sat = Math.max(r,g,b)-Math.min(r,g,b);
-    let w = 1-(sat-7)/27; w = w<0 ? 0 : w>1 ? 1 : w;               // no colour in the pixel = backdrop; skin has plenty
-    if(w===0) continue;
-    const k = Math.min((r+g+b)/570, 1.12);                          // keeps the soft shadow and the edge fade of the picture
-    d[i] = r*(1-w)+t[0]*k*w; d[i+1] = g*(1-w)+t[1]*k*w; d[i+2] = b*(1-w)+t[2]*k*w;
-  }
+// The same picture serves every finger (only the henna differs), and the turn of the wave begins and ends on the pictures before and after it.
+// A tablet keeps its pictures a little smaller, and every second one of the turn (a screen cannot show more in that time).
+const TALA_HAND_SMALL = IS_IPAD || (/Android/.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 700) || (navigator.deviceMemory || 8) <= 3;
+let talaHandScale = TALA_HAND_SMALL ? .85 : 1;
+function talaHandFile(k){
+  let m = /^([gs])_[a-z]+_(\d\d)$/.exec(k); if(m) return m[1]+'_'+m[2];
+  if(TALA_HAND_SMALL && (m = /^(w[ud])_(\d\d)$/.exec(k)) && m[2]%2 && +m[2]!==23) k = m[1]+'_'+String(m[2]-1).padStart(2,'0');
+  return k==='wu_00' ? 'h_00' : k==='wu_23' ? 'pb_00' : k;
 }
-function talaHandWorker(){
-  if(talaHandWk!==null) return talaHandWk;
+let talaHandWant = new Set(), talaHandQueue = [], talaHandBusy = new Set(), talaHandWaiters = [], talaHandFailed = new Set(), talaHandProg = Date.now(), talaHandTries = {};
+function talaHandDrop(k){ const c = talaHandFrames && talaHandFrames[k]; if(!c) return; delete talaHandFrames[k]; c.width = c.height = 0; }   // given back at once: an iPad may keep a canvas nobody uses for a long time
+function talaHandTight(){   // this phone has no room for so many: all of them a size smaller, and once more
+  if(talaHandScale < .4) return false; talaHandScale *= .7; debugLog('hand pictures: no room, size '+talaHandScale.toFixed(2));
+  Object.keys(talaHandFrames).forEach(talaHandDrop); talaHandFailed.clear(); talaHandTries = {}; talaHandQueue = [...talaHandWant].filter(k=>!talaHandBusy.has(k)); return true;
+}
+async function talaHandMake(k, blob){
+  const im = new Image(), u = URL.createObjectURL(blob);
   try{
-    if(typeof Worker==='undefined' || typeof OffscreenCanvas==='undefined' || typeof createImageBitmap==='undefined') return (talaHandWk = false);
-    const src = talaHandPixels.toString()+';onmessage=async e=>{const {id,blob,t}=e.data;try{const im=await createImageBitmap(blob),w=im.width,h=im.height,x=new OffscreenCanvas(w,h).getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);if(im.close)im.close();const p=x.getImageData(0,0,w,h);talaHandPixels(p.data,t);postMessage({id,w,h,buf:p.data.buffer},[p.data.buffer]);}catch(_){postMessage({id,bad:1});}}';
-    const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
-    const mk = ()=>{ const w = new Worker(url); w.onmessage = e=>{ const j = talaHandWkJobs[e.data.id]; delete talaHandWkJobs[e.data.id]; if(j) j(e.data); };
-      w.onerror = ()=>{ talaHandWk = false; const all = talaHandWkJobs; talaHandWkJobs = {}; Object.values(all).forEach(j=>j({bad:1})); }; return w; };
-    talaHandWk = [mk(), mk()];
-  }catch(e){ dbgCatch('talaHandWorker', e); talaHandWk = false; }
-  return talaHandWk;
-}
-async function talaHandRecolor(blob, bg){   // the picture on the chosen backdrop, ready to draw
-  const col = TALA_HAND_BGS[bg], t = col && [1,3,5].map(i=>parseInt(col.substr(i,2),16)), wk = col && talaHandWorker();
-  if(wk){
-    const id = ++talaHandWkId, r = await new Promise(res=>{
-      const to = setTimeout(()=>{ delete talaHandWkJobs[id]; res({bad:1, to:1}); }, 10000);   // a helper that goes quiet (a phone can stop it in the background) must not hold the pictures up for ever
-      talaHandWkJobs[id] = v=>{ clearTimeout(to); res(v); }; try{ wk[id%wk.length].postMessage({id, blob, t}); }catch(e){ clearTimeout(to); delete talaHandWkJobs[id]; res({bad:1}); } });
-    if(r.to){ try{ wk.forEach(w=>w.terminate()); }catch(e){ dbgCatch('talaHandWk', e); } talaHandWkDead = true; }
-    if(!r.bad){ const c = document.createElement('canvas'); c.width = r.w; c.height = r.h; c.getContext('2d', {willReadFrequently:true}).putImageData(new ImageData(new Uint8ClampedArray(r.buf), r.w, r.h), 0, 0); return c; }
-    talaHandWk = false;
-  }
-  const im = new Image(), u = URL.createObjectURL(blob); im.src = u;
-  await new Promise((res,rej)=>{ im.onload = res; im.onerror = rej; }); if(im.decode) await im.decode().catch(()=>{});
-  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(im, 0, 0); URL.revokeObjectURL(u);
-  if(col){ const p = x.getImageData(0, 0, c.width, c.height); talaHandPixels(p.data, t); x.putImageData(p, 0, 0); await new Promise(z=>setTimeout(z, 40)); }   // a pause, so the hand can move in between
-  return c;
+    await new Promise((res,rej)=>{ im.onload = res; im.onerror = rej; im.src = u; }); if(im.decode) await im.decode().catch(()=>{});
+    const mark = k.charAt(0)==='f' && k!=='plate', s = mark ? 1 : talaHandScale, sz = s, c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth*s); c.height = Math.round(im.naturalHeight*s);
+    const x = c.getContext('2d'); let ok = !!x;
+    if(ok){ x.drawImage(im, 0, 0, c.width, c.height);
+      if(IS_IPAD && !mark){ const px = Math.round(c.width*(k==='plate' ? .05 : .5)), py = Math.round(c.height*(k==='plate' ? .6 : .9)); ok = x.getImageData(px, py, 1, 1).data[3] > 0; } }   // an empty canvas: the iPad had no room for it, and says so only this way
+    if(!ok){ c.width = c.height = 0; if(sz===talaHandScale || mark) talaHandTight(); throw new Error('no room for hand picture '+k); }
+    return c;
+  }finally{ URL.revokeObjectURL(u); }
 }
 async function talaHandBlob(k){
   for(let n=0;;n++){
@@ -6734,40 +6738,39 @@ async function talaHandBlob(k){
     catch(e){ if(n>=2) throw e; await new Promise(z=>setTimeout(z, 300*(n+1))); }
   }
 }
-const talaHandReady = k=>!!talaHandFrames[k] && talaHandMade[k]===talaHandBgGet();
-// the order: the resting hand, then beat by beat what is needed; inside a set the two ends first, then the middle, so that a set is usable early (a missing picture is replaced by its neighbour)
+const talaHandReady = k=>!!(talaHandFrames && talaHandFrames.plate && talaHandFrames[talaHandFile(k)]);
+// the order: the left palm and the resting hand, then beat by beat what is needed; inside a set the two ends first, then the middle, so that a set is usable early (a missing picture is replaced by its neighbour)
 function talaHandOrder(beats, want){
-  const out = new Set(['h_00']), add = g=>{ const a = talaHandGroupKeys(g), n = a.length, seen = new Set(); for(let s=n-1; ; s=Math.floor(s/2)){ for(let i=0;i<n;i+=Math.max(1,s)) if(!seen.has(i)){ seen.add(i); out.add(a[i]); } if(s<=1) break; } };
+  const out = new Set(['plate','h_00']), add = g=>{ const a = talaHandGroupKeys(g), n = a.length, seen = new Set(); for(let s=n-1; ; s=Math.floor(s/2)){ for(let i=0;i<n;i+=Math.max(1,s)) if(!seen.has(i)){ seen.add(i); out.add(talaHandFile(a[i])); } if(s<=1) break; } };
   add('h');
   (beats||[]).forEach((b,i,all)=>{ const g = b.gesture, nx = all[(i+1)%all.length].gesture, f = q=>!!q && q!=='clap' && q!=='wave';
-    if(g==='wave'){ add('wu'); add('pb'); add('wd'); } else if(f(g)) add('g_'+g);
+    if(g==='wave'){ add('wu'); add('pb'); add('wd'); } else if(f(g)){ add('g_'+g); out.add('f_'+g); }
     if(g==='clap' && f(nx)) add('s_'+nx); if(f(g) && nx==='clap') add('s_'+g); });
   want.forEach(k=>out.add(k)); return [...out].filter(k=>want.has(k));
 }
 function talaHandPump(){
-  const lim = talaHandWorker() ? 4 : 1;
-  while(talaHandBusy.size<lim && talaHandQueue.length){
-    const k = talaHandQueue.shift(); if(talaHandBusy.has(k) || !talaHandWant.has(k) || talaHandReady(k)) continue;
-    talaHandBusy.add(k); const bg = talaHandBgGet();
+  while(talaHandBusy.size<3 && talaHandQueue.length){
+    const k = talaHandQueue.shift(); if(talaHandBusy.has(k) || !talaHandWant.has(k) || talaHandFrames[k]) continue;
+    talaHandBusy.add(k);
     (async()=>{
       try{
-        const blob = talaHandBlobs[k] || await talaHandBlob(k); if(!talaHandWant.has(k)) return;
-        talaHandBlobs[k] = blob; const c = await talaHandRecolor(blob, bg); if(!talaHandWant.has(k)) return;
-        talaHandFrames[k] = c; talaHandMade[k] = bg; talaHandFailed.delete(k); talaHandProg = Date.now(); delete talaHandTries[k];
-        if(k==='h_00'){ if(!talaPlaying) talaHandRest(); try{ if(abView==='practice' && !abRun) talaHandRest($('#abHandCanvas')); }catch(e){ dbgCatch('talaHandRest', e); } }   // the resting hand is the first picture: shown at once, also in a lesson
+        const blob = await talaHandBlob(k); if(!talaHandWant.has(k)) return;
+        const s = talaHandScale, c = await talaHandMake(k, blob); if(!talaHandWant.has(k) || s!==talaHandScale){ c.width = c.height = 0; return; }
+        talaHandFrames[k] = c; talaHandFailed.delete(k); talaHandProg = Date.now(); delete talaHandTries[k];
+        if(k==='h_00' || k==='plate'){ if(!talaPlaying) talaHandRest(); try{ if(abView==='practice' && !abRun) talaHandRest($('#abHandCanvas')); }catch(e){ dbgCatch('talaHandRest', e); } }   // the resting hand comes first: shown at once, also in a lesson
       }catch(e){ talaHandFailed.add(k); dbgCatch('talaHandPump', e);
         const n = (talaHandTries[k]||0)+1; talaHandTries[k] = n;   // a picture that did not come is asked for again, a little later (up to 6 times)
-        if(n<=6) setTimeout(()=>{ talaHandFailed.delete(k); if(talaHandWant.has(k) && !talaHandReady(k) && !talaHandQueue.includes(k) && !talaHandBusy.has(k)){ talaHandQueue.push(k); talaHandPump(); } }, 1500*n); }
-    })().finally(()=>{ talaHandBusy.delete(k); if(talaHandWant.has(k) && !talaHandReady(k) && !talaHandFailed.has(k) && !talaHandQueue.includes(k)) talaHandQueue.unshift(k); talaHandPump(); });
+        if(n<=6) setTimeout(()=>{ talaHandFailed.delete(k); if(talaHandWant.has(k) && !talaHandFrames[k] && !talaHandQueue.includes(k) && !talaHandBusy.has(k)){ talaHandQueue.push(k); talaHandPump(); } }, 1500*n); }
+    })().finally(()=>{ talaHandBusy.delete(k); if(talaHandWant.has(k) && !talaHandFrames[k] && !talaHandFailed.has(k) && !talaHandQueue.includes(k)) talaHandQueue.unshift(k); talaHandPump(); });
   }
   if(!talaHandQueue.length && !talaHandBusy.size){ const w = talaHandWaiters; talaHandWaiters = []; w.forEach(f=>f(talaHandFrames)); }
 }
-/* a safety net: if the pictures stop coming (a helper that went quiet, a lost connection, the page asleep in the background), start them again */
+/* a safety net: if the pictures stop coming (a lost connection, the page asleep in the background), start them again */
 function talaHandKick(force){
   if(!talaHandWant || !talaHandWant.size) return;
   if(!force && (talaHandBusy.size || talaHandQueue.length)) return;
-  const miss = [...talaHandWant].filter(k=>!talaHandReady(k)); if(!miss.length) return;
-  if(force){ talaHandFailed.clear(); talaHandTries = {}; if(talaHandWkDead){ talaHandWkDead = false; talaHandWk = null; } }
+  const miss = [...talaHandWant].filter(k=>!talaHandFrames[k]); if(!miss.length) return;
+  if(force){ talaHandFailed.clear(); talaHandTries = {}; }
   talaHandQueue = miss.filter(k=>!talaHandBusy.has(k) && !talaHandFailed.has(k)); talaHandPump();
 }
 setInterval(()=>{
@@ -6779,12 +6782,7 @@ setInterval(()=>{
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') setTimeout(()=>talaHandKick(true), 300); });
 window.addEventListener('online', ()=>talaHandKick(true));
 window.addEventListener('pageshow', ()=>talaHandKick(true));
-function talaHandBgSet(v){
-  if(!(v in TALA_HAND_BGS)) return; lsSet("tala_hand_bg", v); talaHandBgCss();
-  // until a picture's turn it keeps the old colour, so the hand is never blank
-  if(!talaHandFrames) talaHandFrames = {}; let beats = []; try{ beats = talaCurrentBeats(); }catch(e){ dbgCatch('talaHandBgSet', e); }
-  talaHandFailed.clear(); talaHandQueue = talaHandOrder(beats, talaHandWant).filter(k=>!talaHandReady(k)); talaHandPump();
-}
+function talaHandBgSet(v){ if(!(v in TALA_HAND_BGS)) return; lsSet("tala_hand_bg", v); talaHandBgCss(); if(!talaPlaying) talaHandRest(); }
 
 function talaHandGroupKeys(g){
   const k = [], P = n=>String(n).padStart(2,'0');
@@ -6815,12 +6813,10 @@ function talaHandEnsure(beats){
   if(!talaHandFrames) talaHandFrames = {};
   if(sig===talaHandSig && talaHandLoading){ talaHandKick(false); return talaHandLoading; }
   talaHandSig = sig;
-  const want = new Set(); need.forEach(g=>talaHandGroupKeys(g).forEach(k=>want.add(k)));
-  Object.keys(talaHandMasks).forEach(k=>{ if(!want.has(k)){ delete talaHandMasks[k]; delete talaHandMarks[k]; } });
-  want.forEach(k=>{ if(k.charAt(0)==='g' && !talaHandMasks[k]){ const mi = new Image(); mi.onload = ()=>{ if(want.has(k)){ talaHandMasks[k] = mi; talaHandMarkWarm(k); } }; mi.src = talaHandDir()+'m_'+k.slice(2)+'.png'; } });   // finger shapes: a missing one just means no colour change
-  Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)){ delete talaHandFrames[k]; delete talaHandMade[k]; delete talaHandBlobs[k]; } });   // frames the tala doesn't use are let go, to spare the phone's memory
+  const want = new Set(['plate']); need.forEach(g=>{ talaHandGroupKeys(g).forEach(k=>want.add(talaHandFile(k))); if(g.startsWith('g_')) want.add('f_'+g.slice(2)); });
+  Object.keys(talaHandFrames).forEach(k=>{ if(!want.has(k)) talaHandDrop(k); });   // what the tala doesn't use is let go, to spare the phone's memory
   talaHandWant = want; talaHandFailed.clear();
-  talaHandQueue = talaHandOrder(beats, want).filter(k=>!talaHandReady(k));
+  talaHandQueue = talaHandOrder(beats, want).filter(k=>!talaHandFrames[k]);
   talaHandLoading = new Promise(res=>talaHandWaiters.push(res)); talaHandPump();
   return talaHandLoading;
 }
@@ -6922,99 +6918,31 @@ function talaHandChooseI(beats, idx, u, winSec){   // winSec: the real length of
   }
   return 'pb_00';
 }
-// draws one picture on a canvas (w x h); if the picture belongs to another group than the last one it fades in over the first part of the window
-let talaHandStripC = null;
+/* draws one picture on a canvas (w x h, a square): the colour, the still left palm, then the right hand in its own place. Only the circle is painted, so
+   the picture is round by itself: an older iPad forgets to cut a moving picture to its round frame, and it stood there as a square. */
 function talaHandDraw(ctx, w, h, key, prevKey, u, fadeOn, gl){
-  const F = talaHandFrames; if(!F) return key;
-  let im = F[key];
-  if(!im){                                                      // a picture that is not here (yet): show the nearest one of the same set instead of freezing the hand
-    const g0 = key.replace(/_\d+$/,''), n0 = +key.slice(key.lastIndexOf('_')+1); let best = null, bd = 1e9;
+  const F = talaHandFrames; if(!F) return key; if(!F.plate) return prevKey;
+  let f = talaHandFile(key);
+  if(!F[f]){                                                    // a picture that is not here (yet): show the nearest one of the same set instead of freezing the hand
+    const g0 = f.replace(/_\d+$/,''), n0 = +f.slice(f.lastIndexOf('_')+1); let best = null, bd = 1e9;
     for(const k in F){ if(k.replace(/_\d+$/,'')!==g0) continue; const d = Math.abs(+k.slice(k.lastIndexOf('_')+1)-n0); if(d<bd){ bd = d; best = k; } }
-    if(!best) return prevKey; im = F[best];   // nothing of this set yet: leave the last picture and look again on the next refresh
+    if(!best) return prevKey; f = best;                         // nothing of this set yet: leave the last picture and look again on the next refresh
   }
-  const grp = k=>k.replace(/_\d+$/,'');
-  const sc = Math.max(w/TALA_HAND_W, h/TALA_HAND_H), dw = TALA_HAND_W*sc, dh = TALA_HAND_H*sc, dx = (w-dw)/2, dy = dh*.05;   // the illustrated hand sits a little lower so its raised fingertips never touch the top of the circle
-  ctx.globalAlpha = 1; ctx.fillStyle = talaHandBgCol(); ctx.fillRect(0,0,w,h);
-  const fade = 1;
-  talaHandFading = fade<1;                                       // while a new set fades in the loop must keep redrawing
-  if(fade<1) ctx.drawImage(F[prevKey], dx, dy, dw, dh);
-  ctx.globalAlpha = fade; ctx.drawImage(im, dx, dy, dw, dh);
-  if(dy>0){                                                    // the strip left above is the picture's own top two rows, copied to a small canvas of their own first (stretching them straight from the picture let the fingertip row bleed up as a thin streak)
-    const sc2 = talaHandStripC || (talaHandStripC = document.createElement('canvas')); if(sc2._k!==key){ sc2._k = key; sc2.width = im.width; sc2.height = 2; const sx = sc2.getContext('2d'); sx.imageSmoothingEnabled = false; sx.drawImage(im, 0, 0, im.width, 2, 0, 0, im.width, 2); }
-    const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(sc2, 0, 0, sc2.width, 2, dx, 0, dw, dy+1); ctx.imageSmoothingEnabled = sm0; }
-  ctx.globalAlpha = 1;
-  if(gl>0 && key.charAt(0)==='g') talaHandMark(ctx, key, gl, dx, dy, dw, dh);
-  else if(gl>0 && key.charAt(0)==='g'){ const m = talaHandMasks[key]; if(m){ ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); ctx.drawImage(talaHandHaloOf(key, m), dx, dy, dw, dh); ctx.globalAlpha = TALA_FINGER_GLOW*gl; ctx.drawImage(talaHandTint(m), dx, dy, dw, dh); ctx.globalAlpha = 1; } }   // the finger deepens in colour on its tick
+  const s = w/TALA_HAND_W, r = TALA_HAND_R[f].map(v=>v*s);
+  ctx.save(); ctx.clearRect(0, 0, w, h); ctx.beginPath(); ctx.arc(w/2, h/2, w/2, 0, Math.PI*2); ctx.clip();
+  ctx.fillStyle = talaHandBgCol(); ctx.fillRect(0, 0, w, h); ctx.drawImage(F.plate, 0, 0, w, h);
+  ctx.fillRect(r[0], r[1], r[2], r[3]); ctx.drawImage(F[f], r[0], r[1], r[2], r[3]);
+  if(gl>0 && key.charAt(0)==='g') talaHandMark(ctx, key.split('_')[1], +f.slice(2), gl, s);
+  ctx.restore();
   return key;
 }
-
-// ---- finger marking of the illustrated hand: henna tint (multiply, so the skin lines stay visible), a soft glow and a soft thin outline, all amber, only outside/around the counted finger ----
-// Everything is made once per finger picture at the size of its mask, then kept at half that size (it is soft). Sizes are for a 1024 px wide picture, scaled.
-let talaHandMarks = {}, talaHandMarkQ = [], talaHandMarkT = 0;
-function talaMkMax(a, w, h, r){ if(r<1) return a.slice(); const t = new Float32Array(a.length), o = new Float32Array(a.length);
-  for(let y=0;y<h;y++){ const row = y*w; for(let x=0;x<w;x++){ let m = 0; const x0 = Math.max(0,x-r), x1 = Math.min(w-1,x+r); for(let k=x0;k<=x1;k++){ const v = a[row+k]; if(v>m) m = v; } t[row+x] = m; } }
-  for(let x=0;x<w;x++){ for(let y=0;y<h;y++){ let m = 0; const y0 = Math.max(0,y-r), y1 = Math.min(h-1,y+r); for(let k=y0;k<=y1;k++){ const v = t[k*w+x]; if(v>m) m = v; } o[y*w+x] = m; } }
-  return o; }
-function talaMkMin(a, w, h, r){ const b = new Float32Array(a.length); for(let i=0;i<a.length;i++) b[i] = 1-a[i]; const m = talaMkMax(b, w, h, r); for(let i=0;i<m.length;i++) m[i] = 1-m[i]; return m; }
-function talaMkBlur(a, w, h, sig){ if(sig<.4) return a.slice(); const bw = Math.max(1, Math.round(Math.sqrt(12*sig*sig/3+1))), r = Math.floor(bw/2); let s = a.slice(); const t = new Float32Array(a.length);
-  for(let p=0;p<3;p++){
-    for(let y=0;y<h;y++){ let acc = 0; const row = y*w; for(let x=-r;x<=r;x++) acc += s[row+Math.min(w-1,Math.max(0,x))]; for(let x=0;x<w;x++){ t[row+x] = acc/(2*r+1); acc += s[row+Math.min(w-1,x+r+1)]-s[row+Math.max(0,x-r)]; } }
-    for(let x=0;x<w;x++){ let acc = 0; for(let y=-r;y<=r;y++) acc += t[Math.min(h-1,Math.max(0,y))*w+x]; for(let y=0;y<h;y++){ s[y*w+x] = acc/(2*r+1); acc += t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]; } }
-  }
-  return s; }
-// made in small steps (each a few milliseconds) so that playing never waits for it; talaHandMarkOf does all steps at once
-function talaHandMarkSteps(key){
-  const m = talaHandMasks[key]; if(!m || !m.naturalWidth) return null;
-  const w = m.naturalWidth, h = m.naturalHeight, u = w/1024, S = {};
-  return [
-    ()=>{ const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(m, 0, 0); S.c = c;
-      const px = x.getImageData(0, 0, w, h).data, M = new Float32Array(w*h); for(let i=0;i<M.length;i++) M[i] = px[i*4+3]/255; S.M = M;
-      let yb = 0; for(let i=M.length-1;i>=0;i--) if(M[i]>.25){ yb = Math.floor(i/w); break; } S.yb = yb; },
-    ()=>{ S.g1 = talaMkMax(S.M, w, h, Math.round(4*u)); },                                                // grown 9 px
-    ()=>{ const gl = talaMkBlur(S.g1, w, h, 9*u/2); for(let i=0;i<gl.length;i++) gl[i] *= 1-S.M[i]; S.gl = gl; S.g1 = null; },   // blurred 9 px, kept outside the finger
-    ()=>{ S.mx = talaMkMax(S.M, w, h, Math.round(5.5*u)); },                                              // grown 11 px
-    ()=>{ const mn = talaMkMin(S.M, w, h, Math.max(1,Math.round(1.5*u))), ol = new Float32Array(S.M.length); for(let i=0;i<ol.length;i++) ol[i] = Math.max(0, S.mx[i]-mn[i]); S.ol = ol; S.mx = null; },   // minus shrunk 3 px
-    ()=>{ S.sf = talaMkBlur(S.ol, w, h, 3.2*u/2); S.ol = null; },
-    ()=>{ const fd = .07*h, out = S.c.getContext('2d'), d = out.createImageData(w, h), gl = S.gl, sf = S.sf;
-      for(let y=0;y<h;y++){ const k = Math.max(0, Math.min(1, (S.yb-y)/fd)); for(let xx=0;xx<w;xx++){ const i = y*w+xx, g = gl[i]*k, l = Math.min(1, sf[i]*1.7)*k*.75, a = 1-(1-g)*(1-l);   // glow and soft outline in one layer; both fade out towards the base of the finger
-        d.data[i*4] = 242; d.data[i*4+1] = 169; d.data[i*4+2] = 0; d.data[i*4+3] = Math.max(0, Math.min(255, a*255)); } }
-      out.putImageData(d, 0, 0);
-      const sm = document.createElement('canvas'); sm.width = Math.round(w/2); sm.height = Math.round(h/2); sm.getContext('2d').drawImage(S.c, 0, 0, sm.width, sm.height);
-      talaHandMarks[key] = sm; }
-  ];
-}
-function talaHandMarkOf(key){
-  if(talaHandMarks[key]) return talaHandMarks[key];
-  const st = talaHandMarkSteps(key); if(!st) return null; st.forEach(f=>f()); return talaHandMarks[key] || null;
-}
-let talaHandTintC2 = null;
-function talaHandTintHenna(m){
-  if(!talaHandTintC2) talaHandTintC2 = document.createElement('canvas');
-  const c = talaHandTintC2; if(c.width!==m.width || c.height!==m.height){ c.width = m.width; c.height = m.height; }
-  const x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#D45D2B'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
-  return c;
-}
-function talaHandMark(ctx, key, gl, dx, dy, dw, dh){
-  const m = talaHandMasks[key]; if(!m) return;
-  const L = talaHandMarks[key] || null; if(!L){ talaHandMarkQ = talaHandMarkQ.filter(q=>q!==key); talaHandMarkQ.unshift(key); talaHandMarkWarm(key); }   // a picture being drawn goes first
-  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.35*gl); ctx.drawImage(talaHandTintHenna(m), dx, dy, dw, dh);   // henna tint
-  ctx.globalCompositeOperation = 'source-over';
-  if(L){ ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); ctx.drawImage(L, dx, dy, dw, dh); }
+// ---- finger marking: henna tint (multiply, so the skin lines stay visible), a soft glow and a soft thin outline in amber, only outside/around the counted finger ----
+function talaHandMark(ctx, finger, i, gl, s){
+  const m = talaHandFrames['f_'+finger], t = TALA_HAND_F[finger]; if(!m || !t) return;
+  const put = (x, y, w, h, top, kx, ky)=>ctx.drawImage(m, i*w, top, w, h, x*kx*s, (y*ky+TALA_HAND_UP)*s, w*kx*s, h*ky*s);
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.35*gl); put(t[0], t[1], t[2], t[3], 0, 1195/598, 2);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, TALA_FINGER_GLOW*1.4*gl); put(t[4], t[5], t[6], t[7], t[3], 1195/299, 4);
   ctx.globalAlpha = 1;
-}
-// made in the background, a small step at a time, so playing never waits for it
-let talaHandMarkJob = null;
-function talaHandMarkWarm(k){
-  if(talaHandMarks[k]) return; if(!talaHandMarkQ.includes(k)) talaHandMarkQ.push(k);
-  if(talaHandMarkT) return;
-  const step = ()=>{ talaHandMarkT = 0;
-    try{
-      if(!talaHandMarkJob){ let k2; while((k2 = talaHandMarkQ.shift())){ if(talaHandMasks[k2] && !talaHandMarks[k2]){ const st = talaHandMarkSteps(k2); if(st){ talaHandMarkJob = {k:k2, st, i:0}; break; } } } }
-      if(talaHandMarkJob){ const j = talaHandMarkJob; if(!talaHandMasks[j.k]) talaHandMarkJob = null; else { j.st[j.i++](); if(j.i>=j.st.length) talaHandMarkJob = null; } }
-    }catch(e){ talaHandMarkJob = null; dbgCatch('talaHandMark', e); }
-    if(talaHandMarkJob || talaHandMarkQ.length) talaHandMarkT = setTimeout(step, 8);
-  };
-  talaHandMarkT = setTimeout(step, 60);
 }
 // ---- the touch lands on the sound ----
 // A clap, a finger or a wave touches at a fixed point of its picture window (34%; 25% for a single wave's turn), so each window starts a little EARLY (its lead)
@@ -7040,22 +6968,6 @@ function talaSyncGet(){ const v = lsGet('tala_sync','auto'); return v==='auto' ?
 function talaSyncSet(v){ lsSet('tala_sync', v); }
 function talaAutoSyncMs(){ const l = (typeof talaCtx!=='undefined' && talaCtx) ? +talaCtx.outputLatency : 0; return (l>0 && l<.5) ? Math.round(l*100)*10 : 0; }
 function talaHandSyncSec(){ const s = talaSyncGet(); return (s.auto ? talaAutoSyncMs() : s.ms)/1000; }
-let talaHandMasks = {}, talaHandTC = null;     // finger shapes (pictures m_<finger>_NN.png) used to deepen the colour of the finger on its tick
-function talaHandTint(m){
-  if(!talaHandTC) talaHandTC = document.createElement('canvas');
-  const c = talaHandTC; if(c.width!==m.width || c.height!==m.height){ c.width = m.width; c.height = m.height; }
-  const x = c.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#F2A900'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
-  return c;
-}
-// the soft light around a counting finger: made once per finger picture, at half size (it is soft anyway), then reused
-let talaHandHalo = {};
-function talaHandHaloOf(key, m){
-  if(talaHandHalo[key]) return talaHandHalo[key];
-  const w = Math.round(m.width/2), h = Math.round(m.height/2), c = document.createElement('canvas'); c.width = w; c.height = h;
-  const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d'); tx.drawImage(m, 0, 0, w, h); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#F2A900'; tx.fillRect(0, 0, w, h);
-  const x = c.getContext('2d'); x.shadowColor = '#F2A900'; x.shadowBlur = 16; x.shadowOffsetX = w; x.drawImage(t, -w, 0); x.drawImage(t, -w, 0);
-  return (talaHandHalo[key] = c);
-}
 // ---- live hand (Tala tab): the scheduler queues each window with its time on the audio clock; the hand reads that clock every frame ----
 let talaHandQ = [], talaHandRaf = 0, talaHandCur = null;
 // The beat words and the lit box are set from the audio clock on every screen refresh (a timer is only the safety net), so they stay with the sound even when the phone is busy.
@@ -8784,7 +8696,7 @@ async function tuStartNow(streamOverride, gen){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ toast('This browser cannot use the microphone'); return; }
     if(!tuReviving) tuSetStatus('Allow the microphone…');
     try{ stream = await getMicStream(()=>gen===tuStartGen); }
-    catch(e){ if(gen!==tuStartGen) return; tuSetStatus(''); const nm = e && e.name || ''; if(nm==='NotAllowedError' || nm==='PermissionDeniedError' || nm==='SecurityError') micCardShow(()=>tuStart()); else toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
+    catch(e){ if(gen!==tuStartGen) return; tuSetStatus(''); if(IS_IOS && tuReviving && tuOnceHeard && tuBackN < TU_BACK.length) return; const nm = e && e.name || ''; if(nm==='NotAllowedError' || nm==='PermissionDeniedError' || nm==='SecurityError') micCardShow(()=>tuStart()); else toast(micErrorText(e, 'for the tuner')); tuRender(); return; }
     tuOwnStream = true;
   }else tuOwnStream = false;
   if(gen!==tuStartGen){ if(!streamOverride) stream.getTracks().forEach(t=>t.stop()); return; }   // the page was left while the microphone was opening
@@ -8801,7 +8713,7 @@ async function tuStartNow(streamOverride, gen){
   if(tuOwnStream && micNow.ear && micChoice()!=='ear' && !(IS_IOS && (tuEarTold || tuReviving))){ tuEarTold = true; toast(IS_IOS ? 'Listening through the earphones. If the reading is not steady, choose Phone under Microphone in Settings.' : 'Earphone microphone in use. For better tuning, use the phone\u2019s microphone.'); }
   acquireWakeLock();
   tuDead = false; tuHeardAny = false; tuGate = TU_BASE_GATE; tuLevels = []; tuZeroSince = 0; tuTpWas = tpPlaying; tuTpOffAt = 0; if(tpPlaying) tuCalibrate();
-  stream.getAudioTracks().forEach(tr=>{ tr.addEventListener('ended', ()=>{ if(tuOn && tuStream===stream && tuOwnStream){ if(!IS_IOS) tuRestartMic('ended'); else if(!tuHealStep()) tuDead = true; } }); });
+  stream.getAudioTracks().forEach(tr=>{ tr.addEventListener('ended', ()=>{ if(tuOn && tuStream===stream && tuOwnStream){ if(!IS_IOS) tuRestartMic('ended'); else if(!tuHealStep()){ tuDead = true; tuHeardAny = false; } } }); tr.addEventListener('unmute', ()=>setTimeout(()=>{ if(tuStream===stream) tuBackNow(); }, 700)); });
   tuTimer = setInterval(tuFrame, TU_FRAME_MS);
   tpReviveSoon();
   tuTpResume();
@@ -8809,7 +8721,7 @@ async function tuStartNow(streamOverride, gen){
 }
 /* A silent microphone on an iPhone: opened again by itself, each time a little more thoroughly. 1: closed and opened again. 2: with a
    sound engine of its own, made for this microphone. 3: the phone's microphone in place of the earphones'. Then it says what to do. */
-let tuHeal = 0, tuFreshCtx = null, tuDead = false, tuHeardAny = false; const tuTest = ()=>!!window.abTestStream;
+let tuHeal = 0, tuFreshCtx = null, tuDead = false, tuHeardAny = false, tuOnceHeard = false, tuBackN = 0, tuPausedAt = 0; const tuTest = ()=>!!window.abTestStream;
 function tuFreshEnd(){ if(tuFreshCtx){ const c = tuFreshCtx; tuFreshCtx = null; try{ c.close().catch(()=>{}); }catch(_){ } } }
 function tuHealStep(){
   if(tuHeal >= 3) return false;
@@ -8817,11 +8729,28 @@ function tuHealStep(){
   if(tuHeal===3){ if(!micNow.ear) return false; micForcePhone = true; toast('The earphones\u2019 microphone is silent, so the phone\u2019s is used now.'); }
   tuRestartMic('silent '+tuHeal); return true;
 }
+/* A phone call (an iPad rings with the iPhone too), Siri or another app takes the microphone for a while, and the three tries above are over before it
+   is free again. So a microphone that was heard before is asked for again and again, with longer and longer pauses (for about five minutes), and at
+   once when the iPad says that it is free, when the app is looked at again or when the screen is touched. */
+const TU_BACK = [3000, 5000, 8000, 12000, 15000, 20000, 20000, 25000, 30000, 30000, 30000, 30000, 30000, 30000];
+const tuLost = ()=>IS_IOS && tuOn && tuOwnStream && tuOnceHeard && !tuHeardAny && !tuTest();   // heard before, and now nothing
+function tuBack(now){   // is it time for another try?
+  if(!tuLost() || document.visibilityState!=='visible' || tuBackN >= TU_BACK.length || now - tuLastRestart < TU_BACK[tuBackN]) return false;
+  tuHeal = tuBackN++ % 2; tuHealStep(); return true;   // by turns: opened again, and with a sound engine of its own
+}
+function tuBackNow(){ if(!tuOn || !IS_IOS) return; tuBackN = Math.min(tuBackN, 2); if(tuLost() && performance.now() - tuLastRestart > 1500){ tuHeal = tuBackN++ % 2; tuHealStep(); } }
+document.addEventListener('pointerdown', tuBackNow, true);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') setTimeout(tuBackNow, 400); });
 let tuEarTold = false, tuReviving = false, tuInRestart = false;   // while the microphone is fetched back the Tuner still counts as on: its button does not change
 const tuShownOn = ()=>tuOn || tuReviving;
 async function tuRestartMic(why){   // the phone took the microphone away: get it back without the player doing anything
   tuLastRestart = performance.now(); tuState.state = 'reconnecting'; tuPaint();
-  const own = tuOwnStream, h = tuHeal, back = own && (tuOnRagaTab() || abOnTab()); micKeep = IS_IOS && back; tuReviving = back; tuInRestart = true; tuStop(); tuInRestart = false; micKeep = false; tuHeal = h; if(back){ await tuStart(); if(tuReviving){ tuReviving = false; if(!tuOn) tuRender(); } micBoost(); if(!tuOn && IS_IOS && !micTracksOpen) audioSessionSet('playback'); }
+  const own = tuOwnStream, h = tuHeal, back = own && (tuOnRagaTab() || abOnTab()); micKeep = IS_IOS && back; tuReviving = back; tuInRestart = true; tuStop(); tuInRestart = false; micKeep = false; tuHeal = h; if(back){ await tuStart();
+    while(!tuOn && tuReviving && IS_IOS && tuOnceHeard && tuBackN < TU_BACK.length){   // refused while a call is on: asked for again a little later
+      tuState.listening = true; tuState.state = 'reconnecting'; tuPaint(); await micSleep(TU_BACK[tuBackN++]);
+      if(tuOn || !tuReviving) break; if(!tuOnRagaTab() && !abOnTab()){ tuReviving = false; tuOnceHeard = false; tuState.listening = false; tuState.state = 'off'; tuRender(); break; }
+      if(document.visibilityState==='visible') await tuStart(); }
+    if(tuReviving){ tuReviving = false; if(!tuOn) tuRender(); } micBoost(); if(!tuOn && IS_IOS && !micTracksOpen) audioSessionSet('playback'); }
   debugLog('tuner: microphone reconnected ('+why+')');
 }
 // earphones connected or taken away while listening: choose the microphone again
@@ -8846,7 +8775,7 @@ function tuTpResume(){ if(!tuTpBack) return; tuTpBack = false; if(tpPlaying || !
 function tuMicOff(){ if(tuStarting || (tuOn && tuOwnStream)) tuStop(); }   // leaving a page that listens: the microphone goes off with it
 function tuStop(){
   clearTimeout(tuFadeT); tuFadeT = 0;
-  if(!tuInRestart) tuReviving = false;
+  if(!tuInRestart){ tuReviving = false; tuOnceHeard = false; tuBackN = 0; }
   if(tuStarting){ tuStartGen++; tuStarting = null; if(!tuOn){ tuSetStatus(''); tuRender(); } }
   if(!tuOn) return;
   clearInterval(tuTimer); tuTimer = null;
@@ -8868,8 +8797,10 @@ function tuFrame(){
   if(!tuOn || !tuAn) return;
   const now = performance.now(), actx = tuAn.context;
   // 1. The phone can pause the sound engine (calls, other apps, screen off). Wake it, and say so meanwhile.
-  if(actx.state !== 'running'){ actx.resume().catch(()=>{}); tuState.state = 'paused'; tuState.level = 0; tuPaint(); return; }
-  tuAn.getFloatTimeDomainData(tuBuf8);
+  if(actx.state !== 'running'){ actx.resume().catch(()=>{}); if(!tuPausedAt) tuPausedAt = now;
+    if(IS_IOS && tuOwnStream && !tuTest() && tuOnceHeard && now - tuPausedAt > 4000 && document.visibilityState==='visible'){ tuHeardAny = false; if(tuBack(now)) return; }   // still asleep after a call: a new one
+    tuState.state = 'paused'; tuState.level = 0; tuPaint(); return; }
+  tuPausedAt = 0; tuAn.getFloatTimeDomainData(tuBuf8);
   let rms = 0, peak = 0; for(let i=TU_N-TU_W;i<TU_N;i++){ const v = tuBuf[i]; rms += v*v; if(v > peak) peak = v; else if(-v > peak) peak = -v; } rms = Math.sqrt(rms/TU_W);
   tuState.level = rms;
   // 2. A microphone that has been taken away delivers exact zeros: reconnect it (at most every 8 s).
@@ -8877,10 +8808,11 @@ function tuFrame(){
     const gone = tuStream.getAudioTracks().some(t=>t.muted || t.readyState!=='live');
     if(peak === 0){
       if(!tuZeroSince) tuZeroSince = now; const z = now - tuZeroSince, lim = micNow.ear ? (!tuHeardAny ? 4000 : gone ? 3000 : Infinity) : tuHeardAny ? 1500 : 2200;
-      if(z > lim && !tuDead){ if(tuHealStep()) return; tuDead = true; }
-      if(tuDead || (!tuHeardAny && z > 500)){ tuState.state = tuDead ? 'dead' : 'waking'; tuPaint(); return; }
+      if(z > lim && !tuDead){ if(tuHealStep()) return; tuDead = true; tuHeardAny = false; }
+      if(tuDead && tuBack(now)) return;
+      if(tuDead || (!tuHeardAny && z > 500)){ tuState.state = tuOnceHeard && tuBackN < TU_BACK.length ? 'reconnecting' : tuDead ? 'dead' : 'waking'; tuPaint(); return; }
     }else{
-      tuZeroSince = 0; tuDead = false; if(!tuHeardAny){ tuHeardAny = true; if(tpPlaying) tuCalibrate(300); }   // the Tanpura is measured only once the microphone really hears
+      tuZeroSince = 0; tuDead = false; tuOnceHeard = true; if(tuBackN && now - tuLastRestart > 5000) tuBackN = 0; if(!tuHeardAny){ tuHeardAny = true; if(tpPlaying) tuCalibrate(300); }   // the Tanpura is measured only once the microphone really hears
       if(tuHeal && now - tuLastRestart > 10000) tuHeal = 0;
     }
   }else if(peak === 0){ if(!tuZeroSince) tuZeroSince = now; if(now - tuZeroSince > 1500 && tuOwnStream && !(micNow.ear && tuStream.getAudioTracks().some(t=>t.readyState==='live' && !t.muted)) && now - tuLastRestart > 8000){ tuRestartMic('silent'); return; } }
@@ -9121,11 +9053,11 @@ const TS_G = (()=>{   // where things are in the pictures, in the drawing's own 
   };
 })();
 const TS_COL = {pegs:'#FF9A5C', fine:'#FFC83D', ok:'#5BD08A', pick:'#F6E7C4'};
-const ts = {guide:'', guideLast:'', done:[false,false,false,false], view:'pegs', auto:'pegs', autoT:0, sh:-1, cand:-1, candN:0, dev:0, ok:false, okT:0, offT:0, lastT:0, rel:false, msg:null, msgT:0, paintKey:'', picKey:'', centsT:0, base:'', vbW:890};
+const ts = {guide:'', guideLast:'', done:[false,false,false,false], view:'pegs', auto:'pegs', autoT:0, sh:-1, cand:-1, candN:0, dev:0, ok:false, hold:0, holdT:0, manT:-1e9, othT:0, offT:0, lastT:0, rel:false, msg:null, msgT:0, paintKey:'', picKey:'', centsT:0, base:'', vbW:890};
 function tsOpen(){ const m = $('#mdStrings'); return !!(m && m.classList.contains('show')); }
-function tsReset(){ ts.guide = ''; ts.guideLast = ''; ts.done.fill(false); ts.view = ts.auto = 'pegs'; ts.sh = ts.cand = -1; ts.ok = false; ts.okT = ts.offT = ts.lastT = 0; ts.rel = false; ts.msg = null; ts.paintKey = ''; }
+function tsReset(){ ts.guide = ''; ts.guideLast = ''; ts.done.fill(false); ts.view = ts.auto = 'pegs'; ts.sh = ts.cand = -1; ts.ok = false; ts.hold = ts.holdT = ts.othT = ts.offT = ts.lastT = 0; ts.manT = -1e9; ts.rel = false; ts.msg = null; ts.paintKey = ''; }
 function tsName(i){ const n = TU_STRINGS[i].name; return /^(Low|High)/.test(n) ? n : 'Middle '+n; }
-function tsPick(i){ tuLockString = (tuLockString===i ? -1 : i); ts.rel = false; ts.sh = -1; ts.lastT = 0; ts.ok = false; if(tuLockString===i){ tuPlayString(i); setTimeout(()=>tsPaint(true), 2100); } tuLastPaint = ''; tuPaint(); tsPaint(true); }
+function tsPick(i, onPic){ tuLockString = (tuLockString===i ? -1 : i); ts.rel = false; if(ts.sh!==i && !onPic) tsFresh(); ts.hold = 0; ts.sh = -1; ts.lastT = 0; ts.ok = false; if(tuLockString===i){ tuPlayString(i); setTimeout(()=>tsPaint(true), 2100); } tuLastPaint = ''; tuPaint(); tsPaint(true); }
 function tsBuild(){ for(let n=0;n<3;n++) if(!tsBuild1()) break; }   // the size depends on what is around it, so look again until it settles
 function tsBuild1(){   // the picture and the four names; built again only when the tuning, the Sa or the room changes
   const host = $('#tsPic'), W = $('#tsBox').clientWidth; if(!W) return false;
@@ -9153,8 +9085,10 @@ function tsTap(e){   // a tap on the picture: the nearest peg or screw, else the
   let bi = -1, bd = ts.view==='pegs' ? 110 : 62;
   G.at.forEach((q,i)=>{ const d = Math.hypot(x-q[0], y-q[1]); if(d < bd){ bd = d; bi = i; } });
   if(bi < 0){ bd = 60; G.str.forEach((q,i)=>{ const sx = y < q[3] ? q[0] + (q[2]-q[0])*Math.max(0, Math.min(1, (y-q[1])/(q[3]-q[1]))) : q[4], d = Math.abs(x-sx); if(d < bd){ bd = d; bi = i; } }); }
-  if(bi >= 0) tsPick(bi);
+  if(bi >= 0) tsPick(bi, true);
 }
+const TS_HOLD = 700;   // ms in tune before a string gets its tick; a short wobble out of tune takes some of it away again, it does not start from nothing
+function tsFresh(){ ts.hold = 0; ts.auto = 'pegs'; ts.manT = -1e9; if(ts.view!=='pegs'){ tsSetView('pegs'); ts.paintKey = ''; } }   // another string is awaited: back to the pegs, until it is heard and turns out to need only its fine tuner
 function tsSetView(v){ ts.view = v; $('#tsBox').dataset.view = v; $$('.ts-tab').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.view===v))); }
 function tsIdle(s){   // what to say when no open string is being read
   const L = tuLockString, say = (k, b, d)=>({k:'i:'+k+L, b:b||'', d:d||'', cls:''});
@@ -9174,7 +9108,8 @@ function tsAdvice(){   // the words and the arrow for the string being tuned
   if(ts.ok){
     const next = ts.done.indexOf(false);
     if(ts.done[i] && next < 0) return {k:'all', b:'All four strings are in tune ✓', d:'Bow each one once more to check.', cls:'tu-ok', ok:true};
-    return {k:'ok'+i+ts.done[i]+next, b:n+' is in tune ✓', d:ts.done[i] ? 'Now bow the '+tsName(next)+' string.' : 'Hold it there.', cls:'tu-ok', ok:true};
+    if(!ts.done[i]){ const on = performance.now() - ts.lastT < 250; return {k:'hold'+i+on, b:n+(on ? ' is in tune' : ': nearly there'), d:on ? 'Hold it a moment longer to get the \u2713' : 'Bow it once more and hold it for a second to get the \u2713', cls:'tu-ok', ok:true}; }
+    return {k:'ok'+i+next, b:n+' is in tune ✓', d:'Now bow the '+tsName(next)+' string.', cls:'tu-ok', ok:true};
   }
   const o = {dir: flat ? 1 : -1, tool: ts.auto};
   if(ts.auto==='pegs'){
@@ -9189,7 +9124,7 @@ function tsAdvice(){   // the words and the arrow for the string being tuned
   }
   o.k = [i, o.tool, o.dir, o.lvl].join(); return o;
 }
-function tsGuideAim(i){ tuLockString = i; ts.rel = false; ts.sh = -1; ts.cand = -1; ts.lastT = 0; ts.ok = false; ts.okT = ts.offT = 0; tuPlayString(i); setTimeout(()=>tsPaint(true), 2100); tuLastPaint = ''; ts.paintKey = ''; }
+function tsGuideAim(i, heard){ tuLockString = i; ts.rel = false; ts.sh = -1; ts.cand = -1; ts.lastT = 0; ts.ok = false; ts.othT = ts.offT = 0; tsFresh(); if(!heard){ tuPlayString(i); setTimeout(()=>tsPaint(true), 2100); } tuLastPaint = ''; ts.paintKey = ''; }
 function tsGuideStart(){
   tsReset(); ts.guide = 'run'; tuLockString = -1; tsGuidePaint();
   if(!tuOn){ tuStart().then(()=>{ if(!tuOn && ts.guide==='run'){ ts.guide = ''; tsGuidePaint(); } }); }
@@ -9218,29 +9153,34 @@ function tsPaint(force){
   const base = tuSaHz().toFixed(2)+tuStringsMode(); if(base !== ts.base){ if(ts.base) tsReset(); ts.base = base; }
   const heard = s.listening && (s.state==='note' || s.state==='sliding');
   let live = false, msg = null, snap = false;
+  if(heard && L>=0 && ts.done[L] && s.strNear!==L && s.strNearDev < 150){   // the chosen string has its tick and another one sounds already, without a pause: go along with it
+    if(!ts.othT) ts.othT = now; else if(now - ts.othT > 250){ ts.othT = 0; if(ts.guide==='run'){ if(!ts.done[s.strNear]){ ts.guideLast = tsName(L); tsGuideAim(s.strNear, true); } } else { tuLockString = -1; ts.rel = false; } return; }
+  }else ts.othT = 0;
   if(heard && s.string < 0) msg = {k:'far', b:'', d:'That is not close to an open string. Tap the string you are tuning.', cls:''};
   else if(heard && L>=0 && s.strNear!==L && s.strNearDev < 150) msg = {k:'other'+s.strNear, b:'That sounds like the '+tsName(s.strNear)+' string.', d:'Bow the '+tsName(L)+' string.', cls:''};
   else if(heard && s.stringDev > 350) msg = {k:'high', b:'', d:'That note is too high for this string. Bow the '+tsName(s.string)+' string open, with no finger on it.', cls:''};
   else if(heard){
     if(ts.sh !== s.string){   // another string: a few readings first, so a passing scrape changes nothing
       if(ts.cand===s.string) ts.candN++; else { ts.cand = s.string; ts.candN = 1; }
-      if(ts.candN >= 4){ ts.sh = s.string; ts.dev = s.stringDev; ts.ok = false; ts.okT = ts.offT = 0; ts.auto = Math.abs(ts.dev) <= TU_FINE_MAX ? 'fine' : 'pegs'; ts.autoT = 0; tsSetView(ts.auto); snap = true; }
+      if(ts.candN >= 4){ ts.sh = s.string; ts.dev = s.stringDev; ts.ok = false; ts.hold = 0; ts.holdT = now; ts.manT = -1e9; ts.offT = 0; ts.auto = Math.abs(ts.dev) <= TU_FINE_MAX ? 'fine' : 'pegs'; ts.autoT = 0; tsSetView(ts.auto); snap = true; }
     }else{ ts.candN = 0; ts.dev = Math.abs(s.stringDev - ts.dev) > 80 ? s.stringDev : ts.dev + (s.stringDev - ts.dev)*0.3; }
     if(ts.sh === s.string){
       live = true; ts.lastT = now;
       const ad = Math.abs(ts.dev), ok0 = TU_MODES.violin.bandOk;
       ts.ok = ad <= (ts.ok ? ok0+2 : ok0);
-      if(ts.ok){ ts.offT = 0; if(!ts.okT) ts.okT = now; if(!ts.done[ts.sh] && now - ts.okT > 700){ ts.done[ts.sh] = true; ts.rel = L>=0; if(ts.guide==='run') ts.guideLast = tsName(ts.sh); } }
-      else { ts.okT = 0; if(ad > ok0*2 && ts.done[ts.sh]){ if(!ts.offT) ts.offT = now; if(now - ts.offT > 700) ts.done[ts.sh] = false; } else ts.offT = 0; }
+      const gap = now - ts.holdT, dt = gap > 400 ? 0 : gap; if(gap > 4000) ts.hold = 0; ts.holdT = now; ts.hold = ts.ok ? ts.hold + dt : ad > ok0*4 ? 0 : Math.max(0, ts.hold - dt);
+      if(ts.ok){ ts.offT = 0; if(!ts.done[ts.sh] && ts.hold > TS_HOLD){ ts.done[ts.sh] = true; ts.rel = L>=0; if(ts.guide==='run') ts.guideLast = tsName(ts.sh); } }
+      else { if(ad > ok0*2 && ts.done[ts.sh]){ if(!ts.offT) ts.offT = now; if(now - ts.offT > 700) ts.done[ts.sh] = false; } else ts.offT = 0; }
       const want = ad > TU_FINE_MAX+4 ? 'pegs' : ad < TU_FINE_MAX-4 ? 'fine' : ts.auto;   // a note near the line between the two does not flip the picture
-      if(want !== ts.auto){ if(!ts.autoT) ts.autoT = now; if(now - ts.autoT > 500){ ts.auto = want; ts.autoT = 0; tsSetView(want); } } else ts.autoT = 0;
+      if(want !== ts.auto){ if(!ts.autoT) ts.autoT = now; if(now - ts.autoT > 500){ ts.auto = want; ts.autoT = 0; ts.manT = -1e9; } } else ts.autoT = 0;
+      if(ts.view!==ts.auto && now - ts.manT > 6000) tsSetView(ts.auto);   // the picture goes with the words; a picture chosen by hand stays for six seconds
     }
   }
   if(ts.rel && !heard && now - ts.lastT > 600){ tuLockString = -1; ts.rel = false; }   // the chosen string is done: the next one is picked up by itself
   if(ts.guide==='run'){   // Tune all strings: the next string that is not in tune yet is asked for, once the last one has stopped sounding
     const nx = ts.done.indexOf(false);
     if(nx < 0){ ts.guide = 'fin'; tuLockString = -1; ts.rel = false; }
-    else if(tuLockString < 0 || (ts.done[tuLockString] && !heard)) tsGuideAim(nx);
+    else if(tuLockString < 0 || (ts.done[tuLockString] && !heard && now - ts.lastT > 400)) tsGuideAim(nx);
   }
   tsGuidePaint();
   if(!live && !msg && s.listening && ts.sh>=0 && now - ts.lastT < 120) live = true;
@@ -9303,7 +9243,7 @@ function tsDraw(m, cur, col, live){
   over.innerHTML = h;
 }
 $('#tsPic').addEventListener('click', tsTap);
-$$('.ts-tab').forEach(b=>b.addEventListener('click', ()=>{ tsSetView(b.dataset.view); tsPaint(true); }));
+$$('.ts-tab').forEach(b=>b.addEventListener('click', ()=>{ ts.manT = performance.now(); tsSetView(b.dataset.view); tsPaint(true); }));
 addEventListener('resize', ()=>{ if(tsOpen()) tsPaint(true); });
 function tuDb(v){ return Math.max(0, Math.min(1, (20*Math.log10(Math.max(v, 1e-6)) + 66) / 56)); }   // -66..-10 dBFS
 function tuLevelPaint(){
@@ -13622,7 +13562,7 @@ function abPaint(){
     if(!P.hw){ P.hw = P.beats.map((q,k)=>{ const nq = P.beats[k+1]; return {beats:P.hb, idx:k, t:q.ts, d:Math.max(.05, nq ? nq.ts-q.ts : 60/q.bpm), pd:0}; }); P.hw.forEach((w,k)=>{ w.pd = k ? P.hw[k-1].d : w.d; }); }
     const pk = talaHandPick(P.hw, R.hi||0, el - talaHandSyncSec()), x = talaHandCtx(hc);    // the touch lands on the beat (same as the Tala tab)
     R.hi = pk.i;
-    if(x && !pk.wait){ const key = talaHandChoose(P.hb, pk.i, pk.u, P.hw[pk.i].d), gl = key.charAt(0)==='g' ? pk.gl : 0; hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, hc._lk, Math.min(1,Math.max(0,pk.u)), true, gl); }
+    if(x && !pk.wait){ const key = talaHandChoose(P.hb, pk.i, pk.u, P.hw[pk.i].d), gl = key.charAt(0)==='g' ? pk.gl : 0; if(key!==hc._lk || gl>0 || hc._lgl>0 || performance.now()-(hc._ld||0)>250){ hc._ld = performance.now(); hc._lgl = gl; hc._lk = talaHandDraw(x, TALA_HAND_W, TALA_HAND_H, key, hc._lk, Math.min(1,Math.max(0,pk.u)), true, gl); } }
   }
   while(R.pe+1 < P.ev.length && P.ev[R.pe+1].ts <= el + 1e-6) R.pe++;
   const e = P.ev[R.pe] || null;
@@ -14114,7 +14054,7 @@ const GUIDE = [
     ['The svara row.','The svaras of the raga, with the one you are playing lit. Tap a note to hear it and to pick it for the Tuning note. For the full names, such as Chatushruti Rishabha, and the names that share one position, see Svara names below.']]},
     {t:'Start tuner and the Tuning note', img:'raga-dock', alt:'The bar at the bottom of the full-screen Tuner', p:'The Pitch meter and the Violin board open with the microphone off. The phone asks for permission to use it: tap Allow. An iPhone asks each time the app is opened, until you choose Allow in Settings, Apps, Safari, Microphone. That is for every website you open in Safari.', legend:[['Start tuner, Stop tuner.','Turns the microphone on and off.'],['Tuning note.','Keeps the picked note sounding, like a tuning fork, so you can match it by ear. Listening pauses while it sounds, because the microphone would hear the speaker. Press it again to stop.'],['The Tanpura.','Play, scale and volume. A Tanpura you start here stops with Stop tuner, comes back with Start tuner, and stops when you leave the screen.'],['Back.','Returns to the Tuner page. The tab bar is hidden to give the Pitch meter or the Violin board more room. Back and the raga are at the top, with a switch to change view. Swipe sideways or tap the switch to move between Pitch meter and Violin board.']]},
   {t:'With the Tanpura playing', p:'The app takes the Tanpura\'s sound out of what the microphone hears, so you can play along with it. Earphones give the clearest reading. If it says the Tanpura is drowning out your violin or voice, use earphones, lower the Tanpura, or come closer to the phone. The app learns the Tanpura\'s sound each time the Tuner starts; to make it learn again, stop the Tuner and start it.'},
-  {t:'Tune your strings (Violin)', img:'raga-strings', alt:'The string helper', p:'Open it from the gold <em>Tune your strings</em> card at the top of the Tuner (Violin only). Do this before each practice.', legend:[['Sa Pa Sa Pa tuning.','The default tuning is Sa Pa Sa Pa (Low Sa, Low Pa, Sa, Pa). You can change it to Pa Sa Pa Sa in Settings.'],['The four strings.','Press Start tuner and bow one open string. It lights up in the picture, down to its name. Tap a name, a string, a peg or a screw to hear the note and tune only that string. Tap it again to let go.'],['What to turn, and how much.','The dot moves with your note. Turn until it reaches the green. A string that stays in tune gets a tick. The sheet also has the Tanpura, so you can tune to its Sa. Tune all strings takes you through the four one by one.']],
+  {t:'Tune your strings (Violin)', img:'raga-strings', alt:'The string helper', p:'Open it from the gold <em>Tune your strings</em> card at the top of the Tuner (Violin only). Do this before each practice.', legend:[['Sa Pa Sa Pa tuning.','The default tuning is Sa Pa Sa Pa (Low Sa, Low Pa, Sa, Pa). You can change it to Pa Sa Pa Sa in Settings.'],['The four strings.','Press Start tuner and bow one open string. It lights up in the picture, down to its name. Tap a name, a string, a peg or a screw to hear the note and tune only that string. Tap it again to let go.'],['What to turn, and how much.','The dot moves with your note. Turn until it reaches the green (5 cents or closer) and keep the note sounding for about a second: the string gets its tick. The picture shows the fine tuners when a string is 30 cents off or less, and the pegs when it is further off. The sheet also has the Tanpura, so you can tune to its Sa. Tune all strings takes you through the four one by one.']],
    more:gdList(['<b>Pegs:</b> shown when the string is far off. Turn the front of the peg up, towards the scroll, to tighten the string and raise the note. Turn it down to loosen it. Pegs need very small movements. Push the peg in gently as you turn, so it does not slip back.','<b>Fine tuners:</b> shown when the string is close. Clockwise raises the note, anticlockwise lowers it. If a screw will not go in any further, turn it back a few rounds and use the peg.','<b>The picture changes by itself.</b> You can also tap Pegs or Fine tuners.','<b>A very loose string:</b> tap its name first, so the app knows which one you are tuning. Tighten it slowly.','<b>Between bows</b> the last reading stays, faded, so you can stop, turn and bow again.','<b>At the end,</b> bow each string once more. Tightening one string can move the others a little.'])},
   {t:'The violin board', img:'raga-board', alt:'The violin board', p:'A picture of a violin with a close-up of the fingerboard, showing where each svara falls. In the full screen, a dotted window on the violin appears while a note sounds. It is magnified and follows the note. It appears in the Tuner and in Sadhana, for Violin and for Voice, and in Abhyasa (Violin mode). When you play, the dot shows the exact place you played. When you sing, it shows where a violin plays the same svara: your Sa is the open Sa string, the third from the left, so a violinist can follow you. On the Tuner page the preview shows the whole violin and a photo of the neck with the svaras of your raga named on their dots; tap it to open the whole board.', legend:[['The close-up.','The four strings from left to right are Low Sa, Low Pa, Sa, Pa. The line under the board counts the semitones up from the open string.'],['A dot.','Each dot is a svara, named by the raga you picked. Tap a dot to hear it. In the Tuner it also becomes the Tuning note, ringed in amber.'],['The caption.','Says which string the svara is on and how many semitones it is from the nut.'],['The strip.','Flat on the left, sharp on the right, with the note name. The line under it says whether to play higher or lower.'],['Play scale.','Tap it, then Middle octave or Upper octave. The raga plays up and down straight away and lights each dot. Upper octave runs from the Tara Sa to the Ati tara Sa and back. While it plays, the button says Stop.']],
    more:gdList(['<b>Gold dot:</b> the svara now, in the Tuner the note you are playing. A small marker beside it shows whether you are a little sharp or flat. It is exaggerated so you can see even a few cents.','<b>Dashed ring:</b> the next svara, in a lesson. It shows where your finger goes next, so you can get ready before the note comes.','<b>White ring:</b> in Sadhana, where the note you are playing now is, so you can see how far it is from the svara asked.','<b>Sliding neck:</b> when a note is higher than the first position, the close-up glides up the neck by itself and returns to the nut when the notes come down. The dashed gold frame on the small violin shows which part of the neck you are seeing. Drag the close-up with your finger, or use the two arrows: the down arrow slides further down the neck to higher notes, the up arrow slides back toward the nut.','<b>Reach:</b> the board goes up to the Ati tara Sa, 17 semitones above the open Pa string.','<b>Dots above a name:</b> one dot for the upper octave (Tara), two for the Ati tara. Dots below mean the lower octave.'])+'<p>The dot positions come from a standard 328 mm string, so they are a guide. In simple words: the dots are placed for an average violin. On yours they may sit a little nearer or farther from the nut, so trust your ear and the tuner first, and use the board to know where to look.</p>'},
@@ -14467,6 +14407,11 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02j', date:'2 Jan 2027', items:[], fixes:[
+    'The Tala hand on an iPad: round again, every finger and the wave move fully, no thin lines, and it is ready much sooner, also in the lessons.',
+    'The "?" on the banners has its green again on an older iPad.',
+    'Tune your strings: a string gets its tick even if the note wobbles a little, and the picture goes back to the pegs when the next string is asked for.',
+    'The Tuner listens again by itself after a phone call.']},
   {id:'2027-01-02i', date:'2 Jan 2027', items:[], fixes:['On a laptop: the full-screen Tuner, the Sadhana rounds, a lesson being played and the Tala use the whole window, as on an iPad held sideways.']},
   {id:'2027-01-02h', date:'2 Jan 2027', items:[], fixes:['On a laptop: the pages stand in two columns too, when the window is wide enough.','On an iPad held sideways: the Tala hand no longer covers the Click volume while scrolling, and the result of a lesson has the whole page.']},
   {id:'2027-01-02g', date:'2 Jan 2027', items:[], fixes:['On an iPad held sideways: the pages stand in two columns, so the hand and Play, the Pitch meter and the violin board, or the Tanpura and the Metronome show together.']},
@@ -14476,7 +14421,6 @@ const WHATSNEW = [
   {id:'2027-01-02c', date:'2 Jan 2027', items:[], fixes:['Daily routine: the page where you set it up has a new look. One card for each step, and speed and how to practise with one tap.']},
   {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
   {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
-  {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];

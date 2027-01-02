@@ -25,7 +25,7 @@ const port = process.argv[2] || 8765;
  await p.evaluate(()=>{ abPrefs().size=0; abOpenPractice(); abPrefs().mode='along'; });
  const rb = await p.evaluate(()=>{ const bt=document.getElementById('abRepBtn'); return {par:bt.parentElement.className, pos:getComputedStyle(bt).position}; });
  ok('Repeat button sits in the card corner', /ab-pin/.test(rb.par) && rb.pos==='absolute', rb);
- const K = await p.evaluate(()=>typeof talaHandKick==='function' && typeof talaHandWkDead!=='undefined');
+ const K = await p.evaluate(()=>typeof talaHandKick==='function' && typeof talaHandProg!=='undefined');
  ok('hand picture safety net is present', K);
  ok('no page errors', errs.length===0, errs);
  await b.close(); console.log(fails ? fails+' FAILED' : 'ALL PASSED'); process.exit(fails?1:0); })();

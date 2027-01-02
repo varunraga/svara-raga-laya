@@ -61,6 +61,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // a string that goes out again loses its tick
   await play(p, -1200 - 30, 1800); ok(await p.evaluate(() => !ts.done[0]), 'a string that slips loses its tick');
   for (const c of [-1200, -498, 0, 702]) await play(p, c, 1500); ok(/All four strings are in tune ✓/.test(await say(p)) && await p.evaluate(() => ts.done.every(Boolean)), 'all four', await say(p));
+  // the tick: a voice or a bow that wobbles still gets it; a note that stops too early is asked for once more, and the words show no tick before there is one
+  await p.evaluate(() => { T.off(); tsReset(); tsPaint(true); }); await wait(700); await play(p, -498, 420); await p.evaluate(() => T.off()); await wait(900);
+  ok(/Low Pa string: nearly there Bow it once more and hold it for a second to get the/.test(await say(p)) && await p.evaluate(() => !ts.done[1] && !/✓/.test($('#tsSay b').textContent)), 'a note that stops too early: no tick yet, and it says what to do', await say(p));
+  await play(p, -498, 900); ok(await p.evaluate(() => ts.done[1]), 'bowed once more: the tick'); await p.evaluate(() => { T.off(); tsReset(); tsPaint(true); }); await wait(700);
+  { const t0 = Date.now(); let i = 0, t = 0; while (Date.now() - t0 < 4000 && !t) { await p.evaluate(c => T.tone(T.at(c)), 702 + [0, 9, 1, -9][i++ % 4]); await wait(110); if (await p.evaluate(() => ts.done[3])) t = Date.now() - t0; } ok(t > 600 && t < 3500, 'a wobble of 9 cents to both sides: the tick comes after ' + t + ' ms'); }
+  // another string: the pegs again, until it is heard
+  await play(p, 702 - 15, 900); ok(await p.evaluate(() => ts.view === 'fine'), 'a little flat: the fine tuners'); await p.evaluate(() => T.off()); await wait(300); await p.evaluate(() => $$('#tuStrRow .tu-str')[2].click()); await wait(100); ok(await p.evaluate(() => ts.view === 'pegs'), 'the next string tapped: back to the pegs');
+  await p.evaluate(() => $$('#tuStrRow .tu-str')[2].click()); await wait(2200); await play(p, 100, 1200); ok(await p.evaluate(() => ts.view === 'pegs' && ts.sh === 2), 'a semitone off: the pegs'); await play(p, 702 - 12, 900); ok(await p.evaluate(() => ts.view === 'fine' && ts.sh === 3), 'straight to a string 12 cents off: the fine tuners'); await play(p, 0 - 90, 900); ok(await p.evaluate(() => ts.view === 'pegs' && ts.sh === 2), 'and straight to one 90 cents off: the pegs');
+  await p.evaluate(() => T.off()); await wait(700);
   // the Sa changes: the ticks start again
   await p.tap('#tuTpUp'); await wait(600); ok(await p.evaluate(() => !ts.done[1]), 'another Sa: the ticks are cleared');
   await p.tap('#mdStrings [data-close]'); await wait(300); await p.evaluate(() => stOpen()); await wait(300); ok(await p.evaluate(() => ts.done.every(x => !x)), 'opened again: a fresh start');
