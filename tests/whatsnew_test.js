@@ -8,7 +8,10 @@ const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const browser = await chromium.launch();
-  const mk = async (pre) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.addInitScript(pre); return p; };
+  const mk = async (pre) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block' }); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.addInitScript(pre);
+    // a run of releases with fixes only leaves fewer than two items on the list: then the second release gets sample items, so that there are pages to turn
+    await p.route('**/index.html*', async r => { const f = await r.fetch(); let h = await f.text(); const i = h.indexOf('const WHATSNEW = ['), j = h.indexOf('\n];', i); let b = h.slice(i, j); if ((b.match(/\{t:'/g) || []).length < 3) { const k = b.indexOf('items:[]', b.indexOf("{id:'", b.indexOf("{id:'") + 5)); b = b.slice(0, k) + "items:[{t:'Sample one', p:'A sample.'},{t:'Sample two', p:'A sample.'},{t:'Sample three', p:'A sample.'}]" + b.slice(k + 8); h = h.slice(0, i) + b + h.slice(j); } r.fulfill({ response: f, body: h }); });
+    return p; };
   const URL = `http://localhost:${port}/index.html?whatsnew=1`;
   // 1. a new install: nothing, but it is marked as told
   let p = await mk(() => { localStorage.setItem('srl_offline_told', '1'); });
