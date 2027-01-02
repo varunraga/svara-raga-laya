@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02a -->
+<!-- Build: 2027-01-02b -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1019,7 +1019,6 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 #paneLaya .field input,#paneLaya .field select,#mdTalaSave .field input{width:100%;min-width:0;max-width:100%;font:inherit;font-size:.9rem;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 #paneLaya .field input[type=range],#paneLaya .tala-tempo-row input[type=range]{border:none;background:transparent;padding:0;height:26px}
 #paneLaya .tiny{font-size:.8rem}
-#paneLaya #talaBpmInput{width:64px;padding:2px 4px;font-weight:800;text-align:center;font-size:.95rem}
 .tala-train .tp-seg{border:0;background:none;overflow:visible}
 /* ---------- Tala layout B: same look as the Tanpura, 44 px controls ---------- */
 #paneLaya .field label,#mdTalaSave .field label,#mdTalaImport .field label{font-size:12px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--mut);margin-bottom:6px}
@@ -1082,7 +1081,6 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 #paneLaya .tala-tempo-row{gap:6px}
 #paneLaya .tala-tempo-row .btn.tiny{width:44px;height:44px;border-radius:10px;font-size:1.15rem}
 #paneLaya .tala-tempo-row #talaTap{width:auto;min-width:56px;padding:0 12px;font-size:14px}
-#paneLaya #talaBpmInput{height:44px;width:72px;border-radius:10px;font-size:1rem}
 #paneLaya .tala-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #paneLaya .tala-chip{min-height:44px;border-radius:10px;font-size:14px;font-weight:400;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
 #paneLaya .tala-chip[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onTx)}
@@ -1193,7 +1191,7 @@ body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bo
   .tala-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
   .tala-more-grid .tala-half-pair{grid-column:1/-1}
   @media (max-width:760px){ .tala-more-grid{grid-template-columns:1fr} }
-  #talaBpmInput{width:58px;padding:2px 4px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:center;-moz-appearance:textfield}
+  #talaBpmInput{font-family:inherit;-moz-appearance:textfield}
   #talaBpmInput::-webkit-outer-spin-button,#talaBpmInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .tala-tempo-row #talaTap{width:auto;padding:0 11px;font-size:.78rem}
   #talaDock{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:69;display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:7px 10px}
@@ -2650,7 +2648,15 @@ body.tf-full #paneRaga{padding-bottom:0}
 /* the Hand / Circle switch looks like the beat card beside it */
 #paneLaya .tala-stage>.tala-viewsw{border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
 #paneLaya .tala-stage>.tala-viewsw button{border:0;border-radius:0} #paneLaya .tala-stage>.tala-viewsw button:not(.on){background:transparent}
-.tala-tap-hint{font-size:13px;font-weight:500;line-height:1.35;color:var(--mut);text-align:right;margin-top:4px}
+/* Tempo on the Tala tab: minus, the number, plus and Tap in one row, the slider below; what to tap stands beside the heading */
+#paneLaya .tala-tempo>.tp-sl{align-items:baseline;gap:8px;margin-bottom:8px}
+.tala-tap-hint{flex:0 1 auto;min-width:0;font-size:13px;font-weight:500;line-height:1.3;letter-spacing:0;text-transform:none;color:var(--mut);text-align:right;padding-bottom:7px} .tala-tap-hint span{white-space:nowrap}   /* the first row stands on the line of the heading, a second row goes under it, never above */
+#paneLaya .tala-tempo .tala-bpm-box{flex:1 1 0;min-width:0;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--bd);border-radius:10px;background:var(--paper);color:var(--tx);font-size:13px;font-weight:700;cursor:text}
+#paneLaya .tala-tempo .tala-bpm-box #talaBpmInput{width:2ch;min-width:0;height:40px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:inherit;font-size:19px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#paneLaya .tala-tempo .tala-bpm-box:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+#paneLaya .tala-tempo .tala-tempo-row #talaTap{margin-left:6px}
+@media (min-width:641px){ #paneLaya .tp-controls.cols-3>.field:not(.tala-tempo)>.tp-sl{margin-bottom:8px} #paneLaya .tp-controls.cols-3:has(.tala-tap-hint:not([hidden]))>.field:not(.tala-tempo)>.tp-sl{min-height:41px} }   /* side by side on a laptop: both headings on one line */
+#paneLaya .tala-tempo>input[type=range]{display:block;width:100%;box-sizing:border-box;margin:10px 0 0}
 /* the card: beat, anga and the tempo with its unit (no cycle number) */
 .tala-status .st-bpm{font-size:13px;white-space:nowrap}
 .tala-status .st-bpm b{display:inline;margin:0 1px 0 0}
@@ -3131,14 +3137,14 @@ body.tf-full #paneRaga{padding-bottom:0}
             <label class="vol"><input type="range" id="talaTpVol" min="0" max="100" value="70" step="1" aria-label="Tanpura volume"><b id="talaTpVolVal">70%</b></label>
           </div>
           <div class="tp-controls cols-3">
-            <div class="field"><div class="tp-sl"><label for="talaTempo">Tempo</label><b id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="1" max="500" value="80" aria-label="Tempo in BPM"> BPM</b></div>
+            <div class="field tala-tempo"><div class="tp-sl"><label for="talaTempo">Tempo</label><span class="tala-tap-hint" id="talaTapHint" hidden></span></div>
               <div class="tala-tempo-row">
                 <button type="button" class="btn tiny" id="talaBpmMinus" aria-label="Decrease BPM">&minus;</button>
-                <input type="range" id="talaTempo" min="1" max="500" value="80" step="1">
+                <b class="tala-bpm-box" id="talaBpmLabel"><input type="number" id="talaBpmInput" inputmode="numeric" min="1" max="500" value="80" aria-label="Tempo in BPM"><span>BPM</span></b>
                 <button type="button" class="btn tiny" id="talaBpmPlus" aria-label="Increase BPM">+</button>
                 <button type="button" class="btn tiny" id="talaTap" title="Tap this to the beat to set the tempo">Tap</button>
               </div>
-              <div class="tala-tap-hint" id="talaTapHint" hidden></div>
+              <input type="range" id="talaTempo" min="1" max="500" value="80" step="1">
             </div>
             <div class="field"><div class="tp-sl"><label for="talaVol">Click volume</label></div>
               <div class="tala-vol-row"><div class="sl-pm"><button type="button" class="sl-st" data-for="talaVol" data-d="-5" aria-label="Click volume down">&minus;</button><input type="range" id="talaVol" min="0" max="100" value="60" step="1"><button type="button" class="sl-st" data-for="talaVol" data-d="5" aria-label="Click volume up">+</button></div>
@@ -3600,7 +3606,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02a';
+const BUILD = '2027-01-02b';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -6006,7 +6012,7 @@ function talaTempoMs(){
 }
 function talaUpdateBpmLabel(){
   const v = $('#talaTempo').value, inp = $('#talaBpmInput');
-  if(inp && document.activeElement!==inp) inp.value = v;
+  if(inp && document.activeElement!==inp){ inp.value = v; talaBpmFit(); }
   if($('#talaDockBpm')) $('#talaDockBpm').textContent = v+' BPM';
   if($('#stBpm')) $('#stBpm').textContent = v;
   { const pi = $('#pvBpmIn'); if(pi && document.activeElement!==pi) pi.value = v; }
@@ -6015,10 +6021,12 @@ function talaSetBpm(v){
   v = Math.round(+v); const s = $('#talaTempo'); if(!isFinite(v)) return;
   s.value = Math.max(+s.min, Math.min(+s.max, v)); s.dispatchEvent(new Event('input', {bubbles:true}));
 }
+function talaBpmFit(){ const e = $('#talaBpmInput'); if(e) e.style.width = Math.max(2, Math.min(4, e.value.length))+'ch'; }   // the box is as wide as its number, so that number and BPM stand in the middle
 { const inp = $('#talaBpmInput');
-  inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; });
+  inp.addEventListener('input', talaBpmFit); $('#talaBpmLabel').addEventListener('click', e=>{ if(e.target!==inp) inp.focus(); });
+  inp.addEventListener('change', ()=>{ if(inp.value!=='') talaSetBpm(inp.value); inp.value = $('#talaTempo').value; talaBpmFit(); });
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
-  inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; }); }
+  inp.addEventListener('blur', ()=>{ inp.value = $('#talaTempo').value; talaBpmFit(); }); }
 /* Tap tempo. Plain Chatushra: one tap is one beat (a pause of 2 s starts again). In a nadai you may tap every akshara or only the first of
    each beat; in a chapu tala every akshara, or the claps as they are kept by hand. The two ways are far apart in speed, so the one that gives an ordinary tempo is taken.
    Dwi Nadai and Mukhi: the Chatushra beats, as in plain Chatushra. */
@@ -6066,14 +6074,12 @@ function talaTapAdd(now){
     const n = talaTaps.length, a = (talaTaps[n-1]-talaTaps[n-4])/3, o = (talaTaps[n-4]-talaTaps[0])/(n-4); if(a>o*1.15 || a<o/1.15) talaTaps = talaTaps.slice(-4);
   }
   const r = talaTaps.length>1 ? talaTapRead(talaTaps, kind) : null;
-  talaTapHint(r && r.how ? 'You are tapping '+r.how : '');
   return r ? r.bpm : 0;
 }
-let talaTapHintT = 0;
-function talaTapHint(now){   // the small line under Tap: what to tap in this tala; while tapping, how the taps are read
-  const e = $('#talaTapHint'); if(!e) return; clearTimeout(talaTapHintT);
-  const k = talaTapKind(), t = now || ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[k] || '';
-  e.textContent = t; e.hidden = !t; if(now) talaTapHintT = setTimeout(()=>talaTapHint(), 4000);
+function talaTapHint(){   // the line beside the heading Tempo: what to tap in this tala (it stays the same while tapping)
+  const e = $('#talaTapHint'); if(!e) return;
+  const t = ({nadai:'Tap each beat or each akshara', chapu:'Tap each akshara or the claps', mixed:'Tap the Chatushra beats'})[talaTapKind()] || '';
+  e.innerHTML = t ? t+' <span>to set the tempo</span>' : ''; e.hidden = !t;
 }
 talaTapWire($('#talaTap'), talaSetBpm);
 // laptop keys on the Tala tab: Space = play/stop, Up/Down = tempo (Shift = 5 at a time)
@@ -13892,7 +13898,7 @@ $('#strSeg').addEventListener('click', e=>{
 $('#btnSettings').addEventListener('click', ()=>{ strSegSync(); syncUi(); openModal('mdSettings'); renderOfflineStatus(); micSync(); });
 
 /* ---------- Guide (how to use the app) and the welcome tour ---------- */
-const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1300,"v31"],"laya-play":[390,781],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
+const GUIDE_IMG = /*GUIDE_IMG_START*/{"v":"v26","s":{"search":[390,620,"v27"],"overview":[390,844,"v28"],"svara-tanpura":[390,542],"svara-synth":[390,514],"svara-metronome":[390,317],"svara-more":[390,583],"raga-tuner":[390,985,"v30"],"raga-gauge":[390,844,"v29"],"raga-board":[390,844,"v29"],"raga-strings":[390,603],"raga-sadhana":[390,1059,"v30"],"sadhana-call":[390,1362,"v30"],"sadhana-walk":[390,1211,"v30"],"sadhana-hold":[390,1574,"v30"],"sadhana-round":[390,844],"sadhana-res-call":[390,761,"v30"],"sadhana-res-walk":[390,683,"v30"],"sadhana-res-hold":[390,782,"v30"],"raga-dock":[390,844,"v29"],"laya-choose":[390,194],"laya-build":[390,1300,"v31"],"laya-play":[390,808,"v32"],"laya-practice":[390,485,"v27"],"laya-hand":[390,397],"abhyasa-home":[390,720,"v28"],"abhyasa-settings":[390,855],"abhyasa-settings2":[390,769],"abhyasa-modes":[390,251],"abhyasa-res-score":[390,358],"abhyasa-res-lines":[390,530],"abhyasa-res-btns":[390,160],"abhyasa-practice":[390,844],"settings":[390,931,"v28"],"settings2":[390,1027,"v28"]}}/*GUIDE_IMG_END*/;
 const gdVer = name=>(GUIDE_IMG.s[name]||[])[2] || GUIDE_IMG.v;   // a picture retaken alone carries its own version
 const gdImg = (name, alt)=>{ const s = GUIDE_IMG.s[name]; if(!s) return ''; return '<img class="gd-img" src="img/guide/'+name+'-'+gdVer(name)+'.webp" width="'+s[0]+'" height="'+s[1]+'" loading="lazy" alt="'+alt+'">'; };
 const gdLegend = items=>'<ul class="gd-legend">'+items.map((x,i)=>'<li><i>'+(i+1)+'</i><span><b>'+x[0]+'</b>'+(x[1] ? ' '+x[1] : '')+'</span></li>').join('')+'</ul>';
@@ -14282,6 +14288,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
   {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
   {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']},
   {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']},
@@ -14297,8 +14304,7 @@ const WHATSNEW = [
     fixes:['The card beside the hand shows the tempo with BPM, and no longer counts the cycles.']},
   {id:'2027-01-01j', date:'1 Jan 2027', items:[], fixes:['iPhone: the Tanpura fades out when the Tuner stops with the phone\u2019s own microphone too.','iPhone: the Tuner says which earphones read best.']},
   {id:'2027-01-01i', date:'1 Jan 2027', items:[], fixes:['iPhone with Bluetooth earphones: the Tanpura fades out when the Tuner stops, without a sudden loud moment.','The Install and Ready offline messages stand right above the tabs on every page, and wait until the tours and other windows are closed.']},
-  {id:'2027-01-01h', date:'1 Jan 2027', items:[], fixes:['The welcome tour lights the big hand together with the Play bar.','The Sadhana tab has the same picture as Sadhana in Search.']},
-  {id:'2027-01-01g', date:'1 Jan 2027', items:[], fixes:['The dial of the Tuner is now called the Pitch meter.']}
+  {id:'2027-01-01h', date:'1 Jan 2027', items:[], fixes:['The welcome tour lights the big hand together with the Play bar.','The Sadhana tab has the same picture as Sadhana in Search.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
