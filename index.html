@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02g -->
+<!-- Build: 2027-01-02h -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -1092,6 +1092,7 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tb-special{margin:12px 12px 12px;border:1px dashed var(--line);border-radius:12px}
 .tb-special>summary{list-style:none;cursor:pointer;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .tb-special>summary::-webkit-details-marker{display:none}
+.tala-side{display:contents}   /* only the two columns use it */
 .tb-special>summary .c{transition:transform .15s}
 .tb-special[open]>summary .c{transform:rotate(180deg)}
 .tb-special>.tb-sec{padding-bottom:12px}
@@ -2699,11 +2700,13 @@ body.tf-full #paneRaga{padding-bottom:0}
 @media (max-width:380px){ .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{padding-left:3px} }
 </style>
 <style id="cssWide" media="not all">
-/* ---------- two columns: a tablet held sideways ----------
+/* ---------- two columns: a tablet held sideways, and a laptop ----------
    Asleep (media "not all") until the script below wakes it. Only the places change: nothing on the page is moved or rebuilt, so
-   turning the iPad disturbs neither the sound nor the Tuner. The banner stays whole, over a space kept for it at the top of the left column. */
+   turning the iPad or changing the window disturbs neither the sound nor the Tuner. The banner stays whole, over a space kept for it at the top of the left column. */
 :root{--maxW:1040px;--c2:minmax(0,1fr) minmax(0,1fr)}
 .gd-in,.gd-bar-in,.sr-y,.sr-hi{max-width:760px}
+/* a laptop: in a low window the page is a little narrower, so that the banner is lower and Play stays in view. The Tuner's full screens, a lesson being played, the Guide and Search keep their width */
+:root:not(.tablet){--maxW:clamp(900px,145vh,1040px)} :root:not(.tablet) body:is(.tf-full,.ab-prac){--maxW:640px} :root:not(.tablet) body.tf-full .pane>.banner+.pad{padding-top:16px!important} :root:not(.tablet) :is(.gd-in,.gd-bar-in,.sr-y,.sr-hi){max-width:640px}
 .pane>.banner{position:absolute;z-index:1;left:31px;top:29px;width:calc(50% - 40px);border-radius:14px} #paneAbhyasa>.banner{left:16px;top:14px;width:calc(50% - 23px)}
 .pane>.banner+.pad{padding-top:14px!important} .pane>.gq{top:16px;right:calc(50% + 15px)}
 #tpHost .tp-l::before,body:not(.deep-raga) #tuHost:not(.tf):not(.prf)::before,#talaHost::before,#abHome:not([hidden])::before{content:"";display:block;aspect-ratio:3/1;grid-column:1;grid-row:1}
@@ -2727,20 +2730,21 @@ body:not(.deep-raga) #tuHost:not(.prf) :is(#prView,#prHome,#prPick):not([hidden]
 #paneLaya .tala-builder:has(#tselList:not([hidden]),#talaBuildFold[open])>:is(.tala-preset-field,.tala-fold){grid-column:1/-1;grid-row:auto}
 #paneLaya .tala-preset-field>label,#paneLaya .tala-preset-field>.tb-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} #paneLaya .tsel-btn{min-height:44px;padding:0 10px} #paneLaya .tala-fold>summary{min-height:42px;padding:0 10px} #paneLaya .tala-fold-hint,#paneLaya .tala-fold .bt-x{display:none}
 #paneLaya #talaTpStrip{grid-column:1;grid-row:3;margin:4px 0 0} #paneLaya .tala-layout>.tp-controls>.tala-tempo{grid-column:1;grid-row:4;margin:10px 0 0;min-width:0} #talaHost>.tala-actions{grid-column:1;grid-row:5;margin:10px 0 0;padding:0}
-#paneLaya .tala-layout>.tala-stage{grid-column:2;grid-row:1/7;min-width:0;align-self:start;position:sticky;top:calc(var(--barH) + env(safe-area-inset-top) + 14px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;justify-items:center;padding:0;border:0} #paneLaya .tala-stage>*{grid-column:1/-1} #paneLaya .tala-stage>.tala-status{grid-column:1;grid-row:1;width:100%;max-width:none;margin:0;box-sizing:border-box;padding:6px 12px;gap:10px} #paneLaya .tala-stage>.tala-viewsw{grid-column:2;grid-row:1;margin:0}
+#paneLaya .tala-side{display:block;grid-column:2;grid-row:1/7;align-self:stretch;min-width:0}   /* the hand stays in view while a tala is built, but only as far as this column goes */
+#paneLaya .tala-side>.tala-stage{min-width:0;position:sticky;top:calc(var(--barH) + env(safe-area-inset-top) + 14px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;justify-items:center;padding:0;border:0} #paneLaya .tala-stage>*{grid-column:1/-1} #paneLaya .tala-stage>.tala-status{grid-column:1;grid-row:1;width:100%;max-width:none;margin:0;box-sizing:border-box;padding:6px 12px;gap:10px} #paneLaya .tala-stage>.tala-viewsw{grid-column:2;grid-row:1;margin:0}
 #paneLaya .tala-viewsw button{min-height:60px;min-width:58px;padding:0 10px} #paneLaya .tala-viewsw button .lbl,#paneLaya .tala-viewsw button.on .lbl{display:none} #paneLaya .tala-hand-photo .hand-med{width:min(400px,100%,max(240px,calc(100dvh - 290px)))} #paneLaya .tala-stage .tala-circle-wrap{width:min(400px,100%,max(260px,calc(100dvh - 270px)));max-width:none}
 #paneLaya .tala-layout>.tp-controls>.field:not(.tala-tempo){grid-column:2;grid-row:7/9;min-width:0;margin:14px 0 0} #talaHost>#talaPlanCard{grid-column:1;grid-row:7;margin:14px 0 0} #talaHost>#talaPractice{grid-column:1;grid-row:8;margin:14px 0 0} #talaHost>:is(.tala-saved-row){padding-left:0;padding-right:0}
 /* Lessons: the cards two in a row; the settings of a lesson too, and its bottom bar in one line */
 #abHome:not([hidden]){display:grid;grid-template-columns:var(--c2);gap:12px 14px} #abHome>*{margin:0;min-width:0} #abHome>.ab-find{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center} #abHome>.ab-rt,#abHome>.ab-tcard:has(.ab-advg),#abHome>.ab-tcard:has(+ .ab-tcard .ab-advg){grid-column:1/-1}
 #abHome>.ab-tcard:has(.ab-advg){display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;row-gap:6px} #abHome>.ab-tcard:has(.ab-advg)>*{grid-column:1/-1} #abHome>.ab-tcard>.ab-advt{grid-column:1;margin:0;font-size:15px} #abHome>.ab-tcard:has(.ab-advg)>.ab-advg{grid-column:2}
 #abHome>.ab-rt:not(:has(.ab-rtl)){display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:center;column-gap:16px} #abHome>.ab-rt:not(:has(.ab-rtl))>.ab-rtb{grid-column:2;grid-row:1/3;margin:0}
-#abLesson:not(.prac) #abSetup:not([hidden]){display:grid;grid-template-columns:var(--c2);gap:12px;align-items:stretch} #abLesson:not(.prac) #abSetup>*{margin:0;min-width:0} #abLesson:not(.prac) #abSetup>.ab-grp:first-child{grid-row:1/3}
-body.ab-lesson:not(.ab-prac) .ab-fbar{display:flex;flex-wrap:nowrap;gap:14px;padding:8px 14px} body.ab-lesson:not(.ab-prac) .ab-fbar .ab-vols{order:0;flex:1;margin:0;width:auto} body.ab-lesson:not(.ab-prac) .ab-fbar .ab-play{order:1;min-width:130px}
+#abLesson:not(.prac):not(.resv) #abSetup:not([hidden]){display:grid;grid-template-columns:var(--c2);gap:12px;align-items:stretch} #abLesson:not(.prac):not(.resv) #abSetup>*{margin:0;min-width:0} #abLesson:not(.prac):not(.resv) #abSetup>.ab-grp:first-child{grid-row:1/3}
+body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar{display:flex;flex-wrap:nowrap;gap:14px;padding:8px 14px} body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar .ab-vols{order:0;flex:1;margin:0;width:auto} body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar .ab-play{order:1;min-width:130px}
 .modal{max-width:680px}
 /* Tune your strings: the pegs on the left; what to do, the Tanpura and the buttons on the right */
 #mdStrings .modal{max-width:900px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;column-gap:22px} #mdStrings .modal>.modal-hd{grid-column:1/-1} #mdStrings .tu-strings{display:contents}
 #mdStrings .ts-box{grid-column:1;grid-row:2/6;align-self:center} #mdStrings .ts-guide{grid-column:2;grid-row:2;min-width:0} #mdStrings .ts-adv{grid-column:2;grid-row:3;align-self:center;min-width:0} #mdStrings #stTpSlot{grid-column:2;grid-row:4;min-width:0} #mdStrings .ts-foot{grid-column:2;grid-row:5}
-#talaDock{left:27%}   /* the floating Play stays clear of the hand */
+#talaDock{left:calc(50% - min(100vw,var(--maxW))/4)}   /* the floating Play stays clear of the hand */
 </style>
 <style id="cssPad" media="not all">
 /* ---------- iPad and other tablets ----------
@@ -2778,9 +2782,9 @@ body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width
 <script>
 /* An iPad or an Android tablet: the browser shows every page bigger, so that an upright screen is about 656 wide for the app (an iPad
    Air: a quarter bigger). "initial-scale" without a width follows turning and resizing by itself. A narrow split window keeps the
-   phone's sizes. Phones and computers never get here. */
+   phone's sizes. Phones and computers keep their sizes; a computer's wide window gets the two columns. */
 (()=>{ const n = navigator, m = Math.min(screen.width, screen.height), d = document.documentElement; window.padScale = 1;
-  if(!(/iPad|Android/.test(n.userAgent) || (n.platform==='MacIntel' && n.maxTouchPoints > 1)) || m < 700) return;
+  if(!(/iPad|Android/.test(n.userAgent) || (n.platform==='MacIntel' && n.maxTouchPoints > 1)) || m < 700){ document.getElementById('cssWide').media = '(min-width:1000px)'; return; }   // a laptop: two columns when the window is wide enough; no phone is, not even held sideways
   const vp = document.querySelector('meta[name=viewport]'), was = vp.content, z = Math.round(Math.min(1.5, Math.max(1.1, m/656))*1000)/1000, side = document.getElementById('cssSide'), sideWas = side.media, flat = '(orientation:landscape) and (min-width:820px)';
   const look = ()=>{ const on = d.clientWidth*padScale >= 690; if(on === d.classList.contains('tablet')) return;
     d.classList.toggle('tablet', on); padScale = on ? z : 1; vp.content = on ? was.replace(/width=device-width, *initial-scale=1/, 'initial-scale='+z) : was;
@@ -3235,7 +3239,7 @@ body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width
             </details>
           </div>
 
-          <div class="tala-stage">
+          <div class="tala-side"><div class="tala-stage">
             <div class="tala-viewsw" id="talaViewSw" role="group" aria-label="Stage view"><button type="button" data-v="hand" class="on" aria-label="Show the hand" title="Hand"><img class="vsw-ic" src="img/vsw-hand-v2.webp" alt=""><span class="lbl">Hand</span></button><button type="button" data-v="circle" aria-label="Show the circle" title="Circle"><img class="vsw-ic" src="img/vsw-circle-v1.webp" alt=""><span class="lbl">Circle</span></button></div>
             <div class="tala-timeline-wrap"><div class="tala-timeline" id="talaTimeline"></div></div>
             <div class="tala-status" id="talaStatus"><div class="st-num"><span id="stNum">&ndash;</span><small> / <span id="stTot">0</span></small></div><div class="st-mid"><span class="st-anga" id="stAnga">Laghu</span></div><div class="st-bpm"><b id="stBpm">80</b> BPM</div></div>
@@ -3249,7 +3253,7 @@ body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width
               <button type="button" data-q="adi1">Adi</button><button type="button" data-q="rupakam">Rupakam</button><button type="button" data-q="khandaChapu">Khanda Chapu</button><button type="button" data-q="mishraChapu">Mishra Chapu</button>
             </div>
             <div class="tala-planlive" id="talaPlanLive" style="display:none"></div>
-          </div>
+          </div></div>
 
           <div class="tala-tpstrip" id="talaTpStrip" role="group" aria-label="Tanpura">
             <button type="button" class="tp-go" id="talaTpPlay" aria-label="Play the Tanpura"><svg class="tala-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.52.85l11.5-7.2a1 1 0 0 0 0-1.7L9.02 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg></button>
@@ -3737,7 +3741,7 @@ body.ab-prac:not(.ab-showbars):not(.ab-vbon) #paneAbhyasa .ab-pin .ab-hand{width
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02g';
+const BUILD = '2027-01-02h';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -14455,6 +14459,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02h', date:'2 Jan 2027', items:[], fixes:['On a laptop: the pages stand in two columns too, when the window is wide enough.','On an iPad held sideways: the Tala hand no longer covers the Click volume while scrolling, and the result of a lesson has the whole page.']},
   {id:'2027-01-02g', date:'2 Jan 2027', items:[], fixes:['On an iPad held sideways: the pages stand in two columns, so the hand and Play, the Pitch meter and the violin board, or the Tanpura and the Metronome show together.']},
   {id:'2027-01-02f', date:'2 Jan 2027', items:[], fixes:['On an iPad: everything is bigger and fills the screen, above all the Pitch meter, the violin board, the lessons and the Tala hand, and the words and steps are the iPad\u2019s own.']},
   {id:'2027-01-02e', date:'2 Jan 2027', items:[], fixes:['Svara names: the page about the 12 positions and 16 names is written anew, and opens from the Tuner, Sadhana and the Guide.']},
@@ -14463,10 +14468,7 @@ const WHATSNEW = [
   {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
   {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
   {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']},
-  {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']},
-  {id:'2027-01-01m', date:'1 Jan 2027', items:[
-    {t:'Tap works in every nadai', p:'Choose the tala first, then tap. In Tishra, Khanda, Mishra and Viloma nadai you can tap each beat or each akshara. In a chapu tala, tap each akshara or the claps. The app finds the right BPM.'}],
-    fixes:[]}
+  {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
