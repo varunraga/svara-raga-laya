@@ -19,7 +19,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   p = await mk(() => { localStorage.setItem('srl_tour_seen', '1'); localStorage.setItem('srl_offline_told', '1'); localStorage.setItem('srl_fs_hint', '1'); if (!localStorage.getItem('srl_whats_seen')) localStorage.setItem('srl_whats_seen', '2026-12-23d'); });
   await p.goto(URL); await wait(2800);
   ok(await p.$('#wnOv') !== null, 'older install: the note shows after the update');
-  ok(await p.$$eval('#wnOv .wn-pg', n => n.length) === 6, 'the items of the newer releases (six at most) as pages', await p.$$eval('#wnOv .wn-pg', n => n.length));
+  const nPg = Math.min(6, await p.evaluate(() => wnPending().reduce((n, r) => n + r.items.length, 0)) || await p.evaluate(() => WHATSNEW.reduce((n, r) => n + r.items.length, 0)));   // the list keeps ten releases, so there can be fewer than six
+  ok(nPg > 1 && await p.$$eval('#wnOv .wn-pg', n => n.length) === nPg, 'the items of the newer releases (six at most) as pages', await p.$$eval('#wnOv .wn-pg', n => n.length));
   ok(/Also: \d+ small fixes/.test(await p.$eval('#wnOv .wn-body', e => e.innerText)), 'small fixes are counted in one line');
   ok(await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length) >= 0, 'items with a Guide picture show it', await p.$$eval('#wnOv .wn-pic:not(.noimg)', n => n.length));
   ok(await p.evaluate(() => [...document.querySelectorAll('#wnOv .wn-pic:not(.noimg)')].every(e => { const m = getComputedStyle(e).backgroundImage.match(/guide\/([a-z0-9-]+)-(v\d+)\.webp/); const own = [].concat(...WHATSNEW.map(w => w.items)).find(x => x.v && x.img === (m || [])[1]); return m && m[2] === (own ? own.v : gdVer(m[1])); })), 'pictures use the current Guide pictures');
@@ -33,7 +34,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await sw(200); ok((await cur()).i === 0, 'swipe right: back');
   await p.keyboard.press('ArrowRight'); await wait(300); ok((await cur()).i === 1, 'right arrow key: next');
   await p.screenshot({ path: out + '/swiped.png' });
-  for (let k = 0; k < 6; k++) await sw(-200); c = await cur(); ok(c.i === 5 && c.ok === 'Got it', 'swiping on to the last page says Got it', c);
+  for (let k = 0; k < 6; k++) await sw(-200); c = await cur(); ok(c.i === nPg - 1 && c.ok === 'Got it', 'swiping on to the last page says Got it', c);
   await p.click('#wnOk'); await wait(300);
   ok(await p.$('#wnOv') === null && await p.evaluate(() => lsGet('whats_seen') === WHATSNEW[0].id), 'Got it closes it and remembers');
   await p.reload(); await wait(2800);

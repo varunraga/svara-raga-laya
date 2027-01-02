@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-01o -->
+<!-- Build: 2027-01-02a -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -2633,7 +2633,9 @@ body.tf-full #paneRaga{padding-bottom:0}
 #mdStrings .tu-tp{margin-top:4px;border:0;border-top:1px solid var(--tsH);border-radius:0;background:none;box-shadow:none}
 #mdStrings #tuTpDown,#mdStrings #tuTpUp{border:1px solid var(--tsL);border-radius:50%;background:none}
 @media (max-height:640px){ #mdStrings .ts-box{margin-top:8px} #mdStrings .tu-str{min-height:52px} #mdStrings .ts-adv{margin-top:6px;padding-top:4px;min-height:112px} #mdStrings .ts-bar{margin:10px 0 8px} }
-#mdStrings .ts-gstart{border:1.5px solid var(--tsO);border-radius:26px;background:none;color:var(--tsO)} #mdStrings .ts-foot .tu-start{border-radius:26px}
+#mdStrings .ts-gstart{border:2px solid #E0A02C;border-radius:26px;background:#FFE3A3;color:var(--tsO)}
+:root[data-theme="light"][data-lt="cream"] #mdStrings .ts-gstart{color:#6A3F05}
+:root[data-theme="dark"] #mdStrings .ts-gstart{border:1.5px solid var(--tsO);background:none} #mdStrings .ts-foot .tu-start{border-radius:26px}
 
 /* plain lessons in the same table as the pieces: one column a svara */
 #paneAbhyasa .ab-notes .ab-nt.ab-gt{font-size:var(--gfs,16px);line-height:1.3} .ab-notes.setv .ab-gt .ab-s.ab-pc .ab-sy{font-size:var(--syk,.95em)}   /* the sizes abGridFit worked out for this phone's own letters */
@@ -3598,7 +3600,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-01o';
+const BUILD = '2027-01-02a';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -14280,6 +14282,7 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02a', date:'2 Jan 2027', items:[], fixes:['Tune your strings: the Tune all strings button has a soft gold colour, so it is easier to find.']},
   {id:'2027-01-01o', date:'1 Jan 2027', items:[], fixes:['Build your own tala: Special talas has the same heading as the other sections, and says when a special tala is on.']},
   {id:'2027-01-01n', date:'1 Jan 2027', items:[], fixes:['Tap tempo is steadier: every tap counts the moment your finger touches the button, and up to 12 taps are used.']},
   {id:'2027-01-01m', date:'1 Jan 2027', items:[
@@ -14295,11 +14298,7 @@ const WHATSNEW = [
   {id:'2027-01-01j', date:'1 Jan 2027', items:[], fixes:['iPhone: the Tanpura fades out when the Tuner stops with the phone\u2019s own microphone too.','iPhone: the Tuner says which earphones read best.']},
   {id:'2027-01-01i', date:'1 Jan 2027', items:[], fixes:['iPhone with Bluetooth earphones: the Tanpura fades out when the Tuner stops, without a sudden loud moment.','The Install and Ready offline messages stand right above the tabs on every page, and wait until the tours and other windows are closed.']},
   {id:'2027-01-01h', date:'1 Jan 2027', items:[], fixes:['The welcome tour lights the big hand together with the Play bar.','The Sadhana tab has the same picture as Sadhana in Search.']},
-  {id:'2027-01-01g', date:'1 Jan 2027', items:[], fixes:['The dial of the Tuner is now called the Pitch meter.']},
-  {id:'2027-01-01f', date:'1 Jan 2027', items:[
-    {t:'The Tanpura follows your practice', p:'A Tanpura you start in the Tuner, in Sadhana or in a lesson now stops when you press Stop or the round ends, and comes back by itself when you start again. Pause keeps it playing. One started in the Svara tab is left alone.'},
-    {t:'iPhone: allow the microphone once', p:'The app now shows how to stop the iPhone asking for the microphone every time: Settings, Apps, Safari, Microphone, Allow.'}],
-    fixes:['iPhone with Bluetooth earphones: the Tanpura is louder while the Tuner listens.','The welcome tour shows all seven tools of Sadhana, in two steps.','iPhone: the arrows above the keyboard no longer lead out of Search.']}
+  {id:'2027-01-01g', date:'1 Jan 2027', items:[], fixes:['The dial of the Tuner is now called the Pitch meter.']}
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];

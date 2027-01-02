@@ -22,6 +22,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(await p.evaluate(() => document.getElementById('tuTp').parentNode.id === 'stTpSlot'), T + 'the Tanpura strip moved into the sheet');
     ok(await p.evaluate(() => ['stStart', 'tuTpPlay', 'tuTpDown', 'tuTpUp'].every(i => { const r = document.getElementById(i).getBoundingClientRect(); return r.height >= 44 - 1 && r.width >= 44 - 1; })), T + 'sheet buttons are 44 px or more');
     await p.screenshot({ path: out + '/' + (dark ? 'd' : 'l') + '2-sheet.png' });
+    const gs = await p.evaluate(() => getComputedStyle(document.getElementById('tsGuideStart')).backgroundColor); ok(gs === (dark ? 'rgba(0, 0, 0, 0)' : 'rgb(255, 227, 163)'), T + 'Tune all strings: soft gold in light, outline in dark', gs);
     // Tanpura inside the sheet
     await p.click('#tuTpPlay'); await wait(1500);
     ok(await p.evaluate(() => tpPlaying), T + 'the Tanpura plays from the sheet');
