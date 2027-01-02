@@ -1,4 +1,4 @@
-<!-- Build: 2027-01-02k -->
+<!-- Build: 2027-01-02l -->
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -53,6 +53,8 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1536x2048-v2.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash-1488x2266-v2.png">
 <style>
+/* Safari before iPadOS 16 puts 2 px around every button and box of its own accord: 4 px more in each row, and words cut in the tight ones */
+:where(button,select,textarea,input:not([type=checkbox],[type=radio],[type=range])){margin:0}
 :root{
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
   --serif:Georgia,"Times New Roman",serif;
@@ -1149,7 +1151,7 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 #paneLaya .tala-vol-row input[type=range]{flex:1;min-width:0;width:auto}
 #paneLaya .tala-vol-row .tala-chip{flex:none;min-width:112px}
 #paneLaya .tala-practice .tala-fold{margin-top:12px}
-#paneLaya .tp-controls.cols-3{grid-template-columns:1fr 1fr;gap:12px 20px}
+#paneLaya .tp-controls.cols-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px}
 @media (max-width:640px){#paneLaya .tp-controls.cols-3{grid-template-columns:1fr}#paneLaya .tp-controls.cols-3>.field{grid-column:1/-1}}
 .tala-fold-body{padding:0 12px 12px}
 #paneLaya #talaHandPhoto,#paneLaya #talaCircleWrap{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1160,7 +1162,7 @@ body.ab-lesson #abLesson.prac ~ * .ab-fbar{gap:6px}
 .tpv-vsw{flex:none;margin:8px 0 0}
 #talaPv .tpv-vsw button{min-height:38px;padding:6px 24px;font-size:.9rem}
 /* wide, short screens (laptops, tablets on their side): the hand or circle big on the left, the beat details on the right */
-@media (min-width:900px) and (min-aspect-ratio:5/4){
+@media (min-width:900px) and (min-aspect-ratio:5/4),(min-width:820px) and (min-height:560px) and (min-aspect-ratio:5/4){   /* 820: a 9.7 or 10.2 inch iPad held sideways is 874 wide here */
   #talaPv .tpv-main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);grid-template-rows:1fr auto auto auto 1fr;grid-template-areas:"stage ." "stage st" "stage strip" "stage mix" "stage .";align-content:stretch;justify-items:center;column-gap:36px;row-gap:16px;padding:12px 36px}
   #talaPv .tpv-strow{grid-area:st;width:100%;margin:0} #talaPv #pvHandSlot{grid-area:stage;align-self:center} #talaPv #pvStrip{grid-area:strip} #talaPv .tpv-mix{grid-area:mix;margin:0;width:100%}
   #talaPv .tpv-stage .hand-med{width:min(560px,46vw,calc(100dvh - 250px))}
@@ -1408,7 +1410,7 @@ body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bo
   body.tpv-lock .nav{display:none}
   .tpv{position:fixed;inset:0;z-index:72;background:var(--bg);color:var(--ink);display:none;flex-direction:column;height:100dvh;overflow:hidden}
   .tpv.open{display:flex}
-  .tpv-top{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;background:var(--bar);color:var(--barTx)}
+  .tpv-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bar);color:var(--barTx)}
   .tpv-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--barTx) 40%,transparent);background:transparent;color:var(--barTx);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .tpv-ttl{flex:1;min-width:0}
   .tpv-ttl h2{font-family:var(--serif);font-weight:400;font-size:22px;margin:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1486,7 +1488,7 @@ body #talaDock{bottom:calc(var(--vvB,0px) + var(--navH) + env(safe-area-inset-bo
   .tpv-stop .pz{font-style:normal;font-size:.7em;letter-spacing:-1px;display:inline-block;vertical-align:1px}
   .tpv-halt{white-space:nowrap;flex:none;height:52px;min-width:64px;padding:0 14px;border:1.5px solid color-mix(in srgb,var(--barTx) 40%,transparent);border-radius:14px;background:transparent;color:var(--barTx);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
   /* ---- full-screen view, compact stack: slim title row, Hand/Circle icons beside the status, both sliders in one row, slimmer Play bar, so the hand or circle gets the room ---- */
-  #talaPv .tpv-top{padding:8px 12px 2px;gap:8px}
+  #talaPv .tpv-top{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 2px;gap:8px}
   #talaPv .tpv-x{width:34px;height:34px;font-size:18px}
   #talaPv .tpv-ttl h2{font-size:19px}
   #talaPv .tpv-ttl div{font-size:11px;margin-top:1px}
@@ -2285,7 +2287,8 @@ body.tf-full #paneRaga{padding-bottom:0}
 :root[data-theme="light"] #appOfflineStatus.ok,:root[data-theme="light"] #offlineStatus.ok{color:#276B2B}
 #paneLaya .tala-fold>summary{padding:0 12px 0 10px}
 #paneLaya .tala-layout .tala-fold>summary>span:first-child{font-size:13.5px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* transition none, not a very short one: with "Reduce Motion" on, a size that has just been set was still read as the old one, and the violin board kept the wrong height */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
 #prRun .pr-line.phr{display:block}
 .phr-win{overflow:hidden;position:relative}
@@ -2700,6 +2703,26 @@ body.tf-full #paneRaga{padding-bottom:0}
 .tala-fold #tbNadai>.tb-chip:first-child{grid-column:1/-1}   /* so Mishra and Viloma stand side by side */
 .tala-fold #tbNadai>.tb-chip:last-child:nth-child(odd){grid-column:auto}
 @media (max-width:380px){ .tala-layout .tala-stage .tala-status .st-bpm,#talaPv .tala-status .st-bpm{padding-left:3px} }
+.tala-layout .tala-builder>#talaBuildFold[open]{grid-column:1/-1!important;grid-row:auto!important}   /* on its own, for an iPad that does not know :has() */
+/* Safari before 16.4 draws an outline with square corners round a part with rounded ones: there the ring is a shadow, which does follow them */
+@supports not (width:1lh){
+  #tfSw,#prSw{outline:none;box-shadow:0 0 0 3px var(--acc)}
+  .tu-chip.sel,.tu-tok.now{outline:none;box-shadow:0 0 0 1px var(--card),0 0 0 4px var(--acc)}
+  .ab-s.cur.c-ok,.ab-s.cur.c-near,.ab-s.cur.c-off{outline:none;box-shadow:0 0 0 2px var(--on)}
+  .tala-anga-block.sel{outline:none;box-shadow:0 0 0 1px var(--card),0 0 0 3.5px var(--ink)!important}
+  .tala-timeline-beat.sam:not(.active){outline:none;box-shadow:0 0 0 1px var(--card),0 0 0 3px var(--gold-ink)}
+  .tala-timeline-beat.sam.active{outline:none}
+  .rn-s.start{outline:none;box-shadow:inset 0 0 0 2px var(--acc)}
+  .rt-bpm label:focus-within{outline:none;box-shadow:0 0 0 2px var(--tsL)}
+  #paneLaya .tala-tempo .tala-bpm-box:focus-within{outline:none;box-shadow:0 0 0 2px var(--acc)}
+}
+/* the narrowest window there is: the app as a strip at the side of an iPad (Slide Over, 320 wide) */
+@media (max-width:345px){
+  #tuHost.tf #tfBack{font-size:13px!important;padding:0 3px!important;gap:2px;letter-spacing:-.3px} #tuHost.tf #tfRaga{font-size:12.5px!important;padding-left:5px!important;padding-right:5px!important;gap:3px}
+  #prRun #prDock .tu-btn{font-size:13px!important;padding:0 2px;letter-spacing:-.3px} #prRun .pr-hd #prRaga,#prRun .pr-hd .pr-rg{font-size:12.5px} #prRun #prDock input[type=range]{min-width:0;flex:1 1 30px;width:30px}
+  #prRun .dt-hear .dt-b{white-space:normal;font-size:13px;line-height:1.2;padding:4px}
+  .tpv-bar{gap:6px;padding-left:6px;padding-right:6px} .tpv-bar .tpv-step button{width:30px;min-width:0;padding:0} .tpv-bar .tpv-step b span{display:none} .tpv-bar .tpv-halt{min-width:0;padding:0 8px;font-size:14px} #talaPv .tpv-bar .tpv-stop{min-width:74px;padding:0 4px;font-size:14px} #talaPv .tpv-bar .tpv-step{min-width:0;flex:0 1 auto}
+}
 </style>
 <style id="cssWide" media="not all">
 /* ---------- two columns: a tablet held sideways, and a laptop ----------
@@ -2711,7 +2734,7 @@ body.tf-full #paneRaga{padding-bottom:0}
 :root:not(.tablet){--maxW:clamp(900px,145vh,1040px)}
 @media (orientation:portrait){ :root:not(.tablet) body:is(.tf-full,.ab-prac){--maxW:640px} :root:not(.tablet) body.tf-full .pane>.banner+.pad{padding-top:16px!important} } :root:not(.tablet) :is(.gd-in,.gd-bar-in,.sr-y,.sr-hi){max-width:640px}
 .pane>.banner{position:absolute;z-index:1;left:31px;top:29px;width:calc(50% - 40px);border-radius:14px} #paneAbhyasa>.banner{left:16px;top:14px;width:calc(50% - 23px)}
-.pane>.banner+.pad{padding-top:14px!important} .pane>.gq{top:16px;right:calc(50% + 15px)}
+.pane>.banner+.pad{padding-top:14px!important} .pane>.gq{top:38px;right:calc(50% + 18px)} #paneAbhyasa>.gq{top:22px;right:calc(50% + 16px)}   /* inside the corner of the banner, as on an upright screen */
 #tpHost .tp-l::before,body:not(.deep-raga) #tuHost:not(.tf):not(.prf)::before,#talaHost::before,#abHome:not([hidden])::before{content:"";display:block;aspect-ratio:3/1;grid-column:1;grid-row:1}
 /* Tanpura: the Tanpura on the left; Metronome, Match scale and More settings on the right */
 #tpHost{display:grid;grid-template-columns:var(--c2);grid-template-rows:auto auto auto 1fr;column-gap:18px;align-items:start;padding:14px} #tpHost .tp-l{grid-column:1;grid-row:1/5;min-width:0} #tpHost .tp-l::before{margin-bottom:12px}
@@ -2739,7 +2762,7 @@ body:not(.deep-raga) #tuHost:not(.prf) :is(#prView,#prHome,#prPick):not([hidden]
 #paneLaya .tala-layout>.tp-controls>.field:not(.tala-tempo){grid-column:2;grid-row:7/9;min-width:0;margin:14px 0 0} #talaHost>#talaPlanCard{grid-column:1;grid-row:7;margin:14px 0 0} #talaHost>#talaPractice{grid-column:1;grid-row:8;margin:14px 0 0} #talaHost>:is(.tala-saved-row){padding-left:0;padding-right:0}
 /* Lessons: the cards two in a row; the settings of a lesson too, and its bottom bar in one line */
 #abHome:not([hidden]){display:grid;grid-template-columns:var(--c2);gap:12px 14px} #abHome>*{margin:0;min-width:0} #abHome>.ab-find{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center} #abHome>.ab-rt,#abHome>.ab-tcard:has(.ab-advg),#abHome>.ab-tcard:has(+ .ab-tcard .ab-advg){grid-column:1/-1}
-#abHome>.ab-tcard:has(.ab-advg){display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;row-gap:6px} #abHome>.ab-tcard:has(.ab-advg)>*{grid-column:1/-1} #abHome>.ab-tcard>.ab-advt{grid-column:1;margin:0;font-size:15px} #abHome>.ab-tcard:has(.ab-advg)>.ab-advg{grid-column:2}
+#abHome>.ab-tcard:has(.ab-advg){display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;row-gap:6px} #abHome>.ab-tcard:has(.ab-advg)>*{grid-column:1/-1} #abHome>.ab-tcard:has(.ab-advg)>div.ab-advt{grid-column:1;margin:0;font-size:15px} #abHome>.ab-tcard:has(.ab-advg)>div.ab-advg{grid-column:2}
 #abHome>.ab-rt:not(:has(.ab-rtl)){display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:center;column-gap:16px} #abHome>.ab-rt:not(:has(.ab-rtl))>.ab-rtb{grid-column:2;grid-row:1/3;margin:0}
 #abLesson:not(.prac):not(.resv) #abSetup:not([hidden]){display:grid;grid-template-columns:var(--c2);gap:12px;align-items:stretch} #abLesson:not(.prac):not(.resv) #abSetup>*{margin:0;min-width:0} #abLesson:not(.prac):not(.resv) #abSetup>.ab-grp:first-child{grid-row:1/3}
 body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar{display:flex;flex-wrap:nowrap;gap:14px;padding:8px 14px} body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar .ab-vols{order:0;flex:1;margin:0;width:auto} body.ab-lesson:not(.ab-prac):not(.ab-resv) .ab-fbar .ab-play{order:1;min-width:130px}
@@ -2811,6 +2834,9 @@ if(!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb,red 
     d.classList.toggle('tablet', on); padScale = on ? z : 1; vp.content = on ? was.replace(/width=device-width, *initial-scale=1/, 'initial-scale='+z) : was;
     document.getElementById('cssPad').media = on ? 'all' : 'not all'; side.media = on ? sideWas+','+flat : sideWas; document.getElementById('cssWide').media = on ? flat : 'not all'; };
   look(); addEventListener('resize', look);
+  // turned: the first "resize" comes before the page has its new sizes, so everything that measures them is told once more when they have settled
+  let t = 0; const again = e=>{ if(e.again) return; clearTimeout(t); t = setTimeout(()=>{ const r = new Event('resize'); r.again = true; dispatchEvent(r); }, 400); };
+  addEventListener('resize', again); addEventListener('orientationchange', again);
 })();
 </script>
 </head>
@@ -3762,7 +3788,7 @@ if(!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb,red 
 </script>
 <script>
 'use strict';
-const BUILD = '2027-01-02k';
+const BUILD = '2027-01-02l';
 
 /* ---------- selectors, logging ---------- */
 const $  = (s, r=document) => r.querySelector(s);
@@ -3781,8 +3807,16 @@ function dbgCatch(tag, e){   // a caught error, written to the console when srl_
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IS_IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* On an iPad the words say iPad: dv() for a text, dvAll() for lists of texts (the Guide, the tours), dvDom() for what is already on the page */
-const dv = s=>!IS_IPAD || typeof s!=='string' ? s : s.replace(/\b([Aa]) phone\b(?![-=])/g, '$1n iPad').replace(/\b(?:iPhone|[Pp]hone)\b(?![-="])/g, 'iPad');
-function dvAll(o){ if(IS_IPAD && o && typeof o==='object') for(const k of Object.keys(o)){ const v = o[k]; if(typeof v==='string'){ if(!/^(id|img|sec|tab|pane|k)$/.test(k)) o[k] = dv(v); } else if(v && typeof v==='object' && !v.nodeType) dvAll(v); } return o; }
+const dvPad = s=>!IS_IPAD || typeof s!=='string' ? s : s.replace(/\b([Aa]) phone\b(?![-=])/g, '$1n iPad').replace(/\b(?:iPhone|[Pp]hone)\b(?![-="])/g, 'iPad');
+/* The same steps are named differently on an older iPad or iPhone: before iOS 18 Safari stands in Settings itself (no "Apps"), before iOS 26 the
+   Share list has no "View More" and adding an app asks nothing about "Open as Web App". Told from what Safari can do, since its name hides the version. */
+const IOS_V = !IS_IOS ? 0 : !('startViewTransition' in document) ? 15 : window.CSS && CSS.supports && CSS.supports('anchor-name', '--a') ? 26 : 18;
+const iosWords = s=>{ if(!IS_IOS || typeof s!=='string') return s;
+  if(IOS_V < 18) s = s.replace(/(?:<b>)?Apps(?:<\/b>)?, (?:then )?(?=(?:<b>)?Safari)/g, '').replace('Under <b>Permissions</b>', 'Under <b>Settings for Websites</b>');
+  if(IOS_V < 26) s = s.replace('Tap <b>View More</b>, then <b>Add to Home Screen</b>', 'Scroll down the list and tap <b>Add to Home Screen</b>').replace('then View More, then Add to Home Screen', 'scroll down, then tap Add to Home Screen').replace('Leave <b>Open as Web App</b> on, and tap <b>Add</b>.', 'Tap <b>Add</b>.');
+  return s; };
+const dv = s=>iosWords(dvPad(s));
+function dvAll(o){ if((IS_IPAD || (IS_IOS && IOS_V < 26)) && o && typeof o==='object') for(const k of Object.keys(o)){ const v = o[k]; if(typeof v==='string'){ if(!/^(id|img|sec|tab|pane|k)$/.test(k)) o[k] = dv(v); } else if(v && typeof v==='object' && !v.nodeType) dvAll(v); } return o; }
 function dvDom(el){ if(!IS_IPAD || !el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())) if(/phone\b/i.test(n.data) && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)){ const t = dv(n.data); if(t!==n.data) n.data = t; } }
 dvDom(document.body);
 function audioSessionSet(type){
@@ -4440,7 +4474,7 @@ function instKind(){
 }
 const INST_TEXT = {
   standalone: 'Installed. It opens from your Home Screen like any app.',
-  ios: (IS_IPAD ? 'On iPad, in Safari: tap Share (a square with an arrow) beside the address bar, then View More, then Add to Home Screen.' : 'On iPhone, in Safari: open the menu beside the address bar, tap Share, then Add to Home Screen.')+' An installed app keeps its offline copy; a Safari tab can lose it after about a week of not being opened.',
+  ios: (IS_IPAD ? iosWords('On iPad, in Safari: tap Share (a square with an arrow) beside the address bar, then View More, then Add to Home Screen.') : 'On iPhone, in Safari: open the menu beside the address bar, tap Share, then Add to Home Screen.')+' An installed app keeps its offline copy; a Safari tab can lose it after about a week of not being opened.',
   android: 'In Chrome, open the menu (three dots) and tap Install app, or Add to Home screen.',
   prompt: 'Install it on your '+(window.padScale>1 ? 'tablet' : 'phone')+' to open it like an app, with its own icon and full offline use.'
 };
@@ -4451,7 +4485,7 @@ function instPicture(k){   // a small drawing: menu, Share, Add to Home Screen (
       ar = x=>'<path d="M'+x+' 213h56M'+(x+32)+' 189l24 24-24 24" fill="none" stroke="#0D3B2B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>';
     return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 427"><rect width="1280" height="427" fill="#E3C78A"/>'
       +box(60,270)+(IS_IPAD ? '' : '<path d="M159 156h72M159 184h72M159 212h44" stroke="#0D3B2B" stroke-width="9" stroke-linecap="round"/>')+tx(195,IS_IPAD ? 'Share' : 'Menu')+ar(352)
-      +box(430,270)+(IS_IPAD ? '<path d="M537 176l28 26 28-26" fill="none" stroke="#0D3B2B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '')+'<g transform="translate('+(IS_IPAD ? 195 : 565)+' 190)" fill="none" stroke="#0D3B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0-26V6M-12-14 0-26 12-14"/><path d="M-20-2v28h40V-2"/></g>'+tx(565,IS_IPAD ? 'View More' : 'Share')+ar(722)
+      +box(430,270)+(IS_IPAD ? '<path d="M537 176l28 26 28-26" fill="none" stroke="#0D3B2B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '')+'<g transform="translate('+(IS_IPAD ? 195 : 565)+' 190)" fill="none" stroke="#0D3B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0-26V6M-12-14 0-26 12-14"/><path d="M-20-2v28h40V-2"/></g>'+tx(565,IS_IPAD ? (IOS_V < 26 ? 'Scroll down' : 'View More') : 'Share')+ar(722)
       +box(800,420,true)+'<rect x="980" y="128" width="60" height="60" rx="14" fill="#0D3B2B"/><path d="M1010 144v28M996 158h28" stroke="#FFB020" stroke-width="7" stroke-linecap="round"/>'+tx(1010,'Add to Home Screen')+'</svg>');
   }
   const a = ['Menu','Install app'];
@@ -4464,12 +4498,12 @@ function instPicture(k){   // a small drawing: menu, Share, Add to Home Screen (
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
 }
 function micPicture(){   // Settings, Apps, Safari, Microphone: Allow
-  const X = [60,360,660,960], T = ['Settings','Apps','Safari','Microphone'], ic = (x, y, k)=>'<g transform="translate('+x+' '+y+') scale(3.2) translate(-12 -12)" fill="none" stroke="#0D3B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+k+'</g>', tx = (x, y, t, c)=>'<text x="'+x+'" y="'+y+'" font-family="sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="'+c+'">'+t+'</text>';
+  const old = IOS_V && IOS_V < 18, T = old ? ['Settings','Safari','Microphone'] : ['Settings','Apps','Safari','Microphone'], X = T.map((_, i)=>(old ? 210 : 60)+i*300), last = T.length-1, ic = (x, y, k)=>'<g transform="translate('+x+' '+y+') scale(3.2) translate(-12 -12)" fill="none" stroke="#0D3B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+k+'</g>', tx = (x, y, t, c)=>'<text x="'+x+'" y="'+y+'" font-family="sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="'+c+'">'+t+'</text>';
+  const P = {Settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+    Apps:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    Safari:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', Microphone:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'};
   return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 427"><rect width="1280" height="427" fill="#E3C78A"/>'
-    +X.map((x, i)=>'<rect x="'+x+'" y="92" width="260" height="243" rx="36" fill="#F1F0EC"'+(i===3 ? ' stroke="#FFB020" stroke-width="10"' : '')+'/>'+tx(x+130, i===3 ? 262 : 288, T[i], '#121314')+(i===3 ? tx(x+130, 308, 'Allow', '#0B6B3A') : '<path d="M'+(x+268)+' 213h20M'+(x+277)+' 201l12 12-12 12" fill="none" stroke="#0D3B2B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')).join('')
-    +ic(190, 180, '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')
-    +ic(490, 180, '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>')
-    +ic(790, 180, '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>')+ic(1090, 168, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>')+'</svg>');
+    +X.map((x, i)=>'<rect x="'+x+'" y="92" width="260" height="243" rx="36" fill="#F1F0EC"'+(i===last ? ' stroke="#FFB020" stroke-width="10"' : '')+'/>'+tx(x+130, i===last ? 262 : 288, T[i], '#121314')+(i===last ? tx(x+130, 308, 'Allow', '#0B6B3A') : '<path d="M'+(x+268)+' 213h20M'+(x+277)+' 201l12 12-12 12" fill="none" stroke="#0D3B2B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')+ic(x+130, i===last ? 168 : 180, P[T[i]])).join('')+'</svg>');
 }
 function instSteps(k){
   return k==='android'
@@ -6539,7 +6573,10 @@ let talaAccent = false;
 try{ talaAccent = localStorage.getItem('srl_tala_accent')==='1'; }catch(e){}
 function talaCountNumShow(n){
   const el = $('#talaCountNum'); if(!el) return;
-  if(n>=1 && n<=3){ el.textContent = String(n); el.hidden = false; try{ el.animate([{transform:'translate(-50%,-50%) scale(1.25)',opacity:.95},{transform:'translate(-50%,-50%) scale(1)',opacity:.85}], {duration:200, easing:'ease-out'}); }catch(e){} }
+  if(n>=1 && n<=3){ el.textContent = String(n); el.hidden = false;
+    const over = isPad() && $(talaView==='circle' ? '#talaCircle' : '#talaHandPhoto .hand-med'), r = over && over.getBoundingClientRect(), on = r && r.width > 0 && r.bottom > 80 && r.top < innerHeight-80;   // beside the count, the hand is not in the middle of the screen
+    el.style.left = on ? (r.left+r.width/2)+'px' : ''; el.style.top = on ? (r.top+r.height/2)+'px' : '';
+    try{ el.animate([{transform:'translate(-50%,-50%) scale(1.25)',opacity:.95},{transform:'translate(-50%,-50%) scale(1)',opacity:.85}], {duration:200, easing:'ease-out'}); }catch(e){} }
   else el.hidden = true;
 }
 function talaChipsSync(){
@@ -7130,7 +7167,7 @@ function talaPvViewSync(){
 }
 $('#pvViewSw').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(!b || b.dataset.v===talaView) return; talaView = b.dataset.v; try{ localStorage.setItem('srl_tala_view', talaView); }catch(err){ dbgCatch('talaPvViewSync', err); } talaViewApply(); talaPvViewSync(); talaPvFit(); });
 // the circle takes all the height the other parts leave free (measured, not guessed), up to 600 px
-const talaPvWideMQ = window.matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)');
+const talaPvWideMQ = window.matchMedia('(min-width:900px) and (min-aspect-ratio:5/4),(min-width:820px) and (min-height:560px) and (min-aspect-ratio:5/4)');
 function talaPvFit(){
   if(!talaPvIsOpen) return;
   const main = $('#talaPv .tpv-main'), cw = $('#talaCircleWrap'); if(!main || !cw) return;
@@ -9856,6 +9893,7 @@ function tfSync(quiet){
 function dockTop(dk, el){ const d = dk.getBoundingClientRect(); return d.right <= el.getBoundingClientRect().left + 6 ? innerHeight - 16 : d.top; }   // where the room for el ends: the bottom bar, or the screen when the bar stands beside it (phone held sideways)
 function vbFit(I, dk){   // size a full-screen board so it ends just above the bottom bar
   if(!I || !dk) return;
+  if(I.fitW!==innerWidth){ if(I.fitW && I.fixH){ I.fixH = 0; I.key = ''; try{ vbDraw(I); }catch(_){ } } I.fitW = innerWidth; }   // the screen was turned: measured afresh, not from the size it had before
   let shrunk = false, last = 0, was = 0;
   for(let i=0;i<10;i++){
     const svgH = I.svg.getBoundingClientRect().height, cap = I.el.querySelector('.vb-cap'), room = dockTop(dk, I.svg) - (cap ? cap : I.svg).getBoundingClientRect().bottom - 12;
@@ -13337,7 +13375,10 @@ function abScrubTo(i){   // play from this svara: when stopped it is the startin
     const mid = sc.scrollLeft + sc.clientWidth*.34; let best = -1, bd = 1e9;
     abRn.els.forEach((el, k)=>{ if(!el) return; const d = Math.abs(el.offsetLeft + el.offsetWidth/2 - mid); if(d < bd){ bd = d; best = k; } });
     if(best>=0) abScrubTo(best); }, 170); };
-  sc.addEventListener('scroll', ()=>{ if(abRn.auto) return; abRn.user = true; if(!abRn.down) settle(); }, {passive:true});
+  // only a hand moves the place in the lesson. When the iPad is turned the strip changes its size and scrolls of its own accord, and the lesson then began somewhere else
+  const hand = ()=>{ abRn.hand = performance.now(); }; ['touchstart','touchmove','touchend','wheel','pointerdown','keydown'].forEach(t=>sc.addEventListener(t, hand, {passive:true}));
+  window.addEventListener('resize', ()=>{ if(!abRn.down){ abRn.hand = -1e9; abRn.user = false; clearTimeout(abRn.t); } });
+  sc.addEventListener('scroll', ()=>{ if(abRn.auto || performance.now() - (abRn.hand||-1e9) > 3000) return; hand(); abRn.user = true; if(!abRn.down) settle(); }, {passive:true});
   sc.addEventListener('touchstart', ()=>{ abRn.auto = false; abRn.down = true; abRn.moved = false; clearTimeout(abRn.t); }, {passive:true});
   const up = ()=>{ if(!abRn.down) return; abRn.down = false; if(abRn.user) settle(); };
   sc.addEventListener('touchend', up, {passive:true}); sc.addEventListener('touchcancel', up, {passive:true});
@@ -13354,6 +13395,7 @@ function abScrubTo(i){   // play from this svara: when stopped it is the startin
     else if(l && abSess){ abRn.user = false; abScrubTo(+l.dataset.l * abSess.B.per); }
   });
   window.addEventListener('resize', ()=>abRunLayout());
+  try{ let w = 0; new ResizeObserver(()=>{ if(sc.clientWidth && sc.clientWidth!==w){ w = sc.clientWidth; abRunLayout(); } }).observe(sc); }catch(e){ dbgCatch('abRunLayout', e); }   // the strip has just come up (Violin on): the first svara stands at the marker, also before Play
 })();
 
 /* screen readers: each svara button says which note it is */
@@ -13566,8 +13608,9 @@ function abPaint(){
   const pin = $('#abPin'), hc = $('#abHandCanvas');
   if(el < R.startTs - 1e-3){
     const left = Math.max(1, R.cin.filter(w=>w - R.t0 >= el - 1e-3).length);
-    $('#abPinBeat').textContent = 'Starts in '+left;
-    $('#abPinSub').textContent = R.mode==='turn' ? 'Your turn: get ready' : R.mode==='echo' ? 'The app plays a line first, then you' : R.mode==='steps' ? 'Step 1 of 3: Listen' : 'Get ready';
+    const put = (q,t)=>{ q = $(q); if(q.textContent !== t) q.textContent = t; };
+    put('#abPinBeat', 'Starts in '+left);
+    put('#abPinSub', R.mode==='turn' ? 'Your turn: get ready' : R.mode==='echo' ? 'The app plays a line first, then you' : R.mode==='steps' ? 'Step 1 of 3: Listen' : 'Get ready');
     pin.classList.remove('you'); return;
   }
   while(R.pb+1 < P.beats.length && P.beats[R.pb+1].ts <= el + 1e-6) R.pb++;
@@ -13592,7 +13635,7 @@ function abPaint(){
   const quiet = you && tuOn && now - R.lastHeard > 2.5*60/e.bpm;
   const vpt = P.parts && P.parts[e.pt], where = (P.line!=null ? 'Practising line '+(e.line+1) : vpt ? vpt.name+' \u00b7 '+(e.un ? e.un : 'line '+(e.line-vpt.l0+1)+' of '+(vpt.l1-vpt.l0+1)) : 'Line '+(e.line+1)+' of '+R.B.lines) + (e.part!=null ? ' · '+abSpName(e.sp) : '') + (e.mk ? ' \u00b7 '+e.mk+' again' : e.tr>1 ? ' \u00b7 time '+(e.time+1)+' of '+e.tr : '') + (P.times>1 && (P.line==null || st==='turn' || !e.stage) ? ' · time '+(e.time+1)+' of '+P.times : '') + (P.rounds>1 ? ' · round '+(e.round+1)+(P.loops ? (abLoopPref()===0 ? '' : ' of '+P.rounds) : ' of '+P.rounds+' · '+e.bpm+' a min') : '');
   const whereS = document.body.classList.contains('ab-vbon') && P.line==null ? where.replace(/^Line \d+ of \d+( \u00b7 )?/, '') : where;   // with the violin board showing, the plain line count is left out: the notes strip already says it
-  $('#abPinSub').textContent = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : (whereS ? whereS + ' \u00b7 ' : '') + what + (R.tri && st==='turn' && (abIsVarnam() ? e.sp!==2 : e.sp===4) ? ' (not marked)' : '');
+  { const say = quiet ? 'Not hearing you. Play or sing louder, or move closer to the phone.' : (whereS ? whereS + ' \u00b7 ' : '') + what + (R.tri && st==='turn' && (abIsVarnam() ? e.sp!==2 : e.sp===4) ? ' (not marked)' : ''), sub = $('#abPinSub'); if(sub.textContent !== say) sub.textContent = say; }   // written only when it changes: written on every frame, the whole page was worked out again each time, and the hand moved unevenly
   pin.classList.toggle('you', you);
   if(e.i !== R.cur){
     const old = $('#abNotes .ab-s.cur'); if(old) old.classList.remove('cur');
@@ -14147,13 +14190,13 @@ const SPOT = [
 ];
 dvAll(SPOT);
 function trMicCard(){   // iPhone: the second card, right after the welcome; not once it is done
-  return micAskDue() ? {h:'Let the app hear you', p:dv('The Tuner and Sadhana listen to your violin or voice. Set this once, and your iPhone will not ask each time: ')+'open <b>Settings</b>, then <b>Apps</b>, then <b>Safari</b>, tap <b>Microphone</b> and choose <b>Allow</b>. It is for every website you open in Safari. No hurry. The Tuner will remind you.', img:micPicture()} : null;
+  return micAskDue() ? {h:'Let the app hear you', p:dv('The Tuner and Sadhana listen to your violin or voice. Set this once, and your iPhone will not ask each time: ')+iosWords('open <b>Settings</b>, then <b>Apps</b>, then <b>Safari</b>, tap <b>Microphone</b> and choose <b>Allow</b>.')+' It is for every website you open in Safari. No hurry. The Tuner will remind you.', img:micPicture()} : null;
 }
 function trCard(at, c){ $('#trPic').src = c.img; $('#trH').textContent = c.h; $('#trP').innerHTML = c.p; $('#trNext').textContent = at==='mic' ? 'Next' : 'Start'; trShow(at); $('#trNext').focus(); }
 function trInstCard(){   // the last card, or null when the app is installed already
   if(!instNeeded()) return null;
   const k = instKind()==='android' || (instKind()==='prompt' && !IS_IOS) ? 'android' : 'ios';
-  return {h:'Add it to your home screen', p: k==='android' ? 'Open the menu, then tap Install app. It then opens like any app and works offline. The steps are in the Guide too.' : (IS_IPAD ? 'Tap Share (a square with an arrow) beside the address bar, then View More, then Add to Home Screen.' : 'Open the menu beside the address bar, tap Share, then Add to Home Screen.')+' It then opens like any app and works offline. The steps are in the Guide too.', img:instPicture(k)};
+  return {h:'Add it to your home screen', p: k==='android' ? 'Open the menu, then tap Install app. It then opens like any app and works offline. The steps are in the Guide too.' : (IS_IPAD ? iosWords('Tap Share (a square with an arrow) beside the address bar, then View More, then Add to Home Screen.') : 'Open the menu beside the address bar, tap Share, then Add to Home Screen.')+' It then opens like any app and works offline. The steps are in the Guide too.', img:instPicture(k)};
 }
 let gdSec = null, gdPrefetched = false;
 const gdIsOpen = ()=>$('#guide').classList.contains('show');
@@ -14178,7 +14221,7 @@ let gdInstTab = null;
 function gdInstHtml(){
   const k = gdInstTab || (instKind()==='android' || (IS_ANDROID && instKind()==='prompt') ? 'android' : 'ios');
   const seg = '<div class="seg" role="tablist" style="grid-template-columns:repeat(2,1fr)">'+[['ios',dv('iPhone')],['android','Android']].map(x=>'<button type="button" role="tab" data-inst="'+x[0]+'" aria-selected="'+(x[0]===k)+'" aria-pressed="'+(x[0]===k)+'" style="min-height:44px">'+x[1]+'</button>').join('')+'</div>';
-  return '<div id="gdInst">'+seg+'<img src="'+instPicture(k)+'" alt="'+(k==='android'?'Menu, then Install app':IS_IPAD?'Share, View More, then Add to Home Screen':'Menu, Share, then Add to Home Screen')+'" style="width:100%;height:auto;border-radius:12px;margin:10px 0" width="1280" height="427"><ol class="gd-steps" style="margin:6px 0 0;padding-left:22px;line-height:1.5">'+instSteps(k).map(t=>'<li style="margin:6px 0">'+t+'</li>').join('')+'</ol><p style="color:var(--mut);margin:10px 0 0">An installed app keeps its offline copy and opens full screen.</p>'+(instNeeded()?'<button type="button" class="gd-try" data-instdone="1" style="margin-top:12px">I have already installed it</button>':'')+'</div>';
+  return '<div id="gdInst">'+seg+'<img src="'+instPicture(k)+'" alt="'+(k==='android'?'Menu, then Install app':IS_IPAD?'Share, then Add to Home Screen':'Menu, Share, then Add to Home Screen')+'" style="width:100%;height:auto;border-radius:12px;margin:10px 0" width="1280" height="427"><ol class="gd-steps" style="margin:6px 0 0;padding-left:22px;line-height:1.5">'+instSteps(k).map(t=>'<li style="margin:6px 0">'+iosWords(t)+'</li>').join('')+'</ol><p style="color:var(--mut);margin:10px 0 0">An installed app keeps its offline copy and opens full screen.</p>'+(instNeeded()?'<button type="button" class="gd-try" data-instdone="1" style="margin-top:12px">I have already installed it</button>':'')+'</div>';
 }
 const GD_PIC = {svara:'img/banner-svara4-720.webp', raga:'img/banner-raga3-720.webp', laya:'img/banner-laya3-720.webp', abhyasa:'img/banner-abhyasa2-720.webp'};
 const GD_NOTE = {quick:'Thirty seconds to your first practice', svara:'Play the Tanpura and pick your Sa', raga:'Tuner and Sadhana practice', laya:'Tala and the hand gesture', abhyasa:'Lessons, played with a tala', install:'Add it to your home screen', tips:'Settings, install, offline, fixes', about:'Svara Raga Laya'};
@@ -14428,6 +14471,10 @@ if(!lsGet('tour_seen') && (!navigator.webdriver || /[?&]tour=1/.test(location.se
    fixes = small fixes and background changes (only counted in the note). A release with only fixes shows no note.
    Add the new release at the top with every push, and drop the oldest: ten releases are kept, for a phone that has not opened the app for a while. */
 const WHATSNEW = [
+  {id:'2027-01-02l', date:'2 Jan 2027', items:[], fixes:[
+    'On an iPad held sideways: the full-screen Tala uses the whole width, with a large hand and the volume sliders in sight.',
+    'When the iPad is turned, the violin board, the rows of svaras and your place in the lesson stay right.',
+    'On an iPad with older software: buttons and boxes sit where they should, and the steps for Settings are the ones for that iPad.']},
   {id:'2027-01-02k', date:'2 Jan 2027', items:[], fixes:[
     'Lessons on an iPad held sideways and on a laptop: the line being played always stays above the bar, and eight svaras stand in one row.',
     'The round frame of the Tala hand fits exactly on an older iPad.']},
@@ -14443,7 +14490,6 @@ const WHATSNEW = [
   {id:'2027-01-02e', date:'2 Jan 2027', items:[], fixes:['Svara names: the page about the 12 positions and 16 names is written anew, and opens from the Tuner, Sadhana and the Guide.']},
   {id:'2027-01-02d', date:'2 Jan 2027', items:[], fixes:['Daily routine: every step has its own tempo, and Clear all takes all the steps away.']},
   {id:'2027-01-02c', date:'2 Jan 2027', items:[], fixes:['Daily routine: the page where you set it up has a new look. One card for each step, and speed and how to practise with one tap.']},
-  {id:'2027-01-02b', date:'2 Jan 2027', items:[], fixes:['Tala: the tempo number stands between minus and plus, with Tap beside it and the slider below.']},
 ];
 function wnPending(){
   const top = WHATSNEW[0], seen = lsGet('whats_seen'); if(!top || seen===top.id) return [];
