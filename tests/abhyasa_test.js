@@ -340,10 +340,10 @@ async function run(name, vp, dark) {
   ok(await page.isVisible('#abRtSet'), 'home: Daily routine card with Set up routine');
   await page.click('#abRtSet'); await wait(150);
   await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="b"]', '2');
-  await page.selectOption('#abRtList .ab-rtrow[data-k="0"] select[data-f="mode"]', 'along');
+  await page.click('#abRtList .ab-rtrow[data-k="0"] [data-mode="along"]');
   await page.click('#abRtAdd');
   await page.selectOption('#abRtList .ab-rtrow[data-k="1"] select[data-f="a"]', '3');
-  await page.selectOption('#abRtList .ab-rtrow[data-k="1"] select[data-f="mode"]', 'turn');
+  await page.click('#abRtList .ab-rtrow[data-k="1"] [data-mode="turn"]');
   await shot('16-routine-edit');
   await page.click('#abRtSave'); await wait(150);
   const rt = await page.evaluate(() => ({ r: JSON.stringify(abPrefs().routine), li: [...document.querySelectorAll('#abRt li')].map(x => x.textContent) }));
